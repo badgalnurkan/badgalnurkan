@@ -55,6 +55,7 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
    try{await verifyLoginEmail(browser,engine,origin)}finally{browser.newPage=createPage}
    await require('./signup-fields.browser.cjs')(browser,engine);
    await verifyGrowingText(browser,engine);
+   await require('./productivity-polish.browser.cjs')(browser,engine);
    if(engine==='firefox'){await browser.close();continue}
    for(const width of [320,375,390,430,768,1440]){
     const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:2});
@@ -301,10 +302,10 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
    await productivity.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2);
    await productivity.mouse.down();
    await productivity.mouse.move(dest.x+dest.width/2,dest.y+dest.height/2,{steps:6});
-   await productivity.waitForFunction(()=>!!document.querySelector('#tl .is-lifted')&&taskReorder?.destination===2);
+   await productivity.waitForFunction(()=>!!document.querySelector('#tl .is-lifted')&&rowReorder?.destination===2);
    assert.equal(await productivity.evaluate(()=>A.tasks[1].t),'Güncellenmiş görev',engine+' drag previews without persisting a move');
    await productivity.mouse.up();
-   await productivity.waitForFunction(()=>!taskReorder&&A.tasks[2].t==='Güncellenmiş görev');
+   await productivity.waitForFunction(()=>!rowReorder&&A.tasks[2].t==='Güncellenmiş görev');
    assert.deepEqual(await productivity.evaluate(()=>A.tasks.map(({t})=>t)),['İkinci görev','Üçüncü görev','Güncellenmiş görev'],engine+' pointer reorder');
    if(engine==='chromium'){
     const touch=await productivity.context().newCDPSession(productivity);
@@ -315,9 +316,9 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
     const point=(box)=>({x:Math.round(box.x+box.width/2),y:Math.round(box.y+box.height/2)});
     const gesture=(type,points)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:points});
     await gesture('touchStart',[point(a)]);await gesture('touchMove',[point(b)]);
-    await productivity.waitForFunction(()=>taskReorder?.active&&taskReorder.destination===1);
+    await productivity.waitForFunction(()=>rowReorder?.active&&rowReorder.destination===1);
     await gesture('touchCancel',[]);
-    await productivity.waitForFunction(()=>!taskReorder);
+    await productivity.waitForFunction(()=>!rowReorder);
     assert.deepEqual(await productivity.evaluate(()=>A.tasks.map(task=>task.t)),['İkinci görev','Üçüncü görev','Güncellenmiş görev'],'cancelled touch keeps saved order');
     await touch.detach();
    }

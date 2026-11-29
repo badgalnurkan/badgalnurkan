@@ -1532,12 +1532,12 @@ body{font-size:1rem!important}
  #mn .report-heading .report-more{width:auto!important;min-width:0!important;max-width:7.5rem!important;white-space:normal!important;overflow-wrap:normal;line-height:1.25}
 }
 .task-grip{cursor:grab;touch-action:none;flex:0 0 2.6rem;user-select:none;font-size:1.05rem;line-height:1}
-.task-grip.dragging{cursor:grabbing}
-#tl.task-ordering{isolation:isolate;overflow:visible}
-#tl.task-ordering .task{position:relative;transition:transform 170ms cubic-bezier(.2,.75,.25,1);will-change:transform}
-#tl.task-ordering .task.is-lifted{z-index:2;transition:box-shadow 140ms ease;border-color:var(--acc);box-shadow:0 6px 18px rgba(0,0,0,.18)}
-#tl.task-ordering .task.is-settling{transition:transform 150ms cubic-bezier(.2,.75,.25,1),box-shadow 150ms ease;box-shadow:none}
-@media(prefers-reduced-motion:reduce){#tl.task-ordering .task,#tl.task-ordering .task.is-lifted,#tl.task-ordering .task.is-settling{transition:none;box-shadow:none}}
+.task-grip.dragging,.preset-grip.dragging{cursor:grabbing}
+.row-ordering{isolation:isolate;overflow:visible}
+.row-ordering>.orderable-row{position:relative;transition:transform 170ms cubic-bezier(.2,.75,.25,1);will-change:transform}
+.row-ordering>.is-lifted{z-index:2;transition:box-shadow 140ms ease;border-color:var(--acc);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.row-ordering>.is-settling{transition:transform 150ms cubic-bezier(.2,.75,.25,1),box-shadow 150ms ease;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.row-ordering>.orderable-row,.row-ordering>.is-lifted,.row-ordering>.is-settling{transition:none;box-shadow:none}}
 
 .task-label{min-width:0;flex:1;overflow-wrap:anywhere}
 @media(max-width:600px){#mn .task .task-label{flex-basis:8rem}}
@@ -1721,7 +1721,9 @@ main#mn.an{animation:menuFadeIn 165ms cubic-bezier(.2,.65,.3,1) both}
 .progress-year-nav select{margin:.3rem 0}
 .progress-today{display:flex;justify-content:center;margin:.55rem 0}
 .annual-questionnaire label{display:block;margin-top:.65rem}
-.stopwatch-face{display:grid;align-items:center;min-height:min(65vw,18rem,42vh)}
+.stopwatch-face{display:grid;align-items:center}
+.stopwatch-face .sw-display{padding-block:clamp(.45rem,2vw,1.25rem)}
+.stopwatch-card .laps:empty{display:none}
 @media(prefers-reduced-motion:reduce){.pomo-overlay.pomo-exit,#browser-verify-gate:not(.is-closing),#browser-verify-gate:not(.is-closing) .card{animation:none!important}}
 </style>
 <link rel="stylesheet" href="/account-security.css">
@@ -1887,7 +1889,8 @@ function softPaint(){
 let pageSwapTimer=0;
 function goTo(v,p,push=true,animate=true){
   if(v==='setup'&&view!=='setup')formDat.ack=false;
-  if(typeof taskReorder!=='undefined'&&taskReorder)cancelTaskReorder();
+  cancelRowReorder();
+  if(view==='app'&&(v!=='app'||p!==pg))closeTimedArchiveDialogs();
   if(v==='app'&&p!==pg)resetMobileDockForPage();
   const same=A&&v==='app'&&view==='app'&&document.getElementById('mn')&&document.querySelector('#nav-aside,aside');
   // Direction is derived from navigation order; existing left/right swipe
@@ -2542,9 +2545,14 @@ function welcomeDisplayName(){
   return name?(tr()?'Hoş geldin, ':'Welcome, ')+esc(name):t('welcome');
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_RELEASE='2026-11-28-project-reminder-repair';
+const SITE_RELEASE='2026-11-29-pomodoro-archive-signup';
 const SITE_CHANGES=[
- {date:SITE_RELEASE.slice(0,10),trTitle:'Proje hatırlatmaları ve arşiv',enTitle:'Project reminders and archive',items:[
+ {date:SITE_RELEASE.slice(0,10),trTitle:'Pomodoro, arşivler ve kayıt kodu',enTitle:'Pomodoro, archives and signup codes',items:[
+ ['Odak ve mola için ayrı sesler eklendi. PiP sayacı ayrı pencerede güncellenir.','Focus and break have distinct sounds. The PiP timer updates in its own window.'],
+ ['Pomodoro süreleri sürüklerken yer değiştirir. Görev silme düğmeleri kırmızı ve kronometre daha kompakt.','Pomodoro durations move as you drag. Task delete buttons are red and the stopwatch is more compact.'],
+ ['Proje hatırlatmaları ve geleceğe notların arşivleri ayrı açılır. Silince sayaç hemen güncellenir.','Project reminders and future notes have separate archives. Deletion updates the count immediately.'],
+ ['Kayıt ekranı, e-postayla gelen 6 veya 8 haneli kodun tamamını doğrulamaya gönderir.','The signup screen submits the full six- or eight-digit emailed code for verification.']]},
+ {date:'2026-11-28',trTitle:'Proje hatırlatmaları ve arşiv',enTitle:'Project reminders and archive',items:[
  ['Hatırlatma zamanı düzenlendiğinde proje tarihi ve kalan gün bilgisi korunur.','Editing a reminder preserves the project date and countdown.'],
  ['Arşivde silme onayı kapanır ve kalıcı silinen hatırlatmalar yeniden açıldığında listelere dönmez.','Archive confirmations close and permanently deleted reminders stay off the lists after reopening.']]},
  {date:'2026-11-28',trTitle:'Daha hızlı giriş, takvim ve yıllık özet',enTitle:'Faster sign-in, calendar and annual summary',items:[
@@ -2833,34 +2841,67 @@ function ensureTimedArchive(){
  if(!Array.isArray(A.timedArchive.notes))A.timedArchive.notes=[];
  return A.timedArchive;
 }
-function timedArchiveCount(){
- return (Array.isArray(A?.timedArchive?.notes)?A.timedArchive.notes.length:0)
-   +(Array.isArray(A?.projects)?A.projects.filter(p=>p?.archivedAt&&!projectReminderDeleted(p)).length:0);
+function archivedProjectReminders(){
+ return (A?.projects||[]).map((project,index)=>({project,index}))
+  .filter(({project})=>project?.archivedAt&&!projectReminderDeleted(project));
 }
-function timedArchiveButtonText(){return (tr()?'Arşiv':'Archive')+' ('+timedArchiveCount()+')'}
+function timedArchiveCount(kind){
+ if(kind==='projects')return archivedProjectReminders().length;
+ return Array.isArray(A?.timedArchive?.notes)?A.timedArchive.notes.length:0;
+}
+function timedArchiveButtonText(kind){return (tr()?'Arşiv':'Archive')+' ('+timedArchiveCount(kind)+')'}
 let timedArchiveEditorOwner=null,timedArchiveEditorItem=null;
-function showTimedArchive(){
- if(!A)return;
- expireTimedRecords();
- const notes=ensureTimedArchive().notes.map((item,index)=>
+function timedArchiveRecords(kind){
+ const records=kind==='notes'?ensureTimedArchive().notes.map((item,index)=>
   '<article class="note-tile"><b>'+esc(item.key)+'</b><p>'+esc(item.text)+'</p><div class="row">'
   +'<button type="button" class="g s" onclick="editTimedArchiveNote('+index+')">'+(tr()?'Düzenle':'Edit')+'</button>'
   +'<button type="button" class="g s" onclick="restoreTimedArchiveNote('+index+')">'+(tr()?'Geri yükle':'Restore')+'</button>'
-  +'<button type="button" class="g s" onclick="confirmDeleteTimedArchiveNote('+index+')">'+t('delete')+'</button></div></article>').join('');
- const projects=(A.projects||[]).map((project,index)=>({project,index})).filter(x=>x.project?.archivedAt&&!projectReminderDeleted(x.project)).map(({project,index})=>
+  +'<button type="button" class="g s" onclick="confirmDeleteTimedArchiveNote('+index+')">'+t('delete')+'</button></div></article>'):
+  archivedProjectReminders().map(({project,index})=>
   '<article class="note-tile"><b>'+esc(project.reminderLabel||project.n)+'</b><p>'+esc(project.d)+'</p><div class="row">'
   +'<button type="button" class="g s" onclick="restoreTimedArchiveProject('+index+')">'+(tr()?'Düzenle / geri yükle':'Edit / restore')+'</button>'
-  +'<button type="button" class="g s" onclick="confirmDeleteTimedArchiveProject('+index+')">'+t('delete')+'</button></div></article>').join('');
- const records=notes+projects||'<p class="mut">'+t('noRecords')+'</p>';
+  +'<button type="button" class="g s" onclick="confirmDeleteTimedArchiveProject('+index+')">'+t('delete')+'</button></div></article>');
+ return records.join('')||'<p class="mut">'+t('noRecords')+'</p>';
+}
+function refreshTimedArchive(kind,{closeIfEmpty=false,focusClose=false}={}){
+ const trigger=document.getElementById('timed-archive-'+kind+'-trigger');
+ if(trigger)trigger.textContent=timedArchiveButtonText(kind);
  const archive=document.getElementById('timed-archive-modal');
- if(archive&&!archive.classList.contains('is-closing')){
-  archive.querySelector('.note-grid').innerHTML=records;
+ if(archive?.dataset?.kind!==kind||archive.classList.contains('is-closing'))return;
+ if(closeIfEmpty&&!timedArchiveCount(kind)){
+  closeModal('timed-archive-modal');
   return;
  }
- openModal('timed-archive-modal','<h2>'+(tr()?'Süresi dolan kayıtlar':'Expired records')+'</h2><p class="mut">'
+ archive.querySelector('.note-grid').innerHTML=timedArchiveRecords(kind);
+ if(focusClose)document.getElementById('timed-archive-close')?.focus({preventScroll:true});
+}
+function showTimedArchive(kind){
+ if(!A||!['notes','projects'].includes(kind))return;
+ expireTimedRecords();
+ const archive=document.getElementById('timed-archive-modal');
+ if(archive&&!archive.classList.contains('is-closing')){
+  if(archive.dataset.kind===kind){refreshTimedArchive(kind);return}
+  closeModal('timed-archive-modal');
+ }
+ const title=kind==='notes'?(tr()?'Geleceğe not arşivi':'Future notes archive'):(tr()?'Proje hatırlatmaları arşivi':'Project reminders archive');
+ openModal('timed-archive-modal','<h2>'+title+'</h2><p class="mut">'
   +(tr()?'Kayıtlar otomatik silinmez. Geri yüklerken yeni bir tarih seç.':'Records are not automatically deleted. Choose a new date when restoring.')+'</p>'
-  +'<div class="note-grid">'+records+'</div>'
+  +'<div class="note-grid">'+timedArchiveRecords(kind)+'</div>'
   +'<button type="button" class="g" id="timed-archive-close" onclick="closeModal(\'timed-archive-modal\')">'+(tr()?'Kapat':'Close')+'</button>');
+ const opened=document.getElementById('timed-archive-modal');
+ if(opened)opened.dataset.kind=kind;
+ const trigger=document.getElementById('timed-archive-'+kind+'-trigger');
+ if(trigger)trigger.textContent=timedArchiveButtonText(kind);
+}
+function closeTimedArchiveDialogs(){
+ timedArchiveEditorOwner=null;timedArchiveEditorItem=null;
+ for(const id of ['timed-archive-modal','timed-archive-editor','timed-archive-restore','timed-archive-delete','timed-project-restore','timed-project-delete'])closeModal(id);
+}
+function closeTimedArchiveEditor(id,restoreFocus=false){
+ const opener=document.getElementById(id)?._returnFocus;
+ timedArchiveEditorOwner=null;timedArchiveEditorItem=null;
+ closeModal(id);
+ if(restoreFocus)opener?.focus({preventScroll:true});
 }
 function editTimedArchiveNote(index){
  const item=ensureTimedArchive().notes[index];if(!item)return;
@@ -2868,13 +2909,14 @@ function editTimedArchiveNote(index){
  openModal('timed-archive-editor','<h2>'+(tr()?'Arşivdeki notu düzenle':'Edit archived note')+'</h2>'
   +'<textarea id="timed-archive-text" rows="5" maxlength="500">'+esc(item.text)+'</textarea>'
   +'<div class="row"><button onclick="saveTimedArchiveNote('+index+')">'+t('save')+'</button>'
-  +'<button class="g" onclick="showTimedArchive()">'+t('back')+'</button></div>');
+  +'<button class="g" onclick="closeTimedArchiveEditor(\'timed-archive-editor\',true)">'+t('back')+'</button></div>');
 }
 function saveTimedArchiveNote(index){
  if(!A||A!==timedArchiveEditorOwner||timedArchiveEditorItem!==A.timedArchive?.notes?.[index])return;
  const item=ensureTimedArchive().notes[index],text=String(document.getElementById('timed-archive-text')?.value||'').trim().slice(0,500);
  if(!item||!text){toast(tr()?'Not boş olamaz.':'Note cannot be empty.');return}
- item.text=text;item.editedAt=Date.now();save();showTimedArchive();
+ item.text=text;item.editedAt=Date.now();save();
+ closeTimedArchiveEditor('timed-archive-editor');refreshTimedArchive('notes',{focusClose:true});
 }
 function validArchiveDate(key){return /^\d{4}-\d{2}-\d{2}$/.test(key)&&Number.isFinite(Date.parse(key+'T12:00:00+03:00'))&&new Date(key+'T12:00:00+03:00').toISOString().slice(0,10)===key;}
 function restoreTimedArchiveNote(index){
@@ -2895,8 +2937,9 @@ function saveRestoredTimedArchiveNote(index){
  (A.future||={})[key]=item.text;
  (A.futureMeta||={})[key]={createdAt:Date.now(),editedAt:null,expireAfterDay:key};
  A.timedArchive.notes.splice(index,1);
- recordActivity();closeModal('timed-archive-restore');
- if(pg==='pc')P.pc();else if(pg==='home')P.home();
+ recordActivity();closeTimedArchiveEditor('timed-archive-restore');
+ if(pg==='pc')P.pc();
+ refreshTimedArchive('notes',{focusClose:true});
  toast(tr()?'Not geri yüklendi.':'Note restored.');
 }
 function restoreTimedArchiveProject(index){
@@ -2917,20 +2960,25 @@ function saveRestoredTimedArchiveProject(index){
  }
  project.reminderLabel=name;project.reminderAt=new Date(time).toISOString();
  project.reminderEnabled=true;delete project.archivedAt;delete project.reminderArchivedAt;
- recordActivity();closeModal('timed-project-restore');if(pg==='home')P.home();else if(pg==='pc')P.pc();
- showTimedArchive();document.getElementById('timed-archive-close')?.focus?.({preventScroll:true});
+ recordActivity();closeTimedArchiveEditor('timed-project-restore');if(pg==='home')P.home();
+ refreshTimedArchive('projects',{focusClose:true});
  toast(tr()?'Proje geri yüklendi.':'Project restored.');
 }
 function confirmDeleteTimedArchiveNote(index){
- if(!ensureTimedArchive().notes[index])return;
- timedArchiveEditorOwner=A;timedArchiveEditorItem=ensureTimedArchive().notes[index];
+ const item=A?.timedArchive?.notes?.[index];if(!item)return;
+ timedArchiveEditorOwner=A;timedArchiveEditorItem=item;
  openModal('timed-archive-delete','<h2>'+(tr()?'Arşivdeki not kalıcı silinsin mi?':'Permanently delete archived note?')+'</h2>'
  +'<div class="row"><button class="danger-logout" onclick="deleteTimedArchiveNote('+index+')">'+t('yes')+'</button>'
- +'<button class="g" onclick="showTimedArchive()">'+t('no')+'</button></div>');
+ +'<button class="g" onclick="closeTimedArchiveEditor(\'timed-archive-delete\',true)">'+t('no')+'</button></div>');
 }
 function deleteTimedArchiveNote(index){
- if(!A||A!==timedArchiveEditorOwner||timedArchiveEditorItem!==A.timedArchive?.notes?.[index]||!ensureTimedArchive().notes[index])return;
- A.timedArchive.notes.splice(index,1);save();showTimedArchive();
+ const item=A?.timedArchive?.notes?.[index];
+ const valid=item&&A===timedArchiveEditorOwner&&item===timedArchiveEditorItem;
+ closeTimedArchiveEditor('timed-archive-delete',!valid);
+ if(!valid)return false;
+ A.timedArchive.notes.splice(index,1);save();
+ refreshTimedArchive('notes',{closeIfEmpty:true,focusClose:true});
+ return true;
 }
 function confirmDeleteTimedArchiveProject(index){
  const project=A?.projects?.[index];
@@ -2941,10 +2989,7 @@ function confirmDeleteTimedArchiveProject(index){
  +'<button class="g" onclick="cancelDeleteTimedArchiveProject()">'+t('no')+'</button></div>');
 }
 function cancelDeleteTimedArchiveProject(){
- const opener=document.getElementById('timed-project-delete')?._returnFocus;
- timedArchiveEditorOwner=null;timedArchiveEditorItem=null;
- closeModal('timed-project-delete');
- opener?.focus({preventScroll:true});
+ closeTimedArchiveEditor('timed-project-delete',true);
 }
 function deleteTimedArchiveProject(index){
  const project=A?.projects?.[index];
@@ -2953,10 +2998,8 @@ function deleteTimedArchiveProject(index){
  }
  project.reminderDeleted=true;project.reminderEnabled=false;
  delete project.archivedAt;delete project.reminderArchivedAt;delete project.reminderAt;delete project.reminderLabel;
- save();cancelDeleteTimedArchiveProject();showTimedArchive();
- const trigger=document.querySelector('[data-timed-archive-trigger]');
- if(trigger)trigger.textContent=timedArchiveButtonText();
- document.getElementById('timed-archive-close')?.focus({preventScroll:true});
+ save();closeTimedArchiveEditor('timed-project-delete');
+ refreshTimedArchive('projects',{closeIfEmpty:true,focusClose:true});
  return true;
 }
 
@@ -3102,7 +3145,7 @@ function renderAppOrAuth(){
     </form><div style="margin-top:1rem"><a class="lg-link" role="button" tabindex="0" onclick="goTo('login','home')">← ${t('loginBack')}</a></div>`)+'</div>';
   else if(view==='signup-code'){
     if(!pendingSignup){view='setup';renderAppOrAuth();return}
-    h=`<div class="login-wrap auth-register"><div class="auth-brand">Improvin' your day.</div><div class="login-top">${themePick()}<div class="langbar">${langBtns(true)}</div></div>`+box(`<h2>${tr()?'E-posta doğrulama kodu':'Email verification code'}</h2>${m()}<p class="mut">${tr()?'Kod isteğin alındı, ancak e-posta teslimi henüz doğrulanmadı. Bu e-postayla zaten bir hesabın varsa yeni kod gelmeyebilir. Giriş yapmayı veya şifreni sıfırlamayı deneyebilirsin.':'Your request was accepted, but email delivery has not been confirmed. If you already have an account with this email, a new code may not arrive. Try signing in or resetting your password.'}</p><p><strong>${esc(pendingSignup.email)}</strong></p><p id="signup-code-status" role="status" aria-live="polite"></p><label for="signup-code-input">${tr()?'6 haneli kod':'Six-digit code'}</label><input id="signup-code-input" inputmode="numeric" type="text" pattern="[0-9]{6}" autocomplete="one-time-code" maxlength="6" onkeydown="if(event.key==='Enter'){event.preventDefault();verifySignupCode()}">${typeof IYTurnstile!=='undefined'?IYTurnstile.markup('resend'):''}<div class="row"><button type="button" id="signup-code-submit" onclick="verifySignupCode()">${tr()?'Kodu doğrula':'Verify code'}</button><button class="g" type="button" id="signup-code-resend" onclick="resendSignupCode()">${tr()?'Yeni kod iste':'Resend code'}</button></div><button class="g s" type="button" id="signup-code-signin" onclick="signupOtpFinishWithSignIn(pendingSignup.email,tr()?'Mevcut hesabın varsa giriş yapabilir veya şifreni sıfırlayabilirsin.':'If you already have an account, sign in or reset your password.')">${tr()?'Giriş ekranına geç':'Go to sign in'}</button><button class="g s" type="button" onclick="pendingSignup=null;goTo('setup','home')">${tr()?'Geri dön':'Back'}</button>`);
+    h=`<div class="login-wrap auth-register"><div class="auth-brand">Improvin' your day.</div><div class="login-top">${themePick()}<div class="langbar">${langBtns(true)}</div></div>`+box(`<h2>${tr()?'E-posta doğrulama kodu':'Email verification code'}</h2>${m()}<p class="mut">${tr()?'Kod isteğin alındı, ancak e-posta teslimi henüz doğrulanmadı. Bu e-postayla zaten bir hesabın varsa yeni kod gelmeyebilir. Giriş yapmayı veya şifreni sıfırlamayı deneyebilirsin.':'Your request was accepted, but email delivery has not been confirmed. If you already have an account with this email, a new code may not arrive. Try signing in or resetting your password.'}</p><p><strong>${esc(pendingSignup.email)}</strong></p><p id="signup-code-status" role="status" aria-live="polite"></p><label for="signup-code-input">${tr()?'E-postadaki kod':'Code from your email'}</label><input id="signup-code-input" inputmode="numeric" type="text" pattern="[0-9]{6}|[0-9]{8}" autocomplete="one-time-code" maxlength="8" onkeydown="if(event.key==='Enter'){event.preventDefault();verifySignupCode()}">${typeof IYTurnstile!=='undefined'?IYTurnstile.markup('resend'):''}<div class="row"><button type="button" id="signup-code-submit" onclick="verifySignupCode()">${tr()?'Kodu doğrula':'Verify code'}</button><button class="g" type="button" id="signup-code-resend" onclick="resendSignupCode()">${tr()?'Yeni kod iste':'Resend code'}</button></div><button class="g s" type="button" id="signup-code-signin" onclick="signupOtpFinishWithSignIn(pendingSignup.email,tr()?'Mevcut hesabın varsa giriş yapabilir veya şifreni sıfırlayabilirsin.':'If you already have an account, sign in or reset your password.')">${tr()?'Giriş ekranına geç':'Go to sign in'}</button><button class="g s" type="button" onclick="pendingSignup=null;goTo('setup','home')">${tr()?'Geri dön':'Back'}</button>`);
   }
   else if(view==='forgot')h=`<div class="login-wrap auth-standard auth-recovery"><div class="auth-brand">Improvin' your day.</div><div class="login-top">${themePick()}<div class="langbar">${langBtns()}</div></div>`+box(`<h2 class="auth-signin-title">${t('forgot')}</h2>${m()}<label for="u">${t('email')}</label><input id="u" type="email" autocomplete="email">${typeof IYTurnstile!=='undefined'?IYTurnstile.markup('recovery'):''}<div class="row"><button id="forgot-reset-submit" type="button" onclick="fSend('email')">${tr()?'Şifre sıfırlama bağlantısı':'Password reset link'}</button><button class="g" type="button" onclick="IYRecovery.resume(document.getElementById('u').value)">${tr()?'Onay kodunu gir':'Enter confirmation code'}</button></div><p class="mut">${tr()?'Kayıtlı adresine güvenli bir yenileme bağlantısı gönderilir.':'A secure reset link will be sent to your registered email.'}</p><div id="fz"></div><div style="margin-top:.6rem"><a class="lg-link" role="button" tabindex="0" onclick="goTo('login','home')">← ${t('loginBack')}</a></div>`)+'</div>';
   $('#app').innerHTML=h;fitTextFields($('#app'));ensureReleaseNotification();
@@ -3361,7 +3404,7 @@ async function login(){
           // Supabase explicitly returned email_not_confirmed for this sign-in.
           pendingSignup={email,username:localAcc?.u||''};
           view='signup-code';msg='';renderAppOrAuth();
-          signupOtpMessage(tr()?'Kayıt doğrulaman tamamlanmamış. E-postandaki 6 haneli kodu gir veya yeni kod iste.':'Your registration is not yet confirmed. Enter the six-digit code from your email or request a new one.');
+          signupOtpMessage(tr()?'Kayıt doğrulaman tamamlanmamış. E-postandaki kodun tamamını gir veya yeni kod iste.':'Your registration is not yet confirmed. Enter the full code from your email or request a new one.');
           return;
         }
         msg=tr()?'Giriş başarısız. E-posta ve şifreni kontrol et.':'Sign-in failed. Check email and password.';
@@ -3413,7 +3456,10 @@ async function verifySignupCode(){
   if(signupOtpBusy||!pendingSignup)return;
   const request={...pendingSignup};
   const code=String(document.getElementById('signup-code-input')?.value||'').trim();
-  if(!/^\d{6}$/.test(code)){signupOtpMessage(tr()?'6 haneli kodu gir.':'Enter the six-digit code.');return}
+  // Previously issued eight-digit codes still need to reach Supabase intact.
+  if(!/^(?:\d{6}|\d{8})$/.test(code)){
+    signupOtpMessage(tr()?'E-postadaki 6 veya 8 haneli kodun tamamını gir.':'Enter the full six-digit or eight-digit code from your email.');return;
+  }
   signupOtpBusy=true;
   const submit=document.getElementById('signup-code-submit');
   const resend=document.getElementById('signup-code-resend');
@@ -3955,7 +4001,7 @@ P.home=()=>{
   M(`<div class="card"><div class="mut">${t('quoteOfTheDay')}</div><h2>“${esc(q)}”</h2></div>
   ${dailyFactCard()}${A.authUid?`<div class="card sync-home"><button type="button" class="g" onclick="IYReconcile.show()">${tr()?'Bekleyen kayıtları incele':'Review pending entries'}</button></div>`:''}<div class="card"><h2>${t('dailyReport')} — ${fmt(today())}</h2><p>${dn}/${it.length} ${t('tasksDone')} · ${t('total')} <b>%${pct()}</b></p><div class="bar"><i style="width:${it.length?dn/it.length*100:0}%"></i></div><p class="mut">${t('pctHint')}</p></div>
   <div class="card"><h2>${tr()?'Kısa günlük':'Daily journal'}</h2><p class="mut">${tr()?'Bugünün kısa notu; Raporlar → Geçmiş özet bölümünde saklanır.':'Today\'s note appears in Reports → Past summary.'}</p><textarea id="journal-input" rows="4" maxlength="2000" oninput="updateJournalCounter(this)" placeholder="${tr()?'Bugün neler oldu?':'How was your day?'}"></textarea><div class="row"><button onclick="saveJournal()">${t('save')}</button><span class="mut" id="journal-counter" aria-live="polite">0/2000</span></div></div>
-  <div class="card"><div class="row"><h2>${t('projectReminders')}</h2><button type="button" class="g s" data-timed-archive-trigger onclick="showTimedArchive()">${timedArchiveButtonText()}</button></div>${pr||'<p class="mut">'+t('noProjects')+'</p>'}<form class="project-add" novalidate onsubmit="event.preventDefault();addProj()"><textarea id="pn" rows="1" maxlength="40" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();this.form.requestSubmit()}" aria-label="${t('projectName')}" aria-describedby="project-add-error" placeholder="${t('projectName')}" required></textarea><div class="project-date-field"><label for="pd">${tr()?'Proje tarihi':'Project date'}</label><input id="pd" type="date" min="${today()}" aria-label="${tr()?'Proje tarihi':'Project date'}" aria-describedby="project-add-error" required></div><button type="submit">${t('add')}</button><p id="project-add-error" class="project-add-error" role="status" aria-live="polite"></p></form><p class="mut reminder-help">${tr()?'Varsayılan hatırlatma: proje günü Türkiye saatiyle 09.00. Her projenin Hatırlatma düğmesinden saati değiştirebilirsin.':'Default reminder: 09:00 Türkiye time on the project date. Use each project’s Reminder button to change it.'}</p></div>`);
+  <div class="card"><div class="row"><h2>${t('projectReminders')}</h2><button type="button" class="g s" id="timed-archive-projects-trigger" data-timed-archive-trigger onclick="showTimedArchive('projects')">${timedArchiveButtonText('projects')}</button></div>${pr||'<p class="mut">'+t('noProjects')+'</p>'}<form class="project-add" novalidate onsubmit="event.preventDefault();addProj()"><textarea id="pn" rows="1" maxlength="40" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();this.form.requestSubmit()}" aria-label="${t('projectName')}" aria-describedby="project-add-error" placeholder="${t('projectName')}" required></textarea><div class="project-date-field"><label for="pd">${tr()?'Proje tarihi':'Project date'}</label><input id="pd" type="date" min="${today()}" aria-label="${tr()?'Proje tarihi':'Project date'}" aria-describedby="project-add-error" required></div><button type="submit">${t('add')}</button><p id="project-add-error" class="project-add-error" role="status" aria-live="polite"></p></form><p class="mut reminder-help">${tr()?'Varsayılan hatırlatma: proje günü Türkiye saatiyle 09.00. Her projenin Hatırlatma düğmesinden saati değiştirebilirsin.':'Default reminder: 09:00 Türkiye time on the project date. Use each project’s Reminder button to change it.'}</p></div>`);
   if(typeof IYFacts!=='undefined')IYFacts.refresh(istanbulDayKey(),tr());
 };
 function updateJournalCounter(el){const e=document.getElementById('journal-counter');if(e)e.textContent=String(el?.value?.length||0)+'/2000'}
@@ -4033,8 +4079,8 @@ P.todo=()=>{
   if(archiveFinishedTasks())save();
   const next=addD(today(),1);
   const sortedTaskEntries=sortTaskLists();
-  const planned=(A.plans?.[next]||[]).map((name,i)=>`<div class="task"><span>${esc(name)}</span><button class="g s" onclick="removePlan(${i})">${t('delete')}</button></div>`).join('');
-  const bl=A.backlog.map((bt,i)=>`<div class="task"><span>${esc(bt)}</span><button class="g s" onclick="fromBack(${i})">${t('addToToday')}</button><button class="g s" onclick="A.backlog.splice(${i},1);save();P.todo()">${t('delete')}</button></div>`).join('');
+  const planned=(A.plans?.[next]||[]).map((name,i)=>`<div class="task"><span>${esc(name)}</span><button class="g s d" onclick="removePlan(${i})">${t('delete')}</button></div>`).join('');
+  const bl=A.backlog.map((bt,i)=>`<div class="task"><span>${esc(bt)}</span><button class="g s" onclick="fromBack(${i})">${t('addToToday')}</button><button class="g s d" onclick="A.backlog.splice(${i},1);save();P.todo()">${t('delete')}</button></div>`).join('');
 
   const archivedBacklog=(A.backlogArchive||[]).map((bt,i)=>({bt,i})).reverse().map(({bt,i})=>`<div class="task"><span>${esc(bt)}</span><button class="g s" onclick="fromBack(${i},true)">${t('addToToday')}</button></div>`).join('');
   const dayFinished=allTodayTasksArchived();
@@ -4048,8 +4094,8 @@ P.todo=()=>{
   <div class="card"><h2>${t('backlog')} (${A.backlog.length}/10)</h2>${bl||'<p class="mut">'+t('noRecords')+'</p>'}</div><section class="card backlog-archive"><details><summary>${tr()?'Birikim arşivi':'Backlog archive'} · ${(A.backlogArchive||[]).length}</summary><div class="backlog-archive-list">${archivedBacklog||'<p class="mut">'+t('noRecords')+'</p>'}</div></details></section>`);
 };
 function vibrateTask(){try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}}
-const tk=(x,i)=>`<div class="task ${x.s}" id="t${i}" data-task-index="${i}"><button type="button" class="g s task-grip" ${taskSortMode()!=='manual'?'disabled aria-disabled="true"':''} aria-label="${tr()?'Görevi taşı':'Reorder task'}" title="${tr()?'Sürükle veya ok tuşlarını kullan':'Drag or use arrow keys'}" onpointerdown="startTaskReorder(event,${i})" onpointermove="previewTaskReorder(event)" onpointerup="finishTaskReorder(event)" onpointercancel="cancelTaskReorder(event)" onlostpointercapture="cancelTaskReorder(event)" onkeydown="taskReorderKey(event,${i})">☰</button><span class="task-label">${esc(x.t)}</span><button class="ck ${x.s==='done'?'on':''}" aria-label="${t('done')}" onclick="mk(${i},'done')">✓</button><button class="xx ${x.s==='miss'?'on':''}" aria-label="${t('notDone')}" onclick="mk(${i},'miss')">✕</button><button class="g s" onclick="editTask(${i})">${tr()?'Düzenle':'Edit'}</button><button class="g s" onclick="delT(${i})">${t('delete')}</button></div>`;
-let taskReorder=null,taskEditContext=null;
+const tk=(x,i)=>`<div class="task orderable-row ${x.s}" id="t${i}" data-task-index="${i}"><button type="button" class="g s task-grip" ${taskSortMode()!=='manual'?'disabled aria-disabled="true"':''} aria-label="${tr()?'Görevi taşı':'Reorder task'}" title="${tr()?'Sürükle veya ok tuşlarını kullan':'Drag or use arrow keys'}" onpointerdown="startRowReorder(event,${i},taskReorderList)" onpointermove="previewRowReorder(event)" onpointerup="finishRowReorder(event)" onpointercancel="cancelRowReorder(event)" onlostpointercapture="cancelRowReorder(event)" onkeydown="rowReorderKey(event,${i},taskReorderList)">☰</button><span class="task-label">${esc(x.t)}</span><button class="ck ${x.s==='done'?'on':''}" aria-label="${t('done')}" onclick="mk(${i},'done')">✓</button><button class="xx ${x.s==='miss'?'on':''}" aria-label="${t('notDone')}" onclick="mk(${i},'miss')">✕</button><button class="g s" onclick="editTask(${i})">${tr()?'Düzenle':'Edit'}</button><button class="g s d" onclick="delT(${i})">${t('delete')}</button></div>`;
+let rowReorder=null,taskEditContext=null;
 function taskSortMode(){
   return ['manual','alpha','newest','reverse'].includes(A?.taskOrder)?A.taskOrder:'manual';
 }
@@ -4082,15 +4128,18 @@ function moveTask(from,to){
   A.tasks.splice(to,0,task);
   save();P.todo();return true;
 }
-function taskReorderKey(event,index){
-  if(event.key==='Escape'){cancelTaskReorder();return}
-  if(taskSortMode()!=='manual'||taskReorder||!['ArrowUp','ArrowDown'].includes(event.key))return;
+const taskReorderList={list:'#tl',row:'[data-task-index]',grip:'.task-grip',items:()=>A?.tasks,allowed:()=>taskSortMode()==='manual',move:moveTask};
+const presetReorderList={list:'#pomo-presets',row:'[data-preset-index]',grip:'.preset-grip',items:()=>A?.presets,allowed:()=>true,move:movePreset};
+function rowReorderKey(event,index,config){
+  if(event.key==='Escape'){cancelRowReorder();return}
+  if(!config.allowed()||rowReorder||!['ArrowUp','ArrowDown'].includes(event.key))return;
   event.preventDefault();
   const destination=index+(event.key==='ArrowUp'?-1:1);
-  const before=[...document.querySelectorAll('#tl > [data-task-index]')].map(row=>row.getBoundingClientRect().top);
-  if(!moveTask(index,destination))return;
-  const rows=[...document.querySelectorAll('#tl > [data-task-index]')];
-  rows[destination]?.querySelector('.task-grip')?.focus({preventScroll:true});
+  const selector=config.list+' > '+config.row;
+  const before=[...document.querySelectorAll(selector)].map(row=>row.getBoundingClientRect().top);
+  if(!config.move(index,destination))return;
+  const rows=[...document.querySelectorAll(selector)];
+  rows[destination]?.querySelector(config.grip)?.focus({preventScroll:true});
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     [before[index],before[destination]]=[before[destination],before[index]];
     for(const i of [index,destination]){
@@ -4099,23 +4148,24 @@ function taskReorderKey(event,index){
     }
   }
 }
-window.addEventListener('blur',()=>cancelTaskReorder());
-function startTaskReorder(event,index){
-  if(taskSortMode()!=='manual'||taskReorder||event.isPrimary===false||event.button!==0||!A?.tasks?.[index])return;
-  const grip=event.currentTarget,list=grip.closest('#tl');if(!list)return;
-  const nodes=[...list.querySelectorAll(':scope > [data-task-index]')];
-  if(nodes.length!==A.tasks.length||!nodes[index])return;
+window.addEventListener('blur',()=>cancelRowReorder());
+function startRowReorder(event,index,config){
+  const items=config.items();
+  if(!config.allowed()||rowReorder||event.isPrimary===false||event.button!==0||!items?.[index])return;
+  const grip=event.currentTarget,list=grip.closest(config.list);if(!list)return;
+  const nodes=[...list.querySelectorAll(':scope > '+config.row)];
+  if(nodes.length!==items.length||!nodes[index])return;
   const listTop=list.getBoundingClientRect().top,rects=nodes.map(el=>el.getBoundingClientRect());
   const tops=rects.map(r=>r.top-listTop),heights=rects.map(r=>r.height);
   const slots=tops.map((top,i)=>top-tops[index]+(i>index?heights[i]-heights[index]:0));
   let scroller=list.parentElement;
   while(scroller&&!(scroller.scrollHeight>scroller.clientHeight+1&&/auto|scroll/.test(getComputedStyle(scroller).overflowY)))scroller=scroller.parentElement;
-  const drag={owner:A,task:A.tasks[index],index,destination:index,list,nodes,grip,tops,heights,slots,listTop,scroller:scroller||document.scrollingElement,
+  const drag={owner:A,items,item:items[index],config,index,destination:index,list,nodes,grip,tops,heights,slots,listTop,scroller:scroller||document.scrollingElement,
     id:event.pointerId,startY:event.clientY,y:event.clientY,active:false,settling:false,frame:0,settleTimer:0};
-  taskReorder=drag;
+  rowReorder=drag;
   try{grip.setPointerCapture(event.pointerId)}catch{}
 }
-function drawTaskReorder(drag){
+function drawRowReorder(drag){
   const offset=drag.y-drag.startY+drag.listTop-drag.list.getBoundingClientRect().top;
   const dy=Math.max(drag.slots[0],Math.min(drag.slots.at(-1),offset));
   let target=0;
@@ -4132,47 +4182,53 @@ function drawTaskReorder(drag){
   }
   drag.nodes[drag.index].style.transform='translateY('+dy+'px)';
 }
-function taskDragFrame(drag){
+function rowDragIsCurrent(drag){
+  return A===drag.owner&&drag.config.items()===drag.items&&drag.items[drag.index]===drag.item&&drag.grip.isConnected;
+}
+function rowDragFrame(drag){
   drag.frame=0;
-  if(taskReorder!==drag||drag.settling)return;
-  if(A!==drag.owner||!drag.list.isConnected||A.tasks[drag.index]!==drag.task){cancelTaskReorder();return}
+  if(rowReorder!==drag||drag.settling)return;
+  if(!rowDragIsCurrent(drag)){cancelRowReorder();return}
   const scroller=drag.scroller,viewport=scroller===document.scrollingElement?{top:0,bottom:innerHeight}:scroller.getBoundingClientRect();
   const edge=Math.min(64,(viewport.bottom-viewport.top)/5);
   const speed=drag.y<viewport.top+edge?-Math.min(16,Math.ceil((viewport.top+edge-drag.y)/4)):drag.y>viewport.bottom-edge?Math.min(16,Math.ceil((drag.y-viewport.bottom+edge)/4)):0;
   const previous=scroller.scrollTop;
   if(speed)scroller.scrollTop+=speed;
-  drawTaskReorder(drag);
-  if(scroller.scrollTop!==previous)drag.frame=requestAnimationFrame(()=>taskDragFrame(drag));
+  drawRowReorder(drag);
+  if(scroller.scrollTop!==previous)drag.frame=requestAnimationFrame(()=>rowDragFrame(drag));
 }
-function previewTaskReorder(event){
-  const drag=taskReorder;
+function previewRowReorder(event){
+  const drag=rowReorder;
   if(!drag||drag.id!==event.pointerId||drag.settling)return;
   drag.y=event.clientY;
   if(!drag.active){
     if(Math.abs(drag.y-drag.startY)<4)return;
-    drag.active=true;drag.list.classList.add('task-ordering');drag.grip.classList.add('dragging');drag.nodes[drag.index].classList.add('is-lifted');
+    drag.active=true;drag.list.classList.add('row-ordering');drag.grip.classList.add('dragging');drag.nodes[drag.index].classList.add('is-lifted');
   }
-  if(!drag.frame)drag.frame=requestAnimationFrame(()=>taskDragFrame(drag));
+  if(!drag.frame)drag.frame=requestAnimationFrame(()=>rowDragFrame(drag));
 }
-function cancelTaskReorder(event){
-  const drag=taskReorder;if(!drag||(event&&event.pointerId!==drag.id)||(event?.type==='lostpointercapture'&&drag.settling))return;
-  taskReorder=null;cancelAnimationFrame(drag.frame);clearTimeout(drag.settleTimer);
-  drag.list.classList.remove('task-ordering');drag.grip.classList.remove('dragging');
+function cancelRowReorder(event){
+  const drag=rowReorder;if(!drag||(event&&event.pointerId!==drag.id)||(event?.type==='lostpointercapture'&&drag.settling))return;
+  rowReorder=null;cancelAnimationFrame(drag.frame);clearTimeout(drag.settleTimer);
+  drag.list.classList.remove('row-ordering');drag.grip.classList.remove('dragging');
   for(const row of drag.nodes){row.classList.remove('is-lifted','is-settling');row.style.removeProperty('transform')}
   try{if(drag.grip.hasPointerCapture(drag.id))drag.grip.releasePointerCapture(drag.id)}catch{}
 }
-function finishTaskReorder(event){
-  const drag=taskReorder;if(!drag||drag.id!==event.pointerId||drag.settling)return;
-  previewTaskReorder(event);
-  if(!drag.active){cancelTaskReorder();return}
-  cancelAnimationFrame(drag.frame);drawTaskReorder(drag);drag.settling=true;
+function finishRowReorder(event){
+  const drag=rowReorder;if(!drag||drag.id!==event.pointerId||drag.settling)return;
+  if(!rowDragIsCurrent(drag)){cancelRowReorder();return}
+  previewRowReorder(event);
+  if(!drag.active){cancelRowReorder();return}
+  cancelAnimationFrame(drag.frame);drawRowReorder(drag);drag.settling=true;
   const row=drag.nodes[drag.index];row.classList.add('is-settling');
   row.style.transform='translateY('+drag.slots[drag.destination]+'px)';
   const commit=()=>{
-    if(taskReorder!==drag)return;
-    const valid=A===drag.owner&&drag.list.isConnected&&A.tasks[drag.index]===drag.task;
-    cancelTaskReorder();
-    if(valid&&moveTask(drag.index,drag.destination))document.querySelector('[data-task-index="'+drag.destination+'"] .task-grip')?.focus({preventScroll:true});
+    if(rowReorder!==drag)return;
+    const valid=rowDragIsCurrent(drag),{config}=drag;
+    cancelRowReorder();
+    if(valid&&config.move(drag.index,drag.destination)){
+      document.querySelectorAll(config.list+' > '+config.row)[drag.destination]?.querySelector(config.grip)?.focus({preventScroll:true});
+    }
   };
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)commit();
   else drag.settleTimer=setTimeout(commit,155);
@@ -4338,7 +4394,7 @@ P.pc=()=>{
   }
   const monthKey=`${y}-${pad(mo+1)}`;
   const noteList=Object.keys(A.future||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k.slice(0,7)===monthKey).sort().map(k=>`<article class="note-tile future-note-tile"><b class="note-date">${fmt(k)}<small class="note-countdown">${futureNoteCountdown(k)}</small></b>${A.futureMeta?.[k]?.editedAt?`<small class="mut">${tr()?'Düzenlendi:':'Edited:'} ${journalDate(A.futureMeta[k].editedAt)}</small>`:''}<p>${esc(A.future[k])}</p><div class="row"><button class="g s" onclick="openDay('${k}',false,true)">${t('editNote')}</button><button class="g s" onclick="delNote('${k}')">${t('delete')}</button></div></article>`).join('');
-  M(`<div class="card"><div class="row" style="align-items:baseline;gap:1.2rem"><span class="pct-big">%${pct()}</span><span class="mut" style="font-size:1rem">${fmt(today())}</span></div><p class="mut" style="margin:.4rem 0 0;font-size:.82rem">${t('pctTitle')}<small class="mut" style="display:block;margin-top:.35rem;line-height:1.6">${t('pctHint')}</small></p><div class="row" style="margin-top:.8rem"><button class="g s ${A.fog?'':'on'}" onclick="A.fog=!A.fog;save();shell()">${t('fogToggle')}: ${A.fog?t('on'):t('off')}</button><button class="g s" onclick="toggleBeige()">${tr()?'Bej görünüm':'Beige look'}: ${DB.beige?t('on'):t('off')}</button></div></div><div class="card calendar-panel"><div class="row month-nav"><button class="g" ${calOff<=mn?'disabled':''} aria-label="${tr()?'Önceki ay':'Previous month'}" onclick="calOff--;P.pc()">‹</button><button type="button" class="g month-title progress-month-trigger" onclick="openProgressMonth(${y},${mo})" aria-haspopup="dialog" aria-label="${tr()?'Ay ve yıl seç':'Choose month and year'}">${monthName(mo)} ${y} ▾</button><button class="g" ${calOff>=mx?'disabled':''} aria-label="${tr()?'Sonraki ay':'Next month'}" onclick="calOff++;P.pc()">›</button></div><div class="progress-today"><button type="button" class="g s" onclick="jumpProgressToday()">${tr()?'Bugün':'Today'}</button></div><div class="cal progress-calendar">${c}</div><p class="mut" style="font-size:.82rem;margin:.8rem 0 0">${t('pastDaysFog')} ${t('futureDays')}</p></div><div class="card"><div class="row"><h2>${t('futureNotes')}</h2><button type="button" class="g s" data-timed-archive-trigger onclick="showTimedArchive()">${timedArchiveButtonText()}</button></div><p class="mut">${t('futureNoteHint')}</p><div class="note-grid">${noteList||'<p class="mut">'+t('noNote')+'</p>'}</div><div class="future-add-row"><label for="fnd">${tr()?'Not tarihi seç':'Choose a note date'}</label><div class="future-fields"><input id="fnd" type="date" aria-label="${tr()?'Not tarihi':'Note date'}"><div class="future-note-compose"><textarea id="fn-text" rows="1" maxlength="500" autocomplete="off" aria-label="${tr()?'Geleceğe not metni':'Future note text'}" placeholder="${tr()?'Notunuzu buraya yazabilirsiniz':'Write your note here'}"></textarea><button type="button" onclick="newNote()">${t('addFutureNote')}</button></div></div></div></div>`);
+  M(`<div class="card"><div class="row" style="align-items:baseline;gap:1.2rem"><span class="pct-big">%${pct()}</span><span class="mut" style="font-size:1rem">${fmt(today())}</span></div><p class="mut" style="margin:.4rem 0 0;font-size:.82rem">${t('pctTitle')}<small class="mut" style="display:block;margin-top:.35rem;line-height:1.6">${t('pctHint')}</small></p><div class="row" style="margin-top:.8rem"><button class="g s ${A.fog?'':'on'}" onclick="A.fog=!A.fog;save();shell()">${t('fogToggle')}: ${A.fog?t('on'):t('off')}</button><button class="g s" onclick="toggleBeige()">${tr()?'Bej görünüm':'Beige look'}: ${DB.beige?t('on'):t('off')}</button></div></div><div class="card calendar-panel"><div class="row month-nav"><button class="g" ${calOff<=mn?'disabled':''} aria-label="${tr()?'Önceki ay':'Previous month'}" onclick="calOff--;P.pc()">‹</button><button type="button" class="g month-title progress-month-trigger" onclick="openProgressMonth(${y},${mo})" aria-haspopup="dialog" aria-label="${tr()?'Ay ve yıl seç':'Choose month and year'}">${monthName(mo)} ${y} ▾</button><button class="g" ${calOff>=mx?'disabled':''} aria-label="${tr()?'Sonraki ay':'Next month'}" onclick="calOff++;P.pc()">›</button></div><div class="progress-today"><button type="button" class="g s" onclick="jumpProgressToday()">${tr()?'Bugün':'Today'}</button></div><div class="cal progress-calendar">${c}</div><p class="mut" style="font-size:.82rem;margin:.8rem 0 0">${t('pastDaysFog')} ${t('futureDays')}</p></div><div class="card"><div class="row"><h2>${t('futureNotes')}</h2><button type="button" class="g s" id="timed-archive-notes-trigger" data-timed-archive-trigger onclick="showTimedArchive('notes')">${timedArchiveButtonText('notes')}</button></div><p class="mut">${t('futureNoteHint')}</p><div class="note-grid">${noteList||'<p class="mut">'+t('noNote')+'</p>'}</div><div class="future-add-row"><label for="fnd">${tr()?'Not tarihi seç':'Choose a note date'}</label><div class="future-fields"><input id="fnd" type="date" aria-label="${tr()?'Not tarihi':'Note date'}"><div class="future-note-compose"><textarea id="fn-text" rows="1" maxlength="500" autocomplete="off" aria-label="${tr()?'Geleceğe not metni':'Future note text'}" placeholder="${tr()?'Notunuzu buraya yazabilirsiniz':'Write your note here'}"></textarea><button type="button" onclick="newNote()">${t('addFutureNote')}</button></div></div></div></div>`);
 };
 function newNote(){
   const d=String($('#fnd')?.value||'');
@@ -4988,6 +5044,7 @@ function persistPomodoroState(){
   save();
 }
 function restorePomodoroState(){
+  if(pomoPipWindow&&pomoPipOwner!==A)closePomoPip();
   if(pm.iv)clearInterval(pm.iv);
   pm.iv=0;
   const saved=A&&A.pomo;
@@ -5047,22 +5104,24 @@ function prepareAudio(){
     const Ctx=window.AudioContext||window.webkitAudioContext;
     if(!Ctx)return;
     if(!audioCtx)audioCtx=new Ctx();
-    if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+    if(audioCtx.state!=='running')return audioCtx.resume().catch(()=>{});
   }catch(_){}
 }
-function beep(){
+function beep(phase){
   try{
     if(!audioCtx||audioCtx.state!=='running')return;
     const at=audioCtx.currentTime;
-    for(const [i,frequency] of [523.25,659.25].entries()){
+    const notes=phase==='w'?[523.25,659.25,783.99]:[659.25,523.25,392];
+    for(const [i,frequency] of notes.entries()){
       const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
       osc.type='sine';osc.frequency.value=frequency;
       osc.connect(gain);gain.connect(audioCtx.destination);
-      const start=at+i*.16;
+      const start=at+i*.18;
       gain.gain.setValueAtTime(.0001,start);
       gain.gain.exponentialRampToValueAtTime(.055,start+.035);
       gain.gain.exponentialRampToValueAtTime(.0001,start+.38);
       osc.start(start);osc.stop(start+.4);
+      osc.onended=()=>{osc.disconnect();gain.disconnect()};
     }
   }catch(_){}
 }
@@ -5094,15 +5153,34 @@ function openPomoOverlay(){
   document.body.appendChild(overlay);updatePomoOverlay();
   toast(tr()?'Odak ekranı açık; sayaç arka planda çalışmayı sürdürür.':'Focus screen is open; the timer continues in the background.');
 }
-let pomoPipWindow=null;
+let pomoPipWindow=null,pomoPipOwner=null,pomoPipInterval=0;
+function clearPomoPip(win){
+  if(pomoPipWindow!==win)return;
+  if(pomoPipInterval)win.clearInterval(pomoPipInterval);
+  pomoPipWindow=null;pomoPipOwner=null;pomoPipInterval=0;
+}
+function closePomoPip(){
+  const win=pomoPipWindow;if(!win)return;
+  clearPomoPip(win);
+  if(!win.closed)win.close();
+}
 function updatePomoPip(){
-  if(!pomoPipWindow||pomoPipWindow.closed)return;
-  const doc=pomoPipWindow.document;
+  const win=pomoPipWindow;
+  if(!win)return;
+  if(win.closed){clearPomoPip(win);return}
+  if(A!==pomoPipOwner){closePomoPip();return}
+  const doc=win.document;
   const time=doc.getElementById('pip-time'),phase=doc.getElementById('pip-phase'),toggle=doc.getElementById('pip-toggle');
   syncPomoPipAppearance(doc);
   if(time){time.textContent=pomoClock();time.classList.toggle('long-clock',pomoPhaseMinutes()>=60)}
   if(phase)phase.textContent=pomoPhaseLabel();
   if(toggle)toggle.textContent=pm.run?(tr()?'Duraklat':'Pause'):(tr()?'Başlat':'Start');
+  // Schedule in PiP so updates do not depend on the background tab's timers.
+  if(pm.run&&!pomoPipInterval){
+    pomoPipInterval=win.setInterval(()=>{if(pomoPipWindow===win&&pomoPipOwner===A)pTick()},500);
+  }else if(!pm.run&&pomoPipInterval){
+    win.clearInterval(pomoPipInterval);pomoPipInterval=0;
+  }
 }
 function syncPomoPipAppearance(doc){
   if(!doc?.documentElement)return;
@@ -5115,12 +5193,16 @@ function syncPomoPipAppearance(doc){
   doc.documentElement.style.setProperty('--pip-body-font',bodyFont);
 }
 async function openPomoPip(){
+  if(!A)return;
   // Document PiP is desktop Chromium only; the browser requires a direct user gesture.
   const api=window.documentPictureInPicture;
   if(!api?.requestWindow){toast(tr()?'Bu tarayıcı pencere içinde pencere modunu desteklemiyor. Odak ekranını kullanabilirsin.':'Picture-in-Picture is unavailable here. Use Focus screen instead.');openPomoOverlay();return}
   try{
     if(pomoPipWindow&&!pomoPipWindow.closed){pomoPipWindow.focus();return}
-    const win=await api.requestWindow({width:360,height:300});pomoPipWindow=win;
+    const owner=A,win=await api.requestWindow({width:360,height:300});
+    if(A!==owner){win.close();return}
+    pomoPipWindow=win;pomoPipOwner=owner;
+    win.addEventListener('pagehide',()=>clearPomoPip(win));
     const doc=win.document;doc.title='Improvin’ your day · Pomodoro';
     // PiP is a separate document: copy only the public font stylesheet, never credentials.
     for(const link of document.querySelectorAll('link[rel="stylesheet"]')){
@@ -5129,11 +5211,11 @@ async function openPomoPip(){
     const style=doc.createElement('style');
      style.textContent=`*{box-sizing:border-box}html{font-size:16px}body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:10px;background:var(--bg,#fff);color:var(--ink,#222);font:600 1rem/1.4 var(--pip-body-font,'Nunito',system-ui,sans-serif);text-align:center}.ring{border:7px solid var(--acc,#777);background:var(--card,#fff);border-radius:50%;width:min(58vw,185px);aspect-ratio:1;display:grid;place-items:center;align-content:center;gap:8px}#pip-time{font:600 clamp(1.8rem,8vw,2.35rem)/1.1 var(--fs,'Fraunces',Georgia,serif);font-variant-numeric:tabular-nums;color:var(--acc,#777)}#pip-phase{font-family:var(--pip-body-font,'Nunito',system-ui,sans-serif);font-size:.85rem;color:var(--ink,#222)}#pip-time.long-clock{font-size:clamp(.88rem,3.9vw,1.15rem);line-height:1.3;white-space:normal;max-width:100%;padding:0 .2rem}.actions{display:flex;gap:7px;justify-content:center;margin:12px 0;flex-wrap:wrap}button{background:var(--acc,#777);color:var(--on-acc,#fff);border:1px solid var(--ln,#ccc);border-radius:999px;padding:9px 14px;font:600 .9rem/1.2 var(--pip-body-font,'Nunito',system-ui,sans-serif);cursor:pointer}`;
      doc.head.appendChild(style);syncPomoPipAppearance(doc);
-    const wrap=doc.createElement('main');wrap.innerHTML='<div class="ring"><div id="pip-phase"></div><div id="pip-time"></div></div><div class="actions"><button id="pip-toggle"></button><button id="pip-reset">Reset</button></div>';
+    const wrap=doc.createElement('main');wrap.innerHTML='<div class="ring"><div id="pip-phase"></div><div id="pip-time"></div></div><div class="actions"><button id="pip-toggle"></button><button id="pip-reset"></button></div>';
     doc.body.appendChild(wrap);
-    doc.getElementById('pip-toggle').addEventListener('click',()=>{pS();updatePomoPip()});
-    doc.getElementById('pip-reset').addEventListener('click',()=>{pR();updatePomoPip()});
-    win.addEventListener('pagehide',()=>{if(pomoPipWindow===win)pomoPipWindow=null});
+    doc.getElementById('pip-toggle').addEventListener('click',()=>{if(A===owner)pS()});
+    const reset=doc.getElementById('pip-reset');reset.textContent=t('reset');
+    reset.addEventListener('click',()=>{if(A===owner)pR()});
     updatePomoPip();
   }catch(_){toast(tr()?'PiP açılmadı; tarayıcı izni gerekiyor olabilir.':'Could not open PiP; your browser may require permission.')}
 }
@@ -5194,13 +5276,16 @@ function lap(){
   if(!Array.isArray(A.laps))A.laps=[];
   A.laps.push(swElapsed());A.laps=A.laps.slice(-100);swLapFlashUntil=Date.now()+820;save();P.pomo();
 }
+function pomoPresetRows(){
+  return A.presets.map((p,i)=>`<div data-preset-index="${i}" class="tag orderable-row ${pm.w===p.w&&pm.b===p.b?'on':''}"><button type="button" class="g s preset-grip" aria-label="${tr()?'Süreyi taşı':'Reorder duration'}" title="${tr()?'Sürükle veya ok tuşlarını kullan':'Drag or use arrow keys'}" onpointerdown="startRowReorder(event,${i},presetReorderList)" onpointermove="previewRowReorder(event)" onpointerup="finishRowReorder(event)" onpointercancel="cancelRowReorder(event)" onlostpointercapture="cancelRowReorder(event)" onkeydown="rowReorderKey(event,${i},presetReorderList)">☰</button><button type="button" class="g preset-select" onclick="setP(${Number(p.w)},${Number(p.b)})"><b>${fmtDuration(p.w)}</b> ${t('focus')} / <b>${fmtDuration(p.b)}</b> ${t('break')}</button><span class="row"><button class="g s" onclick="editP(${i})">${tr()?'Düzenle':'Edit'}</button><button class="g s d" onclick="delP(${i})">${t('delete')}</button></span></div>`).join('');
+}
 P.pomo=()=>{
   editIdx=-1;
   if(!A.stopwatch||typeof A.stopwatch!=='object')A.stopwatch={elapsed:0,started:0,running:false};
-  const pr=A.presets.map((p,i)=>`<div data-preset-index="${i}" class="tag ${pm.w===p.w&&pm.b===p.b?'on':''}"><button type="button" class="g s preset-grip" aria-label="${tr()?'Süreyi taşı':'Reorder duration'}" title="${tr()?'Sürükle veya ok tuşlarını kullan':'Drag or use arrow keys'}" onpointerdown="startPresetReorder(event,${i})" onpointerup="finishPresetReorder(event)" onpointercancel="cancelPresetReorder()" onlostpointercapture="cancelPresetReorder()" onkeydown="presetReorderKey(event,${i})">☰</button><button type="button" class="g preset-select" onclick="setP(${Number(p.w)},${Number(p.b)})"><b>${fmtDuration(p.w)}</b> ${t('focus')} / <b>${fmtDuration(p.b)}</b> ${t('break')}</button><span class="row"><button class="g s" onclick="editP(${i})">${tr()?'Düzenle':'Edit'}</button><button class="g s d" onclick="delP(${i})">${t('delete')}</button></span></div>`).join('');
+  const pr=pomoPresetRows();
   const laps=(A.laps||[]).map((x,i)=>`<div class="lap-row"><span>Lap ${i+1}</span><b>${stopwatchFormat(x)}</b></div>`).reverse().join('');
   M(`<div class="card"><div class="mut" style="text-align:center" id="pl"></div><div class="tm ${pomoPhaseMinutes()>=60?'pomo-long-clock':''}" id="pt">${pomoClock()}</div><div class="row" style="justify-content:center"><button onclick="pS()">${pm.run?(tr()?'Duraklat':'Pause'):t('startPause')}</button><button class="g" onclick="pR()">${t('reset')}</button><button class="g" onclick="openPomoOverlay()">${tr()?'Odak ekranı':'Focus screen'}</button><button class="g" onclick="openPomoPip()">PiP</button><button class="g" onclick="pomoFullscreen()">${tr()?'Tam ekran':'Fullscreen'}</button></div><p id="pi" class="mut" style="text-align:center"></p></div>
-  <div class="card"><h2>${t('focusAndBreak')}</h2>${pr||'<p class="mut">'+t('addLength')+'</p>'}<form class="row" onsubmit="event.preventDefault();addP()"><input id="cw" type="number" min="1" max="600" step="1" required aria-label="${t('focus')} (${t('minutes')})" placeholder="${t('focus')} (${t('minutes')})"><input id="cb" type="number" min="1" max="600" step="1" required aria-label="${t('break')} (${t('minutes')})" placeholder="${t('break')} (${t('minutes')})"><button type="submit">${tr()?'Ekle / Güncelle':'Add / Update'}</button></form><p class="mut">${t('afterFive')}</p></div>
+  <div class="card"><h2>${t('focusAndBreak')}</h2><div id="pomo-presets">${pr||'<p class="mut">'+t('addLength')+'</p>'}</div><form class="row" onsubmit="event.preventDefault();addP()"><input id="cw" type="number" min="1" max="600" step="1" required aria-label="${t('focus')} (${t('minutes')})" placeholder="${t('focus')} (${t('minutes')})"><input id="cb" type="number" min="1" max="600" step="1" required aria-label="${t('break')} (${t('minutes')})" placeholder="${t('break')} (${t('minutes')})"><button type="submit">${tr()?'Ekle / Güncelle':'Add / Update'}</button></form><p class="mut">${t('afterFive')}</p></div>
   <div class="card stopwatch-card" data-swipe-stopwatch="true" ontouchstart="swTouchStart(event)" ontouchend="swTouchEnd(event)"><h2>${t('stopwatch')}</h2><div class="row sw-mode-controls" style="justify-content:center"><button class="${stopwatchView==='timer'?'':'g'} s" data-stopwatch-mode="timer" aria-pressed="${stopwatchView==='timer'}" onclick="swMode('timer')">${tr()?'Kronometre':'Stopwatch'}</button><button class="${stopwatchView==='clock'?'':'g'} s" data-stopwatch-mode="clock" aria-pressed="${stopwatchView==='clock'}" onclick="swMode('clock')">${tr()?'Saat':'Clock'}</button></div>
   <div class="stopwatch-face">${stopwatchFace()}</div>
   <div class="row stopwatch-actions"><button onclick="swStart()" ${A.stopwatch.running?'disabled':''}>${tr()?'Başlat':'Start'}</button><button class="g" onclick="swStop()" ${A.stopwatch.running?'':'disabled'}>${tr()?'Durdur':'Stop'}</button><button class="g" onclick="lap()" ${A.stopwatch.running?'':'disabled'}>Lap</button><button class="g" onclick="swR()">${t('reset')}</button></div><div class="laps">${laps}</div>
@@ -5210,28 +5295,24 @@ P.pomo=()=>{
 };
 
 function pi(){
-  const e=$('#pi'),l=$('#pl');if(!e)return;
-  l.textContent=pm.ph==='w'?`${t('session')} ${pm.n%5+1}/5 · ${fmtDuration(pm.w)}`:(pm.lg?t('longBreak'):t('break'));
-  e.textContent=pm.run?`${t('pomoEnds')}: ${clk(pm.left*1000)}`:(pm.w>60&&pm.ph==='w'?`${pm.w} ${t('minutes')} · ${t('alreadyEnds')} ${clk(pm.left*1000)}`:'');updatePomoOverlay();
+  const e=$('#pi'),l=$('#pl');
+  if(e&&l){
+    l.textContent=pm.ph==='w'?`${t('session')} ${pm.n%5+1}/5 · ${fmtDuration(pm.w)}`:(pm.lg?t('longBreak'):t('break'));
+    e.textContent=pm.run?`${t('pomoEnds')}: ${clk(pm.left*1000)}`:(pm.w>60&&pm.ph==='w'?`${pm.w} ${t('minutes')} · ${t('alreadyEnds')} ${clk(pm.left*1000)}`:'');
+  }
+  updatePomoOverlay();
 }
 function pomoInProgress(){return !!(pm.run||pm.ph==='b'||pm.n||pm.left!==pm.w*60||pm.focusParts?.length)}
-let presetDrag=null;
 function movePreset(from,to){
  if(!A||!Array.isArray(A.presets)||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=A.presets.length||to>=A.presets.length||from===to)return false;
- const [item]=A.presets.splice(from,1);A.presets.splice(to,0,item);save();P.pomo();return true;
-}
-function startPresetReorder(event,index){
- if(presetDrag||event.isPrimary===false||event.button!==0||!A?.presets?.[index])return;
- presetDrag={owner:A,item:A.presets[index],index,id:event.pointerId};try{event.currentTarget.setPointerCapture(event.pointerId)}catch{}
-}
-function cancelPresetReorder(){presetDrag=null}
-function finishPresetReorder(event){
- const d=presetDrag;presetDrag=null;if(!d||d.id!==event.pointerId||d.owner!==A||A.presets[d.index]!==d.item)return;
- const row=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-preset-index]');if(row)movePreset(d.index,Number(row.dataset.presetIndex));
-}
-function presetReorderKey(event,index){
- if(!['ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();
- const target=index+(event.key==='ArrowUp'?-1:1);if(movePreset(index,target))document.querySelector('[data-preset-index="'+target+'"] .preset-grip')?.focus();
+ const edited=A.presets[editIdx];
+ const [item]=A.presets.splice(from,1);
+ A.presets.splice(to,0,item);
+ if(edited)editIdx=A.presets.indexOf(edited);
+ save();
+ const list=$('#pomo-presets');
+ if(list)list.innerHTML=pomoPresetRows();
+ return true;
 }
 function setP(w,b){if(pm.w===w&&pm.b===b)return false;if(pomoInProgress()){toast(tr()?'Aktif Pomodoro korunuyor. Yeni süre için önce sıfırla.':'Your current Pomodoro is preserved. Reset it before choosing a new duration.');return false}clearInterval(pm.iv);pm={...pm,w,b,ph:'w',left:w*60,run:0,end:0,n:0,lg:0,segmentStart:0,focusParts:[],noticeFive:false,iv:0};persistPomodoroState();document.title=TITLE;closePomoOverlay();P.pomo();return true}
 let editIdx=-1;
@@ -5242,10 +5323,9 @@ function addP(){
   if(w>0&&b>0&&w<=600&&b<=600){if(editIdx>=0){A.presets[editIdx]={w,b};editIdx=-1}else A.presets.push({w,b});save();if(!setP(w,b))P.pomo()}
 }
 function pTick(silent=false){
-  if(!pm.run||!pm.end)return;
+  if(!A||!pm.run||!pm.end)return;
   const now=Date.now();let transitions=0,changed=false;
   while(pm.end<=now&&transitions<10000){
-    if(!silent&&transitions===0&&document.visibilityState==='visible')beep();
     let nextMinutes;
     if(pm.ph==='w'){
       logFocusSegment(pm.end,pm.segmentStart||pm.end-pm.w*60000,true,pm.focusParts||[],pm.w*60);pm.focusParts=[];
@@ -5261,7 +5341,11 @@ function pTick(silent=false){
   }
   if(pm.end<=now)pm.end=now+1000;
   pm.left=Math.max(0,Math.ceil((pm.end-now)/1000));
-  if(changed){pm.noticeFive=false;if(A&&ensureNoticeState().notificationPrefs.pomo!==false)addNotification('pomo-phase:'+pm.end+':'+pm.ph,pm.ph==='b'?'pomo-break':'pomo-focus',{session:pm.n})}
+  if(changed){
+    if(!silent)beep(pm.ph);
+    pm.noticeFive=false;
+    if(ensureNoticeState().notificationPrefs.pomo!==false)addNotification('pomo-phase:'+pm.end+':'+pm.ph,pm.ph==='b'?'pomo-break':'pomo-focus',{session:pm.n});
+  }
   if(A&&pm.ph==='w'&&pm.w>5&&pm.left>0&&pm.left<=300&&!pm.noticeFive){pm.noticeFive=true;changed=true;if(ensureNoticeState().notificationPrefs.pomo!==false)addNotification('pomo-five:'+pm.end,'pomo-five')}
   const t2=$('#pt');if(t2){t2.textContent=pomoClock();t2.classList.toggle('pomo-long-clock',pomoPhaseMinutes()>=60)}
   if(A)document.title=pomoClock()+' · '+TITLE;
@@ -5273,7 +5357,8 @@ function pTick(silent=false){
   pi();swRender();
 }
 function pS(){
-  prepareAudio();
+  if(!A)return;
+  const audioReady=prepareAudio();
   if(pm.run){
     pTick(true);
     if(pm.ph==='w'&&pm.segmentStart){
@@ -5283,17 +5368,18 @@ function pS(){
     clearInterval(pm.iv);pm.iv=0;pm.run=0;pm.end=0;pm.segmentStart=0;
   }else{
     pm.run=1;pm.segmentStart=Date.now();pm.end=Date.now()+Math.max(1,pm.left)*1000;
-    if(document.visibilityState==='visible')requestAnimationFrame(()=>beep());
+    const owner=A,started=pm.segmentStart;
+    Promise.resolve(audioReady).then(()=>{if(A===owner&&pm.run&&pm.segmentStart===started)beep(pm.ph)});
     clearInterval(pm.iv);pm.iv=setInterval(()=>pTick(),500);
     recordActivity();if(!pomoPipWindow||pomoPipWindow.closed)openPomoOverlay();
   }
-  persistPomodoroState();pi();updatePomoOverlay();
+  persistPomodoroState();pi();
 }
 function pR(){
   if(pm.run)pTick(true);
   clearInterval(pm.iv);
   pm={...pm,run:0,ph:'w',left:pm.w*60,end:0,n:0,lg:0,noticeFive:false,segmentStart:0,focusParts:[],iv:0};
-  persistPomodoroState();document.title=TITLE;closePomoOverlay();if(pg==='pomo')P.pomo();
+  persistPomodoroState();document.title=TITLE;closePomoOverlay();if(pg==='pomo')P.pomo();else updatePomoPip();
 }
 function swS(){
   if(!A.stopwatch||typeof A.stopwatch!=='object')A.stopwatch={elapsed:0,started:0,running:false};
@@ -5390,7 +5476,7 @@ function confirmForgetKnownProfile(name){
 }
 
 /* oturum kapaninca sayac ve kronometre durur, sonraki kullaniciya gecmez */
-function stopTimers(){try{clearInterval(pm.iv);clearInterval(pm.swI);pm={...pm,run:0,end:0,iv:0,sw:0,swI:0,swT:0,ph:'w',left:pm.w*60,n:0,lg:0,noticeFive:false};persistPomodoroState();document.title=TITLE}catch(e){}}
+function stopTimers(){closePomoPip();try{clearInterval(pm.iv);clearInterval(pm.swI);pm={...pm,run:0,end:0,iv:0,sw:0,swI:0,swT:0,ph:'w',left:pm.w*60,n:0,lg:0,noticeFive:false};persistPomodoroState();document.title=TITLE}catch(e){}}
 function goLogin(){window.IYQuickSession?.forget(sbSession()?.user?.id);pendingDeleteUid=null;stopTimers();sbClear();A=null;loginDat={u:'',p:''};goTo('login','home')}
 async function chg(k){
   const v=String($(k==='u'?'#su':'#sn')?.value||'').trim();if(!v)return;
@@ -5460,7 +5546,7 @@ async function completePasswordRecovery(){
 }
 function showDeactivationRequirements(){if(A?.authUid)return IYAccount.request('deactivate')}
 function vSend(){return requestMyEmailVerification()}
-function vOk(){toast(tr()?'E-postandaki 6 haneli doğrulama kodunu kullan.':'Use the six-digit verification code sent to your email.')}
+function vOk(){toast(tr()?'E-postandaki doğrulama kodunun tamamını kullan.':'Use the full verification code sent to your email.')}
 let settingGooglePassword=false;
 async function setGoogleAccountPassword(scope='settings'){
   if(settingGooglePassword||!A?.authUid||A.loginMethod!=='google')return;

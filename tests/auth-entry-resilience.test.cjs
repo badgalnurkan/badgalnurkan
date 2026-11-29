@@ -49,7 +49,7 @@ test('interrupted signup recovers with verified email OTP, never assumes a link'
  assert.equal(x.calls(),1);
  assert.equal(x.context.view,'signup-code');
  assert.deepEqual(JSON.parse(JSON.stringify(x.pending())),{email:'owner@example.invalid',username:''});
- assert.match(x.status(),/six-digit code/);
+ assert.match(x.status(),/full code from your email/);
  assert.equal(x.renders(),1);
 });
 

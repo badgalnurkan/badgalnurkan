@@ -328,3 +328,9 @@ Scope: index.html, tests/archive-productivity.test.cjs, tests/report-edit.test.c
 - The offline operation queue and conflict-safe server synchronization are not implemented by this branch. Do not describe these as complete.
 
 - Updated the login portal from 1,600 ms to 850 ms, preserving reduced-motion bypass. Updated the entry transition regression test accordingly; rerun CI on the new commit before release.
+
+## 29 Kasım 2026 · Pomodoro, ayrı arşivler ve kayıt kodu
+
+Üretim Supabase Email OTP length değeri 8'den 6'ya indirildi. Yönetim paneli yeniden açıldığında 6 hane ve 3.600 saniyelik mevcut süre doğrulandı. Kayıt ekranı geçerli biçimdeki 6 veya 8 haneli kodu, baştaki sıfırlar dahil, Supabase Auth'a iletir. Altı ve sekiz haneli senaryolar test yanıtlarıyla sınandı. Yeni bir üretim kayıt e-postasıyla uçtan uca doğrulama yapılmadı.
+
+Yerelde 390 Node testi ve statik önizleme derlemesi geçti. Chromium'un yerel PiP penceresi ana sekme zamanlayıcısı kapatıldıktan sonra geri sayımı sürdürdü, molaya geçti ve duraklatma ile sıfırlamaya yanıt verdi. Tarayıcı senaryoları ayrı arşivleri, anlık sayaçları, son kayıt kaldırıldığında pencerenin kapanmasını, Pomodoro sürükleme önizlemesini ve kronometrenin 320 ve 1440 piksel genişliklerindeki boşluklarını kapsar. Arşiv kayıtlarının mevcut veri yapısı kullanılır. Bu sürümde veritabanı geçişi yoktur.

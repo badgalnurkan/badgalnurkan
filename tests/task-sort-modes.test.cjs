@@ -4,7 +4,7 @@ const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'
 const tag=html.indexOf('<script>'),endTag=html.indexOf('</script>',tag+8);
 if(tag<0||endTag<0)throw Error('No app script');
 const script=html.slice(tag+8,endTag);
-const start=script.indexOf('function taskSortMode(){'),end=script.indexOf('function taskReorderKey(',start);
+const start=script.indexOf('function taskSortMode(){'),end=script.indexOf('const taskReorderList=',start);
 if(start<0||end<=start)throw Error('Sort block missing');
 function fixture(tasks){
  const calls={saved:0,rendered:0};

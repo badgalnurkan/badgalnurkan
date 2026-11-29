@@ -45,7 +45,8 @@ test('expired notes and projects archive without erasing unrelated records',()=>
  assert.equal(c.A.projects[0].tasks[0].t,'Subtask');
  assert.equal(c.A.journal['2026-11-20'].text,'Retain journal');
  assert.equal(c.A.tasks[0].t,'Retain task');
- assert.equal(c.timedArchiveCount(),2);
+ assert.equal(c.timedArchiveCount('projects'),1);
+ assert.equal(c.timedArchiveCount('notes'),1);
  assert.equal(c.expireTimedRecords(now),false);
  assert.equal(c.A.timedArchive.notes.length,1);
 });
@@ -145,10 +146,10 @@ test('archived backlog moves to today only in the selected account',()=>{
  assert.equal(c.A.tasks[0].t,'Archived');assert.deepEqual(c.A.backlog,['Current']);assert.equal(c.A.backlogArchive.length,0);
 });
 test('running and paused Pomodoro preserve phase, countdown, interval and focus parts while presets can reorder',()=>{
- const c={pm:{w:25,b:5,ph:'w',left:1234,run:1,end:12345,n:0,iv:11,focusParts:[{seconds:5}]},A:{presets:[{w:25,b:5},{w:50,b:10}]},tr:()=>true,toast(){},save(){},P:{pomo(){}},clearInterval(){throw Error('active timer cleared')},persistPomodoroState(){throw Error('active timer overwritten')}};
+ const c={pm:{w:25,b:5,ph:'w',left:1234,run:1,end:12345,n:0,iv:11,focusParts:[{seconds:5}]},A:{presets:[{w:25,b:5},{w:50,b:10}]},tr:()=>true,toast(){},save(){},P:{pomo(){}},editIdx:0,$:()=>null,clearInterval(){throw Error('active timer cleared')},persistPomodoroState(){throw Error('active timer overwritten')}};
  vm.createContext(c);vm.runInContext(extract('function pomoInProgress(){','let editIdx=-1;'),c);const before=JSON.stringify(c.pm);
  assert.equal(c.setP(50,10),false);assert.equal(JSON.stringify(c.pm),before);
- assert.equal(c.movePreset(0,1),true);assert.equal(c.A.presets[0].w,50);assert.equal(JSON.stringify(c.pm),before);
+ assert.equal(c.movePreset(0,1),true);assert.equal(c.A.presets[0].w,50);assert.equal(c.editIdx,1);assert.equal(JSON.stringify(c.pm),before);
  c.pm.run=0;const paused=JSON.stringify(c.pm);assert.equal(c.setP(50,10),false);assert.equal(JSON.stringify(c.pm),paused);
 });
 test('calendar direct month jump retains the existing lower bound',()=>{

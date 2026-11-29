@@ -4,10 +4,10 @@ const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').matc
 const extract=(from,to)=>{const a=source.indexOf(from),b=source.indexOf(to,a+from.length);assert.ok(a>=0&&b>a,from);return source.slice(a,b)};
 function fixture(){
  const nodes=new Map(),announcements=[],opened=[],classes=new Set();nodes.set('notification-toggle',{classList:{toggle:(k,on)=>on?classes.add(k):classes.delete(k)},setAttribute(){}});
- const context={A:{tasks:[],projects:[],presets:[{w:25,b:5}]},DB:{lang:'tr'},view:'app',pg:'home',pm:{},announcements,
+ const context={A:{tasks:[],projects:[],presets:[{w:25,b:5}]},DB:{lang:'tr'},view:'app',pg:'home',pm:{},pomoPipWindow:null,announcements,
  tr:()=>context.DB.lang==='tr',t:k=>k,pad:n=>String(n).padStart(2,'0'),esc:s=>String(s).replace(/</g,'&lt;'),save(){},setInterval(){},setTimeout(){},clearInterval(){},
  renderPage(){},istanbulDayKey:at=>new Date((at?.getTime()||Date.now())+10800000).toISOString().slice(0,10),
- document:{visibilityState:'visible',hidden:false,getElementById:id=>nodes.get(id)||null,addEventListener(){}},window:{crypto:{randomUUID:()=> 'test-project'}},openModal:(id,html)=>{opened.push({id,html});nodes.set(id,{})},closeModal:id=>nodes.delete(id),motionReveal(){},goTo(){},$:()=>null,TITLE:'App',beep(){},ft:x=>String(x),persistPomodoroState(){},logFocusSegment(){},pi(){},swRender(){}};
+ document:{visibilityState:'visible',hidden:false,getElementById:id=>nodes.get(id)||null,addEventListener(){}},window:{crypto:{randomUUID:()=> 'test-project'}},openModal:(id,html)=>{opened.push({id,html});nodes.set(id,{})},closeModal:id=>nodes.delete(id),motionReveal(){},goTo(){},$:()=>null,TITLE:'App',beep:phase=>context.alarms.push(phase),alarms:[],ft:x=>String(x),persistPomodoroState(){},logFocusSegment(){},pi(){},swRender(){}};
  vm.createContext(context);vm.runInContext(extract('const SITE_RELEASE=','/* End shared notification inbox. */')+extract('function persistPomodoroState(){','const fmtDuration=')+extract('function formatPomoClock(','/* kronometre:')+extract('function pTick(silent=false){','function pS(){')+'\nthis.f={ensureReleaseNotification,addNotification,deleteNotification,openNotifications,notificationList,checkAppReminders,pTick,restorePomodoroState};showTopNotification=item=>announcements.push(item);',context);
  return {context,f:context.f,nodes,announcements,opened,classes};
 }
@@ -24,3 +24,17 @@ test('a completed break emits a return-to-focus notice and respects disabled ale
 
 test('switching to a fresh account resets the five-minute delivery flag',()=>{const {context,f}=fixture();context.pm={noticeFive:true,iv:0};f.restorePomodoroState();assert.equal(context.pm.noticeFive,false)});
 test('restoring a paused saved session preserves its already-delivered warning',()=>{const {context,f}=fixture();context.A.pomo={w:25,b:5,ph:'w',left:250,run:false,n:0,lg:0,noticeFive:true};f.restorePomodoroState();assert.equal(context.pm.noticeFive,true);assert.equal(context.pm.left,250)});
+test('Pomodoro sounds once for each new phase in a hidden tab and stays silent on restoration',()=>{
+ const {context,f}=fixture();
+ context.document.visibilityState='hidden';
+ context.document.hidden=true;
+ context.pm={run:1,end:Date.now()-1000,w:25,b:5,ph:'w',n:0};
+ f.pTick();f.pTick();
+ assert.deepEqual(context.alarms,['b']);
+ context.pm.end=Date.now()-1000;
+ f.pTick();f.pTick();
+ assert.deepEqual(context.alarms,['b','w']);
+ context.pm.end=Date.now()-1000;
+ f.pTick(true);
+ assert.deepEqual(context.alarms,['b','w']);
+});
