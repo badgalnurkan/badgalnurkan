@@ -50,7 +50,7 @@ test('signup OTP cannot accept a malformed or incomplete code',async()=>{
  await x.context.verifySignupCode();
  assert.equal(x.calls.auth.length,0);
  assert.equal(x.calls.activate.length,0);
- assert.match(x.status.textContent,/six-digit code/);
+ assert.match(x.status.textContent,/full six-digit or eight-digit code/);
 });
 test('verified six-digit signup code activates precisely its email owner',async()=>{
  const x=fixture();
@@ -61,6 +61,12 @@ test('verified six-digit signup code activates precisely its email owner',async(
  assert.equal(x.calls.activate[0][1],'user_one');
  assert.equal(x.calls.activate[0][3].greet,true);assert.equal(x.calls.activate[0][3].codeApproved,true);
  assert.equal(vm.runInContext('pendingSignup',x.context),null);
+});
+test('a previously issued eight-digit signup code reaches Supabase intact with leading zeros',async()=>{
+ const x=fixture({code:'00123456'});
+ await x.context.verifySignupCode();
+ assert.equal(x.calls.auth[0].body.token,'00123456');
+ assert.equal(x.calls.activate.length,1);
 });
 test('another email cannot be activated with the pending signup code',async()=>{
  const x=fixture({response:{user:{id:'another-account',email:'another@example.invalid',email_confirmed_at:'2026-11-19T12:00:00Z'},access_token:'a',refresh_token:'b'}});

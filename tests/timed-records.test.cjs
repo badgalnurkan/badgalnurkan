@@ -84,9 +84,9 @@ test('archived project can be restored with a new date without losing project id
 test('permanent removal in the reminder archive never removes a project or its subtasks',()=>{
  const c=fixture();c.A.projects=[{id:'p',n:'Project',tasks:[{t:'Subtask'}],archivedAt:1,reminderArchivedAt:1,reminderEnabled:false}];
  c.confirmDeleteTimedArchiveProject(0);
- c.cancelDeleteTimedArchiveProject();assert.equal(c.closed,'timed-project-delete');assert.equal(c.timedArchiveCount(),1);
+ c.cancelDeleteTimedArchiveProject();assert.equal(c.closed,'timed-project-delete');assert.equal(c.timedArchiveCount('projects'),1);
  c.confirmDeleteTimedArchiveProject(0);assert.equal(c.deleteTimedArchiveProject(0),true);
- assert.equal(c.closed,'timed-project-delete');assert.equal(c.timedArchiveCount(),0);
+ assert.equal(c.closed,'timed-project-delete');assert.equal(c.timedArchiveCount('projects'),0);
  const project=JSON.parse(JSON.stringify(c.A.projects[0]));
  assert.equal(c.A.projects.length,1);assert.equal(project.tasks[0].t,'Subtask');assert.equal(project.archivedAt,undefined);
  assert.equal(project.reminderDeleted,true);assert.equal(c.projectReminderDeleted(project),true);

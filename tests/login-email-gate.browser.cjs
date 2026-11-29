@@ -134,9 +134,8 @@ module.exports=async(browser,engine,origin)=>{
     await confirm.getByRole('button',{name:'Yes',exact:true}).click();
     await confirm.waitFor({state:'detached'});
     await archivedProject.waitFor({state:'detached'});
-    assert.equal(await archive.isVisible(),true);
+    await archive.waitFor({state:'detached'});
     assert.ok(profile.projects.find(item=>item.n==='Reminder regression fixture')?.archivedAt,'cloud still holds the previous version');
-    await archive.getByRole('button',{name:'Close',exact:true}).click();
     assert.equal(await page.getByRole('button',{name:'Archive (0)',exact:true}).count(),1);
     await page.reload({waitUntil:'domcontentloaded'});
     await page.locator('#welcome-continue').waitFor();
