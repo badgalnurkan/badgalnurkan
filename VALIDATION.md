@@ -1,3 +1,12 @@
+# 6 Aralık 2026 — Depo temizliği (yayın adayı)
+
+- Önceki üretim commit'i `c5db6ef1bcfe0c040dcbd53538c3cf921fe46c22` değişmeden `backup/pre-cleanup-20261206` dalına bağlandı. Git geçmişi yeniden yazılmadı.
+- Üç eski prototip HTML kopyası, yalnızca bu kopyalara yönelik eski Python yaması ve 17 eski Windows/file-URL test betiği kaldırıldı. Bunlar yedek dalından geri alınabilir.
+- `tests/entrypoint.test.cjs` gerçek `index.html` dosyasını denetler; eski yerel kimliğin doğrulanmış oturum sayılması veya etkileşimsiz hesaba ilerleme verilmesi gibi güncel kurallarla çelişen prototip beklentileri taşınmadı. Güncel hesap, ilerleme, tema, mobil ve tarayıcı regresyonları korunur.
+- `npm run test:e2e` artık mevcut Playwright tarayıcı takımını kullanır. Eski adreslerin `vercel.json` yönlendirmeleri değişmedi.
+- Üretim uygulaması, güvenlik modülleri, veri saklama anahtarları ve Supabase şeması bu temizlikte değiştirilmedi.
+- Doğrulama: yeni PR'ın Node, Chromium/WebKit, Firefox ve yerel Auth/kurtarma sonuçları GitHub Actions üzerinden doğrulanmadan yayınlanmamalıdır. Bu kayıt henüz sonuç iddiası içermez.
+
 # 28 Kasım 2026 · Proje hatırlatması, arşiv ve kalıcı silme
 
 - Hatırlatma tarihi değişince sayaç kayıtlı proje tarihini kullanır. Arşivde Evet veya Hayır onayı kapatır, silme arşiv listesini ve sayacı günceller.
