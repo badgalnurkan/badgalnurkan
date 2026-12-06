@@ -97,3 +97,21 @@ test('offline default uses the device civil day even when Türkiye is already on
  const legacy={authUid:'u'};const {createdDay,...old}=entry;assert.equal(pad.apply(legacy,old),'added');assert.equal(legacy.futureMeta[day].expireAfterDay,undefined);
  const previous={authUid:'u'};assert.equal(pad.apply(previous,{...entry,day:'2026-12-05'}),'added');assert.equal(previous.futureMeta['2026-12-05'].expireAfterDay,undefined);
 });
+
+test('offline note expires at the authoring time zone midnight on both sides of Istanbul, even on another device',()=>{
+ const source=fs.readFileSync('index.html','utf8'),start=source.indexOf('function expireTimedRecords('),end=source.indexOf('function checkAppReminders(',start);
+ assert.ok(start>=0&&end>start);
+ for(const scenario of [
+  {zone:'America/New_York',at:'2026-12-07T02:00:00Z',day:'2026-12-06',before:'2026-12-07T04:59:59Z',after:'2026-12-07T05:00:00Z'},
+  {zone:'Asia/Tokyo',at:'2026-12-06T16:00:00Z',day:'2026-12-07',before:'2026-12-07T14:59:59Z',after:'2026-12-07T15:00:00Z'},
+  {zone:'America/New_York',at:'2027-03-14T06:30:00Z',day:'2027-03-14',before:'2027-03-15T03:59:59Z',after:'2027-03-15T04:00:00Z'}
+ ]){
+  const {zone,at,day,before,after}=scenario,A={authUid:'u',timedArchive:{notes:[]}},e={uid:'u',id:zone,kind:'note',day,text:'Local day note',at:Date.parse(at),createdDay:day,createdTimeZone:zone};
+  assert.equal(pad.apply(A,e),'added');assert.equal(A.futureMeta[day].expiryTimeZone,zone);
+  const c={A,istanbulDayKey:d=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul'}).format(d),ensureTimedArchive:()=>A.timedArchive,save(){}};
+  vm.createContext(c);vm.runInContext(source.slice(start,end),c);
+  assert.equal(c.expireTimedRecords(Date.parse(before)),false,zone);assert.equal(A.future[day],e.text);
+  assert.equal(c.expireTimedRecords(Date.parse(after)),true,zone);assert.equal(A.future[day],undefined);
+  assert.equal(A.timedArchive.notes[0].text,e.text);assert.equal(c.expireTimedRecords(Date.parse(after)+1000),false);
+ }
+});

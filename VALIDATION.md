@@ -395,3 +395,7 @@ The production starting commit af360f5 failed to parse its inline application sc
 ## 2026-12-06 · Pomodoro analizini sıfırlama ve mobil gezinme
 
 424 Node testi ve statik önizleme derlemesi geçti. Analiz başlangıcı hesapla eşitlenir. Tarih sınırını aşan odak ve mola sürelerinin yalnızca sıfırlama sonrasında geçen kısmı sayılır. Aynı hesapta iki cihaz sıfırladığında son zaman damgası geçerlidir. Raporların kullandığı odak kayıtları ile çalışan sayaç korunur. Tarayıcı regresyonu onay ve iptali, dokunmatik doğrulamayı, 320/375/430 piksel başlık hizasını ve tarayıcının Geri düğmesiyle analiz konumuna dönülmesini kapsar. Fiziksel telefon titreşimi bu otomasyonla ölçülmez.
+
+### 2026-12-07 — follow-up review / ek denetim
+- Addressed Qodo's follow-up findings on authoring-zone note expiry and interrupted clear-all animations. Added boundary cases west/east of Istanbul, including DST, and preserved legacy expiry behavior. New arrivals no longer replace swept DOM nodes. / Çevrimdışı notların kaynak saat dilimi ve bildirim animasyonu düzeltildi.
+- GitHub Actions #407 passed all 429 unit tests and the three browser engines plus isolated Auth/restore, for fe4fdae only. The new candidate requires its own CI results. Physical devices and independent visual comparison are not verified; no production publication authorized before release gates pass.

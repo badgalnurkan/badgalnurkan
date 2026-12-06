@@ -3129,14 +3129,16 @@ function addNotification(id,type,data={},announce=true){
  const item={id,type,data,at:new Date().toISOString(),read:!!inbox&&!inbox.classList?.contains('is-closing')};
  owner.noticeDelivered[id]=Date.now();owner.notifications.unshift(item);owner.notifications=owner.notifications.slice(0,200);
  save();updateNotificationBadge();
- if(document.getElementById('notification-list'))document.getElementById('notification-list').innerHTML=notificationList();
+ const list=document.getElementById('notification-list');
+ if(list){if(notificationList.sweeps?.has(owner))list.insertAdjacentHTML('afterbegin',notificationMarkup(item,false));else list.innerHTML=notificationList()}
   const clearButton=document.getElementById('notification-clear');if(clearButton&&!clearButton.classList.contains('is-emptying'))clearButton.disabled=!owner.notifications.length;
  if(announce)showTopNotification(item);return true;
 }
 function ensureReleaseNotification(){addNotification('release:'+SITE_RELEASE,'release',{},true)}
+function notificationMarkup(item,clearing){const copy=notificationCopy(item);return `<article class="notification-item${clearing?' iyv-clearing':''}"><button class="notification-item-main" onclick="openNotification('${item.id}')"><strong>${esc(copy.title)}</strong><span>${esc(copy.body)}</span><time datetime="${esc(item.at)}">${new Date(item.at).toLocaleString(tr()?'tr-TR':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time></button></article>`;}
 function notificationList(){
  const owner=ensureNoticeState(),sweeping=notificationList.sweeps?.get(owner);
- return owner.notifications.map(item=>{const copy=notificationCopy(item);return `<article class="notification-item${sweeping?.has(item.id)?' iyv-clearing':''}"><button class="notification-item-main" onclick="openNotification('${item.id}')"><strong>${esc(copy.title)}</strong><span>${esc(copy.body)}</span><time datetime="${esc(item.at)}">${new Date(item.at).toLocaleString(tr()?'tr-TR':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time></button></article>`}).join('')||`<p class="mut">${tr()?'Bildirimin yok. Yeni hatırlatmalar burada görünecek.':'No notifications. New reminders will appear here.'}</p>`;
+ return owner.notifications.map(item=>notificationMarkup(item,sweeping?.has(item.id))).join('')||`<p class="mut">${tr()?'Bildirimin yok. Yeni hatırlatmalar burada görünecek.':'No notifications. New reminders will appear here.'}</p>`;
 }
 function notificationClearButton(){
  const label=tr()?'Tüm bildirimleri sil':'Clear all notifications';
@@ -3370,9 +3372,15 @@ function expireTimedRecords(now=Date.now()){
  let changed=false;const day=istanbulDayKey(new Date(now));
  for(const [key,value] of Object.entries(A.future||{})){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(key))continue;
-  const meta=A.futureMeta?.[key]||{},created=Number(meta.createdAt),wasFuture=meta.expireAfterDay===key||(Number.isFinite(created)&&created>0&&istanbulDayKey(new Date(created))<key);
-  if(key<day&&wasFuture){ensureTimedArchive().notes.push({key,text:String(value),meta:{...meta},archivedAt:now});delete A.future[key];if(A.futureMeta)delete A.futureMeta[key];changed=true}
-  else if(key>day&&meta.expireAfterDay!==key){(A.futureMeta||={})[key]={...meta,expireAfterDay:key};changed=true}
+  const meta=A.futureMeta?.[key]||{},created=Number(meta.createdAt);
+  let noteDay=day,createdDay=Number.isFinite(created)&&created>0?istanbulDayKey(new Date(created)):'';
+  if(meta.expiryTimeZone)try{
+   const calendar=new Intl.DateTimeFormat('sv-SE',{timeZone:meta.expiryTimeZone});
+   noteDay=calendar.format(now);if(createdDay)createdDay=calendar.format(created);
+  }catch(_){}
+  const wasFuture=meta.expireAfterDay===key||!!createdDay&&createdDay<key;
+  if(key<noteDay&&wasFuture){ensureTimedArchive().notes.push({key,text:String(value),meta:{...meta},archivedAt:now});delete A.future[key];if(A.futureMeta)delete A.futureMeta[key];changed=true}
+  else if(key>noteDay&&meta.expireAfterDay!==key){(A.futureMeta||={})[key]={...meta,expireAfterDay:key};changed=true}
  }
  for(const project of A.projects||[]){
   const due=projectReminderTime(project);

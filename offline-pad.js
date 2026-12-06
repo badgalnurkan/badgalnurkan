@@ -21,7 +21,7 @@ const IYOfflinePad=(()=>{
    text=String(text||'').trim();const limit=kind==='task'?120:500;
    if(!uid||!['task','note'].includes(kind)||!text||text.length>limit||!/^\d{4}-\d{2}-\d{2}$/.test(day))throw Error('INVALID_DRAFT');
    const stamp=Date.parse(day+'T00:00Z');if(!Number.isFinite(stamp)||new Date(stamp).toISOString().slice(0,10)!==day)throw Error('INVALID_DATE');
-   const at=Date.now(),entry={uid,id:crypto.randomUUID(),kind,day,text,at,createdDay:localDay(new Date(at))};put(entry);return entry;
+   const at=Date.now(),entry={uid,id:crypto.randomUUID(),kind,day,text,at,createdDay:localDay(new Date(at)),createdTimeZone:Intl.DateTimeFormat().resolvedOptions().timeZone};put(entry);return entry;
  }
  function apply(account,e){
    if(account.authUid!==e.uid)return 'owner';
@@ -31,7 +31,10 @@ const IYOfflinePad=(()=>{
      (account.future||={})[e.day]=e.text;
      // New entries carry their device-local civil date at creation; legacy entries keep their original Istanbul comparison.
      const created=/^\d{4}-\d{2}-\d{2}$/.test(e.createdDay||'')?e.createdDay:new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul'}).format(e.at);
-     (account.futureMeta||={})[e.day]={...(account.futureMeta?.[e.day]||{}),createdAt:e.at,...(e.day>=created?{expireAfterDay:e.day}:{})};
+     let expiryTimeZone;
+     // Preserve the calendar of the device that authored the note, even after cross-device replay.
+     if(e.createdTimeZone&&e.createdDay)try{if(new Intl.DateTimeFormat('sv-SE',{timeZone:e.createdTimeZone}).format(e.at)===created)expiryTimeZone=e.createdTimeZone}catch{}
+     (account.futureMeta||={})[e.day]={...(account.futureMeta?.[e.day]||{}),createdAt:e.at,...(expiryTimeZone?{expiryTimeZone}:{}),...(e.day>=created?{expireAfterDay:e.day}:{})};
    }else if(e.kind==='task'){
      const task={id:e.id,t:e.text,s:'',createdAt:e.at};
      if(e.day===account.day)(account.tasks||=[]).push(task);
