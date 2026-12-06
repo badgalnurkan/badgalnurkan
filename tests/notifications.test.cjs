@@ -74,3 +74,16 @@ test('unfocused toast expires and action still navigates immediately',()=>{
 test('routine toast preserves a visible action and its original timeout',()=>{
  const f=toastFixture();f.show();const el=f.el(),button=el.children[0],timer=el._t;f.routine();assert.equal(f.el(),el);assert.equal(el.children[0],button);assert.equal(el._t,timer);assert.equal(el.textContent,'Saved');assert.equal(f.fire(),12000);assert.equal(f.el(),null);f.routine();assert.equal(f.el().textContent,'Routine confirmation');assert.equal(f.fire(),2600);
 });
+
+ test('only notifications selected for deletion receive the sweep class, including after an arrival',()=>{
+ const {context,f,nodes}=fixture();f.openNotifications();const list={innerHTML:'',insertions:0,insertAdjacentHTML(position,html){assert.equal(position,'afterbegin');this.insertions++;this.innerHTML=html+this.innerHTML},classList:{add(){},remove(){}}},classes=new Set(),button={disabled:false,classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)}};nodes.set('notification-list',list);nodes.set('notification-clear',button);
+ const timers=[];context.setTimeout=(cb,delay)=>{timers.push({cb,delay})};
+ f.addNotification('old','project',{name:'Old'},false);vm.runInContext('clearNotifications()',context);
+ assert.match(list.innerHTML,/class="notification-item iyv-clearing"><button[^>]+openNotification\('old'\)/);
+ const swept=list.innerHTML;
+ f.addNotification('new','project',{name:'New'},false);
+ assert.equal(list.insertions,1);assert.ok(list.innerHTML.endsWith(swept),'the swept nodes are not replaced');
+ assert.match(list.innerHTML,/class="notification-item"><button[^>]+openNotification\('new'\)/);
+ assert.match(list.innerHTML,/class="notification-item iyv-clearing"><button[^>]+openNotification\('old'\)/);
+ assert.equal(timers[0].delay,360);timers.shift().cb();assert.deepEqual(Array.from(context.A.notifications,n=>n.id),['new']);assert.doesNotMatch(list.innerHTML,/iyv-clearing/);
+});

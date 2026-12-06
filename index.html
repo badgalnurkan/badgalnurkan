@@ -504,8 +504,9 @@ button{transition:background .25s,transform .18s,box-shadow .22s}
 .note-tile .row{margin-top:auto}
 .top-tools{display:flex;align-items:center;gap:.5rem;margin-left:auto}
 .top-clock{font-size:.85rem;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
-.account-chip{background:var(--acc);border:1px solid var(--acc2);color:#fff;display:inline-flex;align-items:center;gap:.45rem;padding:.35rem .7rem;box-shadow:none;max-width:12rem}
-.account-chip .avatar{background:#ffffff30;border-radius:50%;width:2rem;height:2rem;display:grid;place-items:center;flex-shrink:0}
+.account-chip{background:var(--acc);border:1px solid var(--acc2);color:var(--on-acc,#fff);display:inline-flex;align-items:center;gap:.45rem;padding:.35rem .7rem;box-shadow:none;max-width:12rem}
+.account-chip .avatar{background:var(--acc);color:inherit;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-acc) 28%,transparent);border-radius:50%;width:2rem;height:2rem;display:grid;place-items:center;flex-shrink:0}
+#daily-fact a{color:var(--ink);text-decoration:underline;text-underline-offset:.15em}
 .account-chip .account-name{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:.85rem}
 .pomo-overlay{position:fixed;inset:0;z-index:20000;background:color-mix(in srgb,var(--bg) 91%,transparent);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);display:flex;align-items:center;justify-content:center;padding:clamp(1rem,4vw,3rem);animation:overlayIn .38s cubic-bezier(.18,.77,.23,1) both}
 @keyframes overlayIn{from{opacity:0;transform:scale(1.05)}to{opacity:1;transform:scale(1)}}
@@ -1886,6 +1887,101 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 .iyv-goal-chart{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:3rem;min-width:0}.iyv-goal-chart span{height:max(2px,var(--iyv-bar,0%));flex:1;max-width:1.3rem;background:var(--acc);border-radius:3px 3px 0 0}.iyv-goal-chart-label{color:var(--mut);font-size:.7rem}
 @media(prefers-reduced-motion:reduce){#mini-cal.open,#progress-month-picker:not(.is-closing)>.card,.progress-calendar.iy-grid-motion,.iyv-subnav-items,.iyv-quote-copy,.iyv-turn,.iyv-book-cover,.iyv-slat,.iyv-toast-icon,.iy-otp-cell::after{animation:none!important}.iyv-nav-lens,.iyv-quote-tab,.notification-banner{transition:none!important}.iy-theme-blinds{display:none!important}}
 </style>
+
+<style id="iydu-responsive-motion">
+/* Glass surface uses theme colors; no blur animation or layout animation. */
+#nav-aside.iyv-glass-nav{border-radius:26px}
+.iyv-nav-lens{border-radius:999px;background:linear-gradient(155deg,color-mix(in srgb,var(--acc) 82%,var(--card)),color-mix(in srgb,var(--acc) 97%,var(--ink)));box-shadow:inset 0 2px 2px #ffffff65,inset 0 -2px 3px #0002,0 4px 12px color-mix(in srgb,var(--ink) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc) 65%,var(--ln));transition:transform 230ms var(--iyv-ease)}
+#nav-aside.iyv-glass-nav>a{border-radius:999px}
+.iyv-subnav{border-radius:24px;max-width:100%;min-width:0;background:color-mix(in srgb,var(--card) 91%,var(--bg))}
+.iyv-subnav summary{gap:.6rem;overflow-wrap:anywhere}
+.iyv-subnav-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));min-width:0;animation:iyduSectionEnter 160ms ease-out both}
+.iyv-subnav-items button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;border-radius:999px}
+@keyframes iyduSectionEnter{from{opacity:.45;transform:translateY(-3px)}to{opacity:1;transform:none}}
+#app .shell,#app .shell main,#app .shell main>.card,#app .shell main>.iyv-subnav{min-width:0}
+#app .shell main>.card{max-width:100%;box-sizing:border-box}
+.iyv-book-spread,.iyv-book-editor,.iyv-quote-track,.iyv-goal-steps{min-width:0;max-width:100%}
+.iyv-goal-steps input{min-width:0;max-width:50%}
+.toast.on{width:max-content;max-width:calc(100vw - 1.5rem);flex-wrap:wrap}
+.toast.on button{max-width:100%;white-space:normal}
+@media(max-width:900px){
+ .shell .nav-shell{left:max(.5rem,env(safe-area-inset-left,0px));right:max(.5rem,env(safe-area-inset-right,0px));width:auto;max-width:26rem;margin-inline:auto;transform:none;gap:.4rem}
+ .shell .nav-shell aside{background:color-mix(in srgb,var(--card) 90%,transparent);border-radius:999px;transition:none}
+ .shell .nav-shell aside::before{border-radius:999px;background:linear-gradient(155deg,color-mix(in srgb,var(--acc) 82%,var(--card)),var(--acc));box-shadow:inset 0 2px 2px #ffffff55,inset 0 -2px 2px #0002,0 3px 8px #0002;transition:transform 230ms var(--iyv-ease)}
+ .shell .nav-shell aside a{border-radius:999px}
+ .shell .nav-shell aside a .nav-label-mobile{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:clamp(.54rem,2.3vw,.76rem)}
+ .shell .nav-shell.is-collapsed aside{background:var(--acc);flex:0 0 52px}
+ .shell .nav-shell.is-collapsed .mobile-menu-toggle{display:flex;pointer-events:auto;flex:0 0 auto;width:auto;min-width:48px;min-height:48px;flex-direction:row;gap:.3rem;padding:.3rem .75rem;border-radius:999px;background:var(--card);color:var(--ink);box-shadow:0 5px 18px #0002}
+ .shell .nav-shell.is-collapsed .mobile-menu-toggle span{font-size:.72rem}
+ .shell .nav-shell.is-collapsed .mobile-menu-toggle svg{flex:0 0 18px}
+ .shell .nav-shell:not(.is-collapsed) aside{flex:1 1 auto;max-width:100%}
+ .shell .nav-shell.is-collapsed aside,.shell .nav-shell.is-collapsed .mobile-menu-toggle{animation:iyduDockCompact 160ms ease-out both}
+ @keyframes iyduDockCompact{from{opacity:.65;scale:.94}to{opacity:1;scale:1}}
+ @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.shell .nav-shell aside,.shell .nav-shell.is-collapsed .mobile-menu-toggle{background-color:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(7px) saturate(1.12);backdrop-filter:blur(7px) saturate(1.12)}.shell .nav-shell.is-collapsed aside{background-color:var(--acc)}}
+}
+@media(max-width:340px){.shell .nav-shell aside a .nav-label-mobile{font-size:.54rem}.shell .nav-shell aside a .nav-icon svg{width:1.08rem;height:1.08rem}.iyv-subnav-items{grid-template-columns:1fr}}
+@media(max-height:450px) and (orientation:landscape){.shell .nav-shell aside a{min-height:40px}.shell .nav-shell{bottom:max(.3rem,env(safe-area-inset-bottom,0px))}.mobile-menu{max-height:calc(100dvh - 1rem)}}
+/* Hover and touch feedback never change layout or hit-target dimensions. */
+#app :is(button:not(:disabled),a[role=button],summary):not(.task-grip):not(.notification-banner-main):not(.notification-item-main):not(.iyv-quote-tab):not(.mini-dot):not(.brand-logo-trigger){transition-property:scale,background-color,color,box-shadow;transition-duration:150ms;transition-timing-function:var(--iyv-ease)}
+@media(hover:hover) and (pointer:fine){
+ #app :is(button:not(:disabled),a[role=button],summary):not(.task-grip):not(.notification-banner-main):not(.notification-item-main):not(.iyv-quote-tab):not(.mini-dot):not(.brand-logo-trigger):hover{scale:1.025}
+ #nav-aside a[data-k]:hover{scale:1!important;transform:none!important}
+ #nav-aside a[data-k] .nav-icon{transition:scale 150ms var(--iyv-ease)}
+ #nav-aside a[data-k]:hover .nav-icon{scale:1.12}
+}
+#app :is(button:not(:disabled),a[role=button],summary):not(.task-grip):not(.iyv-quote-tab):active{scale:.97}
+#nav-aside a[data-k]:active{scale:1!important}
+#nav-aside a[data-k]:active .nav-icon{scale:.93}
+#app :is(button,a[role=button],summary):focus-visible{outline-offset:2px}
+.welcome-eyebrow{transform-origin:50% 100%;animation:iyduMerciSwing 540ms cubic-bezier(.2,.75,.25,1) both}
+@keyframes iyduMerciSwing{0%{opacity:0;transform:perspective(500px) rotateX(-78deg) translateY(5px)}65%{opacity:1;transform:perspective(500px) rotateX(7deg)}100%{opacity:1;transform:none}}
+.welcome-art{position:relative;isolation:isolate;overflow:hidden;border-radius:24px}
+.welcome-art>.iy-theme-blinds{position:absolute;inset:0;z-index:0;display:block;pointer-events:none;background:repeating-linear-gradient(156deg,transparent 0 22px,color-mix(in srgb,var(--ink) 14%,transparent) 28px 38px,transparent 46px 64px)!important;opacity:0;clip-path:none;animation:iyduLocalBlinds 480ms ease-out both!important}
+@keyframes iyduLocalBlinds{0%{opacity:0;transform:translateY(-14px)}40%{opacity:.75}100%{opacity:0;transform:translateY(14px)}}
+.welcome-preferences .themebar{background:color-mix(in srgb,var(--card) 92%,var(--bg));border-radius:999px}
+.welcome-preferences .themebar button[aria-pressed=true]{box-shadow:inset 0 1px 2px #ffffff55,0 2px 6px #0002}
+@media(prefers-reduced-motion:reduce){#app :is(button,a[role=button],summary){scale:1!important;transition:none!important}#nav-aside a[data-k] .nav-icon{scale:1!important;transition:none!important}.iyv-subnav-items,.shell .nav-shell.is-collapsed aside,.shell .nav-shell.is-collapsed .mobile-menu-toggle,.welcome-eyebrow,.welcome-art>.iy-theme-blinds{animation:none!important}.iyv-nav-lens,.shell .nav-shell aside::before{transition:none!important}}
+</style>
+<style id="iydu-pip-motion">
+/* Same round SVG arc in the native window and the supported in-page focus surface. */
+.pomo-ring.iyv-pip-ring{position:relative;isolation:isolate;background:var(--card);transition:none}
+.pomo-ring.iyv-pip-ring>.pomo-ring-inner{position:relative;z-index:1;background:transparent}
+.pomo-ring>.iyv-pip-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:rotate(-90deg)}
+.pomo-ring .iyv-pip-svg circle{fill:none;stroke-width:5.5;stroke-linecap:round}
+.pomo-ring .iyv-pip-track{stroke:var(--ln)}
+.pomo-ring .iyv-pip-remaining{stroke:var(--acc);stroke-dasharray:100 100;transition:stroke-dashoffset .45s linear}
+#app :is(button:not(:disabled),a[role=button],summary).iy-pointer-hover:not(.task-grip):not(.notification-banner-main):not(.notification-item-main):not(.iyv-quote-tab):not(.mini-dot):not(.brand-logo-trigger){scale:1.025}
+#app :is(button:not(:disabled),a[role=button],summary).iy-pointer-hover:not(.task-grip):not(.notification-banner-main):not(.notification-item-main):not(.iyv-quote-tab):not(.mini-dot):not(.brand-logo-trigger):active{scale:.97}
+#nav-aside a[data-k].iy-pointer-hover{scale:1!important;transform:none!important}
+#nav-aside a[data-k].iy-pointer-hover .nav-icon{scale:1.12;transition:scale 150ms var(--iyv-ease)}
+@media(prefers-reduced-motion:reduce){#app :is(button,a[role=button],summary).iy-pointer-hover,#nav-aside a[data-k].iy-pointer-hover .nav-icon{scale:1!important;transition:none!important}.pomo-ring .iyv-pip-remaining{transition:none!important}}
+</style>
+<style id="iydu-reference-detail">
+.iy-archive-book{perspective:1100px;min-width:0}
+.iy-archive-controls{display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin-bottom:.8rem}
+.iy-archive-spread{display:block;min-width:0;border-radius:12px;background:var(--bg);border:1px solid var(--ln);box-shadow:0 4px 0 var(--ln),0 8px 0 color-mix(in srgb,var(--card) 60%,var(--ln));margin-bottom:1rem;overflow:hidden}
+.iy-archive-spread[hidden],.iy-archive-page[hidden],.iy-archive-cover[hidden]{display:none!important}
+.iy-archive-page{min-height:clamp(12rem,32vw,22rem);padding:clamp(.9rem,3vw,2.2rem);background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 8%,var(--card)),var(--card) 6%,var(--card));border:0;transform-origin:left center}
+.iy-archive-page p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.iy-archive-page h3{font-family:var(--fs);font-variant-numeric:tabular-nums}
+.iy-archive-cover{display:block;width:100%;min-height:12rem;border-radius:8px 20px 20px 8px;background:linear-gradient(125deg,color-mix(in srgb,var(--acc) 80%,var(--card)),var(--acc));box-shadow:inset 8px 0 0 #0002,0 5px 0 var(--ln);color:var(--on-acc);font:600 1.3rem var(--fs)}
+.iy-archive-riffle{animation:iy-archive-riffle .65s var(--iyv-ease) both}
+@keyframes iy-archive-riffle{0%{transform:perspective(900px) rotateY(-24deg);box-shadow:8px 0 var(--ln),16px 0 var(--card),24px 0 var(--ln)}25%{transform:perspective(900px) rotateY(12deg)}50%{transform:perspective(900px) rotateY(-8deg)}75%{transform:perspective(900px) rotateY(3deg)}100%{transform:none}}
+.iyv-clear-sweep{overflow:hidden}.notification-item.iyv-clearing{pointer-events:none;animation:iy-clear-right 350ms var(--iyv-ease) both}
+.notification-item.iyv-clearing:nth-child(2n){animation-delay:20ms}
+@keyframes iy-clear-right{to{translate:105% 0;opacity:0}}
+.iyv-goal-chart{height:5rem;gap:clamp(2px,.4vw,5px);align-items:stretch}
+.iyv-goal-chart button.iy-goal-bar{position:relative;flex:1 1 0;min-width:0;max-width:2rem;min-height:44px;height:100%;padding:0;border:0;background:transparent;box-shadow:none;border-radius:3px;overflow:hidden}
+.iy-goal-bar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:max(2px,var(--iyv-bar,0%));background:var(--acc);border-radius:3px 3px 0 0;transition:opacity .15s}
+.iy-goal-bar:hover::after,.iy-goal-bar:focus-visible::after{opacity:.65}
+.iy-goal-tip{min-height:1.3rem;color:var(--ink);font-size:.8rem;overflow-wrap:anywhere}
+.iy-day-select{animation:iy-day-select 240ms var(--iyv-ease) both}
+@keyframes iy-day-select{0%{scale:1}40%{scale:.93}100%{scale:1}}
+.iyv-subnav[open]{box-shadow:0 8px 24px color-mix(in srgb,var(--ink) 12%,transparent);border-color:color-mix(in srgb,var(--acc) 20%,var(--ln))}
+.iyv-nav-lens{background:linear-gradient(155deg,color-mix(in srgb,var(--card) 45%,var(--acc)),color-mix(in srgb,var(--acc) 80%,var(--card)));box-shadow:inset 0 2px 1px #ffffff75,inset 0 -2px 3px #0002,0 6px 12px color-mix(in srgb,var(--ink) 18%,transparent)}
+.welcome-art>.iy-theme-blinds{background:repeating-linear-gradient(156deg,transparent 0 22px,color-mix(in srgb,var(--ink) 14%,transparent) 28px 38px,transparent 46px 64px)!important;transform-origin:50% 50%}
+@media(prefers-reduced-motion:reduce){.iy-archive-riffle,.notification-item.iyv-clearing,.iy-day-select{animation:none!important}}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -1941,6 +2037,7 @@ const save=()=>{
   }
   // A local storage failure must not prevent a possible verified cloud save.
   try{touchSession();schedulePush()}catch(_){console.warn('Could not schedule profile persistence')}
+  return persisted;
 };
 /* oturum: kullanici bilgisi kucuk ve ayri tutulur -> ana kayit bozulsa da geri donus var */
 function touchSession(){
@@ -2013,10 +2110,21 @@ function motionReveal(element){
 function smoothClickFeedback(event){
  if(event.button>0)return;
  const target=event.target?.closest?.('button,a,[role="button"],[role="checkbox"],summary,[onclick]');
- if(!target||target.matches(':disabled,[aria-disabled="true"],input,textarea,select')||target.closest('[inert]'))return;
+ if(!target||target.matches(':disabled,[aria-disabled="true"],input,textarea,select')||target.closest('[inert],#nav-aside,.mobile-menu,.iyv-subnav'))return;
  motionReveal(target);
 }
 document.addEventListener('click',smoothClickFeedback,true);
+// Use real mouse pointer events as well as CSS capability queries. Headless/ hybrid
+// devices may report no primary hover capability even when a mouse is attached.
+function iyPointerFeedback(event,entering){
+ if(event.pointerType!=='mouse')return;
+ const target=event.target?.closest?.('#app button:not(:disabled),#app a[role=button],#app summary');
+ if(!target||target.matches('[aria-disabled="true"]')||target.closest('[inert]')||target.contains(event.relatedTarget))return;
+ target.classList.toggle('iy-pointer-hover',entering);
+}
+document.addEventListener('pointerover',e=>iyPointerFeedback(e,true),{passive:true});
+document.addEventListener('pointerout',e=>iyPointerFeedback(e,false),{passive:true});
+window.addEventListener('blur',()=>document.querySelectorAll('.iy-pointer-hover').forEach(el=>el.classList.remove('iy-pointer-hover')));
 /* yumusak sayfa gecisi: destekleyen tarayicida View Transitions, digerlerinde ayni davranis */
 let softPaintTimer=0;
 function softPaint(){
@@ -2576,13 +2684,20 @@ function applyTheme(){
 }
 function setTheme(v){
   if(!THEMES.includes(v))return;
-  if(view==='welcome'&&v!==curTheme()&&typeof iyThemeBlinds==='function')iyThemeBlinds();
+  const welcomeThemeChanged=view==='welcome'&&v!==curTheme();
   if(A){A.theme=v;rememberEntryTheme('')}else rememberEntryTheme(v);
   DB.themeChoice=v;
   setItem('b1.theme',v);applyTheme();
   if(typeof updatePomoPip==='function')updatePomoPip();
   if(A)save();
-  if(view==='welcome'||view==='login'||view==='setup')renderAppOrAuth();
+  if(view==='welcome'||view==='login'||view==='setup'){
+    const anchor=view==='welcome'?$('#theme-anchor'):null;
+    if(anchor&&typeof themePick==='function'){
+      anchor.innerHTML=themePick(true,false);
+      anchor.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+      if(welcomeThemeChanged&&typeof iyThemeBlinds==='function')iyThemeBlinds();
+    }else renderAppOrAuth();
+  }
   else if($('#mn')){if(pg==='set')P.set()}
 }
 function themePick(compact,showTitle=true){
@@ -2625,7 +2740,7 @@ function navGo(el,v,p){
     resetMobileDockForPage();
     return;
   }
-  if(p!=='rep')reportDetail='';
+  reportDetail='';
   /* aninda vurgulanir; kabuk yeniden cizilmez, menu yerinde kalir */
   if(el){
     const bar=el.parentElement;
@@ -2657,6 +2772,7 @@ function setMobileDockCollapsed(collapsed){
   if(!dock)return;
   const next=!!collapsed;
   dock.classList.toggle('is-collapsed',next);
+  dock.querySelector('#mobile-menu-toggle')?.setAttribute('aria-hidden',String(!next));
   const selected=dock.querySelector('#nav-aside a.on');
   if(selected)selected.setAttribute('aria-label',
     next?(tr()?'Menüyü aç: ':'Expand menu: ')+navLabel(pg):navLabel(pg));
@@ -2754,7 +2870,9 @@ function closeNavMenu(){
 function selectNavPage(key){
   if(!NAV.some(([k])=>k===key))return;
   closeNavMenu();
-  if(key!==pg)navGo(null,'app',key);
+  if(key!==pg||(key==='rep'&&reportDetail)||(key==='pomo'&&pomoInsightView)){
+    resetMobileDockForPage();navGo(null,'app',key);
+  }else resetMobileDockForPage();
 }
 function navKeydown(event){
   if(event.altKey||event.ctrlKey||event.metaKey)return;
@@ -2776,8 +2894,10 @@ function welcomeDisplayName(){
   return name?(tr()?'Hoş geldin, ':'Welcome, ')+esc(name):t('welcome');
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_RELEASE='2026-12-06-video-motion-refinement';
+const SITE_RELEASE='2026-12-07-reference-detail-motion';
 const SITE_CHANGES=[
+ {date:'2026-12-07',trTitle:'Günlük kitabı ve odak görünümü',enTitle:'Journal book and focus visuals',items:[['Günlük arşivi ayrı kitap görünümüne, hedef grafikleri dokunma ve fare etkileşimine kavuştu.','Journal archives have a separate book layout; goal charts support touch and pointer interaction.'],['Mini pencere sayacı, bildirim temizleme hareketi ve rapor gönderim geri bildirimi güncellendi.','Mini-window clock, clear-all notification motion and report submission feedback were refined.'],['Çevrimdışı formun varsayılan tarihi cihazın ana uygulama takvimiyle eşleştirildi.','The offline form default date now matches the main app’s device-local calendar.']]},
+ {date:'2026-12-06',trTitle:'Mobil gezinme ve hareketler',enTitle:'Mobile navigation and motion',items:[['Küçülen alt menüde tüm sayfalara ulaşmak için menü düğmesi, raporlarda geri dönüş ve tema uyumlu cam görünümü eklendi.','The collapsed dock now offers an all-pages button, a report return action and a theme-aware glass appearance.'],['Karşılama animasyonu ve dokunma/fare geri bildirimi güncellendi; küçük ekranlarda menü yerleşimi iyileştirildi.','Welcome motion and pointer feedback were refined; small-screen navigation layout was improved.'],['Pomodoro mini pencere ve odak ekranında yuvarlak uçlu kalan süre halkası, odak/mola ve sıfırlama ile eşleşir.','The round-ended remaining-time ring in the Pomodoro mini-window and focus screen follows focus/break and reset.']]},
  {date:'2026-12-06',trTitle:'Arayüz ve geçişler yenilendi',enTitle:'Refined interface and transitions',items:[['Takvim, ana ve alt menüler, günlük kitabı ve alıntı kartlarının geçişleri yenilendi.','Calendar, main and section navigation, journal book and quote card transitions were refined.'],['İşlem bildirimleri, tema geçişleri ve doğrulama kutularının görünümü güncellendi.','Action notifications, theme transitions and verification code boxes were updated.'],['Pomodoro mini pencere halkası kalan süreyi gösterir; odak hedefleri mevcut kayıtlarla önizlenebilir.','The Pomodoro mini-window ring displays remaining time; focus goals can be previewed against existing records.']]},
  {date:'2026-12-06',trTitle:'Pomodoro analizini yeniden başlat',enTitle:'Start your Pomodoro analysis again',items:[['Analiz geçmişini onayla sıfırlayabilir, ayrıntılardan aynı konuma dönebilirsin.','Reset analysis with confirmation and return from details to your previous position.'],['Mobil form uyarıları, alt menü ve takvim seçimi güncellendi.','Mobile form feedback, bottom navigation and calendar selection were updated.']]},
  {date:'2026-12-06',trTitle:'Pomodoro içgörüleri ve form uyarıları',enTitle:'Pomodoro insights and form feedback',items:[['Odak geçmişini toplam ve haftalık/aylık ayrıntılarla incele.','Review your focus history with totals and weekly/monthly details.'],['Görev, proje tarihi ve Pomodoro alanlarında eksik girişler işaretlenir.','Missing task, project date and Pomodoro inputs are marked.']]},
@@ -3010,13 +3130,16 @@ function addNotification(id,type,data={},announce=true){
  const item={id,type,data,at:new Date().toISOString(),read:!!inbox&&!inbox.classList?.contains('is-closing')};
  owner.noticeDelivered[id]=Date.now();owner.notifications.unshift(item);owner.notifications=owner.notifications.slice(0,200);
  save();updateNotificationBadge();
- if(document.getElementById('notification-list'))document.getElementById('notification-list').innerHTML=notificationList();
+ const list=document.getElementById('notification-list');
+ if(list){if(notificationList.sweeps?.has(owner))list.insertAdjacentHTML('afterbegin',notificationMarkup(item,false));else list.innerHTML=notificationList()}
   const clearButton=document.getElementById('notification-clear');if(clearButton&&!clearButton.classList.contains('is-emptying'))clearButton.disabled=!owner.notifications.length;
  if(announce)showTopNotification(item);return true;
 }
 function ensureReleaseNotification(){addNotification('release:'+SITE_RELEASE,'release',{},true)}
+function notificationMarkup(item,clearing){const copy=notificationCopy(item);return `<article class="notification-item${clearing?' iyv-clearing':''}"><button class="notification-item-main" onclick="openNotification('${item.id}')"><strong>${esc(copy.title)}</strong><span>${esc(copy.body)}</span><time datetime="${esc(item.at)}">${new Date(item.at).toLocaleString(tr()?'tr-TR':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time></button></article>`;}
 function notificationList(){
- return ensureNoticeState().notifications.map(item=>{const copy=notificationCopy(item);return `<article class="notification-item"><button class="notification-item-main" onclick="openNotification('${item.id}')"><strong>${esc(copy.title)}</strong><span>${esc(copy.body)}</span><time datetime="${esc(item.at)}">${new Date(item.at).toLocaleString(tr()?'tr-TR':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time></button></article>`}).join('')||`<p class="mut">${tr()?'Bildirimin yok. Yeni hatırlatmalar burada görünecek.':'No notifications. New reminders will appear here.'}</p>`;
+ const owner=ensureNoticeState(),sweeping=notificationList.sweeps?.get(owner);
+ return owner.notifications.map(item=>notificationMarkup(item,sweeping?.has(item.id))).join('')||`<p class="mut">${tr()?'Bildirimin yok. Yeni hatırlatmalar burada görünecek.':'No notifications. New reminders will appear here.'}</p>`;
 }
 function notificationClearButton(){
  const label=tr()?'Tüm bildirimleri sil':'Clear all notifications';
@@ -3030,8 +3153,10 @@ function openNotifications(){
 function clearNotifications(){
  const owner=ensureNoticeState(),button=document.getElementById('notification-clear');
  if(!button||button.disabled||!owner.notifications.length)return;
+ const sweeps=notificationList.sweeps||=new WeakMap();if(sweeps.has(owner))return;
  const ids=new Set(owner.notifications.map(item=>item.id));
  const purge=()=>{
+  sweeps.delete(owner);
   if(ensureNoticeState()!==owner)return;
   const current=owner;
   current.notifications=current.notifications.filter(item=>!ids.has(item.id));
@@ -3044,8 +3169,10 @@ function clearNotifications(){
  button.disabled=true;
  if(reduced){purge();button.disabled=!ensureNoticeState().notifications.length;return}
  button.classList.add('is-emptying');
+ sweeps.set(owner,ids);
+ const list=document.getElementById('notification-list');if(list){list.classList.add('iyv-clear-sweep');list.innerHTML=notificationList()}
  setTimeout(()=>{
-  purge();button.classList.remove('is-emptying');button.classList.add('is-finishing');
+  if(list)list.classList.remove('iyv-clear-sweep');purge();button.classList.remove('is-emptying');button.classList.add('is-finishing');
   setTimeout(()=>{button.classList.remove('is-finishing');button.disabled=!ensureNoticeState().notifications.length},280);
  },360);
 }
@@ -3246,9 +3373,15 @@ function expireTimedRecords(now=Date.now()){
  let changed=false;const day=istanbulDayKey(new Date(now));
  for(const [key,value] of Object.entries(A.future||{})){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(key))continue;
-  const meta=A.futureMeta?.[key]||{},created=Number(meta.createdAt),wasFuture=meta.expireAfterDay===key||(Number.isFinite(created)&&created>0&&istanbulDayKey(new Date(created))<key);
-  if(key<day&&wasFuture){ensureTimedArchive().notes.push({key,text:String(value),meta:{...meta},archivedAt:now});delete A.future[key];if(A.futureMeta)delete A.futureMeta[key];changed=true}
-  else if(key>day&&meta.expireAfterDay!==key){(A.futureMeta||={})[key]={...meta,expireAfterDay:key};changed=true}
+  const meta=A.futureMeta?.[key]||{},created=Number(meta.createdAt);
+  let noteDay=day,createdDay=Number.isFinite(created)&&created>0?istanbulDayKey(new Date(created)):'';
+  if(meta.expiryTimeZone)try{
+   const calendar=new Intl.DateTimeFormat('sv-SE',{timeZone:meta.expiryTimeZone});
+   noteDay=calendar.format(now);if(createdDay)createdDay=calendar.format(created);
+  }catch(_){}
+  const wasFuture=meta.expireAfterDay===key||!!createdDay&&createdDay<key;
+  if(key<noteDay&&wasFuture){ensureTimedArchive().notes.push({key,text:String(value),meta:{...meta},archivedAt:now});delete A.future[key];if(A.futureMeta)delete A.futureMeta[key];changed=true}
+  else if(key>noteDay&&meta.expireAfterDay!==key){(A.futureMeta||={})[key]={...meta,expireAfterDay:key};changed=true}
  }
  for(const project of A.projects||[]){
   const due=projectReminderTime(project);
@@ -4148,7 +4281,7 @@ function shell(){
   const firstShell=!document.querySelector('.shell aside');
   document.querySelectorAll('body > #mini-cal').forEach(el=>el.remove());
   const oldBackdrop=document.getElementById('mini-backdrop');if(oldBackdrop)oldBackdrop.remove();
-  $('#app').innerHTML=`<header class="top"><button type="button" class="brand-logo-trigger" onclick="goHome()" title="${tr()?'Karşılama ekranına dön':'Back to welcome'}" aria-label="${tr()?'Karşılama ekranına dön':'Back to welcome'}"><img class="brand-mark" src="${BRAND_LOGO}" alt="Bad Gal Nurkan" decoding="async"></button><div class="header-title-group"><button type="button" class="top-brand" onclick="reportDetail='';goTo('app','home')" title="${tr()?'Ana sayfaya dön':'Go to home'}">Improvin' your day.</button><span class="brand-credit">made by bad gal nurkan.</span></div><div class="top-tools"><span class="top-clock" aria-label="${tr()?'Türkiye saati':'Türkiye time'}"><span id="istanbul-clock">${istanbulTime()}</span><button type="button" class="clock-lang" aria-label="${tr()?'Switch to English':'Türkçe kullan'}" onclick="switchHeaderLang()">${DB.lang==='tr'?'TR':'EN'}</button></span><button id="top-date-trigger" class="g s" data-day="${headerDay}" onclick="toggleMiniCal(event)" aria-expanded="false" aria-controls="mini-cal" title="${t('calendar')}">${fmt(headerDay)}</button>${notificationButton()}<button class="account-chip" onclick="openProfile()" aria-label="${tr()?'Hesabı düzenle':'Edit profile'}"><span class="avatar">${esc((A.u||'?').charAt(0).toLocaleUpperCase('tr-TR'))}</span><span class="account-name">${esc(A.nick||A.u)}<small style="display:block">@${esc(A.u)}</small></span></button></div><div id="mini-cal" class="mini-popup" role="dialog" aria-label="${t('calendar')}" aria-hidden="true"><div class="iy-mini-header"><button class="g s" type="button" onclick="iyMiniStep(-1)" aria-label="${tr()?'Önceki ay':'Previous month'}">‹</button><b class="mini-month-title" aria-live="polite">${monthName(mo)} ${y}</b><button class="g s" type="button" onclick="iyMiniStep(1)" aria-label="${tr()?'Sonraki ay':'Next month'}">›</button></div><div class="mini-cal-grid">${mc}</div></div></header><div class="shell"><div class="nav-shell"><aside id="nav-aside" class="${firstShell?'intro':''}" style="--nav-indicator-x:${Math.max(0,NAV.findIndex(([k])=>k===pg))*100}%" role="navigation" aria-label="${tr()?'Ana menü':'Main navigation'}" onkeydown="navKeydown(event)"><div class="lg" role="button" tabindex="0" onclick="openProfile()"><small>${t('welcomeBack')}</small>${esc(A.nick||A.u)}</div>${NAV.map(([k])=>`<a role="button" tabindex="0" data-k="${k}" class="${pg===k?'on':''}" ${pg===k?'aria-current="page"':''} onclick="navGo(this,'app','${k}')" aria-label="${esc(navLabel(k))}" title="${esc(navLabel(k))}">${navIcon(k)}<span class="nav-label">${navLabel(k)}</span><span class="nav-label-mobile" aria-hidden="true">${navShortLabel(k)}</span></a>`).join('')}</aside><button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" onclick="openNavMenu()" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-menu" aria-label="${tr()?'Tüm sayfaları aç':'Open all pages'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="15" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/></svg><span>${tr()?'Menü':'Menu'}</span></button></div><main id="mn" tabindex="-1" aria-label="${navLabel(pg)}"></main></div><footer><div class="mut" style="font-size:.75rem">© 2026 nurkancanbulat — All rights reserved.</div></footer>`;
+  $('#app').innerHTML=`<header class="top"><button type="button" class="brand-logo-trigger" onclick="goHome()" title="${tr()?'Karşılama ekranına dön':'Back to welcome'}" aria-label="${tr()?'Karşılama ekranına dön':'Back to welcome'}"><img class="brand-mark" src="${BRAND_LOGO}" alt="Bad Gal Nurkan" decoding="async"></button><div class="header-title-group"><button type="button" class="top-brand" onclick="reportDetail='';goTo('app','home')" title="${tr()?'Ana sayfaya dön':'Go to home'}">Improvin' your day.</button><span class="brand-credit">made by bad gal nurkan.</span></div><div class="top-tools"><span class="top-clock" aria-label="${tr()?'Türkiye saati':'Türkiye time'}"><span id="istanbul-clock">${istanbulTime()}</span><button type="button" class="clock-lang" aria-label="${tr()?'Switch to English':'Türkçe kullan'}" onclick="switchHeaderLang()">${DB.lang==='tr'?'TR':'EN'}</button></span><button id="top-date-trigger" class="g s" data-day="${headerDay}" onclick="toggleMiniCal(event)" aria-expanded="false" aria-controls="mini-cal" title="${t('calendar')}">${fmt(headerDay)}</button>${notificationButton()}<button class="account-chip" onclick="openProfile()" aria-label="${tr()?'Hesabı düzenle':'Edit profile'}"><span class="avatar">${esc((A.u||'?').charAt(0).toLocaleUpperCase('tr-TR'))}</span><span class="account-name">${esc(A.nick||A.u)}<small style="display:block">@${esc(A.u)}</small></span></button></div><div id="mini-cal" class="mini-popup" role="dialog" aria-label="${t('calendar')}" aria-hidden="true"><div class="iy-mini-header"><button class="g s" type="button" onclick="iyMiniStep(-1)" aria-label="${tr()?'Önceki ay':'Previous month'}">‹</button><b class="mini-month-title" aria-live="polite">${monthName(mo)} ${y}</b><button class="g s" type="button" onclick="iyMiniStep(1)" aria-label="${tr()?'Sonraki ay':'Next month'}">›</button></div><div class="mini-cal-grid">${mc}</div></div></header><div class="shell"><div class="nav-shell"><aside id="nav-aside" class="${firstShell?'intro':''}" style="--nav-indicator-x:${Math.max(0,NAV.findIndex(([k])=>k===pg))*100}%" role="navigation" aria-label="${tr()?'Ana menü':'Main navigation'}" onkeydown="navKeydown(event)"><div class="lg" role="button" tabindex="0" onclick="openProfile()"><small>${t('welcomeBack')}</small>${esc(A.nick||A.u)}</div>${NAV.map(([k])=>`<a role="button" tabindex="0" data-k="${k}" class="${pg===k?'on':''}" ${pg===k?'aria-current="page"':''} onclick="navGo(this,'app','${k}')" aria-label="${esc(navLabel(k))}" title="${esc(navLabel(k))}">${navIcon(k)}<span class="nav-label">${navLabel(k)}</span><span class="nav-label-mobile" aria-hidden="true">${navShortLabel(k)}</span></a>`).join('')}</aside><button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" onclick="openNavMenu()" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-menu" aria-hidden="true" aria-label="${tr()?'Tüm sayfaları aç':'Open all pages'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="15" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/></svg><span>${tr()?'Menü':'Menu'}</span></button></div><main id="mn" tabindex="-1" aria-label="${navLabel(pg)}"></main></div><footer><div class="mut" style="font-size:.75rem">© 2026 nurkancanbulat — All rights reserved.</div></footer>`;
   if(pg!=='pomo'||!pm.run)document.title=TITLE;
   renderPage();setTimeout(checkAppReminders,0);
   requestAnimationFrame(()=>{centerNav(true);resetMobileDockForPage()});
@@ -4655,7 +4788,7 @@ P.pc=()=>{
     if(!future&&its.length>0)cls=its.every(x=>x.done)?'ok':its.some(x=>taskStatus(x)==='miss')?'miss-dot':'pending-dot';
     if(hasNote(k))cls+=' note';
     const dp=(!future&&its.length)?Math.round(its.filter(x=>x.done).length/its.length*100):null;
-    c+=`<button class="dot ${cls} ${k==today()?'td':''}" title="${fmt(k)}${dp!==null?' — %'+dp:''}" onmouseenter="fadeDot(this,1)" onmouseleave="fadeDot(this,0)" ${k<today()&&!A.fog?'disabled aria-disabled="true"':''} onclick="openDay('${k}')"><span>${d}</span><em class="dpct">${dp!==null?'%'+dp:'&nbsp;'}</em></button>`;
+    c+=`<button class="dot ${cls} ${k==today()?'td':''}" title="${fmt(k)}${dp!==null?' — %'+dp:''}" onmouseenter="fadeDot(this,1)" onmouseleave="fadeDot(this,0)" ${k<today()&&!A.fog?'disabled aria-disabled="true"':''} onclick="if(typeof iyReplay==='function')iyReplay(this,'iy-day-select');openDay('${k}')"><span>${d}</span><em class="dpct">${dp!==null?'%'+dp:'&nbsp;'}</em></button>`;
   }
   const monthKey=`${y}-${pad(mo+1)}`;
   const previousMonth=document.querySelector('.progress-calendar')?.dataset.iyMonth;
@@ -4904,7 +5037,7 @@ function submitPeriodReport(kind,key,quiet=false){
   if(!['week','month'].includes(kind)||!reportQuestionsOpen(kind,day))return false;
   const period=reportWindow(kind,day).period;
   if(period.key!==key||!lockReportAnswers(period,quiet))return false;
-  pendingReportEdits.delete(A);save();P.rep();return true;
+  pendingReportEdits.delete(A);const persisted=save();P.rep();if(persisted&&typeof toast==='function')toast(A.authUid?(tr()?'Rapor cihazda kaydedildi; eşitleme bekleniyor.':'Report saved on this device; sync pending.'):(tr()?'Rapor kaydedildi.':'Report saved.'),null,true);return persisted;
 }
 function clearReportError(field){
  if(!field.value.trim()||!field.hasAttribute?.('aria-invalid'))return;
@@ -5113,7 +5246,7 @@ function reportDetailView(){
   const header=`<div class="card"><div class="row report-heading"><h2>${reportDetail.startsWith('summary')?(tr()?'Geçmiş özetler':'Past summaries'):reportDetail==='journals'?(tr()?'Günlük arşivi':'Journal archive'):(tr()?'Yanıt arşivi':'Answer archive')}</h2><button class="g s" onclick="reportBack()">← ${t('back')}</button></div></div>`;
   if(reportDetail==='journals'){
     const entries=Object.entries(A.journal||{}).filter(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&typeof v==='object').sort((a,b)=>b[0].localeCompare(a[0]));
-    return header+`<div class="card"><div class="journal-grid">${entries.map(([k,v])=>`<article class="note-tile"><b>${journalEntryStamp(v)}</b><p>${esc(v.text||'')}</p><button class="g s" onclick="openJournalEntry('${k}')">${tr()?'Görüntüle / düzenle':'View / edit'}</button></article>`).join('')||`<p class="mut">${tr()?'Henüz günlük yok.':'No journal entries yet.'}</p>`}</div></div>`;
+    return header+iyArchiveMarkup(entries);
   }
   const day=istanbulDayKey();
   if(reportDetail.startsWith('answers')){
@@ -5248,7 +5381,7 @@ function submitAnnualReport(form){
  }
  (A.annualReports||={})[year]={answers,submittedAt:new Date().toISOString()};
  if(A.annualDrafts)delete A.annualDrafts[year];
- save();P.rep();return true;
+ const persisted=save();P.rep();if(persisted&&typeof toast==='function')toast(A.authUid?(tr()?'Yıllık rapor cihazda kaydedildi; eşitleme bekleniyor.':'Annual report saved on this device; sync pending.'):(tr()?'Yıllık rapor kaydedildi.':'Annual report saved.'),null,true);return persisted;
 }
 function annualReportCard(){
  const day=istanbulDayKey(),period=annualReportPeriod(day),title=tr()?'Yıllık özet':'Annual summary';
@@ -5725,7 +5858,7 @@ function updatePomoOverlay(){
   const el=$('#pomo-overlay');if(!el){updatePomoPip();return}
   const total=Math.max(1,(pm.ph==='w'?pm.w:(pm.lg?Math.max(pm.b,...(A?.presets||[]).map(p=>Number(p.b)||0)):pm.b))*60);
   const pctRemain=Math.min(100,Math.max(0,pm.left/total*100));
-  const ring=$('#pomo-ring');if(ring)ring.style.setProperty('--ring',pctRemain+'%');
+  const ring=$('#pomo-ring');if(ring){ring.style.setProperty('--ring',pctRemain+'%');if(typeof iyvPipRing==='function')iyvPipRing(document,ring)}
   const value=$('#pomo-overlay-time');if(value){if(typeof iyCounter==='function')iyCounter(value,pomoClock());else value.textContent=pomoClock();value.classList.toggle('pomo-long-clock',pomoPhaseMinutes()>=60)}
   const label=$('#pomo-overlay-phase');if(label)label.textContent=pomoPhaseLabel();
   const toggle=$('#pomo-overlay-toggle');if(toggle)toggle.textContent=pm.run?(tr()?'Duraklat':'Pause'):(tr()?'Devam et':'Resume');
@@ -5759,9 +5892,10 @@ function updatePomoPip(){
   const doc=win.document;
   const time=doc.getElementById('pip-time'),phase=doc.getElementById('pip-phase'),toggle=doc.getElementById('pip-toggle');
   syncPomoPipAppearance(doc);
-  if(time){if(typeof iyCounter==='function')iyCounter(time,pomoClock());else time.textContent=pomoClock();time.classList.toggle('long-clock',pomoPhaseMinutes()>=60)}
+  if(time){if(typeof iyPipClock==='function'){iyCounter(time,iyPipClock(pm.left));time.setAttribute('aria-label',pomoClock())}else time.textContent=pomoClock();time.classList.toggle('long-clock',pomoPhaseMinutes()>=60)}
   if(phase)phase.textContent=pomoPhaseLabel();
   const ring=doc.querySelector?.('.ring');if(ring&&typeof iyRemain==='function'){ring.style.setProperty('--iy-remaining',iyRemain()+'%');if(typeof iyvPipRing==='function')iyvPipRing(doc,ring)}
+  const reset=doc.getElementById('pip-reset');if(reset)reset.textContent=t('reset');
   if(toggle)toggle.textContent=pm.run?(tr()?'Duraklat':'Pause'):(tr()?'Başlat':'Start');
   // Schedule in PiP so updates do not depend on the background tab's timers.
   if(pm.run&&!pomoPipInterval){
@@ -5806,7 +5940,9 @@ async function openPomoPip(){
     const reset=doc.getElementById('pip-reset');reset.textContent=t('reset');
     reset.addEventListener('click',()=>{if(A===owner)pR()});
     updatePomoPip();
-  }catch(_){toast(tr()?'PiP açılmadı; tarayıcı izni gerekiyor olabilir.':'Could not open PiP; your browser may require permission.')}
+    // The floating window is now available; let the user navigate the main app.
+    closePomoOverlay();
+  }catch(_){toast(tr()?'PiP açılmadı; odak ekranını kullanabilirsin.':'Could not open PiP; use Focus screen instead.');if(A)openPomoOverlay()}
 }
 async function pomoFullscreen(){
   openPomoOverlay();
@@ -6913,13 +7049,14 @@ function toggleBeige(){DB.beige=!DB.beige;applyTheme();save();if(pg==='pc')P.pc(
 /* Motion UI: presentation only; existing data and timers remain authoritative. */
 function iyReduced(win=window){return !!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
 function iyReplay(el,cls){if(!el?.classList||iyReduced(el.ownerDocument?.defaultView||window))return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
-function iyThemeBlinds(){if(iyReduced())return;document.querySelector('.iy-theme-blinds')?.remove();const el=document.createElement('div');el.className='iy-theme-blinds';el.setAttribute('aria-hidden','true');el.style.setProperty('--iy-blind-color',getComputedStyle(document.documentElement).getPropertyValue('--bg'));for(let i=0;i<12;i++){const slat=document.createElement('span');slat.className='iyv-slat';slat.style.setProperty('--iyv-i',String(i));el.appendChild(slat)}document.body.appendChild(el);setTimeout(()=>el.remove(),650)}
+function iyThemeBlinds(){if(iyReduced())return;const art=document.querySelector('.welcome-art');if(!art)return;art.querySelector('.iy-theme-blinds')?.remove();const el=document.createElement('div');el.className='iy-theme-blinds';el.setAttribute('aria-hidden','true');art.prepend(el);setTimeout(()=>el.remove(),520)}
 function iyProgressMotion(previous,next){const grid=document.querySelector('.progress-calendar');if(!grid||!previous||previous===next)return;grid.style.setProperty('--iy-grid-x',next>previous?'20px':'-20px');iyReplay(grid,'iy-grid-motion')}
 function iyMiniReset(){const el=document.getElementById('mini-cal');if(!el||!A)return;const day=istanbulDayKey();el.dataset.iyMonth=day.slice(0,7);const info=miniCalendarData(day),grid=el.querySelector('.mini-cal-grid'),title=el.querySelector('.mini-month-title');if(grid)grid.innerHTML=info.mc;if(title)title.textContent=monthName(info.mo)+' '+info.y}
 function iyMiniStep(delta){const el=document.getElementById('mini-cal');if(!el||!A)return;const day=istanbulDayKey(),current=el.dataset.iyMonth||day.slice(0,7);const [year,month]=current.split('-').map(Number),next=new Date(year,month-1+delta,1);if(next.getFullYear()<2026||next.getFullYear()>9999)return;const key=next.getFullYear()+'-'+pad(next.getMonth()+1),info=miniCalendarData(day,key+'-01');el.dataset.iyMonth=key;const grid=el.querySelector('.mini-cal-grid'),title=el.querySelector('.mini-month-title');if(title){title.textContent=monthName(info.mo)+' '+info.y;iyReplay(title,'iy-grid-motion')}if(grid){grid.innerHTML=info.mc;grid.style.setProperty('--iy-grid-x',delta>0?'32px':'-32px');iyReplay(grid,'iy-grid-motion')}placeMiniCal()}
-function iyDateWindow(){const trigger=document.getElementById('top-date-trigger');if(!trigger)return;const time=istanbulTime().split(':').map(Number);if(time.length!==3)return;const sec=(time[0]%24)*3600+time[1]*60+time[2];if(sec===86398||sec===0){if(trigger.dataset.iyRoll!==String(sec)){trigger.dataset.iyRoll=String(sec);iyReplay(trigger,'iy-date-roll')}}if(sec>=2&&sec<86398){trigger.classList.remove('iy-date-roll');delete trigger.dataset.iyRoll}}
+function iyDateWindow(){const trigger=document.getElementById('top-date-trigger');if(!trigger)return;const time=istanbulTime().split(':').map(Number);if(time.length!==3||time.some(n=>!Number.isFinite(n)))return;const sec=(time[0]%24)*3600+time[1]*60+time[2];const stage=sec>=86398?'out':sec<2?'in':'';if(stage){if(trigger.dataset.iyRoll!==stage){trigger.dataset.iyRoll=stage;iyReplay(trigger,'iy-date-roll')}}else{trigger.classList.remove('iy-date-roll');delete trigger.dataset.iyRoll}}
 function iyCounter(el,next){if(!el||el.textContent===next)return;el.textContent=next;const win=el.ownerDocument?.defaultView||window;if(!iyReduced(win)&&typeof el.animate==='function'){el._iyCounterAnimation?.cancel();el._iyCounterAnimation=el.animate([{opacity:.5,transform:'translateY(4px) rotateX(-12deg)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.23,1,.32,1)'})}}
-function iyRemain(){return Math.max(0,Math.min(100,pm.left/Math.max(1,pomoPhaseMinutes()*60)*100))}
+function iyPipClock(seconds){const n=Math.max(0,Math.floor(Number(seconds)||0)),h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=n%60;return (h>0?pad(h)+':':'')+pad(m)+':'+pad(s)}
+function iyRemain(){const total=Number(pomoPhaseMinutes())*60,left=Number(pm.left);return Number.isFinite(total)&&total>0&&Number.isFinite(left)?Math.max(0,Math.min(100,left/total*100)):0}
 const iyPipCSS='.ring{border:0;position:relative;isolation:isolate;background:conic-gradient(var(--acc,#777) var(--iy-remaining,100%),var(--ln,#ddd) 0);padding:12px}.ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--card,#fff);z-index:-1}';
 function iyDecorateOtp(input){
  if(!input||input.dataset.iyOtp||!input.parentNode)return;
@@ -6943,11 +7080,10 @@ if(typeof MutationObserver==='function')iyInstallEnhancements();
 function iyvNode(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!=null)el.textContent=text;return el}
 function iyvButton(label,action,cls='g s'){const el=iyvNode('button',cls,label);el.type='button';el.addEventListener('click',action);return el}
 function iyvLens(){
- const nav=document.getElementById('nav-aside');if(!nav)return;let lens=nav.querySelector('.iyv-nav-lens');
+ const nav=document.getElementById('nav-aside');if(!nav||innerWidth<=900)return;let lens=nav.querySelector('.iyv-nav-lens');
  if(!lens){lens=iyvNode('span','iyv-nav-lens');lens.setAttribute('aria-hidden','true');nav.prepend(lens);nav.classList.add('iyv-glass-nav')}
  const selected=nav.querySelector('a[data-k].on');if(!selected)return;
- const nr=nav.getBoundingClientRect(),sr=selected.getBoundingClientRect();
- for(const [key,val] of Object.entries({x:sr.left-nr.left-nav.clientLeft,y:sr.top-nr.top-nav.clientTop,w:sr.width,h:sr.height}))lens.style.setProperty('--iyv-'+key,val+'px');
+ for(const [key,val] of Object.entries({x:selected.offsetLeft,y:selected.offsetTop,w:selected.offsetWidth,h:selected.offsetHeight})){const next=val+'px';if(lens.style.getPropertyValue('--iyv-'+key)!==next)lens.style.setProperty('--iyv-'+key,next)}
 }
 function iyvSubnav(){
  const main=document.getElementById('mn');if(!main||!A||view!=='app'||main.querySelector(':scope > .iyv-subnav'))return;
@@ -6955,7 +7091,7 @@ function iyvSubnav(){
  const opts={home:[[label('Alıntı','Quote'),'.iy-quote'],[label('Günlük','Journal'),'.iy-journal'],[label('Projeler','Projects'),'.project-add']],pomo:[['Pomodoro','#cw'],[label('Kronometre','Stopwatch'),'.stopwatch-card'],[label('Analiz','Analysis'),'.focus-history'],[label('Odak hedefleri','Focus goals'),()=>iyOpenGoals()]],todo:[[label('Bugünkü görevler','Today’s tasks'),'#nt'],[label('Yarın için plan','Tomorrow’s plan'),'#tomorrow-plans']],pc:[[label('Takvim','Calendar'),'.calendar-panel'],[label('Geleceğe notlar','Future notes'),'#fn-text']],rep:[[label('Geçmiş özetler','Past summaries'),()=>showReportDetail('summary')],[label('Günlük arşivi','Journal archive'),()=>showReportDetail('journals')],[label('Yanıt arşivi','Answer archive'),()=>showReportDetail('answers')]],set:[[label('Hesap','Account'),()=>openProfile()],[label('Tema','Theme'),'.settings-theme']]}[pg];
  if(!opts)return;const details=iyvNode('details','iyv-subnav'),summary=iyvNode('summary','',label('Alt menüler','Sections')+' · '+navLabel(pg)),group=iyvNode('div','iyv-subnav-items');
  for(const [name,action] of opts){if(typeof action==='string'&&!main.querySelector(action))continue;group.append(iyvButton(name,()=>{details.open=false;typeof action==='function'?action():scroll(action)}))}
- if(group.childElementCount){details.append(summary,group);main.prepend(details)}
+ if(group.childElementCount){if(pg==='rep'&&reportDetail){group.prepend(iyvButton(label('Raporlara dön','Back to reports'),()=>{details.open=false;reportBack();resetMobileDockForPage()}))}details.append(summary,group);main.prepend(details)}
 }
 function iyvGuestbook(card){
  if(card.dataset.iyv)return;const heading=card.querySelector('h2');if(!heading)return;card.dataset.iyv='1';card.classList.add('iyv-guestbook');
@@ -6965,20 +7101,33 @@ function iyvGuestbook(card){
  heading.classList.add('iyv-original-quote');heading.hidden=true;card.append(track);choose(0);
 }
 function iyvBook(card){
- if(card.dataset.iyv||!A)return;const input=card.querySelector('#journal-input'),title=card.querySelector('h2');if(!input||!title)return;
- card.dataset.iyv='1';card.classList.add('iyv-book');const owner=A,toolbar=iyvNode('div','iyv-book-toolbar'),spread=iyvNode('div','iyv-book-spread'),leaf=iyvNode('div','iyv-book-page'),editor=iyvNode('div','iyv-book-editor'),cover=iyvButton(tr()?'Günlüğünü aç':'Open your journal',()=>{closed(false);toggle.focus()},'iyv-book-cover'),toggle=iyvButton('',()=>closed(card.dataset.closed!=='true'));
- function closed(value){card.dataset.closed=String(value);toggle.textContent=value?(tr()?'Kitabı aç':'Open book'):(tr()?'Kitabı kapat':'Close book');toggle.setAttribute('aria-expanded',String(!value));spread.inert=value;if(value&&spread.contains(document.activeElement))toggle.focus()}
- toolbar.append(title,toggle);for(const child of [...card.childNodes])editor.append(child);
- const day=istanbulDayKey(),dates=[day,...Object.keys(owner.journal||{}).filter(k=>k!==day&&/^\d{4}-\d{2}-\d{2}$/.test(k)).sort().reverse()];let index=0;
- const controls=iyvNode('div','iyv-book-leaf-controls'),prev=iyvButton('‹',()=>turn(1)),next=iyvButton('›',()=>turn(-1)),stamp=iyvNode('h3'),copy=iyvNode('p');prev.setAttribute('aria-label',tr()?'Önceki sayfa':'Previous page');next.setAttribute('aria-label',tr()?'Sonraki sayfa':'Next page');
- controls.append(prev,iyvNode('small','mut',tr()?'Kayıtlı sayfalar':'Saved pages'),next);leaf.append(controls,stamp,copy);
- function paint(){const key=dates[index];stamp.textContent=key;copy.textContent=String(owner.journal?.[key]?.text||(tr()?'Bu sayfada henüz kayıt yok.':'No entry on this page yet.'));prev.disabled=index>=dates.length-1;next.disabled=index===0}
- function turn(delta){if(A!==owner||index+delta<0||index+delta>=dates.length)return;index+=delta;paint();leaf.style.setProperty('--iyv-angle',delta>0?'-34deg':'34deg');iyReplay(leaf,'iyv-turn')}
+ if(card.dataset.iyv||!A)return;const input=card.querySelector('#journal-input');if(!input)return;
+ card.dataset.iyv='1';const owner=A,editor=card;
  const pill=iyvNode('div','iyv-draft-pill'),status=iyvNode('span','',tr()?'Kaydedilmemiş değişiklikler':'Unsaved changes'),actions=iyvNode('div','row');status.setAttribute('role','status');
  const resetDiscard=()=>{status.textContent=tr()?'Kaydedilmemiş değişiklikler':'Unsaved changes';actions.replaceChildren(clear)};
  const clear=iyvButton(tr()?'Temizle':'Clear',()=>{if(A!==owner||!input.value.trim())return;status.textContent=tr()?'Taslak silinsin mi?':'Discard draft?';const keep=iyvButton(tr()?'Koru':'Keep',()=>{resetDiscard();input.focus()});const discard=iyvButton(tr()?'Evet, temizle':'Yes, clear',()=>{if(A!==owner||!input.isConnected)return;input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));input.focus()});actions.replaceChildren(keep,discard);keep.focus()});
  resetDiscard();pill.append(status,actions);editor.append(pill);pill.hidden=!input.value.trim();input.addEventListener('input',()=>{resetDiscard();pill.hidden=!input.value.trim()});
- spread.append(leaf,editor);card.append(toolbar,cover,spread);closed(false);paint();
+
+}
+function iyArchiveMarkup(entries){
+ if(!entries.length)return '<div class="card"><div class="journal-grid"><p class="mut">'+(tr()?'Henüz günlük yok.':'No journal entries yet.')+'</p></div></div>';
+ const pages=entries.map(([k,v],i)=>'<article class="note-tile iy-archive-page" data-page="'+i+'" '+(i?'hidden':'')+'><h3>'+esc(k.slice(8,10)+':'+k.slice(5,7)+':'+k.slice(2,4))+'</h3><p>'+esc(v.text||'')+'</p><button class="g s" onclick="openJournalEntry(\''+k+'\')">'+(tr()?'Görüntüle / düzenle':'View / edit')+'</button></article>').join('');
+ return '<section class="card iy-archive-book" data-index="0"><div class="iy-archive-controls"><button type="button" class="g s" onclick="iyArchiveTurn(this,-1)" disabled aria-label="'+(tr()?'Önceki sayfa':'Previous page')+'">‹</button><span class="iy-archive-count" aria-live="polite">1 / '+entries.length+'</span><button type="button" class="g s" onclick="iyArchiveTurn(this,1)" '+(entries.length===1?'disabled ':'')+'aria-label="'+(tr()?'Sonraki sayfa':'Next page')+'">›</button></div><div class="journal-grid iy-archive-spread">'+pages+'</div><button type="button" class="iy-archive-cover" hidden onclick="iyArchiveTurn(this,0)">'+(tr()?'Günlük kitabını aç':'Open journal book')+'</button><div class="row"><button type="button" class="g s" onclick="iyArchiveTurn(this,2)">'+(tr()?'Kitabı kapat':'Close book')+'</button></div></section>';
+}
+function iyArchiveTurn(control,delta){
+ const book=control.closest('.iy-archive-book');if(!book||!book.isConnected||!A)return;
+ const pages=[...book.querySelectorAll('.iy-archive-page')],spread=book.querySelector('.iy-archive-spread'),cover=book.querySelector('.iy-archive-cover'),count=book.querySelector('.iy-archive-count');if(!pages.length)return;
+ const current=Number(book.dataset.index)||0;
+ const previous=book.querySelector('.iy-archive-controls button:first-child'),forward=book.querySelector('.iy-archive-controls button:last-child');
+ if(delta===2){spread.hidden=true;cover.hidden=false;previous.disabled=true;forward.disabled=true;count.textContent=tr()?'Kitap kapalı':'Book closed';iyReplay(cover,'iy-archive-riffle');cover.focus();return}
+ if(spread.hidden&&delta!==0)return;
+ const next=delta===0?0:Math.max(0,Math.min(pages.length-1,current+delta));
+ if(delta!==0&&next===current)return;
+ previous.disabled=next===0;forward.disabled=next===pages.length-1;
+ book.dataset.index=String(next);spread.hidden=false;cover.hidden=true;pages.forEach((p,i)=>p.hidden=i!==next);count.textContent=(next+1)+' / '+pages.length;
+ pages[next].style.setProperty('--iyv-angle',delta<0?'34deg':'-34deg');iyReplay(pages[next],'iyv-turn');
+ if(delta===0)(forward.disabled?pages[next].querySelector('button'):forward)?.focus();
+ else if(control.disabled)(delta>0?previous:forward)?.focus();
 }
 function iyvGoalControls(dialog){
  if(dialog.dataset.iyv||!A)return;dialog.dataset.iyv='1';const now=istanbulDayKey(),data=insightData(A,now),days=Object.keys(data).filter(d=>d<=now).sort();
@@ -6986,15 +7135,26 @@ function iyvGoalControls(dialog){
  const change=delta=>{const current=Number(input.value)||0;input.value=String(Math.max(1,Math.min(max,Math.round(current)+delta)));input.dispatchEvent(new Event('input',{bubbles:true}))};
  const minus=iyvButton('−',()=>change(-5)),plus=iyvButton('+',()=>change(5));minus.setAttribute('aria-label',tr()?'Hedefi azalt':'Decrease goal');plus.setAttribute('aria-label',tr()?'Hedefi artır':'Increase goal');
  const old=input.parentElement;input.remove();steps.append(minus,input,plus);old.replaceWith(steps);
- const from=i===0?now:i===1?insightWeek(now):now.slice(0,7)+'-01',values=days.filter(d=>d>=from).map(d=>({day:d,seconds:Math.max(0,Number(data[d]?.focus)||0)})),highest=Math.max(1,...values.map(v=>v.seconds)),chart=iyvNode('div','iyv-goal-chart');chart.setAttribute('role','img');chart.setAttribute('aria-label',tr()?'Kayıtlı odak süreleri':'Recorded focus durations');
- for(const v of values){const bar=iyvNode('span');bar.title=v.day+' · '+insightTime(v.seconds);bar.style.setProperty('--iyv-bar',(100*v.seconds/highest)+'%');chart.append(bar)}row.append(iyvNode('small','iyv-goal-chart-label',values.length?(tr()?'Kayıtlı odak süreleri':'Recorded focus durations'):(tr()?'Henüz kayıt yok.':'No recorded sessions yet.')),chart)})
+ const from=i===0?addD(now,-13):i===1?insightWeek(now):now.slice(0,7)+'-01',values=days.filter(d=>d>=from).map(d=>({day:d,seconds:Math.max(0,Number(data[d]?.focus)||0)})),highest=Math.max(1,...values.map(v=>v.seconds)),chart=iyvNode('div','iyv-goal-chart');chart.setAttribute('role','group');chart.setAttribute('aria-label',tr()?'Kayıtlı odak süreleri':'Recorded focus durations');
+ const tip=iyvNode('output','iy-goal-tip',values.length?(tr()?'Bir güne dokun veya üzerine gel.':'Tap or hover a day.'):'');tip.setAttribute('aria-live','polite');
+ for(const v of values){const label=v.day.slice(8,10)+'.'+v.day.slice(5,7)+' · '+insightTime(v.seconds),show=()=>{tip.textContent=label};const bar=iyvButton('',show,'iy-goal-bar');bar.setAttribute('aria-label',label);bar.title=label;bar.style.setProperty('--iyv-bar',(100*v.seconds/highest)+'%');bar.addEventListener('pointerenter',show);bar.addEventListener('focus',show);chart.append(bar)}row.append(iyvNode('small','iyv-goal-chart-label',values.length?(tr()?'Kayıtlı odak süreleri':'Recorded focus durations'):(tr()?'Henüz kayıt yok.':'No recorded sessions yet.')),chart,tip)})
 }
 function iyvPipRing(doc,ring){
  let svg=ring.querySelector('.iyv-pip-svg');if(!svg){const ns='http://www.w3.org/2000/svg';svg=doc.createElementNS(ns,'svg');svg.setAttribute('class','iyv-pip-svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');
  for(const role of ['track','remaining']){const circle=doc.createElementNS(ns,'circle');circle.setAttribute('cx','50');circle.setAttribute('cy','50');circle.setAttribute('r','44');circle.setAttribute('pathLength','100');circle.setAttribute('class','iyv-pip-'+role);svg.append(circle)}ring.prepend(svg);ring.classList.add('iyv-pip-ring')}
- const arc=svg.querySelector('.iyv-pip-remaining'),value=iyRemain();arc.style.strokeDasharray=value+' '+(100-value);arc.style.opacity=value<=0?'0':'1';
+ const arc=svg.querySelector('.iyv-pip-remaining'),value=iyRemain(),phase=pm.ph+':'+pm.lg+':'+pomoPhaseMinutes(),previous=Number(ring.dataset.iyvValue);
+ // Use one normalized circumference. Reset/phase changes snap; only ordinary running decrements animate.
+ const samePhase=ring.dataset.iyvPhase===phase,smooth=samePhase&&pm.run&&Number.isFinite(previous)&&value<previous&&(previous-value)<=100/Math.max(1,pomoPhaseMinutes()*60)*2;
+ if(!samePhase||value!==previous||!ring.dataset.iyvValue){
+   arc.style.transition=smooth&&!iyReduced(doc.defaultView||window)?'':'none';
+   arc.style.strokeDasharray='100 100';
+   arc.style.strokeDashoffset=String(100-value);
+   arc.style.opacity=value<=0?'0':'1';
+   ring.dataset.iyvPhase=phase;ring.dataset.iyvValue=String(value);
+ }
+
 }
-const iyvPipStyle='.ring.iyv-pip-ring{background:var(--card,#fff);isolation:isolate}.ring.iyv-pip-ring:before{display:none}.iyv-pip-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:rotate(-90deg)}.iyv-pip-svg circle{fill:none;stroke-width:5.5;stroke-linecap:round}.iyv-pip-track{stroke:var(--ln,#ddd)}.iyv-pip-remaining{stroke:var(--acc,#777);transition:stroke-dasharray .6s linear}.ring.iyv-pip-ring #pip-time,.ring.iyv-pip-ring #pip-phase{position:relative;z-index:1}@media(prefers-reduced-motion:reduce){.iyv-pip-remaining{transition:none}}';
+const iyvPipStyle=".ring.iyv-pip-ring{background:var(--card,#fff);isolation:isolate}.ring.iyv-pip-ring:before{display:none}.ring{width:min(68vw,calc(100vh - 96px),210px);min-width:84px;max-width:100%;aspect-ratio:1;padding:12px}.iyv-pip-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:rotate(-90deg)}.iyv-pip-svg circle{fill:none;stroke-width:5.5;stroke-linecap:round}.iyv-pip-track{stroke:var(--ln,#ddd)}.iyv-pip-remaining{stroke:var(--acc,#777);stroke-dasharray:100 100;transition:stroke-dashoffset .45s linear}.ring.iyv-pip-ring #pip-time,.ring.iyv-pip-ring #pip-phase{position:relative;z-index:1;max-width:100%;overflow-wrap:anywhere}main{max-width:100%;min-width:0;display:grid;justify-items:center}#pip-time{font-size:clamp(.95rem,min(8vw,10vh),2.35rem)}#pip-time.long-clock{font-size:clamp(.7rem,min(3.9vw,5vh),1.15rem)}.actions{margin:8px 0 0}button:focus-visible{outline:2px solid var(--ink,#222);outline-offset:2px}@media(prefers-reduced-motion:reduce){.iyv-pip-remaining{transition:none}}";
 function iyvDecorateToast(el){const icon=iyvNode('span','iyv-toast-icon');icon.setAttribute('aria-hidden','true');el.prepend(icon)}
 function iyvInstall(){
  let queued=false;const run=()=>{queued=false;try{iyvLens();if(A&&view==='app'){document.querySelectorAll('.iy-quote').forEach(iyvGuestbook);document.querySelectorAll('.iy-journal').forEach(iyvBook);const drawer=document.getElementById('pomo-goal-drawer');if(drawer)iyvGoalControls(drawer)}}catch(error){console.warn('Visual enhancement skipped',error)}};

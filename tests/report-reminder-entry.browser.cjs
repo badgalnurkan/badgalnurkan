@@ -61,6 +61,20 @@ module.exports=async function verifyReportsAndReminders(browser){
   await page.getByRole('button',{name:'Raporlarda görüntüle'}).click();
   await page.getByRole('heading',{name:'Günlük arşivi'}).waitFor();
   assert.match(await page.locator('.journal-grid').innerText(),/Arşiv bağlantısı kontrolü/);
+  const archive=page.locator('.iy-archive-book');
+  assert.match(await archive.locator('.iy-archive-page:visible h3').innerText(),/^\d{2}:\d{2}:\d{2}$/);
+  const archiveBefore=await page.evaluate(()=>JSON.stringify(A));
+  const previousPage=archive.getByRole('button',{name:'Önceki sayfa',exact:true}),nextPage=archive.getByRole('button',{name:'Sonraki sayfa',exact:true});
+  assert.equal(await previousPage.isDisabled(),true);
+  const pageCount=await archive.locator('.iy-archive-page').count();
+  for(let i=1;i<pageCount;i++)await nextPage.click();
+  assert.equal(await nextPage.isDisabled(),true);assert.equal(await archive.locator('.iy-archive-cover').isVisible(),false);
+  assert.equal(await archive.locator('.iy-archive-page:visible').count(),1);
+  await archive.getByRole('button',{name:'Kitabı kapat',exact:true}).click();
+  await archive.locator('.iy-archive-cover').waitFor();
+  await archive.locator('.iy-archive-cover').click();
+  assert.equal(await archive.locator('.iy-archive-page:visible').count(),1);
+  assert.equal(await page.evaluate(()=>JSON.stringify(A)),archiveBefore);
   await page.evaluate(()=>{reportDetail='';P.rep()});
   for(const key of ['2027-01-25','2027-01']){
    const form=page.locator('.period-questionnaire[data-period="'+key+'"]');
@@ -245,7 +259,8 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.equal(await page.locator('.iy-quote').count(),1);
   assert.equal(await page.locator('.iy-journal #journal-input').count(),1);
   await page.locator('.iyv-quote-tab').first().waitFor();
-  await page.locator('.iyv-book-spread').waitFor();
+  await page.locator('.iyv-draft-pill').waitFor({state:'attached'});
+  assert.equal(await page.locator('.iy-journal .iyv-book-page').count(),0);
   const beforeReadOnly=await page.evaluate(()=>JSON.stringify(A));
   await page.locator('.iyv-quote-tab').nth(1).click();
   assert.equal(await page.locator('.iyv-quote-tab[aria-expanded=true]').count(),1);
@@ -254,10 +269,6 @@ module.exports=async function verifyReportsAndReminders(browser){
   await page.evaluate(()=>{toast('Journal saved',{label:'View in Reports',open(){}});toast('Routine confirmation',null,true)});
   assert.equal(await page.locator('.toast.on button').innerText(),'View in Reports');
   await page.evaluate(()=>document.querySelector('.toast')?.remove());
-  await page.locator('.iyv-book-toolbar button').click();
-  await page.locator('.iyv-book-cover').waitFor();
-  await page.locator('.iyv-book-cover').click();
-  await page.locator('.iyv-book-spread').waitFor();
   assert.equal(await page.locator('.iy-journal button[onclick="saveJournal()"]').count(),1);
   assert.equal(await page.evaluate(()=>JSON.stringify(A)),beforeReadOnly);
   await page.locator('#journal-input').fill('Isolated visual draft');
@@ -273,22 +284,35 @@ module.exports=async function verifyReportsAndReminders(browser){
   await page.locator('.iyv-subnav summary').click();
   assert.equal(await page.locator('.iyv-subnav[open]').count(),1);
   await page.locator('.iyv-subnav summary').click();
+  // Static palette measurements must not sample the intermediate transition colors.
+  await page.emulateMedia({reducedMotion:'reduce'});
   const visual=await page.evaluate(()=>{
    const before=JSON.stringify(A),root=document.documentElement,original=root.dataset.t;
    const result=[];
    for(const theme of THEMES){
     root.dataset.t=theme;
-   const tabs=document.querySelectorAll('.iyv-quote-tab'),book=document.querySelector('.iyv-book-spread');
-   if(tabs.length<2||!book||getComputedStyle(book).display==='none')throw Error('Missing reference layout: '+theme);
+   const tabs=document.querySelectorAll('.iyv-quote-tab'),editor=document.querySelector('#journal-input');
+   if(tabs.length<2||!editor||getComputedStyle(editor).display==='none')throw Error('Missing reference layout: '+theme);
     const quote=document.querySelector('.iy-quote'),journal=document.querySelector('.iy-journal');
-    result.push({theme,quote:getComputedStyle(quote).borderInlineStartWidth,journal:getComputedStyle(journal).borderInlineStartWidth,background:getComputedStyle(quote).backgroundColor});
+    const fact=document.querySelector('#daily-fact'),link=fact?.querySelector('a'),chip=document.querySelector('.account-chip'),avatar=chip?.querySelector('.avatar');
+    if(!fact||!link||!chip||!avatar)throw Error('Missing fact link or account chip/avatar: '+theme);
+    const style=getComputedStyle(chip),rootStyle=getComputedStyle(root);
+    const expectedInk=rootStyle.getPropertyValue('--ink').trim(),expectedOnAcc=rootStyle.getPropertyValue('--on-acc').trim();
+    const probe=document.createElement('span');document.body.append(probe);probe.style.color=expectedInk;const ink=getComputedStyle(probe).color;probe.style.color=expectedOnAcc;const onAcc=getComputedStyle(probe).color;probe.remove();
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');
+    const lum=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);const rgba=ctx.getImageData(0,0,1,1).data;if(rgba[3]!==255)throw Error('Non-opaque palette color '+theme+': '+color);const rgb=Array.from(rgba).slice(0,3).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};
+    const contrast=(fg,bg)=>{const a=lum(fg),b=lum(bg);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+    const linkRatio=contrast(getComputedStyle(link).color,getComputedStyle(fact).backgroundColor),chipRatio=contrast(style.color,style.backgroundColor),avatarStyle=getComputedStyle(avatar),avatarRatio=contrast(avatarStyle.color,avatarStyle.backgroundColor);
+    result.push({theme,quote:getComputedStyle(quote).borderInlineStartWidth,journal:getComputedStyle(journal).borderInlineStartWidth,background:getComputedStyle(quote).backgroundColor,linkThemed:getComputedStyle(link).color===ink,chipThemed:style.color===onAcc&&avatarStyle.color===onAcc,linkRatio,chipRatio,avatarRatio});
    }
    root.dataset.t=original;
    return {result,unchanged:JSON.stringify(A)===before};
   });
   assert.equal(visual.unchanged,true);
   assert.equal(visual.result.length,17);
-  for(const item of visual.result){assert.equal(item.quote,'3px',item.theme);assert.equal(item.journal,'5px',item.theme)}
+  for(const item of visual.result){assert.equal(item.quote,'3px',item.theme);assert.equal(item.journal,'5px',item.theme);assert.equal(item.linkThemed,true,item.theme+' fact link');assert.equal(item.chipThemed,true,item.theme+' account chip');for(const key of ['linkRatio','chipRatio','avatarRatio'])assert.ok(item[key]>=4.5,item.theme+' '+key+' '+item[key])}
+  console.log('PASS: all 17 theme palettes match tokens and fact link/account chip/avatar contrast >= 4.5:1');
+  await page.emulateMedia({reducedMotion:'no-preference'});
   for(const width of [320,375,430,1440]){
    await page.setViewportSize({width,height:812});
    const geometry=await page.evaluate(()=>{const q=document.querySelector('.iy-quote').getBoundingClientRect(),j=document.querySelector('.iy-journal').getBoundingClientRect();return [q.left,q.right,j.left,j.right,innerWidth]});
@@ -316,7 +340,7 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.deepEqual(otp,{same:true,value:'123456',code:'123456',count:6,active:1,deleted:''});
   const motion=await page.evaluate(()=>{
    const e=document.getElementById('top-date-trigger'),clock=istanbulTime,states=[];
-   try{for(const t of ['23:59:58','00:00:00','00:00:02']){istanbulTime=()=>t;iyDateWindow();states.push(e.classList.contains('iy-date-roll'))}}finally{istanbulTime=clock}
+   try{for(const t of ['23:59:59','00:00:01','00:00:02']){istanbulTime=()=>t;iyDateWindow();states.push(e.classList.contains('iy-date-roll'))}}finally{istanbulTime=clock}
    const sample=document.createElement('span');document.body.append(sample);sample.textContent='00:10';iyCounter(sample,'00:09');const counter={value:sample.textContent,animated:!!sample._iyCounterAnimation};sample.remove();
    return {states,counter,ring:iyPipCSS.includes('conic-gradient')};
   });
@@ -345,6 +369,96 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.equal(await page.evaluate(()=>JSON.stringify(A)),saved);
   await goals.getByRole('button',{name:'Kapat'}).click();
   await goals.waitFor({state:'detached'});
+
+  // Exercise the same ring renderer in a separate document, without opening a real account or native OS window.
+  const pipVisual=await page.evaluate(()=>{
+   const original=pm,account=JSON.stringify(A);
+   const frame=document.createElement('iframe');document.body.append(frame);
+   const doc=frame.contentDocument,ring=doc.createElement('div');ring.className='ring';doc.body.append(ring);
+   const style=doc.createElement('style');style.textContent=iyvPipStyle;doc.head.append(style);
+   const values=[];
+   try{
+    const read=()=>{iyvPipRing(doc,ring);const arc=ring.querySelector('.iyv-pip-remaining');values.push({remaining:Number(ring.dataset.iyvValue),offset:parseFloat(arc.style.strokeDashoffset),opacity:arc.style.opacity,transition:arc.style.transition,arcs:ring.querySelectorAll('.iyv-pip-svg').length})};
+    pm={...original,w:25,b:5,ph:'w',lg:0,left:1500,run:1};read();pm.left=1499;read();pm.left=750;read();pm.left=0;read();
+    pm.ph='b';pm.left=300;read();pm.left=150;pm.run=0;read();
+    pm.ph='w';pm.left=1500;read();
+    pm={...original,w:90,ph:'w',lg:0,left:2700,run:0};read();
+    pm.left=NaN;read();
+    return {values,unchanged:JSON.stringify(A)===account,rounded:doc.defaultView.getComputedStyle(ring.querySelector('.iyv-pip-remaining')).strokeLinecap};
+   }finally{pm=original;frame.remove()}
+  });
+  assert.deepEqual(pipVisual.values.map(v=>Math.round(v.remaining)),[100,100,50,0,100,50,100,50,0]);
+  assert.deepEqual(pipVisual.values.map(v=>Math.round(v.offset)),[0,0,50,100,0,50,0,50,100]);
+  assert.equal(pipVisual.values[3].opacity,'0');
+  assert.equal(pipVisual.values[4].transition,'none');
+  assert.equal(pipVisual.values[6].transition,'none');
+  assert.ok(pipVisual.values.every(v=>v.arcs===1));
+  assert.equal(pipVisual.rounded,'round');assert.equal(pipVisual.unchanged,true);
+  assert.deepEqual(await page.evaluate(()=>[0,9,59,60,3599,3600,36000].map(iyPipClock)),['00:00','00:09','00:59','01:00','59:59','01:00:00','10:00:00']);
+  // Fallback has the same circular rendering on browsers without native Document PiP.
+  await page.evaluate(()=>{openPomoOverlay();updatePomoOverlay()});
+  assert.equal(await page.locator('#pomo-ring .iyv-pip-remaining').count(),1);
+  await page.evaluate(()=>closePomoOverlay());
+  await page.locator('#pomo-overlay').waitFor({state:'detached'});
+
+  // Reproduce the mobile recording: return without a horizontal swipe.
+  await page.close();page=await freshPage(true);
+  await page.goto(root+'/review-app.html?lang=tr&page=rep&date=2027-01-03');
+  if(await page.locator('#storage-notice').count()){await page.locator('#storage-notice button').click();await page.locator('#storage-notice').waitFor({state:'detached'})}
+  await page.evaluate(()=>{showReportDetail('journals');setMobileDockCollapsed(true)});
+  const menu=page.locator('#mobile-menu-toggle');
+  assert.equal(await menu.isVisible(),true);
+  await menu.click();
+  await page.locator('#mobile-menu[open]').waitFor();
+  await page.locator('#mobile-menu .mobile-menu-item.is-current').click();
+  await page.waitForFunction(()=>pg==='rep'&&!reportDetail);
+  await page.locator('#mobile-menu').waitFor({state:'detached'});
+  for(const [width,height] of [[320,568],[375,812],[430,932],[844,390],[768,1024],[1440,900],[1920,1080],[3840,2160]]){
+    await page.setViewportSize({width,height});
+    for(const key of ['home','pomo','todo','pc','rep','set']){
+      await page.evaluate(key=>{reportDetail='';goTo('app',key)},key);
+      await page.waitForFunction(key=>document.querySelector('#nav-aside a.on')?.dataset.k===key,key);
+      const bounds=await page.locator('#nav-aside').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,w:innerWidth}});
+      assert.ok(bounds.left>=-1&&bounds.right<=bounds.w+1,'navigation stays within '+width+'×'+height+' '+key);
+    }
+  }
+  await page.close();page=await freshPage();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto(root+'/');
+  await page.locator('#welcome-continue').waitFor();
+  const greeting=await page.locator('.welcome-eyebrow').elementHandle();
+  await page.evaluate(()=>setTheme(curTheme()==='black'?'white':'black'));
+  assert.equal(await greeting.evaluate(el=>el.isConnected),true,'theme change does not rebuild the greeting');
+  assert.equal(await page.locator('.welcome-art .iy-theme-blinds').count(),1);
+  assert.equal(await page.locator('body > .iy-theme-blinds').count(),0);
+  // Exercise each actual palette, without claiming physical-device or pixel-reference equivalence.
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const themes=await page.evaluate(()=>[...THEMES]);assert.equal(themes.length,17);
+  await page.evaluate(()=>IYAccount.cookieInfo(true));
+  await page.locator('#storage-notice').waitFor({state:'visible'});
+  for(const theme of themes){
+    await page.evaluate(theme=>setTheme(theme),theme);
+    assert.equal(await page.evaluate(()=>curTheme()),theme);
+    const result=await page.evaluate(()=>{const style=getComputedStyle(document.body),button=document.getElementById('welcome-continue'),r=button.getBoundingClientRect();return {ink:style.getPropertyValue('--ink').trim(),accent:style.getPropertyValue('--acc').trim(),card:style.getPropertyValue('--card').trim(),fits:r.left>=-1&&r.right<=innerWidth+1}});
+    assert.ok(result.ink&&result.accent&&result.card&&result.fits,'welcome palette and layout '+theme);
+    const ratios=await page.evaluate(()=>{
+      const notice=document.getElementById('storage-notice');
+      const luminance=color=>{const rgb=color.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};
+      const bg=luminance(getComputedStyle(notice).backgroundColor);
+      return [...notice.querySelectorAll('p,a')].map(el=>{const fg=luminance(getComputedStyle(el).color);return (Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05)});
+    });
+    assert.equal(ratios.length,2);assert.ok(ratios.every(r=>r>=4.5),'storage notice text and link contrast '+theme+': '+ratios.join(','));
+  }
+  console.log('PASS: all 17 actual welcome theme palettes, mobile control bounds and storage notice text/link contrast >= 4.5:1');
+  await page.locator('#storage-notice button').click();
+  await page.locator('#storage-notice').waitFor({state:'detached'});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.setViewportSize({width:1440,height:900});
+  const btn=page.locator('#welcome-continue');await btn.hover();
+  await page.waitForFunction(()=>document.getElementById('welcome-continue').classList.contains('iy-pointer-hover'));
+  await page.waitForFunction(()=>parseFloat(getComputedStyle(document.getElementById('welcome-continue')).scale)>1);
+  await page.mouse.move(0,0);
+  await page.waitForFunction(()=>!document.getElementById('welcome-continue').classList.contains('iy-pointer-hover')&&(getComputedStyle(document.getElementById('welcome-continue')).scale==='none'||parseFloat(getComputedStyle(document.getElementById('welcome-continue')).scale)===1));
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
 };

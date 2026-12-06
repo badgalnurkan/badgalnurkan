@@ -1,3 +1,31 @@
+# 7 Aralık 2026 — Gece yarısı çevrimdışı tarih uyumu ve pointer düzeltmesi
+
+- f7ca9cf CI #47707420556: 425/425 birim testi, Firefox başarılı; Chromium offline replay bekleme hatası üç çalışmada tekrarlandı. Anonim/sentetik CI özeti iki yerel onay, sıfır bekleyen kayıt ve sıfır çatışma gösterdi. Ana sayfa cihaz yerel tarihini, çevrimdışı form İstanbul tarihini kullanıyordu. Gece yarısı ayrışması güçlü kök neden adayıdır; yeni test ve CI ile doğrulanmalıdır.
+- Yalnızca yeni çevrimdışı formun varsayılan günü ana takvimle uyumlu yapıldı; kullanıcının seçtiği tarih ve mevcut kayıtlar değiştirilmez. Cache sürümü yenilendi. Qodo hover active istisnaları düzeltildi. Yeni aday CI bekleniyor. Üretim Supabase değişikliği yok.
+
+---
+
+# 7 Aralık 2026 — Video zaman aralıklarıyla ayrıntı düzeltmeleri (PR #77)
+
+- Kaynak: 23 ve Adsız tasarım videoları. Ana sayfa günlük editörü ile rapor arşiv kitabı ayrıldı; arşiv tarihleri dd:mm:yy, kapak ve sayfa hareketleri eklendi. Bildirim temizleme sağa kayar, hedef grafiği gerçek odak kayıtlarından hover/focus/tap bilgisi verir; PiP iki haneli zaman alanlarını kullanır (uzun sürelerde saat de görünür). Rapor kilit ve saklama kuralları değişmedi. Hedefler mevcut önizleme kapsamındadır; kalıcılık eklenmedi.
+- Önceki aday 25b25da: raporlar ve izole auth/restore başarılı, Firefox CSSOM değer birimi ve Chromium offline replay testi başarısız. Yeni adayın regresyonları beklenir. Yerel/gerçek cihaz görsel doğrulaması ve tüm referansların birebir uygunluğu henüz kanıtlanmadı. Üretim Supabase kayıtlarına doğrudan müdahale yok.
+
+---
+
+# 6 Aralık 2026 — PiP countdown and cross-browser pointer feedback (PR #77)
+
+- Candidate eec7d9a: #47700874103 Chromium/WebKit, reports and isolated Auth/restore passed. Firefox password recovery scenarios passed, but the suite failed at the hover scale assertion. Real mouse pointer entry/exit now updates the visual state in addition to CSS media queries; the same assertion remains, with explicit pointer state checks.
+- Shared normalized SVG countdown ring renders in Document PiP and focus fallback; phase/reset jumps snap; ordinary decrements animate. Added isolated separate-document tests covering full/half/zero, long durations, pause, phase/reset and account invariance. This does not establish native OS PiP or physical device compatibility. Native window opening depends on browser support. Midnight animation tolerates missed boundary ticks. No production data or auth changes. New CI pending.
+
+---
+
+# 6 Aralık 2026 — Responsive glass and navigation refinement
+
+- Based on production commit 48d4697. Its PR regression #47697432096 and production regression #47697527347 succeeded (425 unit tests, Chromium/WebKit, Firefox, isolated auth/restore and production file verification).
+- New scope: compact dock escape, report return, rounded theme-aware glass, local welcome transition, hover/touch feedback, viewport checks. No changes to Supabase schema, authentication, account records or timer mechanics. Tests for this new candidate are pending; physical devices and independent reference fidelity not yet verified.
+
+---
+
 # 6 Aralık 2026 — PR #76 inceleme düzeltmeleri
 
 - Qodo bulguları: Pomodoro alt menüsü, taslak temizleme onayı, işlem toast'larının aksiyonlu bildirimi koruması, masaüstü sticky menü ve erişilebilir alıntı adları düzeltildi. İzole tarayıcı senaryoları eklendi; yeni commit'in CI sonucu beklenir.
@@ -367,3 +395,15 @@ The production starting commit af360f5 failed to parse its inline application sc
 ## 2026-12-06 · Pomodoro analizini sıfırlama ve mobil gezinme
 
 424 Node testi ve statik önizleme derlemesi geçti. Analiz başlangıcı hesapla eşitlenir. Tarih sınırını aşan odak ve mola sürelerinin yalnızca sıfırlama sonrasında geçen kısmı sayılır. Aynı hesapta iki cihaz sıfırladığında son zaman damgası geçerlidir. Raporların kullandığı odak kayıtları ile çalışan sayaç korunur. Tarayıcı regresyonu onay ve iptali, dokunmatik doğrulamayı, 320/375/430 piksel başlık hizasını ve tarayıcının Geri düğmesiyle analiz konumuna dönülmesini kapsar. Fiziksel telefon titreşimi bu otomasyonla ölçülmez.
+
+### 2026-12-07 — follow-up review / ek denetim
+- Addressed Qodo's follow-up findings on authoring-zone note expiry and interrupted clear-all animations. Added boundary cases west/east of Istanbul, including DST, and preserved legacy expiry behavior. New arrivals no longer replace swept DOM nodes. / Çevrimdışı notların kaynak saat dilimi ve bildirim animasyonu düzeltildi.
+- GitHub Actions #407 passed all 429 unit tests and the three browser engines plus isolated Auth/restore, for fe4fdae only. The new candidate requires its own CI results. Physical devices and independent visual comparison are not verified; no production publication authorized before release gates pass.
+
+### 2026-12-07 — independent visual audit
+- CI #408 passed 430/430 unit tests, Chromium, WebKit, Firefox, isolated Auth and restore at a1c3500. Preview HTML matched source except Vercel feedback injection; critical JavaScript matched byte-for-byte.
+- Separate QA workflow 47710663876 captured 62 Chromium/WebKit screenshots from unchanged application source. Visual inspection found storage notice text nearly invisible in light palettes because --text is not the application's theme variable. Switched to --ink and --ln and added actual computed 4.5:1 contrast checks for text/link across all 17 themes. New CI and screenshot review required. No physical devices or original video pixel-match claimed.
+
+- Second visual run 47711014144 produced 96 screenshots from 7f40170, SHA-256 e37cfae81382516eb2a4ad1429c0f63118e96a43f2310b95a1a03c21c9cccf73. The storage notice fix was visually confirmed. Remaining visible dark-theme source link and account avatar used default blue/white; switched to theme foreground tokens and added real computed-color tests. No storage/auth/timer logic changes.
+
+- Release gate note: prior test and image run IDs apply only to the SHAs explicitly named above. The fact-link and account-chip changes, including the final contrast correction and actual WCAG-ratio tests, require a passing latest-head CI and preview check before production. No pending or older run constitutes approval. Exact release evidence is provided in the release audit, not inferred from previous results.

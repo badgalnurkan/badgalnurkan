@@ -50,7 +50,8 @@ test('greeting starts at valid manual auth submissions, without bypassing valida
 });
 function inboxFixture(reduced=false){
  const timers=[],names=new Set(),classes={add:k=>names.add(k),remove:k=>names.delete(k),contains:k=>names.has(k)};
- const button={disabled:false,classList:classes},list={innerHTML:'initial'};
+ const listNames=new Set(),listClasses={add:k=>listNames.add(k),remove:k=>listNames.delete(k),contains:k=>listNames.has(k)};
+ const button={disabled:false,classList:classes},list={innerHTML:'initial',classList:listClasses};
  const account={notifications:[{id:'a'},{id:'b'}],noticeDelivered:{a:1,b:1}};
  const context={A:account,tr:()=>true,save:()=>{context.saves++},saves:0,updateNotificationBadge:()=>{context.badges++},badges:0,
   ensureNoticeState:()=>context.A,notificationList:()=>'<p>empty or entries</p>',motionReveal:()=>{},
@@ -75,6 +76,7 @@ test('bin opens, deletes only current entries, and closes after the update',()=>
  context.clear();
  assert.equal(button.disabled,true);
  assert.ok(names.has('is-emptying'));
+ assert.equal(list.classList.contains('iyv-clear-sweep'),true);
  assert.equal(context.A.notifications.length,2,'records remain until bin opens');
  assert.equal(timers[0].delay,360);
  context.A.notifications.push({id:'c'}); // notification arriving while the lid is opening is not cleared
@@ -82,6 +84,7 @@ test('bin opens, deletes only current entries, and closes after the update',()=>
  assert.deepEqual(context.A.notifications.map(n=>n.id),['c']);
  assert.equal(context.A.noticeDelivered.a,1,'delivery history is preserved');
  assert.ok(names.has('is-finishing'));
+ assert.equal(list.classList.contains('iyv-clear-sweep'),false);
  assert.equal(names.has('is-emptying'),false);
  assert.ok(list.innerHTML.length>0);
  assert.equal(timers[0].delay,280);

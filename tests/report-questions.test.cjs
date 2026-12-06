@@ -5,7 +5,7 @@ const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').matc
 function extract(from,to){const start=source.indexOf(from),end=source.indexOf(to,start+from.length);assert.ok(start>=0&&end>start,from);return source.slice(start,end)}
 function fixture(){
  const context={DB:{lang:'en'},A:{reportStart:'2025-01-01',pctFrom:'2025-01-01',hist:{'2026-11-25':[{t:'Task'}],'2026-12-15':[{t:'Task'}],'2027-01-02':[{t:'Task'}],'2027-11-19':[{t:'Task'}]},qs:{},planningQs:{},ql:{}},current:'2026-11-29',P:{rep(){}},
-  addD:(value,days)=>new Date(Date.parse(value+'T00:00:00Z')+days*86400000).toISOString().slice(0,10),recordActivity(){},esc:s=>String(s),tr:()=>context.DB.lang==='tr',t:key=>key,save(){},fmt:s=>s,today:()=>context.current,istanbulDayKey:()=>context.current,
+  addD:(value,days)=>new Date(Date.parse(value+'T00:00:00Z')+days*86400000).toISOString().slice(0,10),recordActivity(){},esc:s=>String(s),tr:()=>context.DB.lang==='tr',t:key=>key,save(){return true},fmt:s=>s,today:()=>context.current,istanbulDayKey:()=>context.current,
   D:d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),
   mon:d=>context.addD(d,-((new Date(d+'T12:00:00Z').getUTCDay()+6)%7)),
   st:()=>({t:2,d:1,p:50,by:{}}),reportDetail:'answers',

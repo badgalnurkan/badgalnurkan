@@ -76,6 +76,7 @@ module.exports=async(browser,engine,origin)=>{
     await context.setOffline(true);await origin.disconnect();
     await page.reload({waitUntil:'domcontentloaded'});await page.locator('#offline-entry').waitFor();
     assert.equal(await page.locator('#offline-entry fieldset').isDisabled(),false);
+    assert.equal(await page.locator('#day').inputValue(),await page.evaluate(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}),'offline and online calendars use the same local civil date');
     await page.locator('#offline-body').fill('Saved offline at the library');
     await page.locator('#offline-entry button').click();await page.locator('#pad-status').filter({hasText:'Saved on this device'}).waitFor();
     await page.locator('#kind').selectOption('note');await page.locator('#day').fill('2031-03-31');await page.locator('#offline-body').fill('March note');
@@ -104,7 +105,8 @@ module.exports=async(browser,engine,origin)=>{
 
     await panel.getByRole('button',{name:'Back',exact:true}).click();
     await panel.waitFor({state:'detached'});
-    const dates=await page.evaluate(()=>({project:addD(today(),4),reminder:addD(today(),1)+'T23:00'}));
+    /* Project countdowns use the Istanbul calendar; custom reminder times use the device clock. */
+    const dates=await page.evaluate(()=>({project:addD(istanbulDayKey(),4),reminder:addD(today(),1)+'T23:00'}));
     await page.locator('#pn').fill('Reminder regression fixture');
     await page.locator('#pd').fill(dates.project);
     await page.locator('.project-add button[type=submit]').click();
