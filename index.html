@@ -2775,10 +2775,11 @@ function welcomeDisplayName(){
   return name?(tr()?'Hoş geldin, ':'Welcome, ')+esc(name):t('welcome');
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_RELEASE='2026-12-06-analysis-reset-mobile';
+const SITE_RELEASE='2026-12-06-video-motion-refinement';
 const SITE_CHANGES=[
+ {date:'2026-12-06',trTitle:'Arayüz ve geçişler yenilendi',enTitle:'Refined interface and transitions',items:[['Takvim, ana ve alt menüler, günlük kitabı ve alıntı kartlarının geçişleri yenilendi.','Calendar, main and section navigation, journal book and quote card transitions were refined.'],['İşlem bildirimleri, tema geçişleri ve doğrulama kutularının görünümü güncellendi.','Action notifications, theme transitions and verification code boxes were updated.'],['Pomodoro mini pencere halkası kalan süreyi gösterir; odak hedefleri mevcut kayıtlarla önizlenebilir.','The Pomodoro mini-window ring displays remaining time; focus goals can be previewed against existing records.']]},
  {date:'2026-12-06',trTitle:'Pomodoro analizini yeniden başlat',enTitle:'Start your Pomodoro analysis again',items:[['Analiz geçmişini onayla sıfırlayabilir, ayrıntılardan aynı konuma dönebilirsin.','Reset analysis with confirmation and return from details to your previous position.'],['Mobil form uyarıları, alt menü ve takvim seçimi güncellendi.','Mobile form feedback, bottom navigation and calendar selection were updated.']]},
- {date:SITE_RELEASE.slice(0,10),trTitle:'Pomodoro içgörüleri ve form uyarıları',enTitle:'Pomodoro insights and form feedback',items:[['Odak geçmişini toplam ve haftalık/aylık ayrıntılarla incele.','Review your focus history with totals and weekly/monthly details.'],['Görev, proje tarihi ve Pomodoro alanlarında eksik girişler işaretlenir.','Missing task, project date and Pomodoro inputs are marked.']]},
+ {date:'2026-12-06',trTitle:'Pomodoro içgörüleri ve form uyarıları',enTitle:'Pomodoro insights and form feedback',items:[['Odak geçmişini toplam ve haftalık/aylık ayrıntılarla incele.','Review your focus history with totals and weekly/monthly details.'],['Görev, proje tarihi ve Pomodoro alanlarında eksik girişler işaretlenir.','Missing task, project date and Pomodoro inputs are marked.']]},
  {date:'2026-12-06',trTitle:'Raporlar, günlükler ve hatırlatmalar',enTitle:'Reports, journals and reminders',items:[
   ['Boş rapor yanıtları işaretlenir. Haftalık ve aylık değerlendirmelere yeni sorular eklendi.','Empty report answers are marked. Weekly and monthly reviews have new questions.'],
   ['Kaydetme bildiriminden günlük arşivine gidebilirsin. Geri yüklenen hatırlatmalar yeni tarihe kalan günleri gösterir.','Open the journal archive from the save message. Restored reminders show the days until their new date.'],

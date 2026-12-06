@@ -1,3 +1,11 @@
+# 6 Aralık 2026 — Video referanslı arayüz iyileştirmesi (PR #76)
+
+- Önceki aday `9858a195405d6b7f4699e0dcd5792b0922887122`: GitHub Actions #47695787753 başarılı (424 birim testi, Chromium/WebKit, Firefox, izole Auth ve iki cihazlı veritabanı kurtarma). 17 tema için hesap verisi değişmezliği, kart yerleşimi ve hesaplanmış stil kontrolleri tarayıcı takımına dahildir.
+- Yeni sürüm kimliği `2026-12-06-video-motion-refinement` ve tarihli iki dilli bildirim kaydı eklendi. Önceki sürüm kayıtları korunur. Bu değişiklik sonrası CI ve önizleme tekrar doğrulanmalıdır.
+- Üretim Supabase şeması, RLS, kimlik doğrulama ayarları ve kullanıcı kayıtlarına doğrudan müdahale yok. Fiziksel iOS/Android, bütün animasyonların referans videolarıyla birebir görsel uyumu ve her temanın bağımsız insan gözüyle ekran görüntüsü denetimi doğrulanmadı.
+
+---
+
 # 6 Aralık 2026 — Depo temizliği (yayın adayı)
 
 - Önceki üretim commit'i `c5db6ef1bcfe0c040dcbd53538c3cf921fe46c22` değişmeden `backup/pre-cleanup-20261206` dalına bağlandı. Git geçmişi yeniden yazılmadı.
