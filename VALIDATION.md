@@ -411,3 +411,7 @@ The production starting commit af360f5 failed to parse its inline application sc
 ### 2026-12-07 — persistent focus goals and dotted full dates
 - Optional recurring account-scoped day/week/month minute goals use the existing save/outbox/CAS and profile merge. Blank values clear only on explicit save, unchanged fields are not overwritten, same-field stale edits are rejected, and old profiles require no migration. Daily/weekly/monthly progress uses recorded Istanbul calendar focus totals. Journal archive and goal chart dates display DD.MM.YYYY; stored ISO keys and clock formats are unchanged.
 - Added unit and browser coverage for save/reopen/clear, invalid values, calendar rollover, independent merge, same-field conflict and unrelated records. Await exact candidate CI and preview checks before production.
+
+### 2026-12-07 — Daily content, responsive cards, v1.3.0
+- Expanded from 12 to 48 source-linked facts and 12 to 60 original bilingual motivational entries. The independent Istanbul content refresh updates only fact/quote cards on interval, focus and visibility/page return; no profile mutation or journal replacement. News requests reject mismatched day keys and use no-store. Responsive quote tabs stack on small screens, long fact/news text wraps, and version metadata matches package.json.
+- Added midnight, unique rotation, source links, cache mismatch, version and mobile browser geometry tests. Latest candidate CI/preview required before merge. Earlier #415 succeeded for 48cd0e4; PR #75 is superseded, not merged.

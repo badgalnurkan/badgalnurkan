@@ -9,6 +9,7 @@ module.exports=async function verifyReportsAndReminders(browser){
  try{
   await page.goto(root+'/');
   await page.locator('#welcome-continue').waitFor();
+  assert.match(await page.locator('.welcome-version').innerText(),/^v\.\d+\.\d+\.\d+$/);
   assert.equal(await page.locator('.welcome-account-prompt').count(),0);
   await page.evaluate(()=>{
    DB.accounts={};
@@ -259,6 +260,29 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.equal(await page.locator('.iy-quote').count(),1);
   assert.equal(await page.locator('.iy-journal #journal-input').count(),1);
   await page.locator('.iyv-quote-tab').first().waitFor();
+  // Content-only rollover must preserve an unsaved journal and all account data.
+  const dailyBefore=await page.locator('#daily-fact p').first().innerText();
+  const quoteBefore=await page.locator('.iyv-quote-copy').first().textContent();
+  await page.locator('#journal-input').fill('Midnight draft');
+  const midnightProfile=await page.evaluate(()=>JSON.stringify(A));
+  await page.evaluate(()=>{const url=new URL(location.href);url.searchParams.set('date','2027-01-04');history.replaceState(history.state,'',url);refreshDailyContent()});
+  assert.equal(await page.locator('#daily-fact').getAttribute('data-day'),'2027-01-04');
+  assert.notEqual(await page.locator('#daily-fact p').first().innerText(),dailyBefore);
+  assert.notEqual(await page.locator('.iyv-quote-copy').first().textContent(),quoteBefore);
+  assert.equal(await page.locator('#journal-input').inputValue(),'Midnight draft');
+  assert.equal(await page.evaluate(()=>JSON.stringify(A)),midnightProfile);
+  await page.locator('#journal-input').fill('');
+  await page.evaluate(()=>{const url=new URL(location.href);url.searchParams.set('date','2027-01-03');history.replaceState(history.state,'',url);refreshDailyContent()});
+  for(const width of [320,375,430]){
+   await page.setViewportSize({width,height:812});
+   for(const tab of await page.locator('.iyv-quote-tab').all()){
+    await tab.click();
+    const geometry=await page.evaluate(()=>{const els=[...document.querySelectorAll('#daily-fact,.iy-quote,.iyv-quote-tab,#daily-fact a')];return {page:document.documentElement.scrollWidth,w:innerWidth,items:els.map(el=>{const r=el.getBoundingClientRect();return [r.left,r.right]})}});
+    assert.ok(geometry.page<=geometry.w+1&&geometry.items.every(([left,right])=>left>=-1&&right<=geometry.w+1),'daily content fits '+width+'px');
+   }
+  }
+  await page.setViewportSize({width:375,height:812});
+  console.log('PASS: daily facts and quotes change on Istanbul rollover, unsaved draft retained, mobile content fits 320/375/430px');
   await page.locator('.iyv-draft-pill').waitFor({state:'attached'});
   assert.equal(await page.locator('.iy-journal .iyv-book-page').count(),0);
   const beforeReadOnly=await page.evaluate(()=>JSON.stringify(A));
