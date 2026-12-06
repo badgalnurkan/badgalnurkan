@@ -1,3 +1,10 @@
+# 6 Aralık 2026 — Responsive glass and navigation refinement
+
+- Based on production commit 48d4697. Its PR regression #47697432096 and production regression #47697527347 succeeded (425 unit tests, Chromium/WebKit, Firefox, isolated auth/restore and production file verification).
+- New scope: compact dock escape, report return, rounded theme-aware glass, local welcome transition, hover/touch feedback, viewport checks. No changes to Supabase schema, authentication, account records or timer mechanics. Tests for this new candidate are pending; physical devices and independent reference fidelity not yet verified.
+
+---
+
 # 6 Aralık 2026 — PR #76 inceleme düzeltmeleri
 
 - Qodo bulguları: Pomodoro alt menüsü, taslak temizleme onayı, işlem toast'larının aksiyonlu bildirimi koruması, masaüstü sticky menü ve erişilebilir alıntı adları düzeltildi. İzole tarayıcı senaryoları eklendi; yeni commit'in CI sonucu beklenir.

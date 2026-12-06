@@ -1886,6 +1886,61 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 .iyv-goal-chart{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:3rem;min-width:0}.iyv-goal-chart span{height:max(2px,var(--iyv-bar,0%));flex:1;max-width:1.3rem;background:var(--acc);border-radius:3px 3px 0 0}.iyv-goal-chart-label{color:var(--mut);font-size:.7rem}
 @media(prefers-reduced-motion:reduce){#mini-cal.open,#progress-month-picker:not(.is-closing)>.card,.progress-calendar.iy-grid-motion,.iyv-subnav-items,.iyv-quote-copy,.iyv-turn,.iyv-book-cover,.iyv-slat,.iyv-toast-icon,.iy-otp-cell::after{animation:none!important}.iyv-nav-lens,.iyv-quote-tab,.notification-banner{transition:none!important}.iy-theme-blinds{display:none!important}}
 </style>
+
+<style id="iydu-responsive-motion">
+/* Glass surface uses theme colors; no blur animation or layout animation. */
+#nav-aside.iyv-glass-nav{border-radius:26px}
+.iyv-nav-lens{border-radius:999px;background:linear-gradient(155deg,color-mix(in srgb,var(--acc) 82%,var(--card)),color-mix(in srgb,var(--acc) 97%,var(--ink)));box-shadow:inset 0 2px 2px #ffffff65,inset 0 -2px 3px #0002,0 4px 12px color-mix(in srgb,var(--ink) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc) 65%,var(--ln));transition:transform 230ms var(--iyv-ease)}
+#nav-aside.iyv-glass-nav>a{border-radius:999px}
+.iyv-subnav{border-radius:24px;max-width:100%;min-width:0;background:color-mix(in srgb,var(--card) 91%,var(--bg))}
+.iyv-subnav summary{gap:.6rem;overflow-wrap:anywhere}
+.iyv-subnav-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));min-width:0;animation:iyduSectionEnter 160ms ease-out both}
+.iyv-subnav-items button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;border-radius:999px}
+@keyframes iyduSectionEnter{from{opacity:.45;transform:translateY(-3px)}to{opacity:1;transform:none}}
+#app .shell,#app .shell main,#app .shell main>.card,#app .shell main>.iyv-subnav{min-width:0}
+#app .shell main>.card{max-width:100%;box-sizing:border-box}
+.iyv-book-spread,.iyv-book-editor,.iyv-quote-track,.iyv-goal-steps{min-width:0;max-width:100%}
+.iyv-goal-steps input{min-width:0;max-width:50%}
+.toast.on{width:max-content;max-width:calc(100vw - 1.5rem);flex-wrap:wrap}
+.toast.on button{max-width:100%;white-space:normal}
+@media(max-width:900px){
+ .shell .nav-shell{left:max(.5rem,env(safe-area-inset-left,0px));right:max(.5rem,env(safe-area-inset-right,0px));width:auto;max-width:26rem;margin-inline:auto;transform:none;gap:.4rem}
+ .shell .nav-shell aside{background:color-mix(in srgb,var(--card) 90%,transparent);border-radius:999px;transition:none}
+ .shell .nav-shell aside::before{border-radius:999px;background:linear-gradient(155deg,color-mix(in srgb,var(--acc) 82%,var(--card)),var(--acc));box-shadow:inset 0 2px 2px #ffffff55,inset 0 -2px 2px #0002,0 3px 8px #0002;transition:transform 230ms var(--iyv-ease)}
+ .shell .nav-shell aside a{border-radius:999px}
+ .shell .nav-shell aside a .nav-label-mobile{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:clamp(.54rem,2.3vw,.76rem)}
+ .shell .nav-shell.is-collapsed aside{background:var(--acc);flex:0 0 52px}
+ .shell .nav-shell.is-collapsed .mobile-menu-toggle{display:flex;pointer-events:auto;flex:0 0 auto;width:auto;min-width:48px;min-height:48px;flex-direction:row;gap:.3rem;padding:.3rem .75rem;border-radius:999px;background:var(--card);color:var(--ink);box-shadow:0 5px 18px #0002}
+ .shell .nav-shell.is-collapsed .mobile-menu-toggle span{font-size:.72rem}
+ .shell .nav-shell.is-collapsed .mobile-menu-toggle svg{flex:0 0 18px}
+ .shell .nav-shell:not(.is-collapsed) aside{flex:1 1 auto;max-width:100%}
+ .shell .nav-shell.is-collapsed aside,.shell .nav-shell.is-collapsed .mobile-menu-toggle{animation:iyduDockCompact 160ms ease-out both}
+ @keyframes iyduDockCompact{from{opacity:.65;scale:.94}to{opacity:1;scale:1}}
+ @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.shell .nav-shell aside,.shell .nav-shell.is-collapsed .mobile-menu-toggle{background-color:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(7px) saturate(1.12);backdrop-filter:blur(7px) saturate(1.12)}.shell .nav-shell.is-collapsed aside{background-color:var(--acc)}}
+}
+@media(max-width:340px){.shell .nav-shell aside a .nav-label-mobile{font-size:.54rem}.shell .nav-shell aside a .nav-icon svg{width:1.08rem;height:1.08rem}.iyv-subnav-items{grid-template-columns:1fr}}
+@media(max-height:450px) and (orientation:landscape){.shell .nav-shell aside a{min-height:40px}.shell .nav-shell{bottom:max(.3rem,env(safe-area-inset-bottom,0px))}.mobile-menu{max-height:calc(100dvh - 1rem)}}
+/* Hover and touch feedback never change layout or hit-target dimensions. */
+#app :is(button:not(:disabled),a[role=button],summary):not(.task-grip):not(.notification-banner-main):not(.notification-item-main):not(.iyv-quote-tab):not(.mini-dot):not(.brand-logo-trigger){transition-property:scale,background-color,color,box-shadow;transition-duration:150ms;transition-timing-function:var(--iyv-ease)}
+@media(hover:hover) and (pointer:fine){
+ #app :is(button:not(:disabled),a[role=button],summary):not(.task-grip):not(.notification-banner-main):not(.notification-item-main):not(.iyv-quote-tab):not(.mini-dot):not(.brand-logo-trigger):hover{scale:1.025}
+ #nav-aside a[data-k]:hover{scale:1!important;transform:none!important}
+ #nav-aside a[data-k] .nav-icon{transition:scale 150ms var(--iyv-ease)}
+ #nav-aside a[data-k]:hover .nav-icon{scale:1.12}
+}
+#app :is(button:not(:disabled),a[role=button],summary):not(.task-grip):not(.iyv-quote-tab):active{scale:.97}
+#nav-aside a[data-k]:active{scale:1!important}
+#nav-aside a[data-k]:active .nav-icon{scale:.93}
+#app :is(button,a[role=button],summary):focus-visible{outline-offset:2px}
+.welcome-eyebrow{transform-origin:50% 100%;animation:iyduMerciSwing 540ms cubic-bezier(.2,.75,.25,1) both}
+@keyframes iyduMerciSwing{0%{opacity:0;transform:perspective(500px) rotateX(-78deg) translateY(5px)}65%{opacity:1;transform:perspective(500px) rotateX(7deg)}100%{opacity:1;transform:none}}
+.welcome-art{position:relative;isolation:isolate;overflow:hidden;border-radius:24px}
+.welcome-art>.iy-theme-blinds{position:absolute;inset:0;z-index:0;display:block;pointer-events:none;background:repeating-linear-gradient(156deg,transparent 0 22px,color-mix(in srgb,var(--ink) 14%,transparent) 28px 38px,transparent 46px 64px)!important;opacity:0;clip-path:none;animation:iyduLocalBlinds 480ms ease-out both!important}
+@keyframes iyduLocalBlinds{0%{opacity:0;transform:translateY(-14px)}40%{opacity:.75}100%{opacity:0;transform:translateY(14px)}}
+.welcome-preferences .themebar{background:color-mix(in srgb,var(--card) 92%,var(--bg));border-radius:999px}
+.welcome-preferences .themebar button[aria-pressed=true]{box-shadow:inset 0 1px 2px #ffffff55,0 2px 6px #0002}
+@media(prefers-reduced-motion:reduce){#app :is(button,a[role=button],summary){scale:1!important;transition:none!important}#nav-aside a[data-k] .nav-icon{scale:1!important;transition:none!important}.iyv-subnav-items,.shell .nav-shell.is-collapsed aside,.shell .nav-shell.is-collapsed .mobile-menu-toggle,.welcome-eyebrow,.welcome-art>.iy-theme-blinds{animation:none!important}.iyv-nav-lens,.shell .nav-shell aside::before{transition:none!important}}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -2013,7 +2068,7 @@ function motionReveal(element){
 function smoothClickFeedback(event){
  if(event.button>0)return;
  const target=event.target?.closest?.('button,a,[role="button"],[role="checkbox"],summary,[onclick]');
- if(!target||target.matches(':disabled,[aria-disabled="true"],input,textarea,select')||target.closest('[inert]'))return;
+ if(!target||target.matches(':disabled,[aria-disabled="true"],input,textarea,select')||target.closest('[inert],#nav-aside,.mobile-menu,.iyv-subnav'))return;
  motionReveal(target);
 }
 document.addEventListener('click',smoothClickFeedback,true);
@@ -2576,13 +2631,20 @@ function applyTheme(){
 }
 function setTheme(v){
   if(!THEMES.includes(v))return;
-  if(view==='welcome'&&v!==curTheme()&&typeof iyThemeBlinds==='function')iyThemeBlinds();
+  const welcomeThemeChanged=view==='welcome'&&v!==curTheme();
   if(A){A.theme=v;rememberEntryTheme('')}else rememberEntryTheme(v);
   DB.themeChoice=v;
   setItem('b1.theme',v);applyTheme();
   if(typeof updatePomoPip==='function')updatePomoPip();
   if(A)save();
-  if(view==='welcome'||view==='login'||view==='setup')renderAppOrAuth();
+  if(view==='welcome'||view==='login'||view==='setup'){
+    const anchor=view==='welcome'?$('#theme-anchor'):null;
+    if(anchor&&typeof themePick==='function'){
+      anchor.innerHTML=themePick(true,false);
+      anchor.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+      if(welcomeThemeChanged&&typeof iyThemeBlinds==='function')iyThemeBlinds();
+    }else renderAppOrAuth();
+  }
   else if($('#mn')){if(pg==='set')P.set()}
 }
 function themePick(compact,showTitle=true){
@@ -2625,7 +2687,7 @@ function navGo(el,v,p){
     resetMobileDockForPage();
     return;
   }
-  if(p!=='rep')reportDetail='';
+  reportDetail='';
   /* aninda vurgulanir; kabuk yeniden cizilmez, menu yerinde kalir */
   if(el){
     const bar=el.parentElement;
@@ -2657,6 +2719,7 @@ function setMobileDockCollapsed(collapsed){
   if(!dock)return;
   const next=!!collapsed;
   dock.classList.toggle('is-collapsed',next);
+  dock.querySelector('#mobile-menu-toggle')?.setAttribute('aria-hidden',String(!next));
   const selected=dock.querySelector('#nav-aside a.on');
   if(selected)selected.setAttribute('aria-label',
     next?(tr()?'Menüyü aç: ':'Expand menu: ')+navLabel(pg):navLabel(pg));
@@ -2754,7 +2817,9 @@ function closeNavMenu(){
 function selectNavPage(key){
   if(!NAV.some(([k])=>k===key))return;
   closeNavMenu();
-  if(key!==pg)navGo(null,'app',key);
+  if(key!==pg||(key==='rep'&&reportDetail)||(key==='pomo'&&pomoInsightView)){
+    resetMobileDockForPage();navGo(null,'app',key);
+  }else resetMobileDockForPage();
 }
 function navKeydown(event){
   if(event.altKey||event.ctrlKey||event.metaKey)return;
@@ -2776,8 +2841,9 @@ function welcomeDisplayName(){
   return name?(tr()?'Hoş geldin, ':'Welcome, ')+esc(name):t('welcome');
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_RELEASE='2026-12-06-video-motion-refinement';
+const SITE_RELEASE='2026-12-06-responsive-glass-motion';
 const SITE_CHANGES=[
+ {date:'2026-12-06',trTitle:'Mobil gezinme ve hareketler',enTitle:'Mobile navigation and motion',items:[['Küçülen alt menüde tüm sayfalara ulaşmak için menü düğmesi, raporlarda geri dönüş ve tema uyumlu cam görünümü eklendi.','The collapsed dock now offers an all-pages button, a report return action and a theme-aware glass appearance.'],['Karşılama animasyonu ve dokunma/fare geri bildirimi güncellendi; küçük ekranlarda menü yerleşimi iyileştirildi.','Welcome motion and pointer feedback were refined; small-screen navigation layout was improved.']]},
  {date:'2026-12-06',trTitle:'Arayüz ve geçişler yenilendi',enTitle:'Refined interface and transitions',items:[['Takvim, ana ve alt menüler, günlük kitabı ve alıntı kartlarının geçişleri yenilendi.','Calendar, main and section navigation, journal book and quote card transitions were refined.'],['İşlem bildirimleri, tema geçişleri ve doğrulama kutularının görünümü güncellendi.','Action notifications, theme transitions and verification code boxes were updated.'],['Pomodoro mini pencere halkası kalan süreyi gösterir; odak hedefleri mevcut kayıtlarla önizlenebilir.','The Pomodoro mini-window ring displays remaining time; focus goals can be previewed against existing records.']]},
  {date:'2026-12-06',trTitle:'Pomodoro analizini yeniden başlat',enTitle:'Start your Pomodoro analysis again',items:[['Analiz geçmişini onayla sıfırlayabilir, ayrıntılardan aynı konuma dönebilirsin.','Reset analysis with confirmation and return from details to your previous position.'],['Mobil form uyarıları, alt menü ve takvim seçimi güncellendi.','Mobile form feedback, bottom navigation and calendar selection were updated.']]},
  {date:'2026-12-06',trTitle:'Pomodoro içgörüleri ve form uyarıları',enTitle:'Pomodoro insights and form feedback',items:[['Odak geçmişini toplam ve haftalık/aylık ayrıntılarla incele.','Review your focus history with totals and weekly/monthly details.'],['Görev, proje tarihi ve Pomodoro alanlarında eksik girişler işaretlenir.','Missing task, project date and Pomodoro inputs are marked.']]},
@@ -4148,7 +4214,7 @@ function shell(){
   const firstShell=!document.querySelector('.shell aside');
   document.querySelectorAll('body > #mini-cal').forEach(el=>el.remove());
   const oldBackdrop=document.getElementById('mini-backdrop');if(oldBackdrop)oldBackdrop.remove();
-  $('#app').innerHTML=`<header class="top"><button type="button" class="brand-logo-trigger" onclick="goHome()" title="${tr()?'Karşılama ekranına dön':'Back to welcome'}" aria-label="${tr()?'Karşılama ekranına dön':'Back to welcome'}"><img class="brand-mark" src="${BRAND_LOGO}" alt="Bad Gal Nurkan" decoding="async"></button><div class="header-title-group"><button type="button" class="top-brand" onclick="reportDetail='';goTo('app','home')" title="${tr()?'Ana sayfaya dön':'Go to home'}">Improvin' your day.</button><span class="brand-credit">made by bad gal nurkan.</span></div><div class="top-tools"><span class="top-clock" aria-label="${tr()?'Türkiye saati':'Türkiye time'}"><span id="istanbul-clock">${istanbulTime()}</span><button type="button" class="clock-lang" aria-label="${tr()?'Switch to English':'Türkçe kullan'}" onclick="switchHeaderLang()">${DB.lang==='tr'?'TR':'EN'}</button></span><button id="top-date-trigger" class="g s" data-day="${headerDay}" onclick="toggleMiniCal(event)" aria-expanded="false" aria-controls="mini-cal" title="${t('calendar')}">${fmt(headerDay)}</button>${notificationButton()}<button class="account-chip" onclick="openProfile()" aria-label="${tr()?'Hesabı düzenle':'Edit profile'}"><span class="avatar">${esc((A.u||'?').charAt(0).toLocaleUpperCase('tr-TR'))}</span><span class="account-name">${esc(A.nick||A.u)}<small style="display:block">@${esc(A.u)}</small></span></button></div><div id="mini-cal" class="mini-popup" role="dialog" aria-label="${t('calendar')}" aria-hidden="true"><div class="iy-mini-header"><button class="g s" type="button" onclick="iyMiniStep(-1)" aria-label="${tr()?'Önceki ay':'Previous month'}">‹</button><b class="mini-month-title" aria-live="polite">${monthName(mo)} ${y}</b><button class="g s" type="button" onclick="iyMiniStep(1)" aria-label="${tr()?'Sonraki ay':'Next month'}">›</button></div><div class="mini-cal-grid">${mc}</div></div></header><div class="shell"><div class="nav-shell"><aside id="nav-aside" class="${firstShell?'intro':''}" style="--nav-indicator-x:${Math.max(0,NAV.findIndex(([k])=>k===pg))*100}%" role="navigation" aria-label="${tr()?'Ana menü':'Main navigation'}" onkeydown="navKeydown(event)"><div class="lg" role="button" tabindex="0" onclick="openProfile()"><small>${t('welcomeBack')}</small>${esc(A.nick||A.u)}</div>${NAV.map(([k])=>`<a role="button" tabindex="0" data-k="${k}" class="${pg===k?'on':''}" ${pg===k?'aria-current="page"':''} onclick="navGo(this,'app','${k}')" aria-label="${esc(navLabel(k))}" title="${esc(navLabel(k))}">${navIcon(k)}<span class="nav-label">${navLabel(k)}</span><span class="nav-label-mobile" aria-hidden="true">${navShortLabel(k)}</span></a>`).join('')}</aside><button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" onclick="openNavMenu()" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-menu" aria-label="${tr()?'Tüm sayfaları aç':'Open all pages'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="15" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/></svg><span>${tr()?'Menü':'Menu'}</span></button></div><main id="mn" tabindex="-1" aria-label="${navLabel(pg)}"></main></div><footer><div class="mut" style="font-size:.75rem">© 2026 nurkancanbulat — All rights reserved.</div></footer>`;
+  $('#app').innerHTML=`<header class="top"><button type="button" class="brand-logo-trigger" onclick="goHome()" title="${tr()?'Karşılama ekranına dön':'Back to welcome'}" aria-label="${tr()?'Karşılama ekranına dön':'Back to welcome'}"><img class="brand-mark" src="${BRAND_LOGO}" alt="Bad Gal Nurkan" decoding="async"></button><div class="header-title-group"><button type="button" class="top-brand" onclick="reportDetail='';goTo('app','home')" title="${tr()?'Ana sayfaya dön':'Go to home'}">Improvin' your day.</button><span class="brand-credit">made by bad gal nurkan.</span></div><div class="top-tools"><span class="top-clock" aria-label="${tr()?'Türkiye saati':'Türkiye time'}"><span id="istanbul-clock">${istanbulTime()}</span><button type="button" class="clock-lang" aria-label="${tr()?'Switch to English':'Türkçe kullan'}" onclick="switchHeaderLang()">${DB.lang==='tr'?'TR':'EN'}</button></span><button id="top-date-trigger" class="g s" data-day="${headerDay}" onclick="toggleMiniCal(event)" aria-expanded="false" aria-controls="mini-cal" title="${t('calendar')}">${fmt(headerDay)}</button>${notificationButton()}<button class="account-chip" onclick="openProfile()" aria-label="${tr()?'Hesabı düzenle':'Edit profile'}"><span class="avatar">${esc((A.u||'?').charAt(0).toLocaleUpperCase('tr-TR'))}</span><span class="account-name">${esc(A.nick||A.u)}<small style="display:block">@${esc(A.u)}</small></span></button></div><div id="mini-cal" class="mini-popup" role="dialog" aria-label="${t('calendar')}" aria-hidden="true"><div class="iy-mini-header"><button class="g s" type="button" onclick="iyMiniStep(-1)" aria-label="${tr()?'Önceki ay':'Previous month'}">‹</button><b class="mini-month-title" aria-live="polite">${monthName(mo)} ${y}</b><button class="g s" type="button" onclick="iyMiniStep(1)" aria-label="${tr()?'Sonraki ay':'Next month'}">›</button></div><div class="mini-cal-grid">${mc}</div></div></header><div class="shell"><div class="nav-shell"><aside id="nav-aside" class="${firstShell?'intro':''}" style="--nav-indicator-x:${Math.max(0,NAV.findIndex(([k])=>k===pg))*100}%" role="navigation" aria-label="${tr()?'Ana menü':'Main navigation'}" onkeydown="navKeydown(event)"><div class="lg" role="button" tabindex="0" onclick="openProfile()"><small>${t('welcomeBack')}</small>${esc(A.nick||A.u)}</div>${NAV.map(([k])=>`<a role="button" tabindex="0" data-k="${k}" class="${pg===k?'on':''}" ${pg===k?'aria-current="page"':''} onclick="navGo(this,'app','${k}')" aria-label="${esc(navLabel(k))}" title="${esc(navLabel(k))}">${navIcon(k)}<span class="nav-label">${navLabel(k)}</span><span class="nav-label-mobile" aria-hidden="true">${navShortLabel(k)}</span></a>`).join('')}</aside><button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" onclick="openNavMenu()" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-menu" aria-hidden="true" aria-label="${tr()?'Tüm sayfaları aç':'Open all pages'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="15" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/></svg><span>${tr()?'Menü':'Menu'}</span></button></div><main id="mn" tabindex="-1" aria-label="${navLabel(pg)}"></main></div><footer><div class="mut" style="font-size:.75rem">© 2026 nurkancanbulat — All rights reserved.</div></footer>`;
   if(pg!=='pomo'||!pm.run)document.title=TITLE;
   renderPage();setTimeout(checkAppReminders,0);
   requestAnimationFrame(()=>{centerNav(true);resetMobileDockForPage()});
@@ -6913,7 +6979,7 @@ function toggleBeige(){DB.beige=!DB.beige;applyTheme();save();if(pg==='pc')P.pc(
 /* Motion UI: presentation only; existing data and timers remain authoritative. */
 function iyReduced(win=window){return !!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
 function iyReplay(el,cls){if(!el?.classList||iyReduced(el.ownerDocument?.defaultView||window))return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
-function iyThemeBlinds(){if(iyReduced())return;document.querySelector('.iy-theme-blinds')?.remove();const el=document.createElement('div');el.className='iy-theme-blinds';el.setAttribute('aria-hidden','true');el.style.setProperty('--iy-blind-color',getComputedStyle(document.documentElement).getPropertyValue('--bg'));for(let i=0;i<12;i++){const slat=document.createElement('span');slat.className='iyv-slat';slat.style.setProperty('--iyv-i',String(i));el.appendChild(slat)}document.body.appendChild(el);setTimeout(()=>el.remove(),650)}
+function iyThemeBlinds(){if(iyReduced())return;const art=document.querySelector('.welcome-art');if(!art)return;art.querySelector('.iy-theme-blinds')?.remove();const el=document.createElement('div');el.className='iy-theme-blinds';el.setAttribute('aria-hidden','true');art.prepend(el);setTimeout(()=>el.remove(),520)}
 function iyProgressMotion(previous,next){const grid=document.querySelector('.progress-calendar');if(!grid||!previous||previous===next)return;grid.style.setProperty('--iy-grid-x',next>previous?'20px':'-20px');iyReplay(grid,'iy-grid-motion')}
 function iyMiniReset(){const el=document.getElementById('mini-cal');if(!el||!A)return;const day=istanbulDayKey();el.dataset.iyMonth=day.slice(0,7);const info=miniCalendarData(day),grid=el.querySelector('.mini-cal-grid'),title=el.querySelector('.mini-month-title');if(grid)grid.innerHTML=info.mc;if(title)title.textContent=monthName(info.mo)+' '+info.y}
 function iyMiniStep(delta){const el=document.getElementById('mini-cal');if(!el||!A)return;const day=istanbulDayKey(),current=el.dataset.iyMonth||day.slice(0,7);const [year,month]=current.split('-').map(Number),next=new Date(year,month-1+delta,1);if(next.getFullYear()<2026||next.getFullYear()>9999)return;const key=next.getFullYear()+'-'+pad(next.getMonth()+1),info=miniCalendarData(day,key+'-01');el.dataset.iyMonth=key;const grid=el.querySelector('.mini-cal-grid'),title=el.querySelector('.mini-month-title');if(title){title.textContent=monthName(info.mo)+' '+info.y;iyReplay(title,'iy-grid-motion')}if(grid){grid.innerHTML=info.mc;grid.style.setProperty('--iy-grid-x',delta>0?'32px':'-32px');iyReplay(grid,'iy-grid-motion')}placeMiniCal()}
@@ -6943,11 +7009,10 @@ if(typeof MutationObserver==='function')iyInstallEnhancements();
 function iyvNode(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!=null)el.textContent=text;return el}
 function iyvButton(label,action,cls='g s'){const el=iyvNode('button',cls,label);el.type='button';el.addEventListener('click',action);return el}
 function iyvLens(){
- const nav=document.getElementById('nav-aside');if(!nav)return;let lens=nav.querySelector('.iyv-nav-lens');
+ const nav=document.getElementById('nav-aside');if(!nav||innerWidth<=900)return;let lens=nav.querySelector('.iyv-nav-lens');
  if(!lens){lens=iyvNode('span','iyv-nav-lens');lens.setAttribute('aria-hidden','true');nav.prepend(lens);nav.classList.add('iyv-glass-nav')}
  const selected=nav.querySelector('a[data-k].on');if(!selected)return;
- const nr=nav.getBoundingClientRect(),sr=selected.getBoundingClientRect();
- for(const [key,val] of Object.entries({x:sr.left-nr.left-nav.clientLeft,y:sr.top-nr.top-nav.clientTop,w:sr.width,h:sr.height}))lens.style.setProperty('--iyv-'+key,val+'px');
+ for(const [key,val] of Object.entries({x:selected.offsetLeft,y:selected.offsetTop,w:selected.offsetWidth,h:selected.offsetHeight})){const next=val+'px';if(lens.style.getPropertyValue('--iyv-'+key)!==next)lens.style.setProperty('--iyv-'+key,next)}
 }
 function iyvSubnav(){
  const main=document.getElementById('mn');if(!main||!A||view!=='app'||main.querySelector(':scope > .iyv-subnav'))return;
@@ -6955,7 +7020,7 @@ function iyvSubnav(){
  const opts={home:[[label('Alıntı','Quote'),'.iy-quote'],[label('Günlük','Journal'),'.iy-journal'],[label('Projeler','Projects'),'.project-add']],pomo:[['Pomodoro','#cw'],[label('Kronometre','Stopwatch'),'.stopwatch-card'],[label('Analiz','Analysis'),'.focus-history'],[label('Odak hedefleri','Focus goals'),()=>iyOpenGoals()]],todo:[[label('Bugünkü görevler','Today’s tasks'),'#nt'],[label('Yarın için plan','Tomorrow’s plan'),'#tomorrow-plans']],pc:[[label('Takvim','Calendar'),'.calendar-panel'],[label('Geleceğe notlar','Future notes'),'#fn-text']],rep:[[label('Geçmiş özetler','Past summaries'),()=>showReportDetail('summary')],[label('Günlük arşivi','Journal archive'),()=>showReportDetail('journals')],[label('Yanıt arşivi','Answer archive'),()=>showReportDetail('answers')]],set:[[label('Hesap','Account'),()=>openProfile()],[label('Tema','Theme'),'.settings-theme']]}[pg];
  if(!opts)return;const details=iyvNode('details','iyv-subnav'),summary=iyvNode('summary','',label('Alt menüler','Sections')+' · '+navLabel(pg)),group=iyvNode('div','iyv-subnav-items');
  for(const [name,action] of opts){if(typeof action==='string'&&!main.querySelector(action))continue;group.append(iyvButton(name,()=>{details.open=false;typeof action==='function'?action():scroll(action)}))}
- if(group.childElementCount){details.append(summary,group);main.prepend(details)}
+ if(group.childElementCount){if(pg==='rep'&&reportDetail){group.prepend(iyvButton(label('Raporlara dön','Back to reports'),()=>{details.open=false;reportBack();resetMobileDockForPage()}))}details.append(summary,group);main.prepend(details)}
 }
 function iyvGuestbook(card){
  if(card.dataset.iyv)return;const heading=card.querySelector('h2');if(!heading)return;card.dataset.iyv='1';card.classList.add('iyv-guestbook');

@@ -345,6 +345,42 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.equal(await page.evaluate(()=>JSON.stringify(A)),saved);
   await goals.getByRole('button',{name:'Kapat'}).click();
   await goals.waitFor({state:'detached'});
+
+  // Reproduce the mobile recording: return without a horizontal swipe.
+  await page.close();page=await freshPage(true);
+  await page.goto(root+'/review-app.html?lang=tr&page=rep&date=2027-01-03');
+  if(await page.locator('#storage-notice').count()){await page.locator('#storage-notice button').click();await page.locator('#storage-notice').waitFor({state:'detached'})}
+  await page.evaluate(()=>{showReportDetail('journals');setMobileDockCollapsed(true)});
+  const menu=page.locator('#mobile-menu-toggle');
+  assert.equal(await menu.isVisible(),true);
+  await menu.click();
+  await page.locator('#mobile-menu[open]').waitFor();
+  await page.locator('#mobile-menu .mobile-menu-item.is-current').click();
+  await page.waitForFunction(()=>pg==='rep'&&!reportDetail);
+  await page.locator('#mobile-menu').waitFor({state:'detached'});
+  for(const [width,height] of [[320,568],[375,812],[430,932],[844,390],[768,1024],[1440,900],[1920,1080],[3840,2160]]){
+    await page.setViewportSize({width,height});
+    for(const key of ['home','pomo','todo','pc','rep','set']){
+      await page.evaluate(key=>{reportDetail='';goTo('app',key)},key);
+      await page.waitForFunction(key=>document.querySelector('#nav-aside a.on')?.dataset.k===key,key);
+      const bounds=await page.locator('#nav-aside').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,w:innerWidth}});
+      assert.ok(bounds.left>=-1&&bounds.right<=bounds.w+1,'navigation stays within '+width+'×'+height+' '+key);
+    }
+  }
+  await page.close();page=await freshPage();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto(root+'/');
+  await page.locator('#welcome-continue').waitFor();
+  const greeting=await page.locator('.welcome-eyebrow').elementHandle();
+  await page.evaluate(()=>setTheme(curTheme()==='black'?'white':'black'));
+  assert.equal(await greeting.evaluate(el=>el.isConnected),true,'theme change does not rebuild the greeting');
+  assert.equal(await page.locator('.welcome-art .iy-theme-blinds').count(),1);
+  assert.equal(await page.locator('body > .iy-theme-blinds').count(),0);
+  await page.setViewportSize({width:1440,height:900});
+  const btn=page.locator('#welcome-continue');await btn.hover();
+  await page.waitForFunction(()=>parseFloat(getComputedStyle(document.getElementById('welcome-continue')).scale)>1);
+  await page.mouse.move(0,0);
+  await page.waitForFunction(()=>['none','1'].includes(getComputedStyle(document.getElementById('welcome-continue')).scale));
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
 };
