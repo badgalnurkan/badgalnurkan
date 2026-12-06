@@ -3,7 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm'),test=require('node:test'),asse
 const html=fs.readFileSync('index.html','utf8');
 class FixedDate extends Date{static now(){return Date.parse('2026-11-24T12:00:00+03:00')}}
 function fixture(){
- const c={A:{projects:[],future:{},futureMeta:{},journal:{'2026-11-18':{text:'Keep'}}},Date:FixedDate,save(){c.saves++},recordActivity(){c.saves++},saves:0,
+ const c={A:{projects:[],future:{},futureMeta:{},journal:{'2026-11-18':{text:'Keep'}}},Date:FixedDate,addNotification(){},projectId:p=>p.id,save(){c.saves++},recordActivity(){c.saves++},saves:0,
   today:()=>c.todayKey||'2026-11-24',istanbulDayKey:at=>new Date(at.getTime()+10800000).toISOString().slice(0,10),
   tr:()=>true,t:x=>x,esc:x=>String(x),toast(x){c.toasts.push(x)},toasts:[],openModal(id,markup){c.modal={id,markup}},closeModal(id){c.closed=id},
   document:{getElementById:()=>null,querySelector:()=>null},P:{home(){},pc(){}},pg:'home'

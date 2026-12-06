@@ -152,3 +152,15 @@ test('planning wording follows the target period across rollover without modifyi
  context.DB.lang='tr';assert.ok(f.reportQuestionForPeriod(q,key,'plan').includes('Bu hafta'));assert.equal(JSON.stringify(q),before);
  const custom={qid:'custom',q:'Gelecek hafta kendime ne söylerim?',a:''};assert.equal(f.reportQuestionForPeriod(custom,key,'plan'),custom.q);
 });
+
+test('period suggestions have distinct wording and exhaust without duplicates after a language switch',()=>{
+ for(const [kind,key] of [['week','2026-11-23'],['month','2026-11']]){
+  const {context,f,render}=fixture();context.toast=()=>{};render(kind);
+  const bank=f.banks['review.random.'+kind];assert.ok(bank.tr.length>=12);
+  assert.ok(bank.tr.every(text=>text.startsWith(kind==='week'?'Bu hafta':'Bu ay')));
+  context.DB.lang='tr';
+  for(let i=0;i<=bank.tr.length;i++)f.addRandQ(key);
+  const rows=context.A.qs[key];assert.equal(rows.length,bank.tr.length);
+  assert.equal(new Set(rows.map(q=>q.qid)).size,rows.length);
+ }
+});

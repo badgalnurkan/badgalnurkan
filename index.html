@@ -1560,6 +1560,16 @@ body{font-size:1rem!important}
 #mn .report-archives .row>button{display:block;width:100%!important;max-width:none!important;min-width:0;padding:.65rem .8rem;font-size:1rem!important;line-height:1.4;text-align:center;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none}
 .profile-change-password{margin-block:0 1rem}
 .report-send{margin-block-start:1rem}
+.report-field-error{margin:.2rem 0 .65rem;font-weight:650;font-size:.9rem;color:#a31927;background:#fff1f1;border-radius:.35rem;padding:.2rem .45rem;width:fit-content}
+.report-field-error:empty{display:none}
+textarea[aria-invalid="true"]{outline:2px solid #d44650;outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){
+ textarea[aria-invalid="true"]{animation:report-nudge .19s ease-in-out}
+ @keyframes report-nudge{25%,75%{translate:-2px 0}50%{translate:2px 0}}
+}
+.toast.on:has(button){pointer-events:auto}
+.toast button{margin-inline-start:.55rem}
+.welcome-account-prompt{overflow-wrap:anywhere}
 main#mn.swap{opacity:.66;transition:opacity 65ms ease-out}
 main#mn.an{animation:menuFadeIn 165ms cubic-bezier(.2,.65,.3,1) both}
 @keyframes menuFadeIn{from{opacity:.66}to{opacity:1}}
@@ -2056,9 +2066,69 @@ const DEFQ_EN={week:["What did you move forward the most this week?","What did y
 const DEFQ_TR={week:["Bu hafta en çok neyi ilerlettin?","En çok neyle zorlandın?","Gelecek hafta daha iyi yapacağın tek şey ne?"],month:["Bu ayın en büyük kazanımı neydi?","Neyi ihmal ettin ve neden?","Gelecek ay neye odaklanacaksın?"]};
 const PLANQ_EN={week:["What is your top priority for next week?","What concrete step will you take toward it?","When will you set aside time for this plan?"],month:["What outcome do you want to reach next month?","Which habit will you build to support that goal?","How will you measure your progress during the month?"]};
 const PLANQ_TR={week:["Gelecek hafta öncelikli hedefin ne?","Bu hedef için hangi somut adımı atacaksın?","Bu plan için ne zaman zaman ayıracaksın?"],month:["Gelecek ay hangi sonuca ulaşmak istiyorsun?","Bu hedefi desteklemek için hangi alışkanlığı geliştireceksin?","Ay boyunca ilerlemeni nasıl ölçeceksin?"]};
-const PLAN_RQ_EN={week:["What will you say no to next week to protect your focus?","Which small task will you finish first next week?","What might interrupt your plan next week, and what is your backup?","How will you make room for rest next week?"],month:["Which milestone will you aim for by the middle of next month?","What resource or support will you need next month?","Which commitment will you simplify next month?","What reward will help you stay consistent next month?"]};
-const PLAN_RQ_TR={week:["Gelecek hafta odağını korumak için neye hayır diyeceksin?","Gelecek hafta ilk olarak hangi küçük işi tamamlayacaksın?","Gelecek hafta planını ne aksatabilir ve yedek planın ne?","Gelecek hafta dinlenmeye nasıl yer açacaksın?"],month:["Gelecek ayın ortasına kadar hangi aşamaya ulaşmayı hedefliyorsun?","Gelecek ay hangi kaynağa veya desteğe ihtiyacın olacak?","Gelecek ay hangi sorumluluğunu sadeleştireceksin?","Gelecek ay düzenini korumak için kendine nasıl bir ödül vereceksin?"]};
+const PLAN_RQ_EN={"week": ["What will you say no to next week to protect your focus?", "Which small task will you finish first next week?", "What might interrupt your plan next week, and what is your backup?", "How will you make room for rest next week?", "Whose feedback will you ask for first next week?", "Which day will you set aside for a difficult task next week?", "Which meeting or task could you shorten next week?", "What would you like to try for the first time next week?", "What could you prepare in advance to make next week easier?", "How will you decide when to ask for help next week?"], "month": ["Which milestone will you aim for by the middle of next month?", "What resource or support will you need next month?", "Which commitment will you simplify next month?", "What reward will help you stay consistent next month?", "What will you try delegating next month?", "When will you review your progress next month?", "Which skill will you make time to practice next month?", "Which project decision do you need to make early next month?", "What will count as enough progress on one goal next month?", "Which commitment could you take off your calendar next month?"]};
+const PLAN_RQ_TR={"week": ["Gelecek hafta odağını korumak için neye hayır diyeceksin?", "Gelecek hafta ilk olarak hangi küçük işi tamamlayacaksın?", "Gelecek hafta planını ne aksatabilir ve yedek planın ne?", "Gelecek hafta dinlenmeye nasıl yer açacaksın?", "Gelecek hafta önce kimden geri bildirim isteyeceksin?", "Gelecek hafta zor bir iş için hangi günü ayıracaksın?", "Gelecek hafta hangi toplantı veya işi kısaltabilirsin?", "Gelecek hafta neyi ilk kez denemek istersin?", "Gelecek hafta hangi hazırlığı önceden yapmak işini kolaylaştırır?", "Gelecek hafta ne zaman yardım istemeye karar vereceksin?"], "month": ["Gelecek ayın ortasına kadar hangi aşamaya ulaşmayı hedefliyorsun?", "Gelecek ay hangi kaynağa veya desteğe ihtiyacın olacak?", "Gelecek ay hangi sorumluluğunu sadeleştireceksin?", "Gelecek ay düzenini korumak için kendine nasıl bir ödül vereceksin?", "Gelecek ay hangi işi devretmeyi deneyeceksin?", "Gelecek ay ilerlemeni hangi tarihte gözden geçireceksin?", "Gelecek ay hangi beceriyi uygulamak için fırsat yaratacaksın?", "Gelecek ay bir projen için hangi kararı erkenden vermen gerekiyor?", "Gelecek ay bir hedef için yeterli ilerleme nasıl görünecek?", "Gelecek ay hangi işi programından çıkarabilirsin?"]};
 const REPORT_QUESTION_BANKS={
+  'review.random.week':{
+  "tr": [
+    "Bu hafta hangi işi bitirmek sana rahat bir nefes aldırdı?",
+    "Bu hafta hangi planını değiştirdin ve bu karar nasıl sonuçlandı?",
+    "Bu hafta en rahat hangi ortamda odaklandın?",
+    "Bu hafta birinden aldığın hangi destek işini kolaylaştırdı?",
+    "Bu hafta beklediğinden uzun süren iş sana ne öğretti?",
+    "Bu hafta kendine ayırdığın hangi anı yeniden yaşamak istersin?",
+    "Bu hafta hangi soruyu sormak bir işi ilerletti?",
+    "Bu hafta ertelediğin bir işe başlamanı ne kolaylaştırdı?",
+    "Bu hafta denediğin hangi yöntem sana zaman kazandırdı?",
+    "Bu hafta nerede mola vermek iyi bir karardı?",
+    "Bu hafta fark ettiğin hangi küçük değişiklik seni şaşırttı?",
+    "Bu hafta neyi yarım bırakmak doğru bir seçimdi?"
+  ],
+  "en": [
+    "Which finished task helped you breathe easier this week?",
+    "Which plan did you change this week, and how did it turn out?",
+    "Where did you find it easiest to focus this week?",
+    "What support from someone else helped you this week?",
+    "What did a task that took longer than expected teach you this week?",
+    "Which moment you set aside for yourself would you repeat from this week?",
+    "Which question moved something forward this week?",
+    "What helped you start something you had put off this week?",
+    "Which approach you tried saved time this week?",
+    "When was taking a break a good decision this week?",
+    "Which small change surprised you this week?",
+    "What was worth leaving unfinished this week?"
+  ]
+},
+  'review.random.month':{
+  "tr": [
+    "Bu ay başladığın bir iş bugün hangi aşamada?",
+    "Bu ay hangi alışkanlığının etkisini birkaç hafta sonra fark ettin?",
+    "Bu ay hangi hedef önemini yitirdi ve neden?",
+    "Bu ay takviminde en çok yer kaplayan iş buna değdi mi?",
+    "Bu ay öğrendiğin bir şeyi nerede kullandın?",
+    "Bu ay hangi ortak çalışma tek başına yapabileceğinden farklı bir sonuç verdi?",
+    "Bu ay hangi işi daha küçük parçalara bölmek işe yaradı?",
+    "Bu ay ayırdığın zamanla elde ettiğin sonuç en çok nerede örtüştü?",
+    "Bu ay en çok hangi konuda fikrin değişti?",
+    "Bu ay koruduğun hangi sınır sana zaman kazandırdı?",
+    "Bu ay başlarken bilmek istediğin neyi şimdi biliyorsun?",
+    "Bu ay ilerlemeni hangi somut örnekle anlatırsın?"
+  ],
+  "en": [
+    "How far has something you started this month come?",
+    "Which habit showed its effect after a few weeks this month?",
+    "Which goal became less important this month, and why?",
+    "Was the biggest commitment on your calendar this month worthwhile?",
+    "Where did you put something you learned this month into practice?",
+    "Which collaboration changed what you could achieve this month?",
+    "What benefited from being broken into smaller steps this month?",
+    "Where did the time you spent this month best match the result?",
+    "What changed your mind the most this month?",
+    "Which boundary you kept saved you time this month?",
+    "What do you know now that you wish you had known at the start of this month?",
+    "What concrete example shows your progress this month?"
+  ]
+},
   'review.week':{en:DEFQ_EN.week,tr:DEFQ_TR.week},'review.month':{en:DEFQ_EN.month,tr:DEFQ_TR.month},
   random:{en:RQ_EN,tr:RQ_TR},
   'plan.week':{en:PLANQ_EN.week,tr:PLANQ_TR.week},'plan.month':{en:PLANQ_EN.month,tr:PLANQ_TR.month},
@@ -2545,9 +2615,13 @@ function welcomeDisplayName(){
   return name?(tr()?'Hoş geldin, ':'Welcome, ')+esc(name):t('welcome');
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_RELEASE='2026-11-29-pomodoro-archive-signup';
+const SITE_RELEASE='2026-12-06-reports-reminders-entry';
 const SITE_CHANGES=[
- {date:SITE_RELEASE.slice(0,10),trTitle:'Pomodoro, arşivler ve kayıt kodu',enTitle:'Pomodoro, archives and signup codes',items:[
+ {date:SITE_RELEASE.slice(0,10),trTitle:'Raporlar, günlükler ve hatırlatmalar',enTitle:'Reports, journals and reminders',items:[
+  ['Boş rapor yanıtları işaretlenir. Haftalık ve aylık değerlendirmelere yeni sorular eklendi.','Empty report answers are marked. Weekly and monthly reviews have new questions.'],
+  ['Kaydetme bildiriminden günlük arşivine gidebilirsin. Geri yüklenen hatırlatmalar yeni tarihe kalan günleri gösterir.','Open the journal archive from the save message. Restored reminders show the days until their new date.'],
+  ['Karşılama ekranından hatırlanan hesabını seçebilir, başka bir hesapla giriş yapabilir veya kayıt olabilirsin.','Choose a remembered account, sign in with another account, or register from the welcome screen.']]},
+ {date:'2026-11-29',trTitle:'Pomodoro, arşivler ve kayıt kodu',enTitle:'Pomodoro, archives and signup codes',items:[
  ['Odak ve mola için ayrı sesler eklendi. PiP sayacı ayrı pencerede güncellenir.','Focus and break have distinct sounds. The PiP timer updates in its own window.'],
  ['Pomodoro süreleri sürüklerken yer değiştirir. Görev silme düğmeleri kırmızı ve kronometre daha kompakt.','Pomodoro durations move as you drag. Task delete buttons are red and the stopwatch is more compact.'],
  ['Proje hatırlatmaları ve geleceğe notların arşivleri ayrı açılır. Silince sayaç hemen güncellenir.','Project reminders and future notes have separate archives. Deletion updates the count immediately.'],
@@ -2958,7 +3032,7 @@ function saveRestoredTimedArchiveProject(index){
  if(!project?.archivedAt||projectReminderDeleted(project)||!name||!validArchiveDate(key)||time<=Date.now()){
   toast(tr()?'Hatırlatma metnini ve Türkiye saatiyle 09.00 henüz geçmemiş bir tarih seç.':'Enter reminder text and choose a date whose 09:00 Türkiye time is still ahead.');return;
  }
- project.reminderLabel=name;project.reminderAt=new Date(time).toISOString();
+ project.reminderLabel=name;project.reminderAt=new Date(time).toISOString();project.reminderRestored=true;
  project.reminderEnabled=true;delete project.archivedAt;delete project.reminderArchivedAt;
  recordActivity();closeTimedArchiveEditor('timed-project-restore');if(pg==='home')P.home();
  refreshTimedArchive('projects',{focusClose:true});
@@ -3014,19 +3088,17 @@ function expireTimedRecords(now=Date.now()){
  }
  for(const project of A.projects||[]){
   const due=projectReminderTime(project);
-  if(Number.isFinite(due)&&due<=now){project.archivedAt=now;project.reminderArchivedAt=due;project.reminderEnabled=false;delete project.reminderAt;changed=true}
+  if(Number.isFinite(due)&&due<=now){
+   if(document.visibilityState==='hidden')continue;
+   if(A.notificationPrefs?.projects!==false)addNotification('project:'+projectId(project)+':'+due,'project',{name:project.reminderLabel||project.n});
+   project.archivedAt=now;project.reminderArchivedAt=due;project.reminderEnabled=false;delete project.reminderAt;changed=true;
+  }
  }
  if(changed)save();return changed;
 }
 function checkAppReminders(now=Date.now()){
  if(!A||view!=='app'||document.visibilityState!=='visible')return;
  const owner=ensureNoticeState();ensureReleaseNotification();
- if(owner.notificationPrefs.projects!==false){
-  for(const project of A.projects||[]){
-   const due=projectReminderTime(project);if(!Number.isFinite(due)||due>now)continue;
-   addNotification('project:'+projectId(project)+':'+due,'project',{name:project.reminderLabel||project.n});
-  }
- }
  const expired=expireTimedRecords(now);if(expired&&['home','pc'].includes(pg))renderPage();
  if(owner.notificationPrefs.tasks!==false){
   const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(now));
@@ -3081,9 +3153,12 @@ function manualSignInButton(remembered){
  return remembered?`<button type="button" class="g welcome-manual-signin" onclick="manualSignInFromWelcome()" ${rememberedSignInBusy?'disabled':''}>${t('login')}</button>`:'';
 }
 function welcomeScreen(){
- const remembered=rememberedGoogleAccount(),email=remembered?.email||remembered?.mail||'';
+ const name=rememberedUser(),account=DB.accounts[name],remembered=name&&rememberedGoogleAccount(name);
+ const email=remembered?.email||remembered?.mail||'';
+ const prompt=account?`<p class="welcome-account-prompt"><strong>${tr()?'Bu sen misin?':'Is this you?'}</strong> ${esc(account.nick||name)} · @${esc(name)}</p>`:'';
+ const entry=remembered?'continueWithRememberedGoogle(this.dataset.user)':account?'useAccount(this.dataset.user)':'continueFromWelcome()';
  return `<div class="welcome-screen welcome-refresh"><div class="welcome-top"><div class="brand-badge">badgalnurkan<span>made with a little intention.</span></div><div class="welcome-preferences"><div class="langbar">${langBtns(true)}</div><div id="theme-anchor">${themePick(true,false)}</div>${notificationButton()}</div></div>
- <div class="welcome-hero"><div class="welcome-copy"><p class="welcome-eyebrow">${welcomeDisplayName()}</p><h1>Improvin’<br><em>your day.</em></h1><p class="welcome-lead">${tr()?'Her gün, kendin için küçük bir adım.':'A little step for yourself, every day.'}</p><p class="welcome-description">${tr()?'Gününü planla. Odaklanmak için alan aç. Küçük ilerlemelerinin birikmesini izle.':'Plan your day. Make room to focus. Watch your small steps add up.'}</p><div class="welcome-cta"><button id="welcome-continue" ${rememberedSignInBusy?'disabled aria-busy="true"':''} aria-describedby="welcome-signin-hint" onclick="${remembered?'continueWithRememberedGoogle()':'continueFromWelcome()'}">${remembered?(tr()?esc(email)+' ile devam et':'Continue with '+esc(email)):(tr()?'Devam':'Continue')} <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>${manualSignInButton(remembered)}<button class="g" onclick="openGuideModal()">${t('howItWorks')}</button></div><p id="welcome-signin-hint" class="welcome-footnote">${remembered?(tr()?'Hızlı dönüş, son e-posta doğrulamasından itibaren 1 saat geçerlidir. Sonrasında yeniden e-posta kodu istenir.':'Quick return is available for one hour after email verification. After that, a new email code is required.'):(tr()?'Kendi ritminde, her gün biraz daha.':'At your own pace, a little more each day.')}</p></div>
+ <div class="welcome-hero"><div class="welcome-copy"><p class="welcome-eyebrow">${welcomeDisplayName()}</p><h1>Improvin’<br><em>your day.</em></h1><p class="welcome-lead">${tr()?'Her gün, kendin için küçük bir adım.':'A little step for yourself, every day.'}</p><p class="welcome-description">${tr()?'Gününü planla. Odaklanmak için alan aç. Küçük ilerlemelerinin birikmesini izle.':'Plan your day. Make room to focus. Watch your small steps add up.'}</p>${prompt}<div class="welcome-cta"><button id="welcome-continue" data-user="${esc(name)}" ${rememberedSignInBusy?'disabled aria-busy="true"':''} aria-describedby="welcome-signin-hint" onclick="${entry}">${remembered?(tr()?esc(email)+' ile devam et':'Continue with '+esc(email)):(tr()?'Devam':'Continue')} <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>${manualSignInButton(remembered)}${account?`<button type="button" class="g" onclick="skipRem=true;loginDat={u:'',p:''};goTo('login','home')">${tr()?'Başka hesapla giriş yap':'Use another account'}</button>`:''}<button type="button" class="g" onclick="goTo('setup','home')">${t('newAccount')}</button><button class="g" onclick="openGuideModal()">${t('howItWorks')}</button></div><p id="welcome-signin-hint" class="welcome-footnote">${remembered?(tr()?'Hızlı dönüş, son e-posta doğrulamasından itibaren 1 saat geçerlidir. Sonrasında yeniden e-posta kodu istenir.':'Quick return is available for one hour after email verification. After that, a new email code is required.'):(tr()?'Kendi ritminde, her gün biraz daha.':'At your own pace, a little more each day.')}</p></div>
  <div class="welcome-art" aria-hidden="true"><span class="orbit-label orbit-top">${tr()?'KÜÇÜK ADIMLAR':'SMALL STEPS'}</span><div class="day-orbit"><span class="orbit-point"></span><div class="day-disc"><span>${tr()?'bugün':'today'}</span><strong>${tr()?'sana<br>ait.':'is<br>yours.'}</strong><span class="day-spark">✳︎</span></div></div><div class="welcome-ritual"><span>01 ${tr()?'Planla':'Plan'}</span><span>02 ${tr()?'Odaklan':'Focus'}</span><span>03 ${tr()?'İlerle':'Grow'}</span></div><span class="orbit-label orbit-bottom">${tr()?'BİR GÜN, BİR ADIM.':'ONE DAY, ONE STEP.'}</span></div></div>
  <div class="welcome-footer-bar"><div>© 2026 nurkancanbulat</div><a class="welcome-contact" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=nurkancanbulat89%40gmail.com" target="_blank" rel="noopener noreferrer">${t('contact')} ↗</a><div class="social-links"><a href="https://tiktok.com/@badgalnurkan" target="_blank" rel="noopener">TikTok</a><a href="https://instagram.com/badgalnurkann" target="_blank" rel="noopener">Instagram</a><a href="https://x.com/badgalnurk" target="_blank" rel="noopener">X</a></div></div></div>`;
 }
@@ -3167,14 +3242,32 @@ function showCapsLock(event){
 }
 document.addEventListener('keydown',showCapsLock);
 document.addEventListener('keyup',showCapsLock);
-function toast(txt){
+function toast(txt,action){
   let el=document.querySelector('.toast');
   if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.setAttribute('aria-atomic','true');document.body.appendChild(el)}
+  // Cancel a deferred dismissal before replacing the message or its button.
+  if(el._dismissOnBlur){el.removeEventListener('focusout',el._dismissOnBlur);el._dismissOnBlur=null}
   el.textContent=String(txt||'');
+  if(action){
+    const button=document.createElement('button');button.type='button';button.className='g s';
+    button.textContent=action.label;
+    button.onclick=()=>{el.remove();action.open()};el.appendChild(button);
+  }
   // Keep focus messages low in the background without covering the circular timer.
   el.classList.toggle('focus-toast',!!document.getElementById('pomo-overlay'));
   el.classList.add('on');clearTimeout(el._t);
-  el._t=setTimeout(()=>{el.classList.remove('on','focus-toast')},2600);
+  el._t=setTimeout(()=>{
+    if(action&&el.contains(document.activeElement)){
+      el._dismissOnBlur=event=>{
+        if(event.relatedTarget&&el.contains(event.relatedTarget))return;
+        el.removeEventListener('focusout',el._dismissOnBlur);
+        el._dismissOnBlur=null;el.remove();
+      };
+      el.addEventListener('focusout',el._dismissOnBlur);
+      return;
+    }
+    el.remove();
+  },action?12000:2600);
 }
 let welcomeEntryBusy=false;
 function manualSignInFromWelcome(){
@@ -3332,7 +3425,6 @@ async function finishCloudEntry(j,preferredName,method,options,codeApproved,stil
   const [fromCloud,progressPolicy]=await Promise.all([sbPull(),sbProgressPolicy(uid)]);
   if(sbSession()?.user?.id!==uid||(stillCurrent&&!stillCurrent()))throw new Error('Authenticated identity changed during activation');
   const fromLocal=Object.values(DB.accounts).find(x=>x.authUid===uid);
-  if(!fromLocal&&deviceAccountCount()>=MAX_DEVICE_ACCOUNTS){sbClear();throw Object.assign(Error('DEVICE_ACCOUNT_LIMIT'),{code:'DEVICE_ACCOUNT_LIMIT'})}
   const username=String((fromCloud&&fromCloud.u)||meta.username||preferredName||(fromLocal&&fromLocal.u)||j.user.email.split('@')[0]);
   const recovered=cloudResumeProfile(uid,fromCloud);
   const a=norm(recovered||fromLocal||{u:username,nick:meta.nick||username,email:j.user.email});
@@ -3388,15 +3480,9 @@ async function login(){
         loginDat.p='';
         if(serverAccepted){
           loginDat.u=email;
-          if(e.code==='DEVICE_ACCOUNT_LIMIT'){
-            msg=tr()
-              ?'Giriş doğrulandı ancak bu cihazın üç hesap sınırına ulaşıldı. Kullanmadığın bir hesabı yalnızca cihazdan unut.'
-              :'Sign-in was accepted, but this device has reached its three-account limit. Forget one account on this device.';
-          }else{
-            msg=tr()
-              ?'E-posta ve şifre kabul edildi ancak hesap verileri yüklenemedi. Hesabın korunuyor; tekrar deneyebilir veya daha sonra giriş yapabilirsin.'
-              :'Sign-in succeeded but your account data could not be loaded. Your account is preserved; retry or sign in later.';
-          }
+          msg=tr()
+            ?'E-posta ve şifre kabul edildi ancak hesap verileri yüklenemedi. Hesabın korunuyor; tekrar deneyebilir veya daha sonra giriş yapabilirsin.'
+            :'Sign-in succeeded but your account data could not be loaded. Your account is preserved; retry or sign in later.';
           return renderAppOrAuth();
         }
         if(authErrorMessage(e)==='email-unconfirmed'&&email){
@@ -3409,7 +3495,6 @@ async function login(){
         }
         msg=tr()?'Giriş başarısız. E-posta ve şifreni kontrol et.':'Sign-in failed. Check email and password.';
         if(authErrorMessage(e)==='credentials'&&localAcc?.googleConnected)msg=tr()?'E-posta veya şifre doğrulanamadı. Uygulama şifren yoksa “Şifremi unuttum” üzerinden e-postanı doğrulayarak oluşturabilirsin. Google ile giriş de kullanılabilir.':'Email or password could not be verified. If you do not have an app password, use “Forgot password” to create one after verifying your email. Google sign-in remains available.';
-        if(e.code==='DEVICE_ACCOUNT_LIMIT')msg=tr()?'Bu cihazda üç hesap sınırına ulaşıldı. Önce kullanılmayan bir bulut profilini bu cihazda unut.':'This device already remembers three accounts. Forget one cloud profile locally before signing in to another.';
         if(e.name==='AbortError')msg=tr()?'Bağlantı zaman aşımına uğradı.':'Connection timed out.';
         return renderAppOrAuth();
       }
@@ -3422,7 +3507,6 @@ async function login(){
     renderAppOrAuth();
   }finally{loginBusy(false)}
 }
-const MAX_DEVICE_ACCOUNTS=3;
 let pendingSignup=null,signupOtpBusy=false;
 function signupOtpMessage(text){
   const node=document.getElementById('signup-code-status');if(node)node.textContent=text;
@@ -3582,17 +3666,6 @@ async function resendSignupCode(){
   }
 }
 
-function deviceAccountCount(){
-  const ids=new Set();
-  for(const [name,account] of Object.entries(DB.accounts||{})){
-    if(!account||typeof account!=='object')continue;
-    ids.add(account.authUid?'cloud:'+String(account.authUid):'local:'+String(name).toLocaleLowerCase('tr-TR'));
-  }
-  return ids.size;
-}
-function isKnownDeviceCloudUser(uid){
-  return !!uid&&Object.values(DB.accounts||{}).some(account=>account?.authUid===uid);
-}
 function signupErrorSlot(id){
   return `<p id="error-${id}" class="signup-field-error" aria-live="polite"></p>`;
 }
@@ -3639,7 +3712,6 @@ async function setup(){
   for(const [id,message] of Object.entries(errors))showSignupError(id,message);
   const invalid=Object.keys(errors).find(id=>errors[id]);
   if(invalid){focusSignupError(invalid);return}
-  if(deviceAccountCount()>=MAX_DEVICE_ACCOUNTS){msg=tr()?'Bu cihazda en fazla 3 hesap saklanabilir. Önce mevcut bulut hesaplarından birini bu cihazda unut.':'This device can remember at most 3 accounts. Forget an unused cloud profile on this device first.';renderAppOrAuth();return}
   if(typeof IYTurnstile!=='undefined'&&!IYTurnstile.ready())return;
   loginBusy(true);
   try{
@@ -3992,11 +4064,16 @@ P.home=()=>{
   const q=getDailyQuote(),it=items(today()),dn=it.filter(x=>x.done).length;
   const j=A.journal?.[today()]?.text||'';
   const pr=(A.projects||[]).map((p,i)=>({p,i})).filter(({p})=>p&&!p.archivedAt&&!projectReminderDeleted(p)).map(({p,i})=>{
-    const days=dd(today(),p.d),due=projectReminderTime(p);
+    const due=projectReminderTime(p);
+    const reminderDay=Number.isFinite(due)?istanbulDayKey(new Date(due)):'';
+    const days=dd(istanbulDayKey(),p.d);
     const countdown=days>0?days+(tr()?' gün':days===1?' day':' days'):days===0?(tr()?'Bugün':'Today'):days<0?(tr()?'gecikti':'overdue'):'';
     const custom=Number.isFinite(due)&&due!==Date.parse(p.d+'T09:00:00+03:00')
       ?`<small class="mut" style="display:block">${tr()?'Hatırlatma':'Reminder'} · ${esc(journalDate(due))}</small>`:'';
-    return`<div class="task project-task"><span>${esc(p.reminderLabel||p.n)}${countdown?' · '+countdown:''}${custom}</span><button class="g s" onclick="editProjectReminder(${i})">${tr()?'Hatırlatma':'Reminder'}</button><button class="g s" onclick="confirmArchiveProject(${i})">${t('delete')}</button></div>`;
+    const reminderDays=reminderDay?dd(istanbulDayKey(),reminderDay):0;
+    const remaining=reminderDays>0?(tr()?reminderDays+' gün kaldı':reminderDays+(reminderDays===1?' day left':' days left')):(tr()?'Bugün':'Today');
+    const display=(p.reminderRestored||p.reminderLabel&&p.d<istanbulDayKey())&&reminderDay?remaining:countdown;
+    return`<div class="task project-task"><span>${esc(p.reminderLabel||p.n)}${display?' · '+display:''}${custom}</span><button class="g s" onclick="editProjectReminder(${i})">${tr()?'Hatırlatma':'Reminder'}</button><button class="g s" onclick="confirmArchiveProject(${i})">${t('delete')}</button></div>`;
   }).join('');
   M(`<div class="card"><div class="mut">${t('quoteOfTheDay')}</div><h2>“${esc(q)}”</h2></div>
   ${dailyFactCard()}${A.authUid?`<div class="card sync-home"><button type="button" class="g" onclick="IYReconcile.show()">${tr()?'Bekleyen kayıtları incele':'Review pending entries'}</button></div>`:''}<div class="card"><h2>${t('dailyReport')} — ${fmt(today())}</h2><p>${dn}/${it.length} ${t('tasksDone')} · ${t('total')} <b>%${pct()}</b></p><div class="bar"><i style="width:${it.length?dn/it.length*100:0}%"></i></div><p class="mut">${t('pctHint')}</p></div>
@@ -4017,7 +4094,11 @@ function saveJournal(){
   recordActivity();
   if(input)input.value='';
   updateJournalCounter(input);
-  toast(t('saved'));
+  const owner=A;
+  toast(tr()?'Günlüğün kaydedildi.':'Journal saved.',{
+    label:tr()?'Raporlarda görüntüle':'View in Reports',
+    open(){if(A===owner&&view==='app'){reportDetail='journals';goTo('app','rep')}}
+  });
   P.home();
 }
 function journalDate(ms){
@@ -4485,9 +4566,10 @@ function jumpProgressMonth(){
 function st(a,b){let t=0,d=0,by=Object.create(null);for(let x=a;x<=b;x=addD(x,1)){items(x).forEach(i=>{if(!i.t.trim())return;t++;by[i.t]=by[i.t]||[0,0];by[i.t][1]++;if(i.done){d++;by[i.t][0]++}})}return{t,d,p:t?Math.round(d/t*100):0,by}}
 function periodDefaultQuestions(kind,key,scope='review'){
   // Stable variation by period: no regenerating or overwriting an answered question.
-  const base=scope==='plan'?(tr()?PLANQ_TR:PLANQ_EN)[kind]:(tr()?DEFQ_TR:DEFQ_EN)[kind];
-  const extra=scope==='plan'?(tr()?PLAN_RQ_TR:PLAN_RQ_EN)[kind]:rqFor().filter((_,i)=>kind==='week'?i%2===0:i%2===1);
-  const pool=[...base,...extra];
+  const lang=tr()?'tr':'en';
+  const pool=scope==='plan'
+    ?[...REPORT_QUESTION_BANKS['plan.'+kind][lang],...REPORT_QUESTION_BANKS['plan.random.'+kind][lang]]
+    :REPORT_QUESTION_BANKS['review.random.'+kind][lang];
   let seed=2166136261;
   for(const ch of key+'|'+kind+'|'+scope)seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0;
   const mixed=pool.slice();
@@ -4541,7 +4623,7 @@ function startSubmittedReportEdit(kind,key){
   const title=group.scope==='review'?(tr()?'Dönem değerlendirmesi':'Period review'):(tr()?'Dönem planları':'Period plans');
   return '<section><h3>'+title+' · '+esc(group.key)+'</h3>'
    +group.questions.map((q,i)=>'<label for="report-edit-'+g+'-'+i+'">'+esc(reportQuestionForPeriod(q,group.key,group.scope))+'</label>'
-    +'<textarea id="report-edit-'+g+'-'+i+'" rows="3" maxlength="400">'+esc(q.a||'')+'</textarea>').join('')+'</section>';
+    +'<textarea id="report-edit-'+g+'-'+i+'" aria-describedby="report-edit-'+g+'-'+i+'-error" rows="3" maxlength="400" oninput="clearReportError(this)">'+esc(q.a||'')+'</textarea>'+reportErrorSlot('report-edit-'+g+'-'+i)).join('')+'</section>';
  }).join('');
  openModal('submitted-report-edit','<h2>'+(tr()?'Rapor yanıtlarını düzenle':'Edit report answers')+'</h2>'
   +'<p class="mut">'+(tr()?'Yalnızca bu rapor gününün sonuna kadar düzenleyebilirsin. Kaydetmeden çıkarsan değişiklikler uygulanmaz.':'You can edit until the end of this report day. Unsaved changes are discarded.')+'</p>'
@@ -4552,7 +4634,7 @@ function startSubmittedReportEdit(kind,key){
 function saveSubmittedReportEdit(){
  const session=submittedReportEditor;
  if(!session||session.owner!==A||!canEditSubmittedReport(session.kind,session.key))return false;
- const updates=[];
+ const updates=[],missing=[];
  for(let g=0;g<session.groups.length;g++){
   const group=session.groups[g],current=reportQuestionStore(group.scope)[group.key];
   if(current!==group.questions)return false;
@@ -4560,10 +4642,11 @@ function saveSubmittedReportEdit(){
    const field=document.getElementById('report-edit-'+g+'-'+i);
    if(!field)return false;
    const answer=String(field.value||'').trim().slice(0,400);
-   if(!answer){toast(tr()?'Tüm soruların yanıtlarını doldur.':'Complete every answer.');field.focus();return false}
+   if(!answer)missing.push(field);
    updates.push([current[i],answer]);
   }
  }
+ if(missing.length){showReportErrors(missing);return false}
  for(const [question,answer] of updates)question.a=answer;
  submittedReportEditor=null;
  save();closeModal('submitted-report-edit');P.rep();
@@ -4635,22 +4718,42 @@ function submitPeriodReport(kind,key,quiet=false){
   if(period.key!==key||!lockReportAnswers(period,quiet))return false;
   pendingReportEdits.delete(A);save();P.rep();return true;
 }
+function clearReportError(field){
+ if(!field.value.trim()||!field.hasAttribute?.('aria-invalid'))return;
+ field.removeAttribute('aria-invalid');
+ const error=document.getElementById(field.id+'-error');
+ if(error)error.textContent='';
+}
+function reportErrorSlot(id){
+ return '<p class="report-field-error" id="'+id+'-error"></p>';
+}
+function showReportErrors(fields){
+ const message=tr()?'Bu soruya bir yanıt yaz.':'Write an answer to this question.';
+ for(const field of fields){
+   if(!field)continue;
+   field.setAttribute?.('aria-invalid','true');
+   const error=field.id&&document.getElementById(field.id+'-error');
+   if(error)error.textContent=message;
+ }
+ fields.find(Boolean)?.focus();
+ if(typeof window!=='undefined'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+   window.navigator?.vibrate?.(35);
+ }
+}
 function lockReportAnswers(period,quiet){
   const key=period.key;
   const groups=[['review',key],['plan',key],['plan',period.nk]];
   const pending=groups.filter(([scope,k])=>!reportGroupLocked(scope,k));
   if(!pending.length)return false;
+  const missing=[];
   for(const [scope,k] of pending){
     const questions=reportQuestionStore(scope)[k];
     if(!Array.isArray(questions))return false;
-    const missing=questions.findIndex(q=>!String(q.a||'').trim());
-    if(missing>=0){
-      if(!quiet&&typeof document!=='undefined'){
-        toast(tr()?'Göndermeden önce kalan soruları cevapla.':'Answer the remaining questions before submitting.');
-        document.getElementById('report-'+scope+'-'+k+'-'+missing)?.focus();
-      }
-      return false;
-    }
+    questions.forEach((q,i)=>{if(!String(q.a||'').trim())missing.push('report-'+scope+'-'+k+'-'+i)});
+  }
+  if(missing.length){
+    if(!quiet&&typeof document!=='undefined')showReportErrors(missing.map(id=>document.getElementById(id)));
+    return false;
   }
   if(!groups.some(([scope,k])=>reportQuestionStore(scope)[k]?.length))return false;
   for(const [scope,k] of pending)reportQuestionLocks(scope)[k]=1;
@@ -4672,12 +4775,13 @@ function currentReportForm(control){
  const form=control.closest('.period-questionnaire');
  return !!A&&!!form?.isConnected&&form.dataset.reportOwner===String(A.authUid||A.u||'');
 }
-const qb=(k,arr,ro,scope,formPeriod)=>arr.map((x,i)=>`<label for="report-${scope}-${k}-${i}">${esc(reportQuestionForPeriod(x,k,scope))}</label><div class="qa"><textarea id="report-${scope}-${k}-${i}" rows="2" maxlength="400" ${ro?'readonly':''} placeholder="${tr()?'Kısa cevap (en fazla 400 karakter)':'Short answer (max 400 characters)'}" oninput="if(currentReportForm(this))qa('${k}',${i},this,'${scope}','${formPeriod}')" ${!ro?`onchange="if(currentReportForm(this))submitPeriodReport('${formPeriod.length===7?'month':'week'}','${formPeriod}',true)"`:''}>${esc(x.a)}</textarea>${ro?'':`<button class="g s d" onclick="if(currentReportForm(this))delQ('${k}',${i},'${scope}','${formPeriod}')">${t('delete')}</button>`}</div><div class="qcap mut">${String(x.a||'').length}/400</div>`).join('');
+const qb=(k,arr,ro,scope,formPeriod)=>arr.map((x,i)=>`<label for="report-${scope}-${k}-${i}">${esc(reportQuestionForPeriod(x,k,scope))}</label><div class="qa"><textarea id="report-${scope}-${k}-${i}" aria-describedby="report-${scope}-${k}-${i}-error" rows="2" maxlength="400" ${ro?'readonly':''} placeholder="${tr()?'Kısa cevap (en fazla 400 karakter)':'Short answer (max 400 characters)'}" oninput="if(currentReportForm(this))qa('${k}',${i},this,'${scope}','${formPeriod}')" ${!ro?`onchange="if(currentReportForm(this))submitPeriodReport('${formPeriod.length===7?'month':'week'}','${formPeriod}',true)"`:''}>${esc(x.a)}</textarea>${ro?'':`<button class="g s d" onclick="if(currentReportForm(this))delQ('${k}',${i},'${scope}','${formPeriod}')">${t('delete')}</button>`}</div><div class="qcap mut">${String(x.a||'').length}/400</div>${reportErrorSlot('report-'+scope+'-'+k+'-'+i)}`).join('');
 function qa(k,i,el,scope='review',formPeriod){
  const day=istanbulDayKey();
  if(!canAnswerReport(k,scope,day,formPeriod)||reportGroupLocked(scope,k))return;
  const question=reportQuestionStore(scope)[k]?.[i];
  if(!question)return;
+ clearReportError(el);
  const previous=question.a;question.a=el.value.slice(0,400);
  const kind=k.length===7?'month':'week';
  pendingReportEdits.set(A,{kind,day,key:formPeriod||reportWindow(kind,day).period.key});
@@ -4686,7 +4790,16 @@ function qa(k,i,el,scope='review',formPeriod){
  if(counter)counter.textContent=question.a.length+'/400';
 }
 function delQ(k,i,scope='review',formPeriod){if(!canAnswerReport(k,scope,istanbulDayKey(),formPeriod)||reportGroupLocked(scope,k))return;const questions=reportQuestionStore(scope)[k];if(!Array.isArray(questions)||!questions[i])return;questions.splice(i,1);save();P.rep()}
-function addRandQ(k,scope='review',formPeriod){if(!canAnswerReport(k,scope,istanbulDayKey(),formPeriod)||reportGroupLocked(scope,k))return;const kind=k.length===7?'month':'week',R=scope==='plan'?(tr()?PLAN_RQ_TR[kind]:PLAN_RQ_EN[kind]):rqFor();(reportQuestionStore(scope)[k]||=[]).push(makeReportQuestion(R[Math.floor(Math.random()*R.length)]));save();P.rep()}
+function addRandQ(k,scope='review',formPeriod){
+ if(!canAnswerReport(k,scope,istanbulDayKey(),formPeriod)||reportGroupLocked(scope,k))return;
+ const kind=k.length===7?'month':'week';
+ const bankId=(scope==='plan'?'plan.random.':'review.random.')+kind;
+ const rows=reportQuestionStore(scope)[k]||=[];
+ const used=new Set(rows.map(q=>q.qid||reportQuestionId(q.q)));
+ const options=REPORT_QUESTION_BANKS[bankId][tr()?'tr':'en'].filter((text,i)=>!used.has(bankId+':'+i)&&!rows.some(q=>q.q===text));
+ if(!options.length){toast(tr()?'Bu dönem için tüm önerileri ekledin.':'You have added all suggestions for this period.');return}
+ rows.push(makeReportQuestion(options[Math.floor(Math.random()*options.length)]));save();P.rep();
+}
 function addQ(k,scope='review'){if(!canAnswerReport(k,scope)||reportGroupLocked(scope,k))return;const e=$('#nq-'+k),v=String(e?.value||'').trim().slice(0,150);if(v){(reportQuestionStore(scope)[k]||=[]).push(makeReportQuestion(v,true));save();P.rep()}}
 function reportDateLabel(day,monthOnly=false){
  const options={month:'long',year:'numeric',timeZone:'Europe/Istanbul'};
@@ -4779,16 +4892,16 @@ function reportDetailView(){
   const day=istanbulDayKey();
   if(reportDetail.startsWith('answers')){
     if(!annualAnswersOpen(day))return header+annualReportCard();
-    const keys=[...new Set([...Object.keys(A.ql||{}),...Object.keys(A.planningLocks||{}),...Object.keys(A.annualReports||{})])]
-       const keys=[...new Set([...Object.keys(A.ql||{}),...Object.keys(A.planningLocks||{}),...Object.keys(A.annualReports||{}),...Object.keys(A.annualDrafts||{})])]
-  .filter(k=>A.ql?.[k]||A.planningLocks?.[k]||Array.isArray(A.annualReports?.[k]?.answers)||Array.isArray(A.annualDrafts?.[k]?.answers));
- const {periods,link}=archivePeriodList(keys,day,'answers');
- const rows=periods.map(k=>{
-  const annual=A.annualReports?.[k],draft=A.annualDrafts?.[k];
-  if(/^\d{4}$/.test(k)&&Array.isArray(draft?.answers)&&!Array.isArray(annual?.answers)){
-   return `<article class="note-tile"><b>${tr()?'Yıllık özet (tamamlanmadı)':'Annual summary (not completed)'} · ${esc(k)}</b>${ANNUAL_QUESTIONS.map((question,i)=>`<div><b>${question[tr()?0:1]}</b><p>${esc(draft.answers[i]||'')}</p></div>`).join('')}</article>`;
-  }
-  if(/^\d{4}$/.test(k)&&Array.isArray(annual?.answers)){
+    const keys=[...new Set([...Object.keys(A.ql||{}),...Object.keys(A.planningLocks||{}),...Object.keys(A.annualReports||{}),...Object.keys(A.annualDrafts||{})])]
+      .filter(k=>A.ql?.[k]||A.planningLocks?.[k]||Array.isArray(A.annualReports?.[k]?.answers)||Array.isArray(A.annualDrafts?.[k]?.answers));
+    const {periods,link}=archivePeriodList(keys,day,'answers');
+    const rows=periods.map(k=>{
+      if(/^\d{4}$/.test(k)){
+        const submitted=A.annualReports?.[k]?.answers;
+        const answers=submitted||A.annualDrafts?.[k]?.answers||[];
+        const title=submitted?(tr()?'Yıllık özet':'Annual summary'):(tr()?'Yıllık özet (tamamlanmadı)':'Annual summary (not completed)');
+        return `<article class="note-tile"><b>${title} · ${esc(k)}</b>${ANNUAL_QUESTIONS.map((question,i)=>`<div><b>${question[tr()?0:1]}</b><p>${esc(answers[i]||'')}</p></div>`).join('')}</article>`;
+      }
       const qs=A.ql?.[k]&&Array.isArray(A.qs[k])?A.qs[k]:[];
       const plans=(A.planningLocks?.[k]||A.ql?.[k])&&Array.isArray(A.planningQs?.[k])?A.planningQs[k]:[];
       const next=A.reportPlanLinks?.[k];
@@ -4897,7 +5010,7 @@ function annualReportOpen(day=istanbulDayKey()){
 function annualAnswersOpen(day=istanbulDayKey()){
  if(!A||day.slice(5)!=='01-01')return false;
  return Object.keys(A.ql||{}).some(key=>A.ql[key]&&answerArchiveUnlocked(day,key))
-  ||Object.keys(A.annualReports||{}).some(key=>answerArchiveUnlocked(day,key));
+  ||[...Object.keys(A.annualReports||{}),...Object.keys(A.annualDrafts||{})].some(key=>answerArchiveUnlocked(day,key));
 }
 function submitAnnualReport(form){
  const day=istanbulDayKey(),period=annualReportPeriod(day),year=String(period.year);
@@ -4905,10 +5018,10 @@ function submitAnnualReport(form){
    ||A.annualReports?.[year]||!annualReportOpen(day))return false;
  const answers=ANNUAL_QUESTIONS.map((_,i)=>String(form.elements['annual-answer-'+i]?.value||'').trim().slice(0,400));
  if(answers.some(answer=>!answer)){
-  toast(tr()?'Tüm soruların yanıtlarını doldur.':'Complete every answer.');
-  form.elements['annual-answer-'+answers.indexOf('')]?.focus();return false;
+  showReportErrors(answers.flatMap((answer,i)=>answer?[]:[form.elements['annual-answer-'+i]]));return false;
  }
  (A.annualReports||={})[year]={answers,submittedAt:new Date().toISOString()};
+ if(A.annualDrafts)delete A.annualDrafts[year];
  save();P.rep();return true;
 }
 function annualReportCard(){
@@ -4921,8 +5034,8 @@ function annualReportCard(){
  const next=(period.year+1)+'-12-31';
  if(submitted)return `<section class="card annual-report"><h2>🔒 ${heading}</h2>${reportLockedNotice()}<p class="mut">${tr()?'Sonraki yıllık özet':'Next annual summary'} · <time datetime="${next}">${reportDateLabel(next)}</time></p></section>`;
 const draft=A.annualDrafts?.[String(period.year)];
-const questions=ANNUAL_QUESTIONS.map((question,i)=>`<label for="annual-answer-${i}">${question[tr()?0:1]}</label><textarea id="annual-answer-${i}" name="annual-answer-${i}" rows="2" maxlength="400" required oninput="if(currentAnnualForm(this))saveAnnualDraft(this.form)">${esc(draft?.answers?.[i]||'')}</textarea>`).join('');
- return `<section class="card annual-report"><h2>${heading}</h2><p>${reportActivityLine(period.start,period.end)}</p><p class="mut">${tr()?'Türkiye saatiyle 1 Ocak 00.00’da kapanır. Gönderdiğinde yanıtların kilitlenir.':'Closes on January 1st at 00:00 Türkiye time. Answers lock on submission.'}</p><form class="annual-questionnaire" data-year="${period.year}" data-report-owner="${esc(A.authUid||A.u||'')}" onsubmit="event.preventDefault();submitAnnualReport(this)">${questions}<button type="submit">${tr()?'Gönder':'Submit'}</button></form></section>`;
+const questions=ANNUAL_QUESTIONS.map((question,i)=>`<label for="annual-answer-${i}">${question[tr()?0:1]}</label><textarea id="annual-answer-${i}" name="annual-answer-${i}" rows="2" maxlength="400" required aria-describedby="annual-answer-${i}-error" oninput="if(currentAnnualForm(this)){clearReportError(this);saveAnnualDraft(this.form)}">${esc(draft?.answers?.[i]||'')}</textarea>${reportErrorSlot('annual-answer-'+i)}`).join('');
+ return `<section class="card annual-report"><h2>${heading}</h2><p>${reportActivityLine(period.start,period.end)}</p><p class="mut">${tr()?'Türkiye saatiyle 1 Ocak 00.00’da kapanır. Gönderdiğinde yanıtların kilitlenir.':'Closes on January 1st at 00:00 Türkiye time. Answers lock on submission.'}</p><form class="annual-questionnaire" novalidate data-year="${period.year}" data-report-owner="${esc(A.authUid||A.u||'')}" onsubmit="event.preventDefault();submitAnnualReport(this)">${questions}<button type="submit">${tr()?'Gönder':'Submit'}</button></form></section>`;
 }
 function reportPlanningOverview(){
   const day=istanbulDayKey();
@@ -4932,9 +5045,7 @@ function reportPlanningOverview(){
   });
   return forms.length?`<section class="card report-planning-overview">${forms.join('')}</section>`:'';
 }
-P.rep=()=>{
- finishPendingReport();
-  /* Yıllık özet taslağı: pencere kapandığında yazılan yanıtlar kaybolmasın. */
+/* Yıllık özet taslağı: pencere kapandığında yazılan yanıtlar kaybolmasın. */
 function annualDraftAnswers(form){
  if(!form||typeof form!=='object')return null;
  const year=String(form.dataset?.year||'');
@@ -4947,7 +5058,7 @@ function currentAnnualForm(control){
 }
 function saveAnnualDraft(form){
  const draft=annualDraftAnswers(form);
- if(!draft||!A)return false;
+ if(!draft||!A||!annualReportOpen()||draft.year!==String(annualReportPeriod().year)||A.annualReports?.[draft.year])return false;
  if(String(form.dataset?.reportOwner||'')!==String(A.authUid||A.u||''))return false;
  if(!A.annualDrafts||typeof A.annualDrafts!=='object'||Array.isArray(A.annualDrafts))A.annualDrafts={};
  A.annualDrafts[draft.year]={answers:draft.answers,updatedAt:Date.now()};
@@ -4961,7 +5072,7 @@ function finishPendingAnnual(){
  for(const [year,draft] of Object.entries(drafts)){
   if(!/^\d{4}$/.test(year)||!Array.isArray(draft.answers))continue;
   const period=annualReportPeriod(year+'-12-31');
-  if(day<period.closes)continue;
+  if(day<period.closes||A.annualReports?.[year])continue;
   if(istanbulDayKey(new Date(Number(draft.updatedAt)||0))>=period.closes)continue;
   const answers=draft.answers.map(value=>String(value||'').trim().slice(0,400));
   if(answers.length===ANNUAL_QUESTIONS.length&&answers.every(Boolean)){
@@ -4974,6 +5085,9 @@ function finishPendingAnnual(){
  return changed;
 }
 
+P.rep=()=>{
+ finishPendingReport();
+ finishPendingAnnual();
  reportRenderedDay=istanbulDayKey();
  if(!annualReportOpen(reportRenderedDay)){
    const annualTasks=document.querySelector('#day-modal [data-annual-tasks]');
@@ -5561,17 +5675,35 @@ async function requestMyPasswordReset(){
     toast(tr()?'Şifre yenileme isteği alındı. E-postanın teslimini doğrulayamadık.':'Password reset request accepted. Email delivery is not confirmed.');
   }catch(_){toast(tr()?'Şifre yenileme isteği gönderilemedi.':'Could not request password reset.')}
 }
+let pendingEmailChangeOwner='';
 async function requestMyEmailChange(){
   if(!EMAIL_TRANSACTIONS_ENABLED)return emailFeatureStatus();
+  const owner=A?.authUid,button=document.getElementById('change-email-submit');
+  if(!owner||pendingEmailChangeOwner===owner)return;
   const email=String(document.getElementById('change-email-input')?.value||'').trim().toLowerCase();
-  if(!emailPattern.test(email)){toast(tr()?'Geçerli bir e-posta adresi gir.':'Enter a valid email.');return}
+  const feedback=text=>{
+    if(A?.authUid!==owner)return;
+    const target=document.getElementById('security-message');if(target)target.textContent=text;
+    toast(text);
+  };
+  if(!emailPattern.test(email))return feedback(tr()?'Geçerli bir e-posta adresi gir.':'Enter a valid email.');
+  pendingEmailChangeOwner=owner;if(button)button.disabled=true;
   try{
-    const user=await sbCurrentUser();if(!user?.id||user.id!==(A?.authUid||sbSession()?.user?.id))throw Error('auth');
+    const user=await sbCurrentUser();if(!user||user.id!==owner||A?.authUid!==owner||sbSession()?.user?.id!==owner)return;
+    if(email===String(user.email).toLowerCase())return feedback(tr()?'Bu adres zaten hesabında kayıtlı.':'This is already your account email.');
     const changed=await sb('/auth/v1/user?redirect_to='+encodeURIComponent('https://badgalnurkan.com/'),{method:'PUT',body:{email}});
-    if(changed?.id!==user.id)throw Error('invalid');
+    if(changed?.id!==owner||A?.authUid!==owner)return;
     await IYAccount.refresh();
-    toast(tr()?'E-posta değişikliği talep edildi. Doğrulama bağlantılarını kontrol et.':'Email change requested. Check confirmation links.');
-  }catch(_){toast(tr()?'E-posta değiştirilemedi. Yeniden giriş yapıp tekrar dene.':'Email change failed. Sign in again and retry.')}
+    feedback(tr()?'Değişiklik istendi. Mevcut ve yeni adresine gelen bağlantıları ayrı ayrı onayla.':'Change requested. Confirm the links sent to both your current and new email addresses.');
+  }catch(error){
+    const limited=error.status===429||error.code==='over_email_send_rate_limit';
+    feedback(limited?(tr()?'E-posta istek sınırına ulaşıldı. Bir süre bekledikten sonra tekrar dene.':'Email request limit reached. Wait before trying again.'):
+      error.code==='email_exists'?(tr()?'Bu e-posta adresi kullanılamıyor.':'This email address is unavailable.'):
+      (tr()?'Değişiklik isteği doğrulanamadı. Hesap güvenliğindeki onay durumunu kontrol et.':'The change request could not be confirmed. Check the pending address in Account security.'));
+  }finally{
+    if(pendingEmailChangeOwner===owner)pendingEmailChangeOwner='';
+    if(button?.isConnected)button.disabled=false;
+  }
 }
 function openPasswordRecoveryModal(){
   if(!A?.authUid)return;
@@ -6026,6 +6158,10 @@ async function bootstrapCloudAuth(){
   if(typeof IYRecovery!=='undefined'&&await IYRecovery.callback())return;
   const frag=new URLSearchParams(location.hash.replace(/^#/,''));
   const recovery=frag.get('type')==='recovery';
+  if(!frag.has('access_token')&&!frag.has('error')&&/confirmation link.*other email|email change.*confirmation/i.test(frag.get('message')||'')){
+    history.replaceState(history.state||{},'',location.pathname+location.search);
+    toast(tr()?'Adres değişikliği için diğer e-postadaki bağlantıyı da onayla.':'Confirm the link in the other inbox to finish your email change.');return;
+  }
   const at=frag.get('access_token'),rt=frag.get('refresh_token');
   const error=frag.get('error_description')||frag.get('error');
   if(at||error){try{history.replaceState(history.state||{},'',location.pathname+location.search)}catch(_){}}
@@ -6079,7 +6215,7 @@ async function sb(path,opt={}){
   try{
     const response=await fetch(SUPABASE_URL+path,{method:opt.method||'GET',headers,body:requestBody===undefined?undefined:JSON.stringify(requestBody),signal:controller.signal,cache:'no-store'});
     let data=null;try{data=await response.json()}catch(_){data=null}
-    if(!response.ok){const err=new Error(String(data?.msg||data?.message||data?.error_description||data?.error||'HTTP '+response.status));err.status=response.status;err.code=data?.code;throw err}
+    if(!response.ok){const err=new Error(String(data?.msg||data?.message||data?.error_description||data?.error||'HTTP '+response.status));err.status=response.status;err.code=data?.error_code||data?.code;throw err}
     return data;
   }finally{clearTimeout(timer)}
 }

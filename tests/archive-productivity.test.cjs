@@ -16,7 +16,8 @@ const day='2026-11-24';
 const plusDays=(value,n)=>new Date(Date.parse(value+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
 function archiveFixture(){
  const account={projects:[],future:{},futureMeta:{},timedArchive:{notes:[]},tasks:[{t:'Retain task'}],journal:{'2026-11-20':{text:'Retain journal'}}};
- const c={A:account,Date,pg:'pc',P:{pc(){},home(){}},t:x=>x,tr:()=>true,esc:x=>String(x),
+ class FixtureDate extends Date{static now(){return Date.parse(day+'T12:00Z')}}
+ const c={A:account,Date:FixtureDate,addNotification(){},projectId:p=>p.id,pg:'pc',P:{pc(){},home(){}},t:x=>x,tr:()=>true,esc:x=>String(x),
   today:()=>day,save(){c.saves++},saves:0,recordActivity(){c.saves++},toast(){c.toasts++},toasts:0,
   openModal(id,markup){c.modal={id,markup}},closeModal(){},document:{getElementById(id){
    if(id==='timed-restore-date')return {value:c.nextDate};

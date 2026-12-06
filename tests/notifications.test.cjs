@@ -38,3 +38,34 @@ test('Pomodoro sounds once for each new phase in a hidden tab and stays silent o
  f.pTick(true);
  assert.deepEqual(context.alarms,['b','w']);
 });
+
+
+function toastFixture(){
+ const timers=new Map(),listeners=new Map();let serial=0,element=null,opened=0;
+ const document={activeElement:null,querySelector:()=>element,getElementById:()=>null,body:{appendChild(el){element=el}},
+  createElement(tag){return {tag,classList:{toggle(){},add(){}},children:[],setAttribute(){},
+   set textContent(value){this.text=value;this.children=[]},get textContent(){return this.text},
+   appendChild(child){this.children.push(child)},contains(child){return child===this||this.children.includes(child)},
+   addEventListener(type,fn){listeners.set(type,fn)},removeEventListener(type,fn){if(listeners.get(type)===fn)listeners.delete(type)},
+   remove(){if(element===this)element=null}}}};
+ const ctx={document,setTimeout(fn,delay){const id=++serial;timers.set(id,{fn,delay});return id},clearTimeout(id){timers.delete(id)}};
+ vm.createContext(ctx);vm.runInContext(extract('function toast(txt,action){','let welcomeEntryBusy=false;'),ctx);
+ return {document,show:(action=true)=>ctx.toast('Saved',action?{label:'Reports',open:()=>opened++}:undefined),
+  el:()=>element,opened:()=>opened,fire(){const id=element._t,entry=timers.get(id);timers.delete(id);entry.fn();return entry.delay},
+  blur(target){document.activeElement=target;listeners.get('focusout')?.({relatedTarget:target})},listeners};
+}
+test('action toast remains while focused and closes when focus leaves',()=>{
+ const f=toastFixture();f.show();const el=f.el(),button=el.children[0];f.document.activeElement=button;
+ assert.equal(f.fire(),12000);assert.equal(f.el(),el);
+ f.blur(button);assert.equal(f.el(),el);
+ f.blur(null);assert.equal(f.el(),null);assert.equal(f.listeners.has('focusout'),false);
+});
+test('replacement toast cancels old focus dismissal and uses its own timeout',()=>{
+ const f=toastFixture();f.show();f.document.activeElement=f.el().children[0];f.fire();
+ f.show(false);assert.equal(f.listeners.has('focusout'),false);f.blur(null);assert.ok(f.el());
+ assert.equal(f.fire(),2600);assert.equal(f.el(),null);
+});
+test('unfocused toast expires and action still navigates immediately',()=>{
+ const f=toastFixture();f.show();assert.equal(f.fire(),12000);assert.equal(f.el(),null);
+ f.show();f.el().children[0].onclick();assert.equal(f.opened(),1);assert.equal(f.el(),null);
+});

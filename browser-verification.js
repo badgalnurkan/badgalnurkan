@@ -60,7 +60,7 @@ window.IYBrowserGate=(()=>{
    '<p>'+text('Devam etmek için hesabının doğrulanmış e-posta adresine gelen 6 haneli kodu bu ekrana gir.','Enter the six-digit code from your verified account email here to continue.')+'</p>'+
    '<p class="mut">'+esc(String(user.email||''))+'</p>'+
    '<label for="browser-verify-code">'+text('Giriş kodu','Sign-in code')+'</label>'+
-   '<input id="browser-verify-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" aria-describedby="browser-verify-message" onkeydown="if(event.key===\'Enter\'){event.preventDefault();IYBrowserGate.confirm()}">'+
+   '<input id="browser-verify-code" type="text" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" aria-describedby="browser-verify-message" onkeydown="if(event.key===\'Enter\'){event.preventDefault();IYBrowserGate.confirm()}">'+
    '<p id="browser-verify-message" role="status" aria-live="polite"></p>'+
    '<div class="row"><button data-browser-verify onclick="IYBrowserGate.confirm()">'+text('Kodu doğrula','Verify code')+'</button>'+
    '<button class="g" data-browser-verify onclick="IYBrowserGate.request()">'+text('Yeni kod iste','Request another code')+'</button>'+
@@ -126,7 +126,7 @@ window.IYBrowserGate=(()=>{
  async function confirm(){
   const at=pending;if(busy||!at)return false;
   const code=String(document.getElementById('browser-verify-code')?.value||'').trim();
-  if(!/^\d{6}$/.test(code)){status(text('6 haneli kodu yaz.','Enter the six-digit code.'));return false}
+  if(!/^\d{6}$/.test(code)){status(text('Giriş için “Yeni tarayıcı giriş kodun” başlıklı e-postadaki 6 haneyi gir. Kodun farklı uzunluktaysa bu ekrandan yeni giriş kodu iste.','Use the six digits in the “New browser sign-in code” email. If your code has a different length, request a new sign-in code here.'));return false}
   if(!challenge){status(text('Önce yeni kod iste.','Request a code first.'));return false}
   lock(true);status(text('Onaylanıyor…','Verifying…'));
   try{
