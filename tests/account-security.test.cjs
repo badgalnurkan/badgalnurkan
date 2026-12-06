@@ -298,3 +298,51 @@ test('staged retention SQL preserves legacy deactivations and schedules both pol
  assert.match(sql,/grant execute on function public\.iydu_account_service\(text, uuid, jsonb\) to service_role/);
  assert.match(sql,/revoke execute on function iydu_private\.purge_due_accounts\(\) from public, anon, authenticated/);
 });
+
+
+test('expired settings authorization retains the remembered profile and pending UID records',async()=>{
+ for(const error of [Object.assign(Error('UNAUTHORIZED'),{code:'UNAUTHORIZED'}),Object.assign(Error('JWT expired'),{status:401,code:'PGRST301'})]){
+  const {ctx,ui,events}=uiFixture();
+  const original=ctx.DB.accounts.local,pending={u:[{id:'draft-1'}]},forgotten=[];
+  ctx.window.IYQuickSession={forget:uid=>forgotten.push(uid)};
+  ctx.goLogin=()=>{ctx.A=null;ctx.session=null;ctx.view='login';events.push('signout')};
+  ctx.sb=async()=>{ctx.session=null;throw error};
+  await ui.refresh();
+  assert.equal(ctx.DB.accounts.local,original);
+  assert.deepEqual(pending.u,[{id:'draft-1'}]);
+  assert.deepEqual(forgotten,['u']);
+  assert.equal(ctx.session,null);
+  assert.equal(ctx.A,null);
+  assert.equal(ctx.view,'login');
+  assert.ok(events.includes('signout'));
+  assert.ok(!events.includes('clear-local'));
+ }
+});
+test('stale settings rejection never signs out a newly verified session or another account',async()=>{
+ for(const uid of ['u','other']){
+  const {ctx,ui,events}=uiFixture();
+  let reject;
+  ctx.sb=()=>new Promise((_,fail)=>{reject=fail});
+  ctx.goLogin=()=>{throw Error('stale request must not sign out')};
+  const refresh=ui.refresh();
+  ctx.session={user:{id:uid},access_token:'new-verified-session'};
+  if(uid!=='u')ctx.A={u:'other',authUid:uid};
+  reject(Object.assign(Error('UNAUTHORIZED'),{code:'UNAUTHORIZED'}));
+  await refresh;
+  assert.equal(ctx.session.access_token,'new-verified-session');
+  assert.equal(ctx.A.authUid,uid);
+  assert.ok(!events.includes('clear-local'));
+ }
+});
+test('settings network failures keep the current profile and session',async()=>{
+ const {ctx,ui,events,nodes}=uiFixture();
+ const original=ctx.DB.accounts.local,session=ctx.session;
+ const content={textContent:''};nodes.set('security-content',content);
+ ctx.sb=async()=>{throw Object.assign(Error('network unavailable'),{status:503})};
+ await ui.refresh();
+ assert.equal(ctx.DB.accounts.local,original);
+ assert.equal(ctx.session,session);
+ assert.equal(ctx.A.authUid,'u');
+ assert.ok(content.textContent);
+ assert.ok(!events.includes('clear-local'));
+});
