@@ -184,6 +184,8 @@ test('a submitted week belongs to its owner and is readable in their first year-
  c.A.authUid='owner-one';c.periodReportForm('week',key,next);
  for(const questions of [c.A.qs[key],c.A.planningQs[key],c.A.planningQs[next]])questions.forEach(q=>q.a='My week');
  assert.equal(c.submitPeriodReport('week',key,true),true);
+ assert.doesNotMatch(c.reportDetailView(),/My week/);
+ c.current='2027-01-01';c.reportDetail='answers';
  assert.equal(c.annualReportOpen(),false);
  assert.match(c.reportDetailView(),/My week/);
  const form={dataset:{reportOwner:'owner-one'},isConnected:true},control={closest:()=>form};

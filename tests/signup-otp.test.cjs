@@ -4,8 +4,8 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const code=html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 if(!code)throw Error('Missing inline script');
-const a=code.indexOf('const MAX_DEVICE_ACCOUNTS=3;');
-const b=code.indexOf('function deviceAccountCount(){',a);
+const a=code.indexOf('let pendingSignup=null,signupOtpBusy=false;');
+const b=code.indexOf('function signupErrorSlot(',a);
 if(a<0||b<=a)throw Error('Signup OTP verification block not found');
 function fixture(options={}){
  const status={textContent:''};

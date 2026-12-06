@@ -9,7 +9,7 @@ const slice=(start,end)=>{
  return script.slice(a,b);
 };
 const authErrorSource=slice('function authErrorMessage(err){','function goExistingEmail(email){');
-const loginSource=slice('async function login(){','const MAX_DEVICE_ACCOUNTS=3;');
+const loginSource=slice('async function login(){','let pendingSignup=null,signupOtpBusy=false;');
 const recoverySource=slice('let recoveryMailBusy=false','const NAV=NAV_KEYS;');
 
 test('frontend inline JS parses and recovery entry is accessible',()=>{

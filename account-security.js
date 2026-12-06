@@ -10,6 +10,8 @@ window.IYAccount=(()=>{
   RECENT_SIGN_IN_REQUIRED:['Güvenlik için Google veya şifrenle yeniden giriş yapıp tekrar dene.','For security, sign in again with Google or your password and retry.'],
   EMAIL_NOT_VERIFIED:['Önce mevcut e-posta adresini doğrula.','Verify your current email address first.'],
   RATE_LIMITED:['Yeni kod için en az 60 saniye bekle. Saatte en fazla 5 istek gönderebilirsin.','Wait at least 60 seconds. You can request up to 5 emails per hour.'],
+  SYNC_PENDING:['Kapatmadan önce bekleyen kayıtların eşitlenmeli. Ana sayfadan bekleyen kayıtları kontrol et.','Your pending changes need to sync before closure. Review pending entries on Home.'],
+  INVALID_STATE:['Hesap durumu değişti. Güncel durumu görmek için yeniden giriş yap.','The account status changed. Sign in again to see its current status.'],
   INVALID_CHALLENGE:['Kod veya bağlantı geçersiz, süresi dolmuş ya da kullanılmış. Yeni bir tane iste.','The code or link is invalid, expired or already used. Request a new one.'],
   DELETION_DUE:['Hesabın yeniden açılma süresi doldu.','The account reactivation period has expired.'],
   UNAUTHORIZED:['Oturumun doğrulanamadı. Yeniden giriş yap.','Your session could not be verified. Sign in again.']
@@ -17,7 +19,13 @@ window.IYAccount=(()=>{
  function message(e){const v=errors[e.code||e.message]||(e.status===401?errors.UNAUTHORIZED:null);return v?v[tr()?0:1]:txt('İşlem tamamlanamadı. Bağlantını kontrol edip tekrar dene.','Could not complete the action. Check your connection and retry.')}
  async function run(work){
   if(busy)return;busy=true;document.querySelectorAll('[data-security-action]').forEach(x=>x.disabled=true);
-  try{return await work()}catch(e){const target=document.getElementById('security-message');if(target)target.textContent=message(e);toast(message(e))}
+  try{return await work()}catch(e){
+   const target=document.getElementById('account-code-error')||document.getElementById('security-message');
+   if(target)target.textContent=message(e);
+   if((e.code||e.message)==='RECENT_SIGN_IN_REQUIRED'){
+    openModal('account-reauth','<h2>'+txt('Yeniden giriş yap','Sign in again')+'</h2><p>'+message(e)+'</p><button onclick="IYAccount.signOut()">'+txt('Giriş ekranına git','Go to sign in')+'</button>');
+   }else toast(message(e));
+  }
   finally{busy=false;document.querySelectorAll('[data-security-action]').forEach(x=>x.disabled=false)}
  }
  async function api(action,fields={}){
@@ -69,7 +77,7 @@ window.IYAccount=(()=>{
   const pending=state.pending_email?'<p class="note">'+txt('Onay bekleyen adres: ','Awaiting confirmation: ')+esc(state.pending_email)+'</p>':'';
   target.innerHTML='<dl class="security-summary"><div><dt>'+txt('Hesap e-postası','Account email')+'</dt><dd>'+esc(state.email||'—')+'</dd></div><div><dt>'+txt('E-posta durumu','Email status')+'</dt><dd>'+txt(state.email_verified?'Doğrulanmış':'Doğrulama bekliyor',state.email_verified?'Verified':'Awaiting verification')+'</dd></div></dl>'+pending+
    (!state.email_verified?'<button class="g" data-security-action onclick="requestMyEmailVerification()">'+txt('Doğrulama e-postası gönder','Send verification email')+'</button>':'')+
-   '<details class="security-details"><summary>'+txt('E-posta adresini değiştir','Change email address')+'</summary><p class="mut">'+txt('Yeni adresin için gönderilen doğrulama bağlantılarını tamamla. Güvenli e-posta değişimi açıksa mevcut adresine de onay gönderilir.','Complete the verification links for your new address. Secure email change also sends a confirmation to your current address.')+'</p><label for="change-email-input">'+txt('Yeni e-posta','New email')+'</label><input id="change-email-input" type="email" autocomplete="email" placeholder="name@example.com"><button data-security-action onclick="requestMyEmailChange()">'+txt('Değişiklik iste','Request email change')+'</button></details>'+
+   '<details class="security-details"><summary>'+txt('E-posta adresini değiştir','Change email address')+'</summary><p class="mut">'+txt('Yeni adresin için gönderilen doğrulama bağlantılarını tamamla. Mevcut adresine ve yeni adresine gelen iki bağlantıyı da onayla.','Complete the verification links for your new address. Confirm both the current-address and new-address links.')+'</p><label for="change-email-input">'+txt('Yeni e-posta','New email')+'</label><input id="change-email-input" type="email" autocomplete="email" placeholder="name@example.com"><button id="change-email-submit" data-security-action onclick="requestMyEmailChange()">'+txt('Değişiklik iste','Request email change')+'</button></details>'+
    '<details class="security-details"><summary>'+txt('Hesabı geçici olarak kapat','Temporarily close account')+'</summary><p class="mut">'+txt('E-postana gelen 6 haneli kodu girdikten sonra son onayını vermen gerekir. Hesabın kapatılır ve verilerin 30 gün korunur; bu süre içinde yeniden açılmazsa silinir.','Enter the 6-digit email code, then confirm. Your data is retained for 30 days; reactivate within that time to keep it.')+'</p><button class="g" data-security-action onclick="IYAccount.request(\'deactivate\')">'+txt('Onay kodu gönder','Send confirmation code')+'</button></details>'+
    '<details class="security-details"><summary>'+txt('Hesabı kalıcı olarak kapat','Permanently close account')+'</summary><p class="mut">'+txt('Önce e-postana onay bağlantısı gönderilir. Sebebini seçip son onayı verdikten sonra 60 gün boyunca geri açabilirsin. Süre dolunca hesap ve uygulama verileri kalıcı olarak silinir.','An email link lets you choose a reason and confirm. You can reactivate within 60 days after confirmation. After that, the account and app data are permanently deleted.')+'</p><button class="g" data-security-action onclick="IYAccount.request(\'delete\')">'+txt('Silme bağlantısı gönder','Send deletion link')+'</button></details>';
  }
@@ -121,12 +129,20 @@ window.IYAccount=(()=>{
   const data=await api('request_'+kind);
   if(kind==='delete'){toast(data.delivery==='auth'?txt('Hesap silme talebin için e-postadaki bağlantıyı aç.','Open the link in the email for your account deletion request.'):txt('Onay bağlantısı gönderildi. E-postanı kontrol et.','Confirmation link sent. Check your email.'));return}
   challenge={kind,id:data.id,uid:sbSession()?.user?.id};
-  openModal('account-code','<h2>'+(kind==='deactivate'?txt('Geçici kapatma onay kodu','Temporary closure confirmation code'):txt('Yeniden açma onay kodu','Reactivation confirmation code'))+'</h2><p>'+(data.delivery==='auth'?txt('Onay kodunu görmek için e-postadaki bağlantıyı aç. ','Open the link in the email to view the confirmation code. '):'')+txt('Kod 10 dakika geçerli; en fazla 5 kez deneyebilirsin. Yeni kod için 60 saniye bekle.','The code is valid for 10 minutes with up to 5 attempts. Wait 60 seconds before requesting another.')+'</p><label for="account-code-input">'+txt('6 haneli onay kodu','6-digit confirmation code')+'</label><input id="account-code-input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"><div class="row"><button data-security-action onclick="IYAccount.confirmCode()">'+txt('Onayla','Confirm')+'</button><button class="g" onclick="closeModal(\'account-code\')">'+txt('Vazgeç','Cancel')+'</button></div>');
+  const previous=document.getElementById('account-code');
+  if(previous){
+   const input=document.getElementById('account-code-input');input.value='';input.focus();
+   document.getElementById('account-code-error').textContent=txt('Yeni kod istendi. En son e-postayı kullan.','New code requested. Use the latest email.');return;
+  }
+  openModal('account-code','<h2>'+(kind==='deactivate'?txt('Geçici kapatma onay kodu','Temporary closure confirmation code'):txt('Yeniden açma onay kodu','Reactivation confirmation code'))+'</h2><p>'+(data.delivery==='auth'?txt('Onay kodunu görmek için e-postadaki bağlantıyı aç. ','Open the link in the email to view the confirmation code. '):'')+txt('Kod 10 dakika geçerli; en fazla 5 kez deneyebilirsin. Yeni kod için 60 saniye bekle.','The code is valid for 10 minutes with up to 5 attempts. Wait 60 seconds before requesting another.')+'</p><label for="account-code-input">'+txt('6 haneli onay kodu','6-digit confirmation code')+'</label><input id="account-code-input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" aria-describedby="account-code-error"><p id="account-code-error" role="status"></p><div class="row"><button data-security-action onclick="IYAccount.confirmCode()">'+txt('Onayla','Confirm')+'</button><button class="g" data-security-action onclick="IYAccount.request(\''+kind+'\')">'+txt('Yeni kod iste','Request a new code')+'</button><button class="g" onclick="closeModal(\'account-code\')">'+txt('Vazgeç','Cancel')+'</button></div>');
  })}
  async function confirmCode(){return run(async()=>{
   if(!challenge||challenge.uid!==sbSession()?.user?.id)throw Error('UNAUTHORIZED');
   const token=field('account-code-input').trim();
-  if(!/^\d{6}$/.test(token))return toast(txt('6 haneli kodu yaz.','Enter the 6-digit code.'));
+  if(!/^\d{6}$/.test(token)){
+   const hint=txt('Bu hesap işlemi için gönderilen e-postadaki 6 haneyi gir.','Enter the six digits from the email for this account action.');
+   document.getElementById('account-code-error').textContent=hint;document.getElementById('account-code-input').focus();return;
+  }
   const kind=challenge.kind;
   if(kind==='deactivate'){
    // No server-side closure occurs before the user's separate final Yes.
@@ -147,7 +163,7 @@ window.IYAccount=(()=>{
   if(!challenge||challenge.kind!=='deactivate'||challenge.uid!==sbSession()?.user?.id)throw Error('UNAUTHORIZED');
   const token=challenge.proof;
   if(!/^\d{6}$/.test(token))throw Error('INVALID_CHALLENGE');
-  if(A?.authUid===challenge.uid&&!await sbPush())throw Error('SERVICE_UNAVAILABLE');
+  if(A?.authUid===challenge.uid&&!await sbPush())throw Error('SYNC_PENDING');
   await api('confirm_deactivate',{id:challenge.id,token});
   challenge=null;clearIdentity();
   toast(txt('Hesabın 30 günlüğüne kapatıldı. Bu sürede yeniden açabilirsin.','Your account was closed. You can reactivate within 30 days.'));

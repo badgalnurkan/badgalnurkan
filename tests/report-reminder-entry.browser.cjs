@@ -1,0 +1,74 @@
+'use strict';
+const assert=require('node:assert/strict');
+
+module.exports=async function verifyReportsAndReminders(browser){
+ const page=await browser.newPage({viewport:{width:375,height:812},reducedMotion:'reduce'});
+ const errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ const root='http://127.0.0.1:4173';
+ try{
+  await page.goto(root+'/');
+  await page.locator('#welcome-continue').waitFor();
+  assert.equal(await page.locator('.welcome-account-prompt').count(),0);
+  await page.evaluate(()=>{
+   DB.accounts={};
+   for(let i=0;i<4;i++){
+    const u='saved'+i;DB.accounts[u]={u,nick:'Saved '+i,authUid:'fixture-'+i,loginMethod:'password'};
+   }
+   DB.lastUser='saved3';DB.lang='en';save();renderAppOrAuth();
+  });
+  await page.reload();
+  assert.match(await page.locator('.welcome-account-prompt').innerText(),/Saved 3/);
+  await page.getByRole('button',{name:'Use another account'}).click();
+  assert.equal(await page.locator('#u').inputValue(),'');
+  assert.equal(await page.locator('.saved-list button').count(),4);
+  await page.getByRole('button',{name:'New account',exact:true}).click();
+  assert.equal(await page.locator('#signup-form #u').inputValue(),'');
+  assert.equal(await page.locator('.welcome-account-prompt').count(),0);
+  assert.equal(await page.evaluate(()=>Object.keys(DB.accounts).length),4);
+
+  await page.goto(root+'/review-app.html?lang=tr&page=home&date=2027-01-31');
+  await page.locator('#journal-input').fill('Arşiv bağlantısı kontrolü');
+  await page.locator('button[onclick="saveJournal()"]').click();
+  await page.getByRole('button',{name:'Raporlarda görüntüle'}).click();
+  await page.getByRole('heading',{name:'Günlük arşivi'}).waitFor();
+  assert.match(await page.locator('.journal-grid').innerText(),/Arşiv bağlantısı kontrolü/);
+  await page.evaluate(()=>{reportDetail='';P.rep()});
+  for(const key of ['2027-01-25','2027-01']){
+   const form=page.locator('.period-questionnaire[data-period="'+key+'"]');
+   const fields=form.locator('textarea');const count=await fields.count();assert.ok(count>=3);
+   await fields.nth(0).fill('   ');
+   await form.locator('.report-send').click();
+   assert.equal(await form.locator('textarea[aria-invalid="true"]').count(),count);
+   assert.equal(await form.locator('.report-field-error:not(:empty)').count(),count);
+   assert.equal(await fields.first().evaluate(el=>document.activeElement===el),true);
+   await fields.first().fill('Yanıtım');
+   assert.equal(await form.locator('textarea[aria-invalid="true"]').count(),count-1);
+  }
+  await page.goto(root+'/review-app.html?lang=tr&page=rep&date=2026-12-31');
+  const annual=page.locator('.annual-questionnaire');
+  await annual.locator('button[type=submit]').click();
+  assert.equal(await annual.locator('[aria-invalid="true"]').count(),3);
+  await annual.locator('textarea').first().fill('Yıllık taslağım');
+  assert.equal(await annual.locator('[aria-invalid="true"]').count(),2);
+  await page.evaluate(()=>P.rep());
+  assert.equal(await annual.locator('textarea').first().inputValue(),'Yıllık taslağım');
+  await annual.locator('textarea').nth(1).fill('İkinci yanıt');
+  await annual.locator('textarea').nth(2).fill('Üçüncü yanıt');
+  await annual.locator('button[type=submit]').click();
+  assert.deepEqual(await page.evaluate(()=>A.annualReports['2026'].answers),['Yıllık taslağım','İkinci yanıt','Üçüncü yanıt']);
+
+  await page.goto(root+'/review-app.html?lang=tr&page=home');
+  await page.evaluate(()=>{
+   A.projects=[{id:'restore-check',n:'Tarihi koru',d:addD(istanbulDayKey(),-4)}];P.home();P.home();checkAppReminders();
+  });
+  assert.equal(await page.evaluate(()=>A.notifications.filter(n=>n.type==='project'&&n.data.name==='Tarihi koru').length),1);
+  await page.locator('#timed-archive-projects-trigger').click();
+  await page.locator('#timed-archive-modal button[onclick^="restoreTimedArchiveProject"]').click();
+  await page.locator('#timed-project-date').fill(await page.evaluate(()=>addD(istanbulDayKey(),3)));
+  await page.locator('#timed-project-restore button[onclick^="saveRestored"]').click();
+  assert.match(await page.locator('.project-task').innerText(),/3 gün kaldı/);
+  assert.equal(await page.evaluate(()=>A.projects[0].d===addD(istanbulDayKey(),-4)),true);
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+};

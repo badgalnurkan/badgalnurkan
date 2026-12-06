@@ -55,6 +55,7 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
    try{await verifyLoginEmail(browser,engine,origin)}finally{browser.newPage=createPage}
    await require('./signup-fields.browser.cjs')(browser,engine);
    await verifyGrowingText(browser,engine);
+   await require('./report-reminder-entry.browser.cjs')(browser);
    await require('./productivity-polish.browser.cjs')(browser,engine);
    if(engine==='firefox'){await browser.close();continue}
    for(const width of [320,375,390,430,768,1440]){
