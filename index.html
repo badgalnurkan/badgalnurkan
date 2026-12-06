@@ -1827,7 +1827,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 #pomo-goal-drawer.is-closing>.card{animation:iy-drawer-out 220ms ease-in both}
 .iy-goal-handle{width:2.6rem;height:4px;border-radius:4px;background:var(--mut);opacity:.5;margin:0 auto 1rem}
 .iy-goal-row{display:grid;grid-template-columns:1fr auto;gap:.4rem .75rem;align-items:center;border-bottom:1px solid var(--ln);padding:.6rem 0}
-.iy-goal-row input{width:6rem;margin:0;padding:.45rem}.iy-goal-row progress{grid-column:1/-1;accent-color:var(--acc);width:100%;height:.65rem}
+.iy-goal-row input{width:6rem;margin:0;padding:.45rem}.iy-goal-progress{grid-column:1/-1;text-align:center;font-size:.8rem}.iy-goal-row progress{grid-column:1/-1;accent-color:var(--acc);width:100%;height:.65rem}
 @keyframes iy-drawer{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:none}}
 @keyframes iy-drawer-out{to{opacity:0;transform:translateY(100%)}}
 @media(min-width:901px){#nav-aside a.on{background:linear-gradient(115deg,var(--acc),color-mix(in srgb,var(--acc) 88%,var(--card)));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--on-acc) 24%,transparent),0 5px 16px color-mix(in srgb,var(--acc) 22%,transparent)}}
@@ -2247,6 +2247,7 @@ document.addEventListener('keydown',e=>{
 
 const D=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>D(new Date()),fmt=s=>{const[y,m,d]=s.split('-');return d+'.'+m};
+function fmtFullDate(s){const [y,m,d]=s.split('-');return d+'.'+m+'.'+y}
 const dd=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
 const sha=async s=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return'f'+h}};
 const AY=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -2894,8 +2895,9 @@ function welcomeDisplayName(){
   return name?(tr()?'Hoş geldin, ':'Welcome, ')+esc(name):t('welcome');
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_RELEASE='2026-12-07-reference-detail-motion';
+const SITE_RELEASE='2026-12-07-saved-focus-goals';
 const SITE_CHANGES=[
+ {date:'2026-12-07',trTitle:'Kaydedilen odak hedefleri',enTitle:'Saved focus goals',items:[['Günlük, haftalık ve aylık odak hedeflerini kaydedebilir, değiştirebilir veya kaldırabilirsin. İlerleme gerçek odak kayıtlarından hesaplanır.','Save, edit or remove daily, weekly and monthly focus goals. Progress is calculated from recorded focus sessions.'],['Günlük kitabındaki ve hedef grafiğindeki tam tarihler gün.ay.yıl biçiminde gösterilir.','Full dates in the journal book and goal charts use day.month.year.']]},
  {date:'2026-12-07',trTitle:'Günlük kitabı ve odak görünümü',enTitle:'Journal book and focus visuals',items:[['Günlük arşivi ayrı kitap görünümüne, hedef grafikleri dokunma ve fare etkileşimine kavuştu.','Journal archives have a separate book layout; goal charts support touch and pointer interaction.'],['Mini pencere sayacı, bildirim temizleme hareketi ve rapor gönderim geri bildirimi güncellendi.','Mini-window clock, clear-all notification motion and report submission feedback were refined.'],['Çevrimdışı formun varsayılan tarihi cihazın ana uygulama takvimiyle eşleştirildi.','The offline form default date now matches the main app’s device-local calendar.']]},
  {date:'2026-12-06',trTitle:'Mobil gezinme ve hareketler',enTitle:'Mobile navigation and motion',items:[['Küçülen alt menüde tüm sayfalara ulaşmak için menü düğmesi, raporlarda geri dönüş ve tema uyumlu cam görünümü eklendi.','The collapsed dock now offers an all-pages button, a report return action and a theme-aware glass appearance.'],['Karşılama animasyonu ve dokunma/fare geri bildirimi güncellendi; küçük ekranlarda menü yerleşimi iyileştirildi.','Welcome motion and pointer feedback were refined; small-screen navigation layout was improved.'],['Pomodoro mini pencere ve odak ekranında yuvarlak uçlu kalan süre halkası, odak/mola ve sıfırlama ile eşleşir.','The round-ended remaining-time ring in the Pomodoro mini-window and focus screen follows focus/break and reset.']]},
  {date:'2026-12-06',trTitle:'Arayüz ve geçişler yenilendi',enTitle:'Refined interface and transitions',items:[['Takvim, ana ve alt menüler, günlük kitabı ve alıntı kartlarının geçişleri yenilendi.','Calendar, main and section navigation, journal book and quote card transitions were refined.'],['İşlem bildirimleri, tema geçişleri ve doğrulama kutularının görünümü güncellendi.','Action notifications, theme transitions and verification code boxes were updated.'],['Pomodoro mini pencere halkası kalan süreyi gösterir; odak hedefleri mevcut kayıtlarla önizlenebilir.','The Pomodoro mini-window ring displays remaining time; focus goals can be previewed against existing records.']]},
@@ -7066,13 +7068,66 @@ function iyDecorateOtp(input){
 }
 function iyEnhance(root){if(!root?.querySelectorAll)return;const selector='#browser-verify-code,#signup-code-input,#account-code-input';if(root.matches?.(selector))iyDecorateOtp(root);root.querySelectorAll(selector).forEach(iyDecorateOtp)}
 function iyInstallEnhancements(){iyEnhance(document);const observer=new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)iyEnhance(node)});observer.observe(document.body,{childList:true,subtree:true})}
-function iyOpenGoals(){
- if(!A||pg!=='pomo')return;const now=istanbulDayKey(),data=insightData(A,now),week=insightWeek(now),month=now.slice(0,7)+'-01';
- const periods=[['day',tr()?'Günlük':'Daily',now],['week',tr()?'Haftalık':'Weekly',week],['month',tr()?'Aylık':'Monthly',month]];
- const rows=periods.map(([key,label,from])=>{const seconds=Object.entries(data).filter(([d])=>d>=from&&d<=now).reduce((n,[,v])=>n+(Number(v.focus)||0),0);return '<div class="iy-goal-row"><div><b>'+label+'</b><div class="mut">'+esc(insightTime(seconds))+'</div></div><label><small>'+(tr()?'Hedef (dk)':'Goal (min)')+'</small><input type="number" min="1" max="44640" step="1" data-seconds="'+seconds+'" aria-label="'+label+' '+(tr()?'hedef dakika':'goal minutes')+'" oninput="iyGoalPreview(this)"></label><progress max="100" value="0" aria-label="'+label+'"></progress></div>'}).join('');
- openModal('pomo-goal-drawer','<div class="iy-goal-handle" aria-hidden="true"></div><h2>'+(tr()?'Odak hedefleri':'Focus goals')+'</h2><p class="mut">'+(tr()?'Mevcut odak kayıtlarına göre hedefini önizle. Bu deneme değerleri kaydedilmez.':'Preview goals against your current focus records. These trial values are not saved.')+'</p>'+rows+'<div class="row" style="justify-content:flex-end;margin-top:1rem"><button type="button" class="g" onclick="closeModal(&quot;pomo-goal-drawer&quot;)">'+(tr()?'Kapat':'Close')+'</button></div>')
+/* BEGIN SAVED FOCUS GOALS */
+const IY_GOAL_LIMITS=Object.freeze({day:1440,week:10080,month:44640});
+function iyGoalValue(account,key){
+ const value=account?.focusGoals?.[key];return Number.isInteger(value)&&value>=1&&value<=IY_GOAL_LIMITS[key]?value:null;
 }
-function iyGoalPreview(input){const goal=Number(input.value),progress=input.closest('.iy-goal-row')?.querySelector('progress');if(!progress)return;progress.value=Number.isFinite(goal)&&goal>0&&input.validity.valid?Math.min(100,Number(input.dataset.seconds)/60/goal*100):0}
+function iyGoalPatch(account,initial,values){
+ const patch={};
+ for(const key of Object.keys(IY_GOAL_LIMITS)){
+  const value=values[key];
+  if(value!==null&&(!Number.isInteger(value)||value<1||value>IY_GOAL_LIMITS[key]))return {error:'invalid',key};
+  if(value===initial[key])continue;
+  const current=iyGoalValue(account,key);
+  if(current!==initial[key]&&current!==value)return {error:'conflict',key};
+  if(current!==value)patch[key]=value;
+ }
+ return {patch};
+}
+function iyGoalPeriods(account,now){
+ const data=insightData(account,now),week=insightWeek(now),month=now.slice(0,7)+'-01';
+ return [['day',tr()?'Günlük':'Daily',now],['week',tr()?'Haftalık':'Weekly',week],['month',tr()?'Aylık':'Monthly',month]].map(([key,label,from])=>{
+  const seconds=Object.entries(data).filter(([d])=>d>=from&&d<=now).reduce((n,[,v])=>n+Math.max(0,Number(v.focus)||0),0);
+  return {key,label,seconds,goal:iyGoalValue(account,key)};
+ });
+}
+function iyOpenGoals(){
+ if(!A||pg!=='pomo'||document.querySelector('#pomo-goal-drawer:not(.is-closing)'))return;
+ const owner=A,periods=iyGoalPeriods(owner,istanbulDayKey());
+ const rows=periods.map(({key,label,seconds,goal})=>'<div class="iy-goal-row"><div><b>'+label+'</b><div class="mut">'+esc(insightTime(seconds))+'</div></div><label><small>'+(tr()?'Hedef (dk)':'Goal (min)')+'</small><input id="iy-goal-'+key+'" type="number" min="1" max="'+IY_GOAL_LIMITS[key]+'" step="1" value="'+(goal??'')+'" data-goal="'+key+'" data-seconds="'+seconds+'" aria-label="'+label+' '+(tr()?'hedef dakika':'goal minutes')+'" aria-describedby="iy-goal-error" oninput="iyGoalPreview(this)"></label><progress max="100" value="'+(goal?Math.min(100,seconds/60/goal*100):0)+'" aria-label="'+label+'"></progress><output class="iy-goal-progress mut" aria-live="polite"></output></div>').join('');
+ openModal('pomo-goal-drawer','<div class="iy-goal-handle" aria-hidden="true"></div><h2>'+(tr()?'Odak hedefleri':'Focus goals')+'</h2><p class="mut">'+(tr()?'Her gün, hafta ve ay için hedef belirle. Hedefler dönemler boyunca tekrar kullanılır; ilerleme yeni dönemde gerçek odak kayıtlarına göre hesaplanır. Kaldırmak için alanı boş bırakıp kaydet.':'Set recurring daily, weekly and monthly goals. Progress is calculated from recorded focus sessions in each new period. Clear a field and save to remove a goal.')+'</p><form id="iy-goals-form" novalidate onsubmit="event.preventDefault();iySaveGoals(this)">'+rows+'<p id="iy-goal-error" class="report-field-error" role="alert"></p><div class="row" style="justify-content:flex-end;margin-top:1rem"><button type="button" class="g" onclick="closeModal(&quot;pomo-goal-drawer&quot;)">'+(tr()?'Kapat':'Close')+'</button><button type="submit">'+t('save')+'</button></div></form>');
+ const dialog=document.getElementById('pomo-goal-drawer');dialog._goalOwner=owner;dialog._goalInitial=Object.fromEntries(periods.map(p=>[p.key,p.goal]));dialog.querySelectorAll('input[data-goal]').forEach(iyGoalPreview);
+}
+function iyGoalPreview(input){
+ const row=input.closest('.iy-goal-row'),progress=row?.querySelector('progress'),output=row?.querySelector('.iy-goal-progress');if(!progress||!output)return;
+ const goal=Number(input.value),valid=input.value!==''&&Number.isInteger(goal)&&goal>0&&input.validity.valid,seconds=Number(input.dataset.seconds)||0;
+ const percent=valid?Math.floor(seconds/60/goal*100):0;progress.value=Math.min(100,percent);
+ output.textContent=valid?(Math.floor(seconds/60)+' / '+goal+(tr()?' dk':' min')+' · %'+percent):(tr()?'Hedef belirlenmedi':'No goal set');
+ if(!input.validity.badInput&&(input.value===''||valid)){input.removeAttribute('aria-invalid');input.classList.remove('report-nudge-repeat');const error=document.getElementById('iy-goal-error');if(error&&!input.closest('form').querySelector('[aria-invalid="true"]'))error.textContent=''}
+}
+function iySaveGoals(form){
+ const dialog=form?.closest('#pomo-goal-drawer'),error=form?.querySelector('#iy-goal-error');
+ if(!dialog||!A||dialog._goalOwner!==A||view!=='app'||pg!=='pomo'||dialog.classList.contains('is-closing'))return false;
+ const inputs=[...form.querySelectorAll('input[data-goal]')],values={};
+ if(inputs.length!==3)return false;
+ for(const input of inputs){
+  const key=input.dataset.goal,max=IY_GOAL_LIMITS[key],value=input.value===''?null:Number(input.value);
+  if(!max||input.validity.badInput||value!==null&&(!Number.isInteger(value)||value<1||value>max)){
+   showInputErrors([input],error,tr()?'1 ile '+max+' arasında tam dakika gir veya alanı boş bırak.':'Enter whole minutes between 1 and '+max+', or leave blank.');return false;
+  }
+  values[key]=value;
+ }
+ const result=iyGoalPatch(A,dialog._goalInitial,values);
+ if(result.error){showInputErrors([inputs.find(input=>input.dataset.goal===result.key)],error,tr()?'Hedef başka bir oturumda değişmiş. Kapatıp yeniden aç ve tekrar dene.':'The goal changed in another session. Reopen and try again.');return false}
+ if(Object.keys(result.patch).length){A.focusGoals={...(A.focusGoals||{}),...result.patch}}
+ // Use the existing account snapshot/outbox path. Keep values visible on write failure.
+ const persisted=save();
+ if(!persisted){if(error)error.textContent=tr()?'Cihaza kaydedilemedi. Bu sekmeyi açık tut ve yeniden dene.':'Could not save on this device. Keep this tab open and retry.';return false}
+ dialog._goalInitial={...values};closeModal('pomo-goal-drawer');
+ toast(A.authUid?(tr()?'Odak hedefleri cihazda kaydedildi; eşitleme bekleniyor.':'Focus goals saved on this device; sync pending.'):(tr()?'Odak hedefleri kaydedildi.':'Focus goals saved.'),null,true);return true;
+}
+/* END SAVED FOCUS GOALS */
 if(typeof MutationObserver==='function')iyInstallEnhancements();
 
 
@@ -7111,7 +7166,7 @@ function iyvBook(card){
 }
 function iyArchiveMarkup(entries){
  if(!entries.length)return '<div class="card"><div class="journal-grid"><p class="mut">'+(tr()?'Henüz günlük yok.':'No journal entries yet.')+'</p></div></div>';
- const pages=entries.map(([k,v],i)=>'<article class="note-tile iy-archive-page" data-page="'+i+'" '+(i?'hidden':'')+'><h3>'+esc(k.slice(8,10)+':'+k.slice(5,7)+':'+k.slice(2,4))+'</h3><p>'+esc(v.text||'')+'</p><button class="g s" onclick="openJournalEntry(\''+k+'\')">'+(tr()?'Görüntüle / düzenle':'View / edit')+'</button></article>').join('');
+ const pages=entries.map(([k,v],i)=>'<article class="note-tile iy-archive-page" data-page="'+i+'" '+(i?'hidden':'')+'><h3>'+esc(fmtFullDate(k))+'</h3><p>'+esc(v.text||'')+'</p><button class="g s" onclick="openJournalEntry(\''+k+'\')">'+(tr()?'Görüntüle / düzenle':'View / edit')+'</button></article>').join('');
  return '<section class="card iy-archive-book" data-index="0"><div class="iy-archive-controls"><button type="button" class="g s" onclick="iyArchiveTurn(this,-1)" disabled aria-label="'+(tr()?'Önceki sayfa':'Previous page')+'">‹</button><span class="iy-archive-count" aria-live="polite">1 / '+entries.length+'</span><button type="button" class="g s" onclick="iyArchiveTurn(this,1)" '+(entries.length===1?'disabled ':'')+'aria-label="'+(tr()?'Sonraki sayfa':'Next page')+'">›</button></div><div class="journal-grid iy-archive-spread">'+pages+'</div><button type="button" class="iy-archive-cover" hidden onclick="iyArchiveTurn(this,0)">'+(tr()?'Günlük kitabını aç':'Open journal book')+'</button><div class="row"><button type="button" class="g s" onclick="iyArchiveTurn(this,2)">'+(tr()?'Kitabı kapat':'Close book')+'</button></div></section>';
 }
 function iyArchiveTurn(control,delta){
@@ -7131,13 +7186,13 @@ function iyArchiveTurn(control,delta){
 }
 function iyvGoalControls(dialog){
  if(dialog.dataset.iyv||!A)return;dialog.dataset.iyv='1';const now=istanbulDayKey(),data=insightData(A,now),days=Object.keys(data).filter(d=>d<=now).sort();
- [...dialog.querySelectorAll('.iy-goal-row')].forEach((row,i)=>{const input=row.querySelector('input');if(!input)return;const steps=iyvNode('div','iyv-goal-steps'),max=[1440,10080,44640][i];input.max=String(max);
+ [...dialog.querySelectorAll('.iy-goal-row')].forEach((row,i)=>{const input=row.querySelector('input');if(!input)return;const steps=iyvNode('div','iyv-goal-steps'),max=IY_GOAL_LIMITS[input.dataset.goal];input.max=String(max);
  const change=delta=>{const current=Number(input.value)||0;input.value=String(Math.max(1,Math.min(max,Math.round(current)+delta)));input.dispatchEvent(new Event('input',{bubbles:true}))};
  const minus=iyvButton('−',()=>change(-5)),plus=iyvButton('+',()=>change(5));minus.setAttribute('aria-label',tr()?'Hedefi azalt':'Decrease goal');plus.setAttribute('aria-label',tr()?'Hedefi artır':'Increase goal');
  const old=input.parentElement;input.remove();steps.append(minus,input,plus);old.replaceWith(steps);
  const from=i===0?addD(now,-13):i===1?insightWeek(now):now.slice(0,7)+'-01',values=days.filter(d=>d>=from).map(d=>({day:d,seconds:Math.max(0,Number(data[d]?.focus)||0)})),highest=Math.max(1,...values.map(v=>v.seconds)),chart=iyvNode('div','iyv-goal-chart');chart.setAttribute('role','group');chart.setAttribute('aria-label',tr()?'Kayıtlı odak süreleri':'Recorded focus durations');
  const tip=iyvNode('output','iy-goal-tip',values.length?(tr()?'Bir güne dokun veya üzerine gel.':'Tap or hover a day.'):'');tip.setAttribute('aria-live','polite');
- for(const v of values){const label=v.day.slice(8,10)+'.'+v.day.slice(5,7)+' · '+insightTime(v.seconds),show=()=>{tip.textContent=label};const bar=iyvButton('',show,'iy-goal-bar');bar.setAttribute('aria-label',label);bar.title=label;bar.style.setProperty('--iyv-bar',(100*v.seconds/highest)+'%');bar.addEventListener('pointerenter',show);bar.addEventListener('focus',show);chart.append(bar)}row.append(iyvNode('small','iyv-goal-chart-label',values.length?(tr()?'Kayıtlı odak süreleri':'Recorded focus durations'):(tr()?'Henüz kayıt yok.':'No recorded sessions yet.')),chart,tip)})
+ for(const v of values){const label=fmtFullDate(v.day)+' · '+insightTime(v.seconds),show=()=>{tip.textContent=label};const bar=iyvButton('',show,'iy-goal-bar');bar.setAttribute('aria-label',label);bar.title=label;bar.style.setProperty('--iyv-bar',(100*v.seconds/highest)+'%');bar.addEventListener('pointerenter',show);bar.addEventListener('focus',show);chart.append(bar)}row.append(iyvNode('small','iyv-goal-chart-label',values.length?(tr()?'Kayıtlı odak süreleri':'Recorded focus durations'):(tr()?'Henüz kayıt yok.':'No recorded sessions yet.')),chart,tip)})
 }
 function iyvPipRing(doc,ring){
  let svg=ring.querySelector('.iyv-pip-svg');if(!svg){const ns='http://www.w3.org/2000/svg';svg=doc.createElementNS(ns,'svg');svg.setAttribute('class','iyv-pip-svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');

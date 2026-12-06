@@ -159,3 +159,37 @@ test('reset starts all analysis periods at the same instant and retains post-res
  const joined=merge.merge({},{pomoAnalysisResetAt:reset},{pomoAnalysisResetAt:end});
  assert.deepEqual(joined.conflicts,[]);assert.equal(joined.merged.pomoAnalysisResetAt,end);
 });
+
+test('saved focus goals preserve independent period edits, reject stale same-period changes, and isolate accounts',()=>{
+ const {c}=fixture();
+ vm.runInContext(section('/* BEGIN SAVED FOCUS GOALS */','/* END SAVED FOCUS GOALS */'),c);
+ const one={focusGoals:{day:25,week:100},journal:{'2027-01-03':{text:'keep'}}},other={focusGoals:{day:45}};
+ const initial={day:25,week:100,month:null};
+ const patch=c.iyGoalPatch(one,initial,{day:30,week:100,month:500});
+ assert.deepEqual(JSON.parse(JSON.stringify(patch.patch)),{day:30,month:500});
+ assert.equal(one.focusGoals.day,25);assert.equal(other.focusGoals.day,45);
+ assert.equal(c.iyGoalPatch(one,initial,{day:0,week:100,month:null}).error,'invalid');
+ assert.equal(c.iyGoalPatch(one,initial,{day:1.5,week:100,month:null}).error,'invalid');
+ assert.equal(c.iyGoalPatch(one,initial,{day:25,week:10081,month:null}).error,'invalid');
+ one.focusGoals.week=200;assert.deepEqual(JSON.parse(JSON.stringify(c.iyGoalPatch(one,initial,{day:30,week:100,month:null}).patch)),{day:30});
+ assert.equal(c.iyGoalPatch(one,initial,{day:25,week:300,month:null}).error,'conflict');
+ assert.deepEqual(JSON.parse(JSON.stringify(c.iyGoalPatch(one,initial,{day:null,week:100,month:null}).patch)),{day:null});
+ assert.equal(c.iyGoalValue({},'day'),null);assert.equal(c.iyGoalValue({focusGoals:{day:'25'}},'day'),null);
+ assert.equal(one.journal['2027-01-03'].text,'keep');
+});
+test('goals recur with actual Istanbul calendar totals and profile merge retains unrelated data and conflicts',()=>{
+ const {c}=fixture();vm.runInContext(section('/* BEGIN SAVED FOCUS GOALS */','/* END SAVED FOCUS GOALS */'),c);
+ const one={focusGoals:{day:30,week:120,month:300},focusHistory:[{at:iso('2027-01-03T12:00Z'),seconds:1800,completed:true},{at:iso('2027-01-02T12:00Z'),seconds:1200,completed:true}]};
+ const read=day=>JSON.parse(JSON.stringify(c.iyGoalPeriods(one,day))).map(p=>[p.key,p.seconds,p.goal]);
+ assert.deepEqual(read('2027-01-03'),[['day',1800,30],['week',3000,120],['month',3000,300]]);
+ assert.deepEqual(read('2027-01-04'),[['day',0,30],['week',0,120],['month',3000,300]]);
+ assert.deepEqual(read('2027-02-01'),[['day',0,30],['week',0,120],['month',0,300]]);
+ const {merge}=require('../profile-merge.js'),base={journal:{x:'keep'},focusGoals:{day:25,week:100}},local={...base,focusGoals:{...base.focusGoals,day:30}},remote={...base,focusGoals:{...base.focusGoals,week:200}};
+ const combined=merge(base,local,remote);assert.deepEqual(combined.conflicts,[]);assert.deepEqual(combined.merged.focusGoals,{day:30,week:200});assert.deepEqual(combined.merged.journal,base.journal);
+ assert.ok(merge(base,local,{...base,focusGoals:{...base.focusGoals,day:null}}).conflicts.includes('focusGoals.day'));
+ assert.deepEqual(merge({journal:base.journal},{journal:base.journal,focusGoals:{day:30}},{journal:base.journal,focusGoals:{week:100}}).merged.focusGoals,{day:30,week:100});
+});
+test('full archive date formatting is display only and includes the four-digit year',()=>{
+ const c={};vm.createContext(c);vm.runInContext(section('function fmtFullDate(s){','const dd='),c);
+ assert.equal(c.fmtFullDate('2026-12-07'),'07.12.2026');assert.equal(c.fmtFullDate('2028-02-29'),'29.02.2028');
+});
