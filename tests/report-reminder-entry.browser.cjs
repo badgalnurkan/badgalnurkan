@@ -263,6 +263,28 @@ module.exports=async function verifyReportsAndReminders(browser){
    const geometry=await page.evaluate(()=>{const q=document.querySelector('.iy-quote').getBoundingClientRect(),j=document.querySelector('.iy-journal').getBoundingClientRect();return [q.left,q.right,j.left,j.right,innerWidth]});
    assert.ok(geometry[0]>=-1&&geometry[2]>=-1&&geometry[1]<=geometry[4]+1&&geometry[3]<=geometry[4]+1,'motion cards fit '+width);
   }
+  // Video reference refinements: interactive guestbook, reversible book cover and draft, morph menus.
+  const profileBefore=await page.evaluate(()=>JSON.stringify(A));
+  const tabs=page.locator('.iy-guest-tab');
+  assert.equal(await tabs.count(),5);
+  await tabs.nth(2).click();
+  assert.equal(await tabs.nth(2).getAttribute('aria-expanded'),'true');
+  assert.equal(await page.locator('.iy-guest-tab.is-open').count(),1);
+  const journal=page.locator('.iy-journal');
+  await journal.locator('.iy-book-toolbar button').click();
+  assert.equal(await journal.locator('.iy-book-cover').isVisible(),true);
+  await journal.locator('.iy-book-cover').click();
+  assert.equal(await journal.locator('#journal-input').isVisible(),true);
+  await journal.locator('#journal-input').fill('Temporary UI test');
+  assert.equal(await journal.locator('#iy-journal-draft').isVisible(),true);
+  await journal.locator('button[onclick="iyResetJournalDraft()"]').click();
+  assert.equal(await journal.locator('#journal-input').inputValue(),'');
+  assert.equal(await journal.locator('#iy-journal-draft').isVisible(),false);
+  await page.locator('.iy-morph-toggle').click();
+  assert.equal(await page.locator('.iy-morph-toggle').getAttribute('aria-expanded'),'true');
+  await page.locator('.iy-morph-toggle').click();
+  assert.equal(await page.locator('.iy-morph-toggle').getAttribute('aria-expanded'),'false');
+  assert.equal(await page.evaluate(()=>JSON.stringify(A)),profileBefore);
   await page.locator('#top-date-trigger').click();
   const calendar=page.locator('#mini-cal');
   await calendar.locator('.iy-mini-header button').last().click();
@@ -299,6 +321,9 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.equal(await goals.locator('input[type=number]').count(),3);
   const saved=await page.evaluate(()=>JSON.stringify(A));
   await goals.locator('input').first().fill('30');
+  await goals.locator('.iy-goal-stepper').first().locator('button').last().click();
+  assert.equal(await goals.locator('input').first().inputValue(),'35');
+  assert.equal(await goals.locator('.iy-goal-chart').count(),3);
   assert.equal(await page.evaluate(()=>JSON.stringify(A)),saved);
   await goals.getByRole('button',{name:'Kapat'}).click();
   await goals.waitFor({state:'detached'});
