@@ -2633,9 +2633,10 @@ function welcomeDisplayName(){
   return name?(tr()?'Hoş geldin, ':'Welcome, ')+esc(name):t('welcome');
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_RELEASE='2026-12-06-reports-reminders-entry';
+const SITE_RELEASE='2026-12-06-focus-insights';
 const SITE_CHANGES=[
- {date:SITE_RELEASE.slice(0,10),trTitle:'Raporlar, günlükler ve hatırlatmalar',enTitle:'Reports, journals and reminders',items:[
+ {date:SITE_RELEASE.slice(0,10),trTitle:'Pomodoro içgörüleri ve form uyarıları',enTitle:'Pomodoro insights and form feedback',items:[['Odak geçmişini toplam ve haftalık/aylık ayrıntılarla incele.','Review your focus history with totals and weekly/monthly details.'],['Görev, proje tarihi ve Pomodoro alanlarında eksik girişler işaretlenir.','Missing task, project date and Pomodoro inputs are marked.']]},
+ {date:'2026-12-06',trTitle:'Raporlar, günlükler ve hatırlatmalar',enTitle:'Reports, journals and reminders',items:[
   ['Boş rapor yanıtları işaretlenir. Haftalık ve aylık değerlendirmelere yeni sorular eklendi.','Empty report answers are marked. Weekly and monthly reviews have new questions.'],
   ['Kaydetme bildiriminden günlük arşivine gidebilirsin. Geri yüklenen hatırlatmalar yeni tarihe kalan günleri gösterir.','Open the journal archive from the save message. Restored reminders show the days until their new date.'],
   ['Karşılama ekranından hatırlanan hesabını seçebilir, başka bir hesapla giriş yapabilir veya kayıt olabilirsin.','Choose a remembered account, sign in with another account, or register from the welcome screen.']]},
@@ -5214,15 +5215,15 @@ function focusPatternCard(){
 }
 
 function focusHistoryCard(){
-  const now=istanbulDayKey(),month=now.slice(0,7)+'-01',week=mon(now);
-  const entries=new Map(Object.entries(focusSummary(A?.focusHistory,'',now).perDay));
+  const now=istanbulDayKey(),month=now.slice(0,7)+'-01',week=insightWeek(now);
+  const entries=new Map(Object.entries(insightData(A,now)).filter(([,entry])=>entry.focus>0||entry.sessions>0).map(([day,entry])=>[day,{seconds:entry.focus,sessions:entry.sessions}]));
   const totalSince=start=>{
     const total={seconds:0,sessions:0};
     for(const [date,entry] of entries)if(date>=start){total.seconds+=entry.seconds;total.sessions+=entry.sessions}
     return total;
   };
   const w=totalSince(week),m=totalSince(month);
-  const time=seconds=>tr()?`${Math.floor(seconds/3600)} sa ${Math.round(seconds%3600/60)} dk`:`${Math.floor(seconds/3600)}h ${Math.round(seconds%3600/60)}m`;
+  const time=insightTime;
   const rows=[...entries].sort(([a],[b])=>b.localeCompare(a)).map(([date,entry])=>
     `<div class="task focus-day" data-focus-day="${date}"><time datetime="${date}">${fmt(date)}${date.slice(0,4)===now.slice(0,4)?'':'.'+date.slice(0,4)}</time><b>${time(entry.seconds)} · ${entry.sessions} ${tr()?'seans':'sessions'}</b></div>`);
   const older=rows.slice(3);
@@ -5244,7 +5245,7 @@ function insightAddDay(day,amount){const d=new Date(day+'T00:00:00Z');d.setUTCDa
 function insightWeek(day){return insightAddDay(day,-((new Date(day+'T00:00:00Z').getUTCDay()+6)%7))}
 function insightMonthEnd(key){const d=new Date(key+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+1,0);return d.toISOString().slice(0,10)}
 function insightData(account,now=istanbulDayKey()){
- const perDay={},hours=new Map();
+ const perDay={};
  const row=day=>perDay[day]||=( {focus:0,sessions:0,rest:0,missed:0,breakCount:0,missedCount:0} );
  const validPart=p=>Number.isFinite(p?.at)&&Math.abs(p.at)<8640000000000000&&Number.isFinite(p.seconds)&&p.seconds>0&&p.seconds<=36000;
  function split(part,field){
@@ -5315,7 +5316,7 @@ function recordPomoInsightEvent(kind,at,seconds){
  A.pomoInsightEvents[key]={kind,at,seconds:Math.floor(seconds)};return true;
 }
 function recordPomoBreak(at){
- if(pm.ph!=='b'||!pm.run||!pm.segmentStart)return false;
+ if(!A||pm.ph!=='b'||!pm.run||!pm.segmentStart)return false;
  return recordPomoInsightEvent('break',at,Math.floor((at-pm.segmentStart)/1000));
 }
 function openPomoInsight(mode,key=''){
@@ -5825,7 +5826,7 @@ function confirmForgetKnownProfile(name){
 }
 
 /* oturum kapaninca sayac ve kronometre durur, sonraki kullaniciya gecmez */
-function stopTimers(){closePomoPip();try{clearInterval(pm.iv);clearInterval(pm.swI);pm={...pm,run:0,end:0,iv:0,sw:0,swI:0,swT:0,ph:'w',left:pm.w*60,n:0,lg:0,noticeFive:false};persistPomodoroState();document.title=TITLE}catch(e){}}
+function stopTimers(){closePomoPip();try{clearInterval(pm.iv);clearInterval(pm.swI);pm={...pm,run:0,end:0,iv:0,sw:0,swI:0,swT:0,ph:'w',left:pm.w*60,n:0,lg:0,noticeFive:false,segmentStart:0,focusParts:[]};persistPomodoroState();document.title=TITLE}catch(e){}}
 function goLogin(){window.IYQuickSession?.forget(sbSession()?.user?.id);pendingDeleteUid=null;stopTimers();sbClear();A=null;loginDat={u:'',p:''};goTo('login','home')}
 async function chg(k){
   const v=String($(k==='u'?'#su':'#sn')?.value||'').trim();if(!v)return;
