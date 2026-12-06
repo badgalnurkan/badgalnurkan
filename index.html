@@ -1955,6 +1955,32 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 #nav-aside a[data-k].iy-pointer-hover .nav-icon{scale:1.12;transition:scale 150ms var(--iyv-ease)}
 @media(prefers-reduced-motion:reduce){#app :is(button,a[role=button],summary).iy-pointer-hover,#nav-aside a[data-k].iy-pointer-hover .nav-icon{scale:1!important;transition:none!important}.pomo-ring .iyv-pip-remaining{transition:none!important}}
 </style>
+<style id="iydu-reference-detail">
+.iy-archive-book{perspective:1100px;min-width:0}
+.iy-archive-controls{display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin-bottom:.8rem}
+.iy-archive-spread{display:block;min-width:0;border-radius:12px;background:var(--bg);border:1px solid var(--ln);box-shadow:0 4px 0 var(--ln),0 8px 0 color-mix(in srgb,var(--card) 60%,var(--ln));margin-bottom:1rem;overflow:hidden}
+.iy-archive-spread[hidden],.iy-archive-page[hidden],.iy-archive-cover[hidden]{display:none!important}
+.iy-archive-page{min-height:clamp(12rem,32vw,22rem);padding:clamp(.9rem,3vw,2.2rem);background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 8%,var(--card)),var(--card) 6%,var(--card));border:0;transform-origin:left center}
+.iy-archive-page p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.iy-archive-page h3{font-family:var(--fs);font-variant-numeric:tabular-nums}
+.iy-archive-cover{display:block;width:100%;min-height:12rem;border-radius:8px 20px 20px 8px;background:linear-gradient(125deg,color-mix(in srgb,var(--acc) 80%,var(--card)),var(--acc));box-shadow:inset 8px 0 0 #0002,0 5px 0 var(--ln);color:var(--on-acc);font:600 1.3rem var(--fs)}
+.iy-archive-riffle{animation:iy-archive-riffle .65s var(--iyv-ease) both}
+@keyframes iy-archive-riffle{0%{transform:perspective(900px) rotateY(-24deg);box-shadow:8px 0 var(--ln),16px 0 var(--card),24px 0 var(--ln)}25%{transform:perspective(900px) rotateY(12deg)}50%{transform:perspective(900px) rotateY(-8deg)}75%{transform:perspective(900px) rotateY(3deg)}100%{transform:none}}
+.iyv-clear-sweep{overflow:hidden;pointer-events:none}.iyv-clear-sweep .notification-item{animation:iy-clear-right 350ms var(--iyv-ease) both}
+.iyv-clear-sweep .notification-item:nth-child(2n){animation-delay:20ms}
+@keyframes iy-clear-right{to{translate:105% 0;opacity:0}}
+.iyv-goal-chart{height:5rem;gap:clamp(2px,.4vw,5px);align-items:stretch}
+.iyv-goal-chart button.iy-goal-bar{position:relative;flex:1 1 0;min-width:0;max-width:2rem;min-height:44px;height:100%;padding:0;border:0;background:transparent;box-shadow:none;border-radius:3px;overflow:hidden}
+.iy-goal-bar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:max(2px,var(--iyv-bar,0%));background:var(--acc);border-radius:3px 3px 0 0;transition:opacity .15s}
+.iy-goal-bar:hover::after,.iy-goal-bar:focus-visible::after{opacity:.65}
+.iy-goal-tip{min-height:1.3rem;color:var(--ink);font-size:.8rem;overflow-wrap:anywhere}
+.iy-day-select{animation:iy-day-select 240ms var(--iyv-ease) both}
+@keyframes iy-day-select{0%{scale:1}40%{scale:.93}100%{scale:1}}
+.iyv-subnav[open]{box-shadow:0 8px 24px color-mix(in srgb,var(--ink) 12%,transparent);border-color:color-mix(in srgb,var(--acc) 20%,var(--ln))}
+.iyv-nav-lens{background:linear-gradient(155deg,color-mix(in srgb,var(--card) 45%,var(--acc)),color-mix(in srgb,var(--acc) 80%,var(--card)));box-shadow:inset 0 2px 1px #ffffff75,inset 0 -2px 3px #0002,0 6px 12px color-mix(in srgb,var(--ink) 18%,transparent)}
+.welcome-art>.iy-theme-blinds{background:repeating-linear-gradient(156deg,transparent 0 22px,color-mix(in srgb,var(--ink) 14%,transparent) 28px 38px,transparent 46px 64px)!important;transform-origin:50% 50%}
+@media(prefers-reduced-motion:reduce){.iy-archive-riffle,.iyv-clear-sweep .notification-item,.iy-day-select{animation:none!important}}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -2866,8 +2892,9 @@ function welcomeDisplayName(){
   return name?(tr()?'Hoş geldin, ':'Welcome, ')+esc(name):t('welcome');
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_RELEASE='2026-12-06-responsive-glass-motion';
+const SITE_RELEASE='2026-12-07-reference-detail-motion';
 const SITE_CHANGES=[
+ {date:'2026-12-07',trTitle:'Günlük kitabı ve odak görünümü',enTitle:'Journal book and focus visuals',items:[['Günlük arşivi ayrı kitap görünümüne, hedef grafikleri dokunma ve fare etkileşimine kavuştu.','Journal archives have a separate book layout; goal charts support touch and pointer interaction.'],['Mini pencere sayacı, bildirim temizleme hareketi ve rapor gönderim geri bildirimi güncellendi.','Mini-window clock, clear-all notification motion and report submission feedback were refined.']]},
  {date:'2026-12-06',trTitle:'Mobil gezinme ve hareketler',enTitle:'Mobile navigation and motion',items:[['Küçülen alt menüde tüm sayfalara ulaşmak için menü düğmesi, raporlarda geri dönüş ve tema uyumlu cam görünümü eklendi.','The collapsed dock now offers an all-pages button, a report return action and a theme-aware glass appearance.'],['Karşılama animasyonu ve dokunma/fare geri bildirimi güncellendi; küçük ekranlarda menü yerleşimi iyileştirildi.','Welcome motion and pointer feedback were refined; small-screen navigation layout was improved.'],['Pomodoro mini pencere ve odak ekranında yuvarlak uçlu kalan süre halkası, odak/mola ve sıfırlama ile eşleşir.','The round-ended remaining-time ring in the Pomodoro mini-window and focus screen follows focus/break and reset.']]},
  {date:'2026-12-06',trTitle:'Arayüz ve geçişler yenilendi',enTitle:'Refined interface and transitions',items:[['Takvim, ana ve alt menüler, günlük kitabı ve alıntı kartlarının geçişleri yenilendi.','Calendar, main and section navigation, journal book and quote card transitions were refined.'],['İşlem bildirimleri, tema geçişleri ve doğrulama kutularının görünümü güncellendi.','Action notifications, theme transitions and verification code boxes were updated.'],['Pomodoro mini pencere halkası kalan süreyi gösterir; odak hedefleri mevcut kayıtlarla önizlenebilir.','The Pomodoro mini-window ring displays remaining time; focus goals can be previewed against existing records.']]},
  {date:'2026-12-06',trTitle:'Pomodoro analizini yeniden başlat',enTitle:'Start your Pomodoro analysis again',items:[['Analiz geçmişini onayla sıfırlayabilir, ayrıntılardan aynı konuma dönebilirsin.','Reset analysis with confirmation and return from details to your previous position.'],['Mobil form uyarıları, alt menü ve takvim seçimi güncellendi.','Mobile form feedback, bottom navigation and calendar selection were updated.']]},
@@ -3135,8 +3162,9 @@ function clearNotifications(){
  button.disabled=true;
  if(reduced){purge();button.disabled=!ensureNoticeState().notifications.length;return}
  button.classList.add('is-emptying');
+ const list=document.getElementById('notification-list');if(list)list.classList.add('iyv-clear-sweep');
  setTimeout(()=>{
-  purge();button.classList.remove('is-emptying');button.classList.add('is-finishing');
+  if(list)list.classList.remove('iyv-clear-sweep');purge();button.classList.remove('is-emptying');button.classList.add('is-finishing');
   setTimeout(()=>{button.classList.remove('is-finishing');button.disabled=!ensureNoticeState().notifications.length},280);
  },360);
 }
@@ -4746,7 +4774,7 @@ P.pc=()=>{
     if(!future&&its.length>0)cls=its.every(x=>x.done)?'ok':its.some(x=>taskStatus(x)==='miss')?'miss-dot':'pending-dot';
     if(hasNote(k))cls+=' note';
     const dp=(!future&&its.length)?Math.round(its.filter(x=>x.done).length/its.length*100):null;
-    c+=`<button class="dot ${cls} ${k==today()?'td':''}" title="${fmt(k)}${dp!==null?' — %'+dp:''}" onmouseenter="fadeDot(this,1)" onmouseleave="fadeDot(this,0)" ${k<today()&&!A.fog?'disabled aria-disabled="true"':''} onclick="openDay('${k}')"><span>${d}</span><em class="dpct">${dp!==null?'%'+dp:'&nbsp;'}</em></button>`;
+    c+=`<button class="dot ${cls} ${k==today()?'td':''}" title="${fmt(k)}${dp!==null?' — %'+dp:''}" onmouseenter="fadeDot(this,1)" onmouseleave="fadeDot(this,0)" ${k<today()&&!A.fog?'disabled aria-disabled="true"':''} onclick="if(typeof iyReplay==='function')iyReplay(this,'iy-day-select');openDay('${k}')"><span>${d}</span><em class="dpct">${dp!==null?'%'+dp:'&nbsp;'}</em></button>`;
   }
   const monthKey=`${y}-${pad(mo+1)}`;
   const previousMonth=document.querySelector('.progress-calendar')?.dataset.iyMonth;
@@ -4995,7 +5023,7 @@ function submitPeriodReport(kind,key,quiet=false){
   if(!['week','month'].includes(kind)||!reportQuestionsOpen(kind,day))return false;
   const period=reportWindow(kind,day).period;
   if(period.key!==key||!lockReportAnswers(period,quiet))return false;
-  pendingReportEdits.delete(A);save();P.rep();return true;
+  pendingReportEdits.delete(A);save();P.rep();if(typeof toast==='function')toast(tr()?'Rapor gönderildi.':'Report submitted.',null,true);return true;
 }
 function clearReportError(field){
  if(!field.value.trim()||!field.hasAttribute?.('aria-invalid'))return;
@@ -5204,7 +5232,7 @@ function reportDetailView(){
   const header=`<div class="card"><div class="row report-heading"><h2>${reportDetail.startsWith('summary')?(tr()?'Geçmiş özetler':'Past summaries'):reportDetail==='journals'?(tr()?'Günlük arşivi':'Journal archive'):(tr()?'Yanıt arşivi':'Answer archive')}</h2><button class="g s" onclick="reportBack()">← ${t('back')}</button></div></div>`;
   if(reportDetail==='journals'){
     const entries=Object.entries(A.journal||{}).filter(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&typeof v==='object').sort((a,b)=>b[0].localeCompare(a[0]));
-    return header+`<div class="card"><div class="journal-grid">${entries.map(([k,v])=>`<article class="note-tile"><b>${journalEntryStamp(v)}</b><p>${esc(v.text||'')}</p><button class="g s" onclick="openJournalEntry('${k}')">${tr()?'Görüntüle / düzenle':'View / edit'}</button></article>`).join('')||`<p class="mut">${tr()?'Henüz günlük yok.':'No journal entries yet.'}</p>`}</div></div>`;
+    return header+iyArchiveMarkup(entries);
   }
   const day=istanbulDayKey();
   if(reportDetail.startsWith('answers')){
@@ -5339,7 +5367,7 @@ function submitAnnualReport(form){
  }
  (A.annualReports||={})[year]={answers,submittedAt:new Date().toISOString()};
  if(A.annualDrafts)delete A.annualDrafts[year];
- save();P.rep();return true;
+ save();P.rep();if(typeof toast==='function')toast(tr()?'Yıllık rapor gönderildi.':'Annual report submitted.',null,true);return true;
 }
 function annualReportCard(){
  const day=istanbulDayKey(),period=annualReportPeriod(day),title=tr()?'Yıllık özet':'Annual summary';
@@ -5850,9 +5878,10 @@ function updatePomoPip(){
   const doc=win.document;
   const time=doc.getElementById('pip-time'),phase=doc.getElementById('pip-phase'),toggle=doc.getElementById('pip-toggle');
   syncPomoPipAppearance(doc);
-  if(time){if(typeof iyCounter==='function')iyCounter(time,pomoClock());else time.textContent=pomoClock();time.classList.toggle('long-clock',pomoPhaseMinutes()>=60)}
+  if(time){if(typeof iyPipClock==='function'){iyCounter(time,iyPipClock(pm.left));time.setAttribute('aria-label',pomoClock())}else time.textContent=pomoClock();time.classList.toggle('long-clock',pomoPhaseMinutes()>=60)}
   if(phase)phase.textContent=pomoPhaseLabel();
   const ring=doc.querySelector?.('.ring');if(ring&&typeof iyRemain==='function'){ring.style.setProperty('--iy-remaining',iyRemain()+'%');if(typeof iyvPipRing==='function')iyvPipRing(doc,ring)}
+  const reset=doc.getElementById('pip-reset');if(reset)reset.textContent=t('reset');
   if(toggle)toggle.textContent=pm.run?(tr()?'Duraklat':'Pause'):(tr()?'Başlat':'Start');
   // Schedule in PiP so updates do not depend on the background tab's timers.
   if(pm.run&&!pomoPipInterval){
@@ -7012,6 +7041,7 @@ function iyMiniReset(){const el=document.getElementById('mini-cal');if(!el||!A)r
 function iyMiniStep(delta){const el=document.getElementById('mini-cal');if(!el||!A)return;const day=istanbulDayKey(),current=el.dataset.iyMonth||day.slice(0,7);const [year,month]=current.split('-').map(Number),next=new Date(year,month-1+delta,1);if(next.getFullYear()<2026||next.getFullYear()>9999)return;const key=next.getFullYear()+'-'+pad(next.getMonth()+1),info=miniCalendarData(day,key+'-01');el.dataset.iyMonth=key;const grid=el.querySelector('.mini-cal-grid'),title=el.querySelector('.mini-month-title');if(title){title.textContent=monthName(info.mo)+' '+info.y;iyReplay(title,'iy-grid-motion')}if(grid){grid.innerHTML=info.mc;grid.style.setProperty('--iy-grid-x',delta>0?'32px':'-32px');iyReplay(grid,'iy-grid-motion')}placeMiniCal()}
 function iyDateWindow(){const trigger=document.getElementById('top-date-trigger');if(!trigger)return;const time=istanbulTime().split(':').map(Number);if(time.length!==3||time.some(n=>!Number.isFinite(n)))return;const sec=(time[0]%24)*3600+time[1]*60+time[2];const stage=sec>=86398?'out':sec<2?'in':'';if(stage){if(trigger.dataset.iyRoll!==stage){trigger.dataset.iyRoll=stage;iyReplay(trigger,'iy-date-roll')}}else{trigger.classList.remove('iy-date-roll');delete trigger.dataset.iyRoll}}
 function iyCounter(el,next){if(!el||el.textContent===next)return;el.textContent=next;const win=el.ownerDocument?.defaultView||window;if(!iyReduced(win)&&typeof el.animate==='function'){el._iyCounterAnimation?.cancel();el._iyCounterAnimation=el.animate([{opacity:.5,transform:'translateY(4px) rotateX(-12deg)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.23,1,.32,1)'})}}
+function iyPipClock(seconds){const n=Math.max(0,Math.floor(Number(seconds)||0)),h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=n%60;return (h>0?pad(h)+':':'')+pad(m)+':'+pad(s)}
 function iyRemain(){const total=Number(pomoPhaseMinutes())*60,left=Number(pm.left);return Number.isFinite(total)&&total>0&&Number.isFinite(left)?Math.max(0,Math.min(100,left/total*100)):0}
 const iyPipCSS='.ring{border:0;position:relative;isolation:isolate;background:conic-gradient(var(--acc,#777) var(--iy-remaining,100%),var(--ln,#ddd) 0);padding:12px}.ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--card,#fff);z-index:-1}';
 function iyDecorateOtp(input){
@@ -7057,20 +7087,28 @@ function iyvGuestbook(card){
  heading.classList.add('iyv-original-quote');heading.hidden=true;card.append(track);choose(0);
 }
 function iyvBook(card){
- if(card.dataset.iyv||!A)return;const input=card.querySelector('#journal-input'),title=card.querySelector('h2');if(!input||!title)return;
- card.dataset.iyv='1';card.classList.add('iyv-book');const owner=A,toolbar=iyvNode('div','iyv-book-toolbar'),spread=iyvNode('div','iyv-book-spread'),leaf=iyvNode('div','iyv-book-page'),editor=iyvNode('div','iyv-book-editor'),cover=iyvButton(tr()?'Günlüğünü aç':'Open your journal',()=>{closed(false);toggle.focus()},'iyv-book-cover'),toggle=iyvButton('',()=>closed(card.dataset.closed!=='true'));
- function closed(value){card.dataset.closed=String(value);toggle.textContent=value?(tr()?'Kitabı aç':'Open book'):(tr()?'Kitabı kapat':'Close book');toggle.setAttribute('aria-expanded',String(!value));spread.inert=value;if(value&&spread.contains(document.activeElement))toggle.focus()}
- toolbar.append(title,toggle);for(const child of [...card.childNodes])editor.append(child);
- const day=istanbulDayKey(),dates=[day,...Object.keys(owner.journal||{}).filter(k=>k!==day&&/^\d{4}-\d{2}-\d{2}$/.test(k)).sort().reverse()];let index=0;
- const controls=iyvNode('div','iyv-book-leaf-controls'),prev=iyvButton('‹',()=>turn(1)),next=iyvButton('›',()=>turn(-1)),stamp=iyvNode('h3'),copy=iyvNode('p');prev.setAttribute('aria-label',tr()?'Önceki sayfa':'Previous page');next.setAttribute('aria-label',tr()?'Sonraki sayfa':'Next page');
- controls.append(prev,iyvNode('small','mut',tr()?'Kayıtlı sayfalar':'Saved pages'),next);leaf.append(controls,stamp,copy);
- function paint(){const key=dates[index];stamp.textContent=key;copy.textContent=String(owner.journal?.[key]?.text||(tr()?'Bu sayfada henüz kayıt yok.':'No entry on this page yet.'));prev.disabled=index>=dates.length-1;next.disabled=index===0}
- function turn(delta){if(A!==owner||index+delta<0||index+delta>=dates.length)return;index+=delta;paint();leaf.style.setProperty('--iyv-angle',delta>0?'-34deg':'34deg');iyReplay(leaf,'iyv-turn')}
+ if(card.dataset.iyv||!A)return;const input=card.querySelector('#journal-input');if(!input)return;
+ card.dataset.iyv='1';const owner=A,editor=card;
  const pill=iyvNode('div','iyv-draft-pill'),status=iyvNode('span','',tr()?'Kaydedilmemiş değişiklikler':'Unsaved changes'),actions=iyvNode('div','row');status.setAttribute('role','status');
  const resetDiscard=()=>{status.textContent=tr()?'Kaydedilmemiş değişiklikler':'Unsaved changes';actions.replaceChildren(clear)};
  const clear=iyvButton(tr()?'Temizle':'Clear',()=>{if(A!==owner||!input.value.trim())return;status.textContent=tr()?'Taslak silinsin mi?':'Discard draft?';const keep=iyvButton(tr()?'Koru':'Keep',()=>{resetDiscard();input.focus()});const discard=iyvButton(tr()?'Evet, temizle':'Yes, clear',()=>{if(A!==owner||!input.isConnected)return;input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));input.focus()});actions.replaceChildren(keep,discard);keep.focus()});
  resetDiscard();pill.append(status,actions);editor.append(pill);pill.hidden=!input.value.trim();input.addEventListener('input',()=>{resetDiscard();pill.hidden=!input.value.trim()});
- spread.append(leaf,editor);card.append(toolbar,cover,spread);closed(false);paint();
+
+}
+function iyArchiveMarkup(entries){
+ if(!entries.length)return '<div class="card"><div class="journal-grid"><p class="mut">'+(tr()?'Henüz günlük yok.':'No journal entries yet.')+'</p></div></div>';
+ const pages=entries.map(([k,v],i)=>'<article class="note-tile iy-archive-page" data-page="'+i+'" '+(i?'hidden':'')+'><h3>'+esc(k.slice(8,10)+':'+k.slice(5,7)+':'+k.slice(2,4))+'</h3><p>'+esc(v.text||'')+'</p><button class="g s" onclick="openJournalEntry(\''+k+'\')">'+(tr()?'Görüntüle / düzenle':'View / edit')+'</button></article>').join('');
+ return '<section class="card iy-archive-book" data-index="0"><div class="iy-archive-controls"><button type="button" class="g s" onclick="iyArchiveTurn(this,-1)" aria-label="'+(tr()?'Önceki sayfa':'Previous page')+'">‹</button><span class="iy-archive-count" aria-live="polite">1 / '+entries.length+'</span><button type="button" class="g s" onclick="iyArchiveTurn(this,1)" aria-label="'+(tr()?'Sonraki sayfa':'Next page')+'">›</button></div><div class="journal-grid iy-archive-spread">'+pages+'</div><button type="button" class="iy-archive-cover" hidden onclick="iyArchiveTurn(this,0)">'+(tr()?'Günlük kitabını aç':'Open journal book')+'</button><div class="row"><button type="button" class="g s" onclick="iyArchiveTurn(this,2)">'+(tr()?'Kitabı kapat':'Close book')+'</button></div></section>';
+}
+function iyArchiveTurn(control,delta){
+ const book=control.closest('.iy-archive-book');if(!book||!book.isConnected||!A)return;
+ const pages=[...book.querySelectorAll('.iy-archive-page')],spread=book.querySelector('.iy-archive-spread'),cover=book.querySelector('.iy-archive-cover'),count=book.querySelector('.iy-archive-count');if(!pages.length)return;
+ const current=Number(book.dataset.index)||0;
+ if(delta===2||delta===1&&current>=pages.length-1){spread.hidden=true;cover.hidden=false;count.textContent=tr()?'Kitap kapalı':'Book closed';iyReplay(cover,'iy-archive-riffle');cover.focus();return}
+ const next=delta===0||spread.hidden?0:Math.max(0,Math.min(pages.length-1,current+delta));
+ book.dataset.index=String(next);spread.hidden=false;cover.hidden=true;pages.forEach((p,i)=>p.hidden=i!==next);count.textContent=(next+1)+' / '+pages.length;
+ pages[next].style.setProperty('--iyv-angle',delta<0?'34deg':'-34deg');iyReplay(pages[next],'iyv-turn');
+ if(delta===0)book.querySelector('.iy-archive-controls button:last-child')?.focus();
 }
 function iyvGoalControls(dialog){
  if(dialog.dataset.iyv||!A)return;dialog.dataset.iyv='1';const now=istanbulDayKey(),data=insightData(A,now),days=Object.keys(data).filter(d=>d<=now).sort();
@@ -7078,8 +7116,9 @@ function iyvGoalControls(dialog){
  const change=delta=>{const current=Number(input.value)||0;input.value=String(Math.max(1,Math.min(max,Math.round(current)+delta)));input.dispatchEvent(new Event('input',{bubbles:true}))};
  const minus=iyvButton('−',()=>change(-5)),plus=iyvButton('+',()=>change(5));minus.setAttribute('aria-label',tr()?'Hedefi azalt':'Decrease goal');plus.setAttribute('aria-label',tr()?'Hedefi artır':'Increase goal');
  const old=input.parentElement;input.remove();steps.append(minus,input,plus);old.replaceWith(steps);
- const from=i===0?now:i===1?insightWeek(now):now.slice(0,7)+'-01',values=days.filter(d=>d>=from).map(d=>({day:d,seconds:Math.max(0,Number(data[d]?.focus)||0)})),highest=Math.max(1,...values.map(v=>v.seconds)),chart=iyvNode('div','iyv-goal-chart');chart.setAttribute('role','img');chart.setAttribute('aria-label',tr()?'Kayıtlı odak süreleri':'Recorded focus durations');
- for(const v of values){const bar=iyvNode('span');bar.title=v.day+' · '+insightTime(v.seconds);bar.style.setProperty('--iyv-bar',(100*v.seconds/highest)+'%');chart.append(bar)}row.append(iyvNode('small','iyv-goal-chart-label',values.length?(tr()?'Kayıtlı odak süreleri':'Recorded focus durations'):(tr()?'Henüz kayıt yok.':'No recorded sessions yet.')),chart)})
+ const from=i===0?addD(now,-13):i===1?insightWeek(now):now.slice(0,7)+'-01',values=days.filter(d=>d>=from).map(d=>({day:d,seconds:Math.max(0,Number(data[d]?.focus)||0)})),highest=Math.max(1,...values.map(v=>v.seconds)),chart=iyvNode('div','iyv-goal-chart');chart.setAttribute('role','group');chart.setAttribute('aria-label',tr()?'Kayıtlı odak süreleri':'Recorded focus durations');
+ const tip=iyvNode('output','iy-goal-tip',values.length?(tr()?'Bir güne dokun veya üzerine gel.':'Tap or hover a day.'):'');tip.setAttribute('aria-live','polite');
+ for(const v of values){const label=v.day.slice(8,10)+'.'+v.day.slice(5,7)+' · '+insightTime(v.seconds),show=()=>{tip.textContent=label};const bar=iyvButton('',show,'iy-goal-bar');bar.setAttribute('aria-label',label);bar.title=label;bar.style.setProperty('--iyv-bar',(100*v.seconds/highest)+'%');bar.addEventListener('pointerenter',show);bar.addEventListener('focus',show);chart.append(bar)}row.append(iyvNode('small','iyv-goal-chart-label',values.length?(tr()?'Kayıtlı odak süreleri':'Recorded focus durations'):(tr()?'Henüz kayıt yok.':'No recorded sessions yet.')),chart,tip)})
 }
 function iyvPipRing(doc,ring){
  let svg=ring.querySelector('.iyv-pip-svg');if(!svg){const ns='http://www.w3.org/2000/svg';svg=doc.createElementNS(ns,'svg');svg.setAttribute('class','iyv-pip-svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');

@@ -61,6 +61,14 @@ module.exports=async function verifyReportsAndReminders(browser){
   await page.getByRole('button',{name:'Raporlarda görüntüle'}).click();
   await page.getByRole('heading',{name:'Günlük arşivi'}).waitFor();
   assert.match(await page.locator('.journal-grid').innerText(),/Arşiv bağlantısı kontrolü/);
+  const archive=page.locator('.iy-archive-book');
+  assert.match(await archive.locator('.iy-archive-page:visible h3').innerText(),/^\d{2}:\d{2}:\d{2}$/);
+  const archiveBefore=await page.evaluate(()=>JSON.stringify(A));
+  await archive.getByRole('button',{name:'Kitabı kapat',exact:true}).click();
+  await archive.locator('.iy-archive-cover').waitFor();
+  await archive.locator('.iy-archive-cover').click();
+  assert.equal(await archive.locator('.iy-archive-page:visible').count(),1);
+  assert.equal(await page.evaluate(()=>JSON.stringify(A)),archiveBefore);
   await page.evaluate(()=>{reportDetail='';P.rep()});
   for(const key of ['2027-01-25','2027-01']){
    const form=page.locator('.period-questionnaire[data-period="'+key+'"]');
@@ -245,7 +253,8 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.equal(await page.locator('.iy-quote').count(),1);
   assert.equal(await page.locator('.iy-journal #journal-input').count(),1);
   await page.locator('.iyv-quote-tab').first().waitFor();
-  await page.locator('.iyv-book-spread').waitFor();
+  await page.locator('.iyv-draft-pill').waitFor({state:'attached'});
+  assert.equal(await page.locator('.iy-journal .iyv-book-page').count(),0);
   const beforeReadOnly=await page.evaluate(()=>JSON.stringify(A));
   await page.locator('.iyv-quote-tab').nth(1).click();
   assert.equal(await page.locator('.iyv-quote-tab[aria-expanded=true]').count(),1);
@@ -254,10 +263,6 @@ module.exports=async function verifyReportsAndReminders(browser){
   await page.evaluate(()=>{toast('Journal saved',{label:'View in Reports',open(){}});toast('Routine confirmation',null,true)});
   assert.equal(await page.locator('.toast.on button').innerText(),'View in Reports');
   await page.evaluate(()=>document.querySelector('.toast')?.remove());
-  await page.locator('.iyv-book-toolbar button').click();
-  await page.locator('.iyv-book-cover').waitFor();
-  await page.locator('.iyv-book-cover').click();
-  await page.locator('.iyv-book-spread').waitFor();
   assert.equal(await page.locator('.iy-journal button[onclick="saveJournal()"]').count(),1);
   assert.equal(await page.evaluate(()=>JSON.stringify(A)),beforeReadOnly);
   await page.locator('#journal-input').fill('Isolated visual draft');
@@ -278,8 +283,8 @@ module.exports=async function verifyReportsAndReminders(browser){
    const result=[];
    for(const theme of THEMES){
     root.dataset.t=theme;
-   const tabs=document.querySelectorAll('.iyv-quote-tab'),book=document.querySelector('.iyv-book-spread');
-   if(tabs.length<2||!book||getComputedStyle(book).display==='none')throw Error('Missing reference layout: '+theme);
+   const tabs=document.querySelectorAll('.iyv-quote-tab'),editor=document.querySelector('#journal-input');
+   if(tabs.length<2||!editor||getComputedStyle(editor).display==='none')throw Error('Missing reference layout: '+theme);
     const quote=document.querySelector('.iy-quote'),journal=document.querySelector('.iy-journal');
     result.push({theme,quote:getComputedStyle(quote).borderInlineStartWidth,journal:getComputedStyle(journal).borderInlineStartWidth,background:getComputedStyle(quote).backgroundColor});
    }
@@ -354,7 +359,7 @@ module.exports=async function verifyReportsAndReminders(browser){
    const style=doc.createElement('style');style.textContent=iyvPipStyle;doc.head.append(style);
    const values=[];
    try{
-    const read=()=>{iyvPipRing(doc,ring);const arc=ring.querySelector('.iyv-pip-remaining');values.push({remaining:Number(ring.dataset.iyvValue),offset:Number(arc.style.strokeDashoffset),opacity:arc.style.opacity,transition:arc.style.transition,arcs:ring.querySelectorAll('.iyv-pip-svg').length})};
+    const read=()=>{iyvPipRing(doc,ring);const arc=ring.querySelector('.iyv-pip-remaining');values.push({remaining:Number(ring.dataset.iyvValue),offset:parseFloat(arc.style.strokeDashoffset),opacity:arc.style.opacity,transition:arc.style.transition,arcs:ring.querySelectorAll('.iyv-pip-svg').length})};
     pm={...original,w:25,b:5,ph:'w',lg:0,left:1500,run:1};read();pm.left=1499;read();pm.left=750;read();pm.left=0;read();
     pm.ph='b';pm.left=300;read();pm.left=150;pm.run=0;read();
     pm.ph='w';pm.left=1500;read();
@@ -370,6 +375,7 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.equal(pipVisual.values[6].transition,'none');
   assert.ok(pipVisual.values.every(v=>v.arcs===1));
   assert.equal(pipVisual.rounded,'round');assert.equal(pipVisual.unchanged,true);
+  assert.deepEqual(await page.evaluate(()=>[0,9,59,60,3599,3600,36000].map(iyPipClock)),['00:00','00:09','00:59','01:00','59:59','01:00:00','10:00:00']);
   // Fallback has the same circular rendering on browsers without native Document PiP.
   await page.evaluate(()=>{openPomoOverlay();updatePomoOverlay()});
   assert.equal(await page.locator('#pomo-ring .iyv-pip-remaining').count(),1);

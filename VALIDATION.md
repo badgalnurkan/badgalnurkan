@@ -1,3 +1,10 @@
+# 7 Aralık 2026 — Video zaman aralıklarıyla ayrıntı düzeltmeleri (PR #77)
+
+- Kaynak: 23 ve Adsız tasarım videoları. Ana sayfa günlük editörü ile rapor arşiv kitabı ayrıldı; arşiv tarihleri dd:mm:yy, kapak ve sayfa hareketleri eklendi. Bildirim temizleme sağa kayar, hedef grafiği gerçek odak kayıtlarından hover/focus/tap bilgisi verir; PiP iki haneli zaman alanlarını kullanır (uzun sürelerde saat de görünür). Rapor kilit ve saklama kuralları değişmedi. Hedefler mevcut önizleme kapsamındadır; kalıcılık eklenmedi.
+- Önceki aday 25b25da: raporlar ve izole auth/restore başarılı, Firefox CSSOM değer birimi ve Chromium offline replay testi başarısız. Yeni adayın regresyonları beklenir. Yerel/gerçek cihaz görsel doğrulaması ve tüm referansların birebir uygunluğu henüz kanıtlanmadı. Üretim Supabase kayıtlarına doğrudan müdahale yok.
+
+---
+
 # 6 Aralık 2026 — PiP countdown and cross-browser pointer feedback (PR #77)
 
 - Candidate eec7d9a: #47700874103 Chromium/WebKit, reports and isolated Auth/restore passed. Firefox password recovery scenarios passed, but the suite failed at the hover scale assertion. Real mouse pointer entry/exit now updates the visual state in addition to CSS media queries; the same assertion remains, with explicit pointer state checks.
