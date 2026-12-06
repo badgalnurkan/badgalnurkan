@@ -9,6 +9,7 @@ module.exports=async function verifyReportsAndReminders(browser){
  try{
   await page.goto(root+'/');
   await page.locator('#welcome-continue').waitFor();
+  assert.match(await page.locator('.welcome-version').innerText(),/^v\.\d+\.\d+\.\d+$/);
   assert.equal(await page.locator('.welcome-account-prompt').count(),0);
   await page.evaluate(()=>{
    DB.accounts={};
@@ -62,7 +63,7 @@ module.exports=async function verifyReportsAndReminders(browser){
   await page.getByRole('heading',{name:'Günlük arşivi'}).waitFor();
   assert.match(await page.locator('.journal-grid').innerText(),/Arşiv bağlantısı kontrolü/);
   const archive=page.locator('.iy-archive-book');
-  assert.match(await archive.locator('.iy-archive-page:visible h3').innerText(),/^\d{2}:\d{2}:\d{2}$/);
+  assert.match(await archive.locator('.iy-archive-page:visible h3').innerText(),/^\d{2}\.\d{2}\.\d{4}$/);
   const archiveBefore=await page.evaluate(()=>JSON.stringify(A));
   const previousPage=archive.getByRole('button',{name:'Önceki sayfa',exact:true}),nextPage=archive.getByRole('button',{name:'Sonraki sayfa',exact:true});
   assert.equal(await previousPage.isDisabled(),true);
@@ -259,6 +260,29 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.equal(await page.locator('.iy-quote').count(),1);
   assert.equal(await page.locator('.iy-journal #journal-input').count(),1);
   await page.locator('.iyv-quote-tab').first().waitFor();
+  // Content-only rollover must preserve an unsaved journal and all account data.
+  const dailyBefore=await page.locator('#daily-fact p').first().innerText();
+  const quoteBefore=await page.locator('.iyv-quote-copy').first().textContent();
+  await page.locator('#journal-input').fill('Midnight draft');
+  const midnightProfile=await page.evaluate(()=>JSON.stringify(A));
+  await page.evaluate(()=>{window.__dailyOriginalDay=istanbulDayKey;istanbulDayKey=(...args)=>args.length?window.__dailyOriginalDay(...args):'2027-01-04';refreshDailyContent()});
+  assert.equal(await page.locator('#daily-fact').getAttribute('data-day'),'2027-01-04');
+  assert.notEqual(await page.locator('#daily-fact p').first().innerText(),dailyBefore);
+  assert.notEqual(await page.locator('.iyv-quote-copy').first().textContent(),quoteBefore);
+  assert.equal(await page.locator('#journal-input').inputValue(),'Midnight draft');
+  assert.equal(await page.evaluate(()=>JSON.stringify(A)),midnightProfile);
+  await page.locator('#journal-input').fill('');
+  await page.evaluate(()=>{istanbulDayKey=window.__dailyOriginalDay;delete window.__dailyOriginalDay;refreshDailyContent()});
+  for(const width of [320,375,430]){
+   await page.setViewportSize({width,height:812});
+   for(const tab of await page.locator('.iyv-quote-tab').all()){
+    await tab.click();
+    const geometry=await page.evaluate(()=>{const els=[...document.querySelectorAll('#daily-fact,.iy-quote,.iyv-quote-tab,#daily-fact a')];return {page:document.documentElement.scrollWidth,w:innerWidth,items:els.map(el=>{const r=el.getBoundingClientRect();return [r.left,r.right]})}});
+    assert.ok(geometry.page<=geometry.w+1&&geometry.items.every(([left,right])=>left>=-1&&right<=geometry.w+1),'daily content fits '+width+'px');
+   }
+  }
+  await page.setViewportSize({width:375,height:812});
+  console.log('PASS: daily facts and quotes change on Istanbul rollover, unsaved draft retained, mobile content fits 320/375/430px');
   await page.locator('.iyv-draft-pill').waitFor({state:'attached'});
   assert.equal(await page.locator('.iy-journal .iyv-book-page').count(),0);
   const beforeReadOnly=await page.evaluate(()=>JSON.stringify(A));
@@ -369,6 +393,34 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.equal(await page.evaluate(()=>JSON.stringify(A)),saved);
   await goals.getByRole('button',{name:'Kapat'}).click();
   await goals.waitFor({state:'detached'});
+  await page.getByRole('button',{name:'Odak hedefleri',exact:true}).filter({visible:true}).click();
+  assert.equal(await goals.locator('input').first().inputValue(),'','dismissed draft did not persist');
+  await goals.locator('#iy-goal-day').fill('1441');
+  await goals.locator('button[type=submit]').click();
+  assert.equal(await goals.locator('#iy-goal-day').getAttribute('aria-invalid'),'true');
+  assert.equal(await page.evaluate(()=>A.focusGoals),undefined);
+  await goals.locator('#iy-goal-day').fill('30');
+  await goals.locator('#iy-goal-week').fill('150');
+  await goals.locator('#iy-goal-month').fill('600');
+  await goals.locator('button[type=submit]').click();
+  await goals.waitFor({state:'detached'});
+  assert.deepEqual(await page.evaluate(()=>A.focusGoals),{day:30,week:150,month:600});
+  const persisted=await page.evaluate(()=>{const local=JSON.parse(localStorage.getItem(LSK));return local.accounts[A.u].focusGoals});
+  assert.deepEqual(persisted,{day:30,week:150,month:600});
+  const after=await page.evaluate(()=>{const copy=JSON.parse(JSON.stringify(A));delete copy.focusGoals;delete copy.updatedAt;return copy});
+  const goalBaseline=JSON.parse(saved);delete goalBaseline.updatedAt;assert.deepEqual(after,goalBaseline);
+  await page.getByRole('button',{name:'Odak hedefleri',exact:true}).filter({visible:true}).click();
+  assert.equal(await goals.locator('#iy-goal-day').inputValue(),'30');
+  assert.equal(await goals.locator('#iy-goal-week').inputValue(),'150');
+  await goals.locator('#iy-goal-day').fill('');
+  await goals.locator('button[type=submit]').click();await goals.waitFor({state:'detached'});
+  assert.deepEqual(await page.evaluate(()=>A.focusGoals),{day:null,week:150,month:600});
+  await page.evaluate(()=>{A=norm(JSON.parse(localStorage.getItem(LSK)).accounts[A.u]);DB.accounts[A.u]=A;P.pomo()});
+  await page.getByRole('button',{name:'Odak hedefleri',exact:true}).filter({visible:true}).click();
+  assert.equal(await goals.locator('#iy-goal-day').inputValue(),'');
+  assert.equal(await goals.locator('#iy-goal-month').inputValue(),'600');
+  await goals.getByRole('button',{name:'Kapat'}).click();await goals.waitFor({state:'detached'});
+  console.log('PASS: focus goals save, edit, clear, validation, persisted account reload and existing data invariance');
 
   // Exercise the same ring renderer in a separate document, without opening a real account or native OS window.
   const pipVisual=await page.evaluate(()=>{

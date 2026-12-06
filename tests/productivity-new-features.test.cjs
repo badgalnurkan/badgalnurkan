@@ -50,3 +50,35 @@ test('focus insights count completed sessions only and stay within the last thir
  c.A.hist={'2026-11-20':[{t:'one',done:false},{t:'two',done:true},{t:'three',done:false}]};
  assert.equal(c.focusPatternSummary(records).heavy.unfinished,2);
 });
+
+test('48 source-linked daily facts rotate without repeats and use Istanbul midnight',()=>{
+ const facts=require('../daily-facts.js');assert.equal(facts.count,48);
+ const unique=new Set();
+ for(let i=0;i<48;i++){const day=new Date(Date.UTC(2026,11,1+i)).toISOString().slice(0,10),{fact}=facts.select(day);assert.ok(fact[0]&&fact[1]&&fact[2]);assert.match(fact[3],/^https:\/\//);unique.add(fact[0]);assert.match(facts.card(day,true),new RegExp('data-day="'+day+'"'))}
+ assert.equal(unique.size,48);
+ assert.equal(facts.dayKey(new Date('2026-12-06T20:59:59Z')),'2026-12-06');assert.equal(facts.dayKey(new Date('2026-12-06T21:00:00Z')),'2026-12-07');
+ assert.notEqual(facts.select('2026-12-06').fact[0],facts.select('2026-12-07').fact[0]);
+});
+test('daily news rejects mismatched day before network access and disables cross-midnight caching',async()=>{
+ const handler=require('../api/daily-fact.js');let cache,status,payload;
+ await handler({method:'GET',query:{day:'2000-01-01',lang:'tr'}},{setHeader(k,v){if(k==='Cache-Control')cache=v},status(n){status=n;return this},json(v){payload=v}});
+ assert.equal(cache,'no-store');assert.equal(status,200);assert.equal(payload.day,require('../daily-facts.js').dayKey());assert.equal(payload.title,undefined);
+});
+test('bilingual original quote pools contain 60 unique entries and follow the Istanbul date',()=>{
+ const c=context();vm.runInContext(part('const Q_EN=','const RQ_EN=')+part('const quoteFor=','const rqFor=')+'this.pool=quoteFor;this.quote=getDailyQuoteIn;',c);
+ const tr=c.pool('tr'),en=c.pool('en');assert.equal(tr.length,60);assert.equal(en.length,60);assert.equal(new Set(tr).size,60);assert.equal(new Set(en).size,60);
+ const values=new Set();for(let i=0;i<60;i++)values.add(c.quote('tr',new Date(Date.UTC(2026,11,1+i)).toISOString().slice(0,10)));assert.equal(values.size,60);
+});
+test('welcome version is aligned with package metadata',()=>{
+ const version=require('../package.json').version;assert.match(html,new RegExp("const SITE_VERSION='"+version.replace(/\./g,'\\.')+"'"));assert.ok(html.includes('v.${SITE_VERSION}'));
+});
+
+test('matching daily news requests cache only until Istanbul midnight, unlike stale day queries',async()=>{
+ const vm=require('node:vm'),source=fs.readFileSync('api/daily-fact.js','utf8');
+ const now=Date.parse('2026-12-07T20:59:40Z');
+ const fixedDate=class extends Date{static now(){return now}};
+ const c={require:path=>require('../daily-facts.js'),module:{exports:{}},Date:fixedDate,URL,AbortSignal,fetch:async()=>({ok:false})};
+ vm.createContext(c);vm.runInContext(source,c);
+ let cache,payload;await c.module.exports({method:'GET',query:{day:'2026-12-07',lang:'tr'}},{setHeader(k,v){if(k==='Cache-Control')cache=v},status(){return this},json(v){payload=v}});
+ assert.equal(payload.day,'2026-12-07');assert.equal(cache,'public, max-age=20, s-maxage=20');
+});

@@ -407,3 +407,15 @@ The production starting commit af360f5 failed to parse its inline application sc
 - Second visual run 47711014144 produced 96 screenshots from 7f40170, SHA-256 e37cfae81382516eb2a4ad1429c0f63118e96a43f2310b95a1a03c21c9cccf73. The storage notice fix was visually confirmed. Remaining visible dark-theme source link and account avatar used default blue/white; switched to theme foreground tokens and added real computed-color tests. No storage/auth/timer logic changes.
 
 - Release gate note: prior test and image run IDs apply only to the SHAs explicitly named above. The fact-link and account-chip changes, including the final contrast correction and actual WCAG-ratio tests, require a passing latest-head CI and preview check before production. No pending or older run constitutes approval. Exact release evidence is provided in the release audit, not inferred from previous results.
+
+### 2026-12-07 — persistent focus goals and dotted full dates
+- Optional recurring account-scoped day/week/month minute goals use the existing save/outbox/CAS and profile merge. Blank values clear only on explicit save, unchanged fields are not overwritten, same-field stale edits are rejected, and old profiles require no migration. Daily/weekly/monthly progress uses recorded Istanbul calendar focus totals. Journal archive and goal chart dates display DD.MM.YYYY; stored ISO keys and clock formats are unchanged.
+- Added unit and browser coverage for save/reopen/clear, invalid values, calendar rollover, independent merge, same-field conflict and unrelated records. Await exact candidate CI and preview checks before production.
+
+### 2026-12-07 — Daily content, responsive cards, v1.3.0
+- Expanded from 12 to 48 source-linked facts and 12 to 60 original bilingual motivational entries. The independent Istanbul content refresh updates only fact/quote cards on interval, focus and visibility/page return; no profile mutation or journal replacement. News requests reject mismatched day keys and use no-store. Responsive quote tabs stack on small screens, long fact/news text wraps, and version metadata matches package.json.
+- Added midnight, unique rotation, source links, cache mismatch, version and mobile browser geometry tests. Latest candidate CI/preview required before merge. Earlier #415 succeeded for 48cd0e4; PR #75 is superseded, not merged.
+
+- Addressed review findings: resetting the separate analysis view does not erase retained focus from saved goal totals/chart; same-period sync conflicts identify daily/weekly/monthly goals in both languages. Tests simulate Istanbul content rollover separately from the existing local-date task rollover.
+
+- Daily-news caching refinement: matching date-key responses can be reused, but their TTL is capped at Istanbul midnight; mismatched/expired dates and unkeyed requests stay uncached. This avoids both stale daily content and unnecessary RSS fetches.
