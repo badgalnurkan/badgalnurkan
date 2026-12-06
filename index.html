@@ -1917,7 +1917,7 @@ let pageSwapTimer=0;
 function goTo(v,p,push=true,animate=true){
   if(v==='setup'&&view!=='setup')formDat.ack=false;
   cancelRowReorder();
-  if(p!=='pomo'||v!=='app'){pomoInsightView=null;pomoInsightOwner=null}
+  pomoInsightView=null;pomoInsightOwner=null;
   if(view==='app'&&(v!=='app'||p!==pg))closeTimedArchiveDialogs();
   if(v==='app'&&p!==pg)resetMobileDockForPage();
   const same=A&&v==='app'&&view==='app'&&document.getElementById('mn')&&document.querySelector('#nav-aside,aside');
@@ -5268,14 +5268,8 @@ function insightData(account,now=istanbulDayKey()){
   for(const part of Array.isArray(item.parts)&&item.parts.length?item.parts:[item])split(part,'focus');
   row(day).sessions++;
  }
- const events=account?.pomoInsightEvents;
- if(events&&typeof events==='object'&&!Array.isArray(events)){
-  for(const event of Object.values(events)){
-   if(!validPart(event)||!['break','missed'].includes(event.kind))continue;
-   const day=insightDay(event.at);if(day>now)continue;
-   if(event.kind==='break'){split(event,'rest');row(day).breakCount++}
-   else{row(day).missed+=event.seconds;row(day).missedCount++}
-  }
+ for(const [day,values] of Object.entries(IYProfileMerge.insightEventDays(account?.pomoInsightEvents,now))){
+  const target=row(day);for(const field of ['rest','missed','breakCount','missedCount'])target[field]+=values[field];
  }
  return perDay;
 }
@@ -5328,10 +5322,9 @@ function insightAdvice(total,previous,complete){
 }
 function recordPomoInsightEvent(kind,at,seconds){
  if(!A||!['break','missed'].includes(kind)||!Number.isFinite(at)||!Number.isFinite(seconds)||seconds<=0||seconds>36000)return false;
- if(!A.pomoInsightEvents||typeof A.pomoInsightEvents!=='object'||Array.isArray(A.pomoInsightEvents))A.pomoInsightEvents={};
- const key=kind+'-'+Math.trunc(at)+'-'+Math.floor(seconds);
- if(Object.prototype.hasOwnProperty.call(A.pomoInsightEvents,key))return false;
- A.pomoInsightEvents[key]={kind,at,seconds:Math.floor(seconds)};return true;
+ const next=IYProfileMerge.appendInsightEvent(A.pomoInsightEvents,kind,at,seconds);
+ if(!next)return false;
+ A.pomoInsightEvents=next;return true;
 }
 function recordPomoBreak(at){
  if(!A||pm.ph!=='b'||!pm.run||!pm.segmentStart)return false;
