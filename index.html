@@ -1582,9 +1582,9 @@ body{font-size:1rem!important}
 .project-add .project-add-error{grid-column:auto}
 .project-add>button{align-self:start}
 .profile-validation-field .report-field-error{margin-bottom:.25rem}
-@media(max-width:600px){.project-add>.validation-field:first-child{grid-column:1/-1}}
-@media(min-width:601px){.project-add>.validation-field:first-child{padding-top:1.45rem}.project-add>button{margin-top:1.45rem}}
-@media(max-width:380px){.project-add>.validation-field:first-child,.project-add>button{padding-top:0;margin-top:0}}
+@media(max-width:700px){.project-add>.validation-field:first-child{grid-column:1/-1}}
+@media(min-width:701px){.project-add>.validation-field:first-child{padding-top:1.45rem}.project-add>button{margin-top:1.45rem}}
+@media(min-width:601px) and (max-width:700px){.project-add>button{margin-top:1.45rem}}
 
 @media(hover:hover) and (pointer:fine){.tomorrow-plan-add textarea:disabled,.tomorrow-plan-add button:disabled{cursor:not-allowed;pointer-events:auto}}
 .todo-entry-error,.pomo-entry-error{margin-block:.25rem .45rem}
@@ -4062,12 +4062,12 @@ function renderPage(){
   const mn=$('#mn');
   // Render the complete target, including Pomodoro's appended history, before
   // restarting the same incoming animation used by every menu.
-  if(mn)mn.classList.remove('an');
+  if(mn){feedbackAnimations.get(mn)?.cancel();mn.classList.add('an')}
   try{(P[pg]||P.home)()}catch(err){
     console.error('Render error',err);
     if(mn)mn.innerHTML=`<div class="card"><p>${tr()?'Sayfa yüklenemedi, verilerin silinmedi. Tekrar dene.':'Page failed to load. Your data was not erased.'}</p><button onclick="renderPage()">${tr()?'Yeniden dene':'Retry'}</button></div>`;
   }
-  if(mn){mn.classList.remove('swap');void mn.offsetWidth;mn.classList.add('an')}
+  if(mn){mn.classList.remove('swap','an');void mn.offsetWidth;mn.classList.add('an')}
 }
 
 let reportRenderedDay='';
