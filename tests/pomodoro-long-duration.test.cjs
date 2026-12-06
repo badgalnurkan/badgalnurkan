@@ -74,7 +74,7 @@ test('long clocks switch to compact responsive typography in overlay, PiP and ma
  assert.match(script,/t2\.classList\.toggle\('pomo-long-clock',pomoPhaseMinutes\(\)>=60\)/);
 });
 test('preset inputs submit with Enter, without double click side effects',()=>{
- assert.match(html,/<form class="row" onsubmit="event\.preventDefault\(\);addP\(\)">/);
+ assert.match(html,/<form class="row" novalidate onsubmit="event\.preventDefault\(\);addP\(\)">/);
  assert.match(html,/<input id="cw" type="number" min="1" max="600" step="1" required/);
  assert.match(html,/<input id="cb" type="number" min="1" max="600" step="1" required/);
  assert.match(html,/<button type="submit">\$\{tr\(\)\?'Ekle \/ Güncelle'/);
@@ -85,6 +85,7 @@ test('preset storage accepts sixty-plus-minute focus/break and rejects invalid v
  const context={
   A:{presets:[]},
   $:id=>id==='#cw'?{value:w}:{value:b},
+  showInputErrors(){},tr:()=>false,
   save:()=>saves++,
   setP:(a,z)=>sets.push([a,z])
  };
