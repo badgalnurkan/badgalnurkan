@@ -79,11 +79,12 @@ const IYFacts=(()=>{
    }
    if(slot._iyNewsEntry===entry)return;
    slot._iyNewsEntry=entry;entry.promise.then(data=>{
-     if(!slot.isConnected||slot.closest('#daily-fact')?.dataset.day!==day||slot.closest('#daily-fact')?.dataset.lang!==lang )return;
+     if(!slot.isConnected||slot._iyNewsEntry!==entry||slot.closest('#daily-fact')?.dataset.day!==day||slot.closest('#daily-fact')?.dataset.lang!==lang)return;
+     const unavailable=()=>{slot.textContent=turkish?'Bugüne ait doğrulanmış haber henüz bulunamadı.':'No verified news for today yet.';slot.hidden=false};
      const date=new Date(data?.published),valid=data?.day===day&&data?.lang===lang&&data.title&&data.link&&Number.isFinite(date.getTime())&&date.getTime()<=Date.now()&&dayKey(date)===day;
-     if(!valid){slot.textContent=turkish?'Bugüne ait doğrulanmış haber henüz bulunamadı.':'No verified news for today yet.';slot.hidden=false;return;}
-     let url;try{url=new URL(data.link)}catch{return}
-     if(url.protocol!=='https:'||!['www.aa.com.tr','www.trthaber.com','www.bbc.com','www.bbc.co.uk','www.nasa.gov'].includes(url.hostname))return;
+     if(!valid){unavailable();return;}
+     let url;try{url=new URL(data.link)}catch{unavailable();return}
+     if(url.protocol!=='https:'||!['www.aa.com.tr','www.trthaber.com','www.bbc.com','www.bbc.co.uk','www.nasa.gov'].includes(url.hostname)){unavailable();return}
      const link=document.createElement('a');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=data.title;
      slot.replaceChildren(document.createTextNode((turkish?'Bugünün haberi':'Today’s news')+' · '+data.source+' · '+day.split('-').reverse().join('.')+' — '),link);slot.hidden=false;
    });

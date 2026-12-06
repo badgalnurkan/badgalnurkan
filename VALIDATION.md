@@ -425,3 +425,5 @@ The production starting commit af360f5 failed to parse its inline application sc
 - Added browser checks for empty input, preserved existing targets, explicit removal, compact timer boundaries, actual ring state and all eight requested viewport sizes. Existing native PiP availability remains browser-dependent; isolated document and fallback tests are not physical OS window validation. No migration.
 
 - Language-switch news fix: RSS publication date must be the current Istanbul day, in both languages. The client checks response day, language and actual publication timestamp, rejects stale/future responses, uses a versioned query to bypass legacy cached responses and retries after 120s. If no current article is found, it explicitly says so; verified daily knowledge remains visible. Added deterministic midnight and language switch tests.
+
+- Initial CI #420 exposed two old source assertions that required the full visible PiP formatter. Updated them to verify compact visual formatting and the exact full countdown via accessibility/title; added executable minute/second/long-session boundary tests. Enlarged chart tap targets and guarded superseded news requests.
