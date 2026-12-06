@@ -38,38 +38,39 @@ test('submission locks the period; old or out-of-window answer actions are rejec
  assert.equal(c.submitPeriodReport('week',key),true);assert.equal(c.A.ql[key],1);assert.equal(c.submitPeriodReport('week',key),false);assert.doesNotMatch(c.reportSummaryCard('week'),/Answer questions/);
  c.current='2026-11-23';assert.equal(c.canAnswerReport(key),false);assert.doesNotMatch(c.periodReportDetail('week',true),/period-questionnaire/);
 });
-test('a partial first year is eligible and the report opens once on January 1',()=>{
+test('a partial first year is eligible and the annual report opens on 31 December',()=>{
  const c=active();c.A.reportStart='2026-11-10';c.A.reportJoinedAt='2026-11-10T14:00:00+03:00';
- c.current='2026-12-31';assert.equal(c.annualReportOpen(),false);assert.match(c.annualReportCard(),/2026.*datetime="2027-01-01"/);
- c.current='2027-01-01';assert.equal(c.annualReportOpen(),true);
+ c.current='2026-12-30';assert.equal(c.annualReportOpen(),false);assert.match(c.annualReportCard(),/2026.*datetime="2026-12-31"/);
+ c.current='2026-12-31';assert.equal(c.annualReportOpen(),true);
  assert.equal(c.answerArchiveUnlocked(c.current,'2026-11'),true);
  assert.equal(c.answerArchiveUnlocked(c.current,'2027-01'),false);
  c.A.hist={};c.A.journal={ '2027-01-01':{text:'New year'} };assert.equal(c.annualReportOpen(),false);
  c.A.hist={'2026-11-05':[{t:'Before signup'}]};assert.equal(c.annualReportOpen(),false);
  c.A.hist['2026-12-31']=[{t:'Last day'}];assert.equal(c.annualReportOpen(),true);
- c.current='2027-01-02';assert.equal(c.annualReportOpen(),false);assert.match(c.annualReportCard(),/2027.*datetime="2028-01-01"/);
+ c.current='2027-01-01';assert.equal(c.annualReportOpen(),false);assert.match(c.annualReportCard(),/2027.*datetime="2027-12-31"/);
 });
 test('annual submission validates all answers once, rejects stale forms and survives reload',()=>{
  const c=active();
- c.A.authUid='owner-one';c.current='2027-01-01';
+ c.A.authUid='owner-one';c.current='2026-12-31';
  const elements=Object.fromEntries(['First',' ','Third'].map((value,i)=>['annual-answer-'+i,{value,focus(){}}]));
  const form={isConnected:true,dataset:{year:'2026',reportOwner:'owner-one'},elements};
  c.toast=()=>{};
  assert.match(c.annualReportCard(),/annual-questionnaire/);
  assert.equal(c.submitAnnualReport(form),false);
  elements['annual-answer-1'].value='Second';
- c.current='2027-01-02';assert.equal(c.submitAnnualReport(form),false);
- c.current='2027-01-01';form.dataset.reportOwner='owner-two';assert.equal(c.submitAnnualReport(form),false);
+ c.current='2027-01-01';assert.equal(c.submitAnnualReport(form),false);
+ c.current='2026-12-31';form.dataset.reportOwner='owner-two';assert.equal(c.submitAnnualReport(form),false);
  form.dataset.reportOwner='owner-one';assert.equal(c.submitAnnualReport(form),true);assert.equal(c.saves,1);
  c.A=JSON.parse(JSON.stringify(c.A));elements['annual-answer-1'].value='Changed';
  assert.equal(c.submitAnnualReport(form),false);
  assert.deepEqual(c.A.annualReports['2026'].answers,['First','Second','Third']);
  assert.doesNotMatch(c.annualReportCard(),/annual-questionnaire/);
- c.reportDetail='answers';assert.match(c.reportDetailView(),/Second/);
+ c.reportDetail='answers';c.current='2027-01-01';assert.match(c.reportDetailView(),/Second/);
  c.current='2027-01-02';assert.doesNotMatch(c.reportDetailView(),/Second/);
- c.A.journal['2027-12-31']={text:'New activity'};c.current='2028-01-01';c.reportDetail='';
- assert.match(c.annualReportCard(),/data-year="2027"/);assert.deepEqual(c.A.annualReports['2026'].answers,['First','Second','Third']);
+ c.A.journal['2028-12-31']={text:'New activity'};c.current='2028-12-31';c.reportDetail='';
+ assert.match(c.annualReportCard(),/data-year="2028"/);assert.deepEqual(c.A.annualReports['2026'].answers,['First','Second','Third']);
 });
+
 test('monthly defaults and next-month plans remain separate and retain three questions',()=>{
  const c=active();c.current='2026-11-30';c.reportPlanningOverview();assert.equal(c.A.qs['2026-11'].length,3);assert.equal(c.A.planningQs['2026-11'].length,3);assert.equal(c.A.planningQs['2026-12'].length,3);assert.equal(c.canAnswerReport('2026-12','plan'),true);assert.equal(c.canAnswerReport('2026-12','review'),false);
 });
@@ -139,28 +140,35 @@ test('a saved monthly submission cannot create extra questions or reopen after r
  assert.equal(JSON.stringify(c.A),before);
 });
 
-test('the annual summary and answer archive select just the current active year at Istanbul midnight',()=>{
+test('the annual summary opens on 31 December and the answer archive opens on 1 January',()=>{
  const c=active();
  c.A.hist['2025-12-31']=[{t:'Older history'}];c.A.hist['2027-12-31']=[{t:'Later history'}];
  for(const year of [2025,2026,2027]){
   const k=year+'-11';c.A.ql[k]=1;c.A.qs[k]=[{q:'Question',a:'Answer for '+year}];
  }
  const before=JSON.stringify(c.A);
- for(const [instant,expected] of [['2026-12-31T20:59:59Z',false],['2026-12-31T21:00:00Z',true],['2027-01-01T20:59:59Z',true],['2027-01-01T21:00:00Z',false]]){
-  c.current=c.istanbulDayKey(new Date(instant));assert.equal(c.annualReportOpen(),expected);
-  c.reportDetail='answers';const archive=c.reportDetailView();
-  assert.equal(archive.includes('Answer for 2026'),expected);
-  assert.doesNotMatch(archive,/Answer for (2025|2027)/);
+ // Yıllık özet penceresi: 31 Aralık 00.00 → 1 Ocak 00.00 (Türkiye).
+ for(const [instant,expected] of [['2026-12-30T20:59:59Z',false],['2026-12-30T21:00:00Z',true],['2026-12-31T20:59:59Z',true],['2026-12-31T21:00:00Z',false]]){
+  c.current=c.istanbulDayKey(new Date(instant));
+  assert.equal(c.annualReportOpen(),expected);
   c.reportDetail='summary';const summary=c.reportDetailView();
   assert.equal(summary.includes('2026-11-18'),expected);
   assert.doesNotMatch(summary,/openDay\('(?:2025|2027)-12-31/);
-  c.reportDetail='answers-older';assert.equal(c.reportDetailView().includes('Answer for 2025'),expected);
   c.reportDetail='summary-older';assert.equal(c.reportDetailView().includes('2025-12-31'),expected);
+ }
+ // Yıl sonu cevap arşivi: yalnızca 1 Ocak.
+ for(const [instant,expected] of [['2027-01-01T20:59:59Z',true],['2027-01-02T20:59:59Z',false]]){
+  c.current=c.istanbulDayKey(new Date(instant));
+  c.reportDetail='answers';const archive=c.reportDetailView();
+  assert.equal(archive.includes('Answer for 2026'),expected);
+  assert.doesNotMatch(archive,/Answer for (2025|2027)/);
+  c.reportDetail='answers-older';assert.equal(c.reportDetailView().includes('Answer for 2025'),expected);
  }
  c.current='2028-01-01';c.reportDetail='answers';
  assert.match(c.reportDetailView(),/Answer for 2027/);assert.doesNotMatch(c.reportDetailView(),/Answer for 2026/);
  assert.equal(JSON.stringify(c.A),before);
 });
+
 
 test('completed current-day batches and legacy task text qualify without rewriting stored records',()=>{
  const c=fixture().context;c.current='2026-11-30';
@@ -176,7 +184,7 @@ test('a submitted week belongs to its owner and is readable in their first year-
  c.A.authUid='owner-one';c.periodReportForm('week',key,next);
  for(const questions of [c.A.qs[key],c.A.planningQs[key],c.A.planningQs[next]])questions.forEach(q=>q.a='My week');
  assert.equal(c.submitPeriodReport('week',key,true),true);
- c.current='2027-01-01';c.reportDetail='answers';assert.equal(c.annualReportOpen(),true);
+ assert.equal(c.annualReportOpen(),false);
  assert.match(c.reportDetailView(),/My week/);
  const form={dataset:{reportOwner:'owner-one'},isConnected:true},control={closest:()=>form};
  assert.equal(c.currentReportForm(control),true);
