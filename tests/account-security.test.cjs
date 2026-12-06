@@ -397,3 +397,27 @@ test('account switch during renewal or status retry cannot sign out the new sess
   assert.equal(ctx.A.authUid,'other');assert.equal(ctx.session.access_token,'other-session');
  }
 });
+
+
+test('stale successful settings response cannot overwrite new same-UID profile or gate it',async()=>{
+ const {ctx,ui,nodes,events}=uiFixture();let finish;
+ ctx.A.email='fresh@example.invalid';
+ const content={innerHTML:'current session'};nodes.set('security-content',content);
+ ctx.sb=()=>new Promise(resolve=>{finish=resolve});
+ const work=ui.refresh();
+ ctx.session={user:{id:'u'},access_token:'new-session',refresh_token:'new-refresh'};
+ finish({...activeSettingsStatus,email:'old@example.invalid',state:'deactivated'});
+ await work;
+ assert.equal(ctx.A.email,'fresh@example.invalid');
+ assert.equal(ctx.session.access_token,'new-session');
+ assert.equal(content.innerHTML,'current session');
+ assert.ok(!events.includes('clear-local'));
+});
+test('renewed session still obeys server account-state gate',async()=>{
+ const {ctx,ui,events}=uiFixture();ctx.session.refresh_token='fixture-refresh';let requests=0;
+ ctx.sb=async()=>{if(++requests===1)throw expiredSettingsError();return {...activeSettingsStatus,password_required:true}};
+ ctx.sbRefresh=async()=>{ctx.session={user:{id:'u'},access_token:'fresh',refresh_token:'rotated'};return true};
+ await ui.refresh();
+ assert.equal(requests,2);assert.equal(ctx.A,null);assert.equal(ctx.session.access_token,'fresh');
+ assert.ok(events.some(e=>e.id==='security-gate'));assert.ok(!events.includes('clear-local'));
+});
