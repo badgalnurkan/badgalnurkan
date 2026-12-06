@@ -3245,6 +3245,8 @@ document.addEventListener('keyup',showCapsLock);
 function toast(txt,action){
   let el=document.querySelector('.toast');
   if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.setAttribute('aria-atomic','true');document.body.appendChild(el)}
+  // Cancel a deferred dismissal before replacing the message or its button.
+  if(el._dismissOnBlur){el.removeEventListener('focusout',el._dismissOnBlur);el._dismissOnBlur=null}
   el.textContent=String(txt||'');
   if(action){
     const button=document.createElement('button');button.type='button';button.className='g s';
@@ -3254,7 +3256,18 @@ function toast(txt,action){
   // Keep focus messages low in the background without covering the circular timer.
   el.classList.toggle('focus-toast',!!document.getElementById('pomo-overlay'));
   el.classList.add('on');clearTimeout(el._t);
-  el._t=setTimeout(()=>{if(action&&el.contains(document.activeElement))return;el.remove()},action?12000:2600);
+  el._t=setTimeout(()=>{
+    if(action&&el.contains(document.activeElement)){
+      el._dismissOnBlur=event=>{
+        if(event.relatedTarget&&el.contains(event.relatedTarget))return;
+        el.removeEventListener('focusout',el._dismissOnBlur);
+        el._dismissOnBlur=null;el.remove();
+      };
+      el.addEventListener('focusout',el._dismissOnBlur);
+      return;
+    }
+    el.remove();
+  },action?12000:2600);
 }
 let welcomeEntryBusy=false;
 function manualSignInFromWelcome(){
