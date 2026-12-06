@@ -83,22 +83,55 @@ window.IYAccount=(()=>{
  }
  async function refresh(){
   if(!A?.authUid)return;
-  const uid=A.authUid,startedSession=sbSession();
-  try{const s=await status();if(A?.authUid!==uid)return;if(s.state!=='active'||s.password_required){gate(s);return}renderDetails()}
-  catch(e){
-   if(A?.authUid!==uid)return;
+  const owner=A,uid=owner.authUid;
+  let attempted=sbSession();
+  const unchanged=()=>{
    const current=sbSession();
-   // An old request must never revoke a newer or different account session.
-   if(current&&(current.user?.id!==uid||current.access_token!==startedSession?.access_token))return;
-   if(e.code==='UNAUTHORIZED'||e.status===401){
-    // A rejected session is not a confirmed account closure. Retain the
-    // remembered profile, cached data and UID-scoped pending sync records.
-    // Revoke quick access even if the failed request already cleared the token.
-    window.IYQuickSession?.forget(uid);
-    challenge=null;lastCheck=0;
-    signOut();toast(message(e));return;
-   }
+   return A===owner&&A?.authUid===uid&&(!current||(current.user?.id===uid&&
+    current.access_token===attempted?.access_token&&current.refresh_token===attempted?.refresh_token));
+  };
+  const unauthorized=e=>e?.code==='UNAUTHORIZED'||e?.status===401;
+  const showError=e=>{
    const el=document.getElementById('security-content');if(el)el.textContent=message(e);
+  };
+  const rejectSession=e=>{
+   if(!unchanged())return;
+   // A rejected session is not a confirmed account closure. Preserve local data.
+   window.IYQuickSession?.forget(uid);
+   challenge=null;lastCheck=0;
+   signOut();toast(message(e));
+  };
+  const applyStatus=s=>{
+   if(!unchanged()||!sbSession())return;
+   if(s.state!=='active'||s.password_required){gate(s);return}
+   renderDetails();
+  };
+  try{applyStatus(await status())}
+  catch(e){
+   if(!unchanged())return;
+   if(!unauthorized(e)){showError(e);return}
+   if(attempted?.refresh_token&&sbSession()){
+    const refreshed=await sbRefresh();
+    const renewed=sbSession();
+    if(A!==owner||A?.authUid!==uid||renewed&&renewed.user?.id!==uid)return;
+    if(!refreshed){
+     // Another request may already have renewed the session. A transient
+     // refresh failure leaves the stored token intact; neither warrants logout.
+     if(!unchanged())return;
+     if(renewed){showError(Error('SERVICE_UNAVAILABLE'));return}
+     rejectSession(e);return;
+    }
+    if(!renewed?.access_token)return;
+    attempted=renewed;
+    try{applyStatus(await status())}
+    catch(retryError){
+     if(!unchanged())return;
+     if(unauthorized(retryError))rejectSession(retryError);
+     else showError(retryError);
+    }
+    return;
+   }
+   rejectSession(e);
   }
  }
  async function checkAccess(user){
