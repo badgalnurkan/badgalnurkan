@@ -21,7 +21,7 @@ const IYOfflinePad=(()=>{
    text=String(text||'').trim();const limit=kind==='task'?120:500;
    if(!uid||!['task','note'].includes(kind)||!text||text.length>limit||!/^\d{4}-\d{2}-\d{2}$/.test(day))throw Error('INVALID_DRAFT');
    const stamp=Date.parse(day+'T00:00Z');if(!Number.isFinite(stamp)||new Date(stamp).toISOString().slice(0,10)!==day)throw Error('INVALID_DATE');
-   const entry={uid,id:crypto.randomUUID(),kind,day,text,at:Date.now()};put(entry);return entry;
+   const at=Date.now(),entry={uid,id:crypto.randomUUID(),kind,day,text,at,createdDay:localDay(new Date(at))};put(entry);return entry;
  }
  function apply(account,e){
    if(account.authUid!==e.uid)return 'owner';
@@ -29,7 +29,8 @@ const IYOfflinePad=(()=>{
    if(e.kind==='note'){
      if(account.future?.[e.day]&&account.future[e.day]!==e.text)return 'conflict';
      (account.future||={})[e.day]=e.text;
-     const created=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul'}).format(e.at);
+     // New entries carry their device-local civil date at creation; legacy entries keep their original Istanbul comparison.
+     const created=/^\d{4}-\d{2}-\d{2}$/.test(e.createdDay||'')?e.createdDay:new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul'}).format(e.at);
      (account.futureMeta||={})[e.day]={...(account.futureMeta?.[e.day]||{}),createdAt:e.at,...(e.day>=created?{expireAfterDay:e.day}:{})};
    }else if(e.kind==='task'){
      const task={id:e.id,t:e.text,s:'',createdAt:e.at};

@@ -89,3 +89,11 @@ test('offline default uses the device civil day even when Türkiye is already on
  assert.equal(child.status,0,child.stderr);assert.equal(child.stdout.trim(),'2026-12-06');
  const local=new Date(2026,11,6,23,59);assert.equal(pad.localDay(local),'2026-12-06');assert.equal(pad.localDay(new Date(2026,11,7,0,0)),'2026-12-07');
 });
+
+ test('device-local default note gets an expiry even when Istanbul is already tomorrow; legacy dates stay unchanged',()=>{
+ const at=Date.parse('2026-12-06T22:00:00Z'),day='2026-12-06';
+ const account={authUid:'u'};const entry={uid:'u',id:'boundary',kind:'note',day,text:'Offline note',at,createdDay:day};
+ assert.equal(pad.apply(account,entry),'added');assert.equal(account.futureMeta[day].expireAfterDay,day);
+ const legacy={authUid:'u'};const {createdDay,...old}=entry;assert.equal(pad.apply(legacy,old),'added');assert.equal(legacy.futureMeta[day].expireAfterDay,undefined);
+ const previous={authUid:'u'};assert.equal(pad.apply(previous,{...entry,day:'2026-12-05'}),'added');assert.equal(previous.futureMeta['2026-12-05'].expireAfterDay,undefined);
+});

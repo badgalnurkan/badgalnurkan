@@ -1,5 +1,5 @@
 'use strict';
-const cacheName='iydu-offline-pad-20261207-v2';
+const cacheName='iydu-offline-pad-20261207-v3';
 const files=['/offline.html','/offline-pad.js','/growing-text.js'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{

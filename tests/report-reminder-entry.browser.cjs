@@ -64,6 +64,12 @@ module.exports=async function verifyReportsAndReminders(browser){
   const archive=page.locator('.iy-archive-book');
   assert.match(await archive.locator('.iy-archive-page:visible h3').innerText(),/^\d{2}:\d{2}:\d{2}$/);
   const archiveBefore=await page.evaluate(()=>JSON.stringify(A));
+  const previousPage=archive.getByRole('button',{name:'Önceki sayfa',exact:true}),nextPage=archive.getByRole('button',{name:'Sonraki sayfa',exact:true});
+  assert.equal(await previousPage.isDisabled(),true);
+  const pageCount=await archive.locator('.iy-archive-page').count();
+  for(let i=1;i<pageCount;i++)await nextPage.click();
+  assert.equal(await nextPage.isDisabled(),true);assert.equal(await archive.locator('.iy-archive-cover').isVisible(),false);
+  assert.equal(await archive.locator('.iy-archive-page:visible').count(),1);
   await archive.getByRole('button',{name:'Kitabı kapat',exact:true}).click();
   await archive.locator('.iy-archive-cover').waitFor();
   await archive.locator('.iy-archive-cover').click();

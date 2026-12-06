@@ -1966,8 +1966,8 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 .iy-archive-cover{display:block;width:100%;min-height:12rem;border-radius:8px 20px 20px 8px;background:linear-gradient(125deg,color-mix(in srgb,var(--acc) 80%,var(--card)),var(--acc));box-shadow:inset 8px 0 0 #0002,0 5px 0 var(--ln);color:var(--on-acc);font:600 1.3rem var(--fs)}
 .iy-archive-riffle{animation:iy-archive-riffle .65s var(--iyv-ease) both}
 @keyframes iy-archive-riffle{0%{transform:perspective(900px) rotateY(-24deg);box-shadow:8px 0 var(--ln),16px 0 var(--card),24px 0 var(--ln)}25%{transform:perspective(900px) rotateY(12deg)}50%{transform:perspective(900px) rotateY(-8deg)}75%{transform:perspective(900px) rotateY(3deg)}100%{transform:none}}
-.iyv-clear-sweep{overflow:hidden;pointer-events:none}.iyv-clear-sweep .notification-item{animation:iy-clear-right 350ms var(--iyv-ease) both}
-.iyv-clear-sweep .notification-item:nth-child(2n){animation-delay:20ms}
+.iyv-clear-sweep{overflow:hidden}.notification-item.iyv-clearing{pointer-events:none;animation:iy-clear-right 350ms var(--iyv-ease) both}
+.notification-item.iyv-clearing:nth-child(2n){animation-delay:20ms}
 @keyframes iy-clear-right{to{translate:105% 0;opacity:0}}
 .iyv-goal-chart{height:5rem;gap:clamp(2px,.4vw,5px);align-items:stretch}
 .iyv-goal-chart button.iy-goal-bar{position:relative;flex:1 1 0;min-width:0;max-width:2rem;min-height:44px;height:100%;padding:0;border:0;background:transparent;box-shadow:none;border-radius:3px;overflow:hidden}
@@ -1979,7 +1979,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 .iyv-subnav[open]{box-shadow:0 8px 24px color-mix(in srgb,var(--ink) 12%,transparent);border-color:color-mix(in srgb,var(--acc) 20%,var(--ln))}
 .iyv-nav-lens{background:linear-gradient(155deg,color-mix(in srgb,var(--card) 45%,var(--acc)),color-mix(in srgb,var(--acc) 80%,var(--card)));box-shadow:inset 0 2px 1px #ffffff75,inset 0 -2px 3px #0002,0 6px 12px color-mix(in srgb,var(--ink) 18%,transparent)}
 .welcome-art>.iy-theme-blinds{background:repeating-linear-gradient(156deg,transparent 0 22px,color-mix(in srgb,var(--ink) 14%,transparent) 28px 38px,transparent 46px 64px)!important;transform-origin:50% 50%}
-@media(prefers-reduced-motion:reduce){.iy-archive-riffle,.iyv-clear-sweep .notification-item,.iy-day-select{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.iy-archive-riffle,.notification-item.iyv-clearing,.iy-day-select{animation:none!important}}
 </style>
 </head>
 <body>
@@ -2036,6 +2036,7 @@ const save=()=>{
   }
   // A local storage failure must not prevent a possible verified cloud save.
   try{touchSession();schedulePush()}catch(_){console.warn('Could not schedule profile persistence')}
+  return persisted;
 };
 /* oturum: kullanici bilgisi kucuk ve ayri tutulur -> ana kayit bozulsa da geri donus var */
 function touchSession(){
@@ -3134,7 +3135,8 @@ function addNotification(id,type,data={},announce=true){
 }
 function ensureReleaseNotification(){addNotification('release:'+SITE_RELEASE,'release',{},true)}
 function notificationList(){
- return ensureNoticeState().notifications.map(item=>{const copy=notificationCopy(item);return `<article class="notification-item"><button class="notification-item-main" onclick="openNotification('${item.id}')"><strong>${esc(copy.title)}</strong><span>${esc(copy.body)}</span><time datetime="${esc(item.at)}">${new Date(item.at).toLocaleString(tr()?'tr-TR':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time></button></article>`}).join('')||`<p class="mut">${tr()?'Bildirimin yok. Yeni hatırlatmalar burada görünecek.':'No notifications. New reminders will appear here.'}</p>`;
+ const owner=ensureNoticeState(),sweeping=notificationList.sweeps?.get(owner);
+ return owner.notifications.map(item=>{const copy=notificationCopy(item);return `<article class="notification-item${sweeping?.has(item.id)?' iyv-clearing':''}"><button class="notification-item-main" onclick="openNotification('${item.id}')"><strong>${esc(copy.title)}</strong><span>${esc(copy.body)}</span><time datetime="${esc(item.at)}">${new Date(item.at).toLocaleString(tr()?'tr-TR':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time></button></article>`}).join('')||`<p class="mut">${tr()?'Bildirimin yok. Yeni hatırlatmalar burada görünecek.':'No notifications. New reminders will appear here.'}</p>`;
 }
 function notificationClearButton(){
  const label=tr()?'Tüm bildirimleri sil':'Clear all notifications';
@@ -3148,8 +3150,10 @@ function openNotifications(){
 function clearNotifications(){
  const owner=ensureNoticeState(),button=document.getElementById('notification-clear');
  if(!button||button.disabled||!owner.notifications.length)return;
+ const sweeps=notificationList.sweeps||=new WeakMap();if(sweeps.has(owner))return;
  const ids=new Set(owner.notifications.map(item=>item.id));
  const purge=()=>{
+  sweeps.delete(owner);
   if(ensureNoticeState()!==owner)return;
   const current=owner;
   current.notifications=current.notifications.filter(item=>!ids.has(item.id));
@@ -3162,7 +3166,8 @@ function clearNotifications(){
  button.disabled=true;
  if(reduced){purge();button.disabled=!ensureNoticeState().notifications.length;return}
  button.classList.add('is-emptying');
- const list=document.getElementById('notification-list');if(list)list.classList.add('iyv-clear-sweep');
+ sweeps.set(owner,ids);
+ const list=document.getElementById('notification-list');if(list){list.classList.add('iyv-clear-sweep');list.innerHTML=notificationList()}
  setTimeout(()=>{
   if(list)list.classList.remove('iyv-clear-sweep');purge();button.classList.remove('is-emptying');button.classList.add('is-finishing');
   setTimeout(()=>{button.classList.remove('is-finishing');button.disabled=!ensureNoticeState().notifications.length},280);
@@ -5023,7 +5028,7 @@ function submitPeriodReport(kind,key,quiet=false){
   if(!['week','month'].includes(kind)||!reportQuestionsOpen(kind,day))return false;
   const period=reportWindow(kind,day).period;
   if(period.key!==key||!lockReportAnswers(period,quiet))return false;
-  pendingReportEdits.delete(A);save();P.rep();if(typeof toast==='function')toast(tr()?'Rapor gönderildi.':'Report submitted.',null,true);return true;
+  pendingReportEdits.delete(A);const persisted=save();P.rep();if(persisted&&typeof toast==='function')toast(A.authUid?(tr()?'Rapor cihazda kaydedildi; eşitleme bekleniyor.':'Report saved on this device; sync pending.'):(tr()?'Rapor kaydedildi.':'Report saved.'),null,true);return persisted;
 }
 function clearReportError(field){
  if(!field.value.trim()||!field.hasAttribute?.('aria-invalid'))return;
@@ -5367,7 +5372,7 @@ function submitAnnualReport(form){
  }
  (A.annualReports||={})[year]={answers,submittedAt:new Date().toISOString()};
  if(A.annualDrafts)delete A.annualDrafts[year];
- save();P.rep();if(typeof toast==='function')toast(tr()?'Yıllık rapor gönderildi.':'Annual report submitted.',null,true);return true;
+ const persisted=save();P.rep();if(persisted&&typeof toast==='function')toast(A.authUid?(tr()?'Yıllık rapor cihazda kaydedildi; eşitleme bekleniyor.':'Annual report saved on this device; sync pending.'):(tr()?'Yıllık rapor kaydedildi.':'Annual report saved.'),null,true);return persisted;
 }
 function annualReportCard(){
  const day=istanbulDayKey(),period=annualReportPeriod(day),title=tr()?'Yıllık özet':'Annual summary';
@@ -7098,17 +7103,22 @@ function iyvBook(card){
 function iyArchiveMarkup(entries){
  if(!entries.length)return '<div class="card"><div class="journal-grid"><p class="mut">'+(tr()?'Henüz günlük yok.':'No journal entries yet.')+'</p></div></div>';
  const pages=entries.map(([k,v],i)=>'<article class="note-tile iy-archive-page" data-page="'+i+'" '+(i?'hidden':'')+'><h3>'+esc(k.slice(8,10)+':'+k.slice(5,7)+':'+k.slice(2,4))+'</h3><p>'+esc(v.text||'')+'</p><button class="g s" onclick="openJournalEntry(\''+k+'\')">'+(tr()?'Görüntüle / düzenle':'View / edit')+'</button></article>').join('');
- return '<section class="card iy-archive-book" data-index="0"><div class="iy-archive-controls"><button type="button" class="g s" onclick="iyArchiveTurn(this,-1)" aria-label="'+(tr()?'Önceki sayfa':'Previous page')+'">‹</button><span class="iy-archive-count" aria-live="polite">1 / '+entries.length+'</span><button type="button" class="g s" onclick="iyArchiveTurn(this,1)" aria-label="'+(tr()?'Sonraki sayfa':'Next page')+'">›</button></div><div class="journal-grid iy-archive-spread">'+pages+'</div><button type="button" class="iy-archive-cover" hidden onclick="iyArchiveTurn(this,0)">'+(tr()?'Günlük kitabını aç':'Open journal book')+'</button><div class="row"><button type="button" class="g s" onclick="iyArchiveTurn(this,2)">'+(tr()?'Kitabı kapat':'Close book')+'</button></div></section>';
+ return '<section class="card iy-archive-book" data-index="0"><div class="iy-archive-controls"><button type="button" class="g s" onclick="iyArchiveTurn(this,-1)" disabled aria-label="'+(tr()?'Önceki sayfa':'Previous page')+'">‹</button><span class="iy-archive-count" aria-live="polite">1 / '+entries.length+'</span><button type="button" class="g s" onclick="iyArchiveTurn(this,1)" '+(entries.length===1?'disabled ':'')+'aria-label="'+(tr()?'Sonraki sayfa':'Next page')+'">›</button></div><div class="journal-grid iy-archive-spread">'+pages+'</div><button type="button" class="iy-archive-cover" hidden onclick="iyArchiveTurn(this,0)">'+(tr()?'Günlük kitabını aç':'Open journal book')+'</button><div class="row"><button type="button" class="g s" onclick="iyArchiveTurn(this,2)">'+(tr()?'Kitabı kapat':'Close book')+'</button></div></section>';
 }
 function iyArchiveTurn(control,delta){
  const book=control.closest('.iy-archive-book');if(!book||!book.isConnected||!A)return;
  const pages=[...book.querySelectorAll('.iy-archive-page')],spread=book.querySelector('.iy-archive-spread'),cover=book.querySelector('.iy-archive-cover'),count=book.querySelector('.iy-archive-count');if(!pages.length)return;
  const current=Number(book.dataset.index)||0;
- if(delta===2||delta===1&&current>=pages.length-1){spread.hidden=true;cover.hidden=false;count.textContent=tr()?'Kitap kapalı':'Book closed';iyReplay(cover,'iy-archive-riffle');cover.focus();return}
- const next=delta===0||spread.hidden?0:Math.max(0,Math.min(pages.length-1,current+delta));
+ const previous=book.querySelector('.iy-archive-controls button:first-child'),forward=book.querySelector('.iy-archive-controls button:last-child');
+ if(delta===2){spread.hidden=true;cover.hidden=false;previous.disabled=true;forward.disabled=true;count.textContent=tr()?'Kitap kapalı':'Book closed';iyReplay(cover,'iy-archive-riffle');cover.focus();return}
+ if(spread.hidden&&delta!==0)return;
+ const next=delta===0?0:Math.max(0,Math.min(pages.length-1,current+delta));
+ if(delta!==0&&next===current)return;
+ previous.disabled=next===0;forward.disabled=next===pages.length-1;
  book.dataset.index=String(next);spread.hidden=false;cover.hidden=true;pages.forEach((p,i)=>p.hidden=i!==next);count.textContent=(next+1)+' / '+pages.length;
  pages[next].style.setProperty('--iyv-angle',delta<0?'34deg':'-34deg');iyReplay(pages[next],'iyv-turn');
- if(delta===0)book.querySelector('.iy-archive-controls button:last-child')?.focus();
+ if(delta===0)(forward.disabled?pages[next].querySelector('button'):forward)?.focus();
+ else if(control.disabled)(delta>0?previous:forward)?.focus();
 }
 function iyvGoalControls(dialog){
  if(dialog.dataset.iyv||!A)return;dialog.dataset.iyv='1';const now=istanbulDayKey(),data=insightData(A,now),days=Object.keys(data).filter(d=>d<=now).sort();
