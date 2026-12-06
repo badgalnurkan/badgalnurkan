@@ -4213,7 +4213,7 @@ setInterval(()=>{if(A&&A.day!==today())shell();if(A&&view==='app'&&pg==='rep'&&r
  if(A&&pg==='pomo'&&view==='app')updatePomoInsightEditWindow();
  if(A&&pg==='home'&&view==='app'){const el=document.getElementById('daily-fact'),day=istanbulDayKey();if(el&&el.dataset.day!==day){el.outerHTML=IYFacts.card(day,tr());IYFacts.refresh(day,tr())}}},1000);
 
-const P={};const M=h=>{const main=$('#mn');if(main){main.innerHTML=h;fitTextFields(main);if(!main.classList.contains('an'))motionReveal(main)}};
+const P={};const M=h=>{const main=$('#mn');if(main){main.innerHTML=h;if(typeof iyvSubnav==='function')iyvSubnav();fitTextFields(main);if(!main.classList.contains('an'))motionReveal(main)}};
 
 const DAILY_FACTS=[
  {tr:'Ay, Dünya’dan ortalama yaklaşık 384.400 kilometre uzaktadır.',en:'The Moon is approximately 384,400 kilometres from Earth on average.',source:'NASA · Moon',url:'https://science.nasa.gov/moon/facts/'},
@@ -6990,7 +6990,7 @@ function iyvPipRing(doc,ring){
 const iyvPipStyle='.ring.iyv-pip-ring{background:var(--card,#fff);isolation:isolate}.ring.iyv-pip-ring:before{display:none}.iyv-pip-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:rotate(-90deg)}.iyv-pip-svg circle{fill:none;stroke-width:5.5;stroke-linecap:round}.iyv-pip-track{stroke:var(--ln,#ddd)}.iyv-pip-remaining{stroke:var(--acc,#777);transition:stroke-dasharray .6s linear}.ring.iyv-pip-ring #pip-time,.ring.iyv-pip-ring #pip-phase{position:relative;z-index:1}@media(prefers-reduced-motion:reduce){.iyv-pip-remaining{transition:none}}';
 function iyvDecorateToast(el){const icon=iyvNode('span','iyv-toast-icon');icon.setAttribute('aria-hidden','true');el.prepend(icon)}
 function iyvInstall(){
- let queued=false;const run=()=>{queued=false;try{iyvLens();if(A&&view==='app'){iyvSubnav();document.querySelectorAll('.iy-quote').forEach(iyvGuestbook);document.querySelectorAll('.iy-journal').forEach(iyvBook);const drawer=document.getElementById('pomo-goal-drawer');if(drawer)iyvGoalControls(drawer)}}catch(error){console.warn('Visual enhancement skipped',error)}};
+ let queued=false;const run=()=>{queued=false;try{iyvLens();if(A&&view==='app'){document.querySelectorAll('.iy-quote').forEach(iyvGuestbook);document.querySelectorAll('.iy-journal').forEach(iyvBook);const drawer=document.getElementById('pomo-goal-drawer');if(drawer)iyvGoalControls(drawer)}}catch(error){console.warn('Visual enhancement skipped',error)}};
  const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(run)}};
  const observer=new MutationObserver(records=>{if(records.some(rec=>rec.type==='attributes'?rec.target.matches?.('#nav-aside a[data-k]'):rec.target.id==='app'||rec.target.id==='mn'||[...rec.addedNodes].some(el=>el.nodeType===1&&el.matches?.('#pomo-goal-drawer,#nav-aside,.iy-journal,.iy-quote,.shell'))))schedule()});
  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});window.addEventListener('resize',schedule,{passive:true});schedule()
