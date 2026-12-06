@@ -57,11 +57,11 @@ test('English localization and break phase use the selected long-session duratio
  context.pm.ph='w';context.pm.left=1;
  assert.equal(ux.pomoClock(),'0 h 00 min 01 sec');
 });
-test('focus, overlay and PiP all use the same live formatter',()=>{
+test('focus and overlay use the full clock; PiP retains it as an accessible exact countdown',()=>{
  assert.match(script,/id="pt">\$\{pomoClock\(\)\}/);
  assert.match(script,/id="pomo-overlay-time">\$\{pomoClock\(\)\}/);
  assert.match(extract('function updatePomoOverlay(){','function openPomoOverlay(){'),/value\.textContent=pomoClock\(\)/);
- assert.match(extract('function updatePomoPip(){','function syncPomoPipAppearance'),/time\.textContent=pomoClock\(\)/);
+ const pip=extract('function updatePomoPip(){','function syncPomoPipAppearance');assert.match(pip,/iyPipCompact\(pm\.left\)/);assert.match(pip,/time\.setAttribute\('aria-label',pomoClock\(\)\)/);assert.match(pip,/time\.title=pomoClock\(\)/);
  assert.match(extract('function pTick(','function pS()'),/t2\.textContent=pomoClock\(\)/);
  assert.match(extract('function pTick(','function pS()'),/document\.title=pomoClock\(\)/);
 });
@@ -70,7 +70,7 @@ test('long clocks switch to compact responsive typography in overlay, PiP and ma
  assert.match(html,/#pomo-overlay-time\.pomo-long-clock\{font-size:clamp\(/);
  assert.match(html,/#pip-time\.long-clock\{font-size:clamp\(/);
  assert.match(script,/value\.classList\.toggle\('pomo-long-clock',pomoPhaseMinutes\(\)>=60\)/);
- assert.match(script,/time\.classList\.toggle\('long-clock',pomoPhaseMinutes\(\)>=60\)/);
+ assert.match(script,/time\.classList\.toggle\('long-clock',compact\.value\.length>2\)/);
  assert.match(script,/t2\.classList\.toggle\('pomo-long-clock',pomoPhaseMinutes\(\)>=60\)/);
 });
 test('preset inputs submit with Enter, without double click side effects',()=>{
@@ -98,4 +98,13 @@ test('preset storage accepts sixty-plus-minute focus/break and rejects invalid v
  b='0';w='90';context.addP();
  assert.equal(context.A.presets.length,1);
  assert.equal(saves,1);
+});
+
+test('compact PiP units preserve long sessions and the final seconds without changing timer state',()=>{
+ const {context,ux}=clockFixture();vm.runInContext(extract('function iyPipCompact(seconds){','function iyRemain(){'),context);
+ const clock=context.iyPipCompact;
+ for(const [seconds,value,unit] of [[0,'00','sn'],[9,'09','sn'],[59,'59','sn'],[60,'01','dk'],[61,'02','dk'],[1500,'25','dk'],[5940,'99','dk'],[6000,'01:40','sa:dk'],[36000,'10:00','sa:dk'],[NaN,'00','sn'],[Infinity,'00','sn']]){
+  const result=clock(seconds);assert.equal(result.value,value);assert.equal(result.tr,unit);
+ }
+ assert.equal(context.pm.left,5400);assert.equal(ux.pomoClock(),'1 sa 30 dk 00 sn');
 });

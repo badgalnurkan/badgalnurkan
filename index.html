@@ -1880,6 +1880,12 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 @media(hover:hover) and (pointer:fine){.notification-banners:has(>.notification-banner:nth-child(2)){gap:0}.notification-banners:has(>.notification-banner:nth-child(2)) .notification-banner:not(:last-child):not(.is-leaving):not(.is-dragging){margin-bottom:-2.3rem;transform:scale(.95);opacity:.84}.notification-banners:hover .notification-banner:not(:last-child):not(.is-leaving):not(.is-dragging),.notification-banners:focus-within .notification-banner:not(:last-child):not(.is-leaving):not(.is-dragging){margin-bottom:.45rem;transform:none;opacity:1}.notification-banner{transition:margin-bottom 300ms var(--iyv-ease),transform 300ms var(--iyv-ease),opacity 240ms}}
 .toast.on{display:flex;align-items:center;justify-content:center;gap:.55rem;max-width:calc(100vw - 1.5rem);border:1px solid var(--ln);border-radius:999px;box-shadow:0 9px 32px color-mix(in srgb,var(--ink) 16%,transparent);overflow-wrap:anywhere}
 .iyv-toast-icon{flex:0 0 1rem;width:1rem;height:1rem;display:grid;place-items:center;color:var(--acc);animation:iyv-check 250ms var(--iyv-ease) both}.iyv-toast-icon::before{content:'•';font-size:1.3rem;line-height:1}
+.iyv-toast-icon.iyv-save-confirm{position:relative;animation:none}
+.iyv-save-confirm::before{content:'';width:.85rem;height:.85rem;border:2px solid var(--ln);border-top-color:var(--acc);border-radius:50%;animation:iy-save-ring .36s ease-out both}
+.iyv-save-confirm::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font-size:1rem;font-weight:800;animation:iy-save-check .24s .24s both}
+@keyframes iy-save-ring{0%{opacity:1;transform:rotate(0)}75%{opacity:.75}100%{opacity:0;transform:rotate(250deg)}}
+@keyframes iy-save-check{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.iyv-save-confirm::before{animation:none;opacity:0}.iyv-save-confirm::after{animation:none;opacity:1}}
 .iy-otp-cell{position:relative}.iy-otp-cell.iy-otp-active:has(>span:empty)::after{content:'';width:1px;height:1.1em;background:var(--ink);position:absolute;animation:iyv-caret 1s step-end infinite}.iy-otp-cell.iy-otp-active{outline:1px solid var(--acc)}
 @keyframes iyv-caret{50%{opacity:0}}
 #pomo-goal-drawer>.card{width:min(100%,34rem)!important}.iy-goal-row{grid-template-columns:1fr;gap:.6rem;text-align:center;padding:1rem .2rem}.iy-goal-row>div:first-child{text-align:left}
@@ -1991,6 +1997,18 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 .iy-goal-bar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:max(2px,var(--iyv-bar,0%));background:var(--acc);border-radius:3px 3px 0 0;transition:opacity .15s}
 .iy-goal-bar:hover::after,.iy-goal-bar:focus-visible::after{opacity:.65}
 .iy-goal-tip{min-height:1.3rem;color:var(--ink);font-size:.8rem;overflow-wrap:anywhere}
+#pomo-goal-drawer .iy-goal-row{display:grid;grid-template-columns:minmax(0,1fr);text-align:center;gap:.45rem;padding:.8rem 0}
+#pomo-goal-drawer .iy-goal-row>div:first-child{text-align:left}
+#pomo-goal-drawer .iyv-goal-steps{gap:clamp(.3rem,3vw,1.1rem)}
+#pomo-goal-drawer .iyv-goal-steps input{font-size:clamp(1.7rem,6vw,2.55rem)!important;line-height:1.2;width:8rem;max-width:60%;padding:.35rem;border:1px solid var(--ln);border-radius:12px}
+#pomo-goal-drawer .iyv-goal-steps input[aria-invalid=true].shared-validation{outline:2px solid #d44650;outline-offset:1px}
+#pomo-goal-drawer .iy-goal-clear{justify-self:center;max-width:100%;white-space:normal}
+#pomo-goal-drawer .iy-goal-clear[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:var(--on-acc)}
+#pomo-goal-drawer .iyv-goal-chart{grid-column:1/-1;height:5.8rem;justify-content:flex-start;overflow-x:auto;overscroll-behavior-inline:contain;max-width:100%;padding:2px}
+#pomo-goal-drawer .iyv-goal-chart .iy-goal-bar{flex:1 0 24px;min-width:24px;max-width:2rem}
+#pomo-goal-drawer .iy-goal-bar::after{border-radius:2px 2px 0 0;background:var(--ink)}
+#pomo-goal-drawer>.card{width:min(100%,34rem)!important;max-height:min(85dvh,54rem)!important;overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
+@media(max-height:480px){#pomo-goal-drawer>.card{max-height:94dvh!important;padding:.8rem}}
 .iy-day-select{animation:iy-day-select 240ms var(--iyv-ease) both}
 @keyframes iy-day-select{0%{scale:1}40%{scale:.93}100%{scale:1}}
 .iyv-subnav[open]{box-shadow:0 8px 24px color-mix(in srgb,var(--ink) 12%,transparent);border-color:color-mix(in srgb,var(--acc) 20%,var(--ln))}
@@ -2652,7 +2670,7 @@ function recordActivity(){
   const day=today(),state=ensureProgressState(A,day);
   if(!state.startedOn){state.startedOn=day;state.base=1;state.through=progressPreviousDay(day)}
   A.activeDays[day]=true;
-  save();
+  return save();
 }
 const pct=()=>accountProgressPercent(A,today());
 const dayCount=pct;
@@ -2911,9 +2929,10 @@ function welcomeDisplayName(){
   return name?(tr()?'Hoş geldin, ':'Welcome, ')+esc(name):t('welcome');
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.3.0';
-const SITE_RELEASE='2026-12-07-daily-discovery-goals';
+const SITE_VERSION='1.3.1';
+const SITE_RELEASE='2026-12-07-reference23-focus';
 const SITE_CHANGES=[
+ {date:'2026-12-07',trTitle:'Odak ve kayıt geri bildirimi',enTitle:'Focus and save feedback',items:[['Boş hedefler ortak doğrulama uyarısını kullanır; hedef kaldırmak ayrı bir seçimdir.','Blank goals use shared validation; clearing a goal is explicit.'],['Mini pencere ve hedef grafikleri video referansına göre sadeleştirildi.','Mini-window and goal charts were refined against the video reference.']]},
  {date:'2026-12-07',trTitle:'Her gün yeni bir keşif',enTitle:'A new discovery each day',items:[['Günün bilgisi ve alıntılar İstanbul takvimine göre yenilenir; kaynaklı bilgi ve özgün alıntı havuzları genişletildi.','Daily discoveries and original quotes refresh using the Istanbul calendar; both content pools have been expanded.'],['Mobil bilgi ve alıntı kartları yeniden düzenlendi. Karşılama ekranında sürüm numarası gösterilir.','Mobile discovery and quote cards were refined; the welcome screen displays the version.']]},
  {date:'2026-12-07',trTitle:'Kaydedilen odak hedefleri',enTitle:'Saved focus goals',items:[['Günlük, haftalık ve aylık odak hedeflerini kaydedebilir, değiştirebilir veya kaldırabilirsin. İlerleme gerçek odak kayıtlarından hesaplanır.','Save, edit or remove daily, weekly and monthly focus goals. Progress is calculated from recorded focus sessions.'],['Günlük kitabındaki ve hedef grafiğindeki tam tarihler gün.ay.yıl biçiminde gösterilir.','Full dates in the journal book and goal charts use day.month.year.']]},
  {date:'2026-12-07',trTitle:'Günlük kitabı ve odak görünümü',enTitle:'Journal book and focus visuals',items:[['Günlük arşivi ayrı kitap görünümüne, hedef grafikleri dokunma ve fare etkileşimine kavuştu.','Journal archives have a separate book layout; goal charts support touch and pointer interaction.'],['Mini pencere sayacı, bildirim temizleme hareketi ve rapor gönderim geri bildirimi güncellendi.','Mini-window clock, clear-all notification motion and report submission feedback were refined.'],['Çevrimdışı formun varsayılan tarihi cihazın ana uygulama takvimiyle eşleştirildi.','The offline form default date now matches the main app’s device-local calendar.']]},
@@ -3573,7 +3592,7 @@ function toast(txt,action,routine=false){
     button.onclick=()=>{el.remove();action.open()};el.appendChild(button);
   }
   // Keep focus messages low in the background without covering the circular timer.
-  el.classList.toggle('focus-toast',!!document.getElementById('pomo-overlay'));if(typeof iyvDecorateToast==='function')iyvDecorateToast(el);
+  el.classList.toggle('focus-toast',!!document.getElementById('pomo-overlay'));if(typeof iyvDecorateToast==='function')iyvDecorateToast(el,arguments[3]==='saved');
   el.classList.add('on');clearTimeout(el._t);
   if(typeof iyReplay==='function')iyReplay(el,'on');
   el._t=setTimeout(()=>{
@@ -4373,7 +4392,8 @@ function refreshDailyContent(){
  if(!A||view!=='app'||pg!=='home')return;
  const day=istanbulDayKey(),lang=DB.lang==='tr'?'tr':'en';
  const fact=document.getElementById('daily-fact');
- if(fact&&(fact.dataset.day!==day||fact.dataset.lang!==lang)){fact.outerHTML=dailyFactCard();if(typeof IYFacts!=='undefined')IYFacts.refresh(day,tr())}
+ if(fact&&(fact.dataset.day!==day||fact.dataset.lang!==lang)){fact.outerHTML=dailyFactCard();}
+ if(typeof IYFacts!=='undefined'&&fact)IYFacts.refresh(day,tr());
  const quote=document.querySelector('.iy-quote');
  if(quote&&(quote.dataset.day!==day||quote.dataset.lang!==lang)){quote.dataset.day=day;quote.dataset.lang=lang;quote.querySelector('.iyv-quote-track')?.remove();delete quote.dataset.iyv;const heading=quote.querySelector('h2');if(heading)heading.textContent='“'+getDailyQuoteIn(lang,day)+'”';iyvGuestbook(quote)}
 }
@@ -4439,14 +4459,14 @@ function saveJournal(){
   const combined=previous?previous+'\n\n'+text:text;
   if(combined.length>2000){toast(tr()?'Bugünün günlüğü 2000 karakter sınırına ulaştı. Eski kaydı Raporlar’dan düzenle.':'Today’s journal has reached its 2000-character limit. Edit the existing entry in Reports.');return}
   A.journal[today()]={text:combined,updatedAt:Date.now()};
-  recordActivity();
+  const persisted=recordActivity();
   if(input)input.value='';
   updateJournalCounter(input);
   const owner=A;
-  toast(tr()?'Günlüğün kaydedildi.':'Journal saved.',{
+  if(persisted===true)toast(tr()?'Günlüğün kaydedildi.':'Journal saved.',{
     label:tr()?'Raporlarda görüntüle':'View in Reports',
     open(){if(A===owner&&view==='app'){reportDetail='journals';goTo('app','rep')}}
-  });
+  },false,'saved');
   P.home();
 }
 function journalDate(ms){
@@ -4489,7 +4509,7 @@ function addProj(){
  if(!validProgressDate(d)||d<today())invalid.push([dateInput,dateError,!d?(tr()?'Lütfen bir tarih seçin.':'Please select a date.'):(tr()?'Bugün veya sonrası için geçerli bir tarih seçin.':'Choose a valid date for today or later.')]);
  if(invalid.length){showFieldErrors(invalid);return}
  const project={n,d,reminderAt:new Date(d+'T09:00:00+03:00').toISOString(),reminderEnabled:true};
- projectId(project);A.projects.push(project);recordActivity();P.home();checkAppReminders();$('#pn')?.focus();if(typeof toast==='function')toast(tr()?'Proje eklendi.':'Project added.',null,true);
+ projectId(project);A.projects.push(project);const persisted=recordActivity();P.home();checkAppReminders();$('#pn')?.focus();if(persisted===true&&typeof toast==='function')toast(tr()?'Proje eklendi.':'Project added.',null,true,'saved');
 }
 
 /* eski/bozuk kayitlar (telefonda eski surumden kalan veri) To-do'yu cokertmesin */
@@ -5069,7 +5089,7 @@ function submitPeriodReport(kind,key,quiet=false){
   if(!['week','month'].includes(kind)||!reportQuestionsOpen(kind,day))return false;
   const period=reportWindow(kind,day).period;
   if(period.key!==key||!lockReportAnswers(period,quiet))return false;
-  pendingReportEdits.delete(A);const persisted=save();P.rep();if(persisted&&typeof toast==='function')toast(A.authUid?(tr()?'Rapor cihazda kaydedildi; eşitleme bekleniyor.':'Report saved on this device; sync pending.'):(tr()?'Rapor kaydedildi.':'Report saved.'),null,true);return persisted;
+  pendingReportEdits.delete(A);const persisted=save();P.rep();if(persisted&&typeof toast==='function')toast(A.authUid?(tr()?'Rapor cihazda kaydedildi; eşitleme bekleniyor.':'Report saved on this device; sync pending.'):(tr()?'Rapor kaydedildi.':'Report saved.'),null,true,'saved');return persisted;
 }
 function clearReportError(field){
  if(!field.value.trim()||!field.hasAttribute?.('aria-invalid'))return;
@@ -5413,7 +5433,7 @@ function submitAnnualReport(form){
  }
  (A.annualReports||={})[year]={answers,submittedAt:new Date().toISOString()};
  if(A.annualDrafts)delete A.annualDrafts[year];
- const persisted=save();P.rep();if(persisted&&typeof toast==='function')toast(A.authUid?(tr()?'Yıllık rapor cihazda kaydedildi; eşitleme bekleniyor.':'Annual report saved on this device; sync pending.'):(tr()?'Yıllık rapor kaydedildi.':'Annual report saved.'),null,true);return persisted;
+ const persisted=save();P.rep();if(persisted&&typeof toast==='function')toast(A.authUid?(tr()?'Yıllık rapor cihazda kaydedildi; eşitleme bekleniyor.':'Annual report saved on this device; sync pending.'):(tr()?'Yıllık rapor kaydedildi.':'Annual report saved.'),null,true,'saved');return persisted;
 }
 function annualReportCard(){
  const day=istanbulDayKey(),period=annualReportPeriod(day),title=tr()?'Yıllık özet':'Annual summary';
@@ -5924,7 +5944,7 @@ function updatePomoPip(){
   const doc=win.document;
   const time=doc.getElementById('pip-time'),phase=doc.getElementById('pip-phase'),toggle=doc.getElementById('pip-toggle');
   syncPomoPipAppearance(doc);
-  if(time){if(typeof iyPipClock==='function'){iyCounter(time,iyPipClock(pm.left));time.setAttribute('aria-label',pomoClock())}else time.textContent=pomoClock();time.classList.toggle('long-clock',pomoPhaseMinutes()>=60)}
+  if(time){const compact=iyPipCompact(pm.left);iyCounter(time,compact.value);time.setAttribute('aria-label',pomoClock());time.title=pomoClock();time.classList.toggle('long-clock',compact.value.length>2);const unit=doc.getElementById('pip-unit');if(unit)unit.textContent=tr()?compact.tr:compact.en}
   if(phase)phase.textContent=pomoPhaseLabel();
   const ring=doc.querySelector?.('.ring');if(ring&&typeof iyRemain==='function'){ring.style.setProperty('--iy-remaining',iyRemain()+'%');if(typeof iyvPipRing==='function')iyvPipRing(doc,ring)}
   const reset=doc.getElementById('pip-reset');if(reset)reset.textContent=t('reset');
@@ -5966,7 +5986,7 @@ async function openPomoPip(){
      style.textContent=`*{box-sizing:border-box}html{font-size:16px}body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:10px;background:var(--bg,#fff);color:var(--ink,#222);font:600 1rem/1.4 var(--pip-body-font,'Nunito',system-ui,sans-serif);text-align:center}.ring{border:7px solid var(--acc,#777);background:var(--card,#fff);border-radius:50%;width:min(58vw,185px);aspect-ratio:1;display:grid;place-items:center;align-content:center;gap:8px}#pip-time{font:600 clamp(1.8rem,8vw,2.35rem)/1.1 var(--fs,'Fraunces',Georgia,serif);font-variant-numeric:tabular-nums;color:var(--acc,#777)}#pip-phase{font-family:var(--pip-body-font,'Nunito',system-ui,sans-serif);font-size:.85rem;color:var(--ink,#222)}#pip-time.long-clock{font-size:clamp(.88rem,3.9vw,1.15rem);line-height:1.3;white-space:normal;max-width:100%;padding:0 .2rem}.actions{display:flex;gap:7px;justify-content:center;margin:12px 0;flex-wrap:wrap}button{background:var(--acc,#777);color:var(--on-acc,#fff);border:1px solid var(--ln,#ccc);border-radius:999px;padding:9px 14px;font:600 .9rem/1.2 var(--pip-body-font,'Nunito',system-ui,sans-serif);cursor:pointer}`;
      style.textContent+=typeof iyPipCSS==='string'?iyPipCSS:'';style.textContent+=typeof iyvPipStyle==='string'?iyvPipStyle:'';
      doc.head.appendChild(style);syncPomoPipAppearance(doc);
-    const wrap=doc.createElement('main');wrap.innerHTML='<div class="ring"><div id="pip-phase"></div><div id="pip-time"></div></div><div class="actions"><button id="pip-toggle"></button><button id="pip-reset"></button></div>';
+    const wrap=doc.createElement('main');wrap.innerHTML='<div class="ring"><div id="pip-time"></div><div id="pip-unit"></div><div id="pip-phase"></div></div><div class="actions"><button id="pip-toggle"></button><button id="pip-reset"></button></div>';
     doc.body.appendChild(wrap);
     doc.getElementById('pip-toggle').addEventListener('click',()=>{if(A===owner)pS()});
     const reset=doc.getElementById('pip-reset');reset.textContent=t('reset');
@@ -7088,6 +7108,7 @@ function iyMiniStep(delta){const el=document.getElementById('mini-cal');if(!el||
 function iyDateWindow(){const trigger=document.getElementById('top-date-trigger');if(!trigger)return;const time=istanbulTime().split(':').map(Number);if(time.length!==3||time.some(n=>!Number.isFinite(n)))return;const sec=(time[0]%24)*3600+time[1]*60+time[2];const stage=sec>=86398?'out':sec<2?'in':'';if(stage){if(trigger.dataset.iyRoll!==stage){trigger.dataset.iyRoll=stage;iyReplay(trigger,'iy-date-roll')}}else{trigger.classList.remove('iy-date-roll');delete trigger.dataset.iyRoll}}
 function iyCounter(el,next){if(!el||el.textContent===next)return;el.textContent=next;const win=el.ownerDocument?.defaultView||window;if(!iyReduced(win)&&typeof el.animate==='function'){el._iyCounterAnimation?.cancel();el._iyCounterAnimation=el.animate([{opacity:.5,transform:'translateY(4px) rotateX(-12deg)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.23,1,.32,1)'})}}
 function iyPipClock(seconds){const n=Math.max(0,Math.floor(Number(seconds)||0)),h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=n%60;return (h>0?pad(h)+':':'')+pad(m)+':'+pad(s)}
+function iyPipCompact(seconds){const n=Number.isFinite(Number(seconds))?Math.max(0,Math.floor(Number(seconds))):0;if(n<60)return {value:pad(n),tr:'sn',en:'sec'};const minutes=Math.ceil(n/60);if(minutes<=99)return {value:pad(minutes),tr:'dk',en:'min'};return {value:pad(Math.floor(n/3600))+':'+pad(Math.floor(n/60)%60),tr:'sa:dk',en:'h:min'}}
 function iyRemain(){const total=Number(pomoPhaseMinutes())*60,left=Number(pm.left);return Number.isFinite(total)&&total>0&&Number.isFinite(left)?Math.max(0,Math.min(100,left/total*100)):0}
 const iyPipCSS='.ring{border:0;position:relative;isolation:isolate;background:conic-gradient(var(--acc,#777) var(--iy-remaining,100%),var(--ln,#ddd) 0);padding:12px}.ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--card,#fff);z-index:-1}';
 function iyDecorateOtp(input){
@@ -7127,7 +7148,7 @@ function iyOpenGoals(){
  if(!A||pg!=='pomo'||document.querySelector('#pomo-goal-drawer:not(.is-closing)'))return;
  const owner=A,periods=iyGoalPeriods(owner,istanbulDayKey());
  const rows=periods.map(({key,label,seconds,goal})=>'<div class="iy-goal-row"><div><b>'+label+'</b><div class="mut">'+esc(insightTime(seconds))+'</div></div><label><small>'+(tr()?'Hedef (dk)':'Goal (min)')+'</small><input id="iy-goal-'+key+'" type="number" min="1" max="'+IY_GOAL_LIMITS[key]+'" step="1" value="'+(goal??'')+'" data-goal="'+key+'" data-seconds="'+seconds+'" aria-label="'+label+' '+(tr()?'hedef dakika':'goal minutes')+'" aria-describedby="iy-goal-error" oninput="iyGoalPreview(this)"></label><progress max="100" value="'+(goal?Math.min(100,seconds/60/goal*100):0)+'" aria-label="'+label+'"></progress><output class="iy-goal-progress mut" aria-live="polite"></output></div>').join('');
- openModal('pomo-goal-drawer','<div class="iy-goal-handle" aria-hidden="true"></div><h2>'+(tr()?'Odak hedefleri':'Focus goals')+'</h2><p class="mut">'+(tr()?'Her gün, hafta ve ay için hedef belirle. Hedefler dönemler boyunca tekrar kullanılır; ilerleme yeni dönemde gerçek odak kayıtlarına göre hesaplanır. Kaldırmak için alanı boş bırakıp kaydet.':'Set recurring daily, weekly and monthly goals. Progress is calculated from recorded focus sessions in each new period. Clear a field and save to remove a goal.')+'</p><form id="iy-goals-form" novalidate onsubmit="event.preventDefault();iySaveGoals(this)">'+rows+'<p id="iy-goal-error" class="report-field-error" role="alert"></p><div class="row" style="justify-content:flex-end;margin-top:1rem"><button type="button" class="g" onclick="closeModal(&quot;pomo-goal-drawer&quot;)">'+(tr()?'Kapat':'Close')+'</button><button type="submit">'+t('save')+'</button></div></form>');
+ openModal('pomo-goal-drawer','<div class="iy-goal-handle" aria-hidden="true"></div><h2>'+(tr()?'Odak hedefleri':'Focus goals')+'</h2><p class="mut">'+(tr()?'Her gün, hafta ve ay için hedef belirle. Hedefler dönemler boyunca tekrar kullanılır; ilerleme yeni dönemde gerçek odak kayıtlarına göre hesaplanır. Boş alanları doldur veya ilgili hedef için Hedef yok seçeneğini kullan.':'Set recurring daily, weekly and monthly goals. Progress is calculated from recorded focus sessions in each new period. Fill blank fields or explicitly select No goal for that period.')+'</p><form id="iy-goals-form" novalidate onsubmit="event.preventDefault();iySaveGoals(this)">'+rows+'<p id="iy-goal-error" class="report-field-error" role="alert"></p><div class="row" style="justify-content:flex-end;margin-top:1rem"><button type="button" class="g" onclick="closeModal(&quot;pomo-goal-drawer&quot;)">'+(tr()?'Kapat':'Close')+'</button><button type="submit">'+t('save')+'</button></div></form>');
  const dialog=document.getElementById('pomo-goal-drawer');dialog._goalOwner=owner;dialog._goalInitial=Object.fromEntries(periods.map(p=>[p.key,p.goal]));dialog.querySelectorAll('input[data-goal]').forEach(iyGoalPreview);
 }
 function iyGoalPreview(input){
@@ -7135,7 +7156,7 @@ function iyGoalPreview(input){
  const goal=Number(input.value),valid=input.value!==''&&Number.isInteger(goal)&&goal>0&&input.validity.valid,seconds=Number(input.dataset.seconds)||0;
  const percent=valid?Math.floor(seconds/60/goal*100):0;progress.value=Math.min(100,percent);
  output.textContent=valid?(Math.floor(seconds/60)+' / '+goal+(tr()?' dk':' min')+' · %'+percent):(tr()?'Hedef belirlenmedi':'No goal set');
- if(!input.validity.badInput&&(input.value===''||valid)){input.removeAttribute('aria-invalid');input.classList.remove('report-nudge-repeat');const error=document.getElementById('iy-goal-error');if(error&&!input.closest('form').querySelector('[aria-invalid="true"]'))error.textContent=''}
+ if(!input.validity.badInput&&(valid||input.dataset.goalClear==='1')){input.removeAttribute('aria-invalid');input.classList.remove('report-nudge-repeat');const error=document.getElementById('iy-goal-error');if(error&&!input.closest('form').querySelector('[aria-invalid="true"]'))error.textContent=''}
 }
 function iySaveGoals(form){
  const dialog=form?.closest('#pomo-goal-drawer'),error=form?.querySelector('#iy-goal-error');
@@ -7144,11 +7165,13 @@ function iySaveGoals(form){
  if(inputs.length!==3)return false;
  for(const input of inputs){
   const key=input.dataset.goal,max=IY_GOAL_LIMITS[key],value=input.value===''?null:Number(input.value);
-  if(!max||input.validity.badInput||value!==null&&(!Number.isInteger(value)||value<1||value>max)){
-   showInputErrors([input],error,tr()?'1 ile '+max+' arasında tam dakika gir veya alanı boş bırak.':'Enter whole minutes between 1 and '+max+', or leave blank.');return false;
+  if(!max||input.validity.badInput||value===null&&input.dataset.goalClear!=='1'||value!==null&&(!Number.isInteger(value)||value<1||value>max)){
+   values[key]=undefined;continue;
   }
   values[key]=value;
  }
+ const invalid=inputs.filter(input=>values[input.dataset.goal]===undefined);
+ if(invalid.length){showInputErrors(invalid,error,tr()?'Hedef boş bırakılamaz. Geçerli dakika gir veya Hedef yok seçeneğini kullan.':'A goal cannot be blank. Enter valid minutes or select No goal.');return false}
  const result=iyGoalPatch(A,dialog._goalInitial,values);
  if(result.error){showInputErrors([inputs.find(input=>input.dataset.goal===result.key)],error,tr()?'Hedef başka bir oturumda değişmiş. Kapatıp yeniden aç ve tekrar dene.':'The goal changed in another session. Reopen and try again.');return false}
  if(Object.keys(result.patch).length){A.focusGoals={...(A.focusGoals||{}),...result.patch}}
@@ -7156,7 +7179,7 @@ function iySaveGoals(form){
  const persisted=save();
  if(!persisted){if(error)error.textContent=tr()?'Cihaza kaydedilemedi. Bu sekmeyi açık tut ve yeniden dene.':'Could not save on this device. Keep this tab open and retry.';return false}
  dialog._goalInitial={...values};closeModal('pomo-goal-drawer');
- toast(A.authUid?(tr()?'Odak hedefleri cihazda kaydedildi; eşitleme bekleniyor.':'Focus goals saved on this device; sync pending.'):(tr()?'Odak hedefleri kaydedildi.':'Focus goals saved.'),null,true);return true;
+ toast(A.authUid?(tr()?'Odak hedefleri cihazda kaydedildi; eşitleme bekleniyor.':'Focus goals saved on this device; sync pending.'):(tr()?'Odak hedefleri kaydedildi.':'Focus goals saved.'),null,true,'saved');return true;
 }
 /* END SAVED FOCUS GOALS */
 if(typeof MutationObserver==='function')iyInstallEnhancements();
@@ -7221,27 +7244,30 @@ function iyvGoalControls(dialog){
  const change=delta=>{const current=Number(input.value)||0;input.value=String(Math.max(1,Math.min(max,Math.round(current)+delta)));input.dispatchEvent(new Event('input',{bubbles:true}))};
  const minus=iyvButton('−',()=>change(-5)),plus=iyvButton('+',()=>change(5));minus.setAttribute('aria-label',tr()?'Hedefi azalt':'Decrease goal');plus.setAttribute('aria-label',tr()?'Hedefi artır':'Increase goal');
  const old=input.parentElement;input.remove();steps.append(minus,input,plus);old.replaceWith(steps);
- const from=i===0?addD(now,-13):i===1?insightWeek(now):now.slice(0,7)+'-01',values=days.filter(d=>d>=from).map(d=>({day:d,seconds:Math.max(0,Number(data[d]?.focus)||0)})),highest=Math.max(1,...values.map(v=>v.seconds)),chart=iyvNode('div','iyv-goal-chart');chart.setAttribute('role','group');chart.setAttribute('aria-label',tr()?'Kayıtlı odak süreleri':'Recorded focus durations');
+ const clear=iyvButton(tr()?'Hedef yok':'No goal',()=>{const selected=input.dataset.goalClear==='1';if(selected){delete input.dataset.goalClear;input.disabled=false;minus.disabled=false;plus.disabled=false;clear.setAttribute('aria-pressed','false');input.focus()}else{input.value='';input.dataset.goalClear='1';input.disabled=true;minus.disabled=true;plus.disabled=true;clear.setAttribute('aria-pressed','true');iyGoalPreview(input)}},'g s iy-goal-clear');clear.setAttribute('aria-pressed','false');clear.setAttribute('aria-label',(input.getAttribute('aria-label')||'')+' · '+(tr()?'Hedef yok':'No goal'));row.append(clear);if(Object.hasOwn(A.focusGoals||{},input.dataset.goal)&&A.focusGoals[input.dataset.goal]===null)clear.click();
+ const from=i===0?addD(now,-13):i===1?insightWeek(now):now.slice(0,7)+'-01',values=days.filter(d=>d>=from&&Number(data[d]?.focus)>0).map(d=>({day:d,seconds:Math.max(0,Number(data[d]?.focus)||0)})),highest=Math.max(1,...values.map(v=>v.seconds)),chart=iyvNode('div','iyv-goal-chart');chart.setAttribute('role','group');chart.setAttribute('aria-label',tr()?'Kayıtlı odak süreleri':'Recorded focus durations');
  const tip=iyvNode('output','iy-goal-tip',values.length?(tr()?'Bir güne dokun veya üzerine gel.':'Tap or hover a day.'):'');tip.setAttribute('aria-live','polite');
- for(const v of values){const label=fmtFullDate(v.day)+' · '+insightTime(v.seconds),show=()=>{tip.textContent=label};const bar=iyvButton('',show,'iy-goal-bar');bar.setAttribute('aria-label',label);bar.title=label;bar.style.setProperty('--iyv-bar',(100*v.seconds/highest)+'%');bar.addEventListener('pointerenter',show);bar.addEventListener('focus',show);chart.append(bar)}row.append(iyvNode('small','iyv-goal-chart-label',values.length?(tr()?'Kayıtlı odak süreleri':'Recorded focus durations'):(tr()?'Henüz kayıt yok.':'No recorded sessions yet.')),chart,tip)})
+ for(const v of values){const label=fmt(v.day)+' · '+insightTime(v.seconds),show=()=>{tip.textContent=label};const bar=iyvButton('',show,'iy-goal-bar');bar.setAttribute('aria-label',label);bar.title=label;bar.style.setProperty('--iyv-bar',(100*v.seconds/highest)+'%');bar.addEventListener('pointerenter',show);bar.addEventListener('focus',show);chart.append(bar)}row.append(iyvNode('small','iyv-goal-chart-label',values.length?(tr()?'Kayıtlı odak süreleri':'Recorded focus durations'):(tr()?'Henüz kayıt yok.':'No recorded sessions yet.')),chart,tip)})
 }
 function iyvPipRing(doc,ring){
  let svg=ring.querySelector('.iyv-pip-svg');if(!svg){const ns='http://www.w3.org/2000/svg';svg=doc.createElementNS(ns,'svg');svg.setAttribute('class','iyv-pip-svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');
  for(const role of ['track','remaining']){const circle=doc.createElementNS(ns,'circle');circle.setAttribute('cx','50');circle.setAttribute('cy','50');circle.setAttribute('r','44');circle.setAttribute('pathLength','100');circle.setAttribute('class','iyv-pip-'+role);svg.append(circle)}ring.prepend(svg);ring.classList.add('iyv-pip-ring')}
- const arc=svg.querySelector('.iyv-pip-remaining'),value=iyRemain(),phase=pm.ph+':'+pm.lg+':'+pomoPhaseMinutes(),previous=Number(ring.dataset.iyvValue);
+ const arc=svg.querySelector('.iyv-pip-remaining'),track=svg.querySelector('.iyv-pip-track'),value=iyRemain(),phase=pm.ph+':'+pm.lg+':'+pomoPhaseMinutes(),previous=Number(ring.dataset.iyvValue);
  // Use one normalized circumference. Reset/phase changes snap; only ordinary running decrements animate.
  const samePhase=ring.dataset.iyvPhase===phase,smooth=samePhase&&pm.run&&Number.isFinite(previous)&&value<previous&&(previous-value)<=100/Math.max(1,pomoPhaseMinutes()*60)*2;
  if(!samePhase||value!==previous||!ring.dataset.iyvValue){
-   arc.style.transition=smooth&&!iyReduced(doc.defaultView||window)?'':'none';
-   arc.style.strokeDasharray='100 100';
-   arc.style.strokeDashoffset=String(100-value);
+   arc.style.transition=smooth&&!iyReduced(doc.defaultView||window)?'':'none';track.style.transition=arc.style.transition;
+   const length=92,filled=length*value/100;
+   arc.style.strokeDasharray=length+' 100';
+   arc.style.strokeDashoffset=String(length-filled);
+   const elapsed=Math.max(0,100-filled-12);track.style.strokeDasharray=(value<=0?92:elapsed)+' 100';track.style.strokeDashoffset=value<=0?'0':String(-(filled+6));track.style.opacity=value>=100||elapsed<=0?'0':'1';
    arc.style.opacity=value<=0?'0':'1';
    ring.dataset.iyvPhase=phase;ring.dataset.iyvValue=String(value);
  }
 
 }
-const iyvPipStyle=".ring.iyv-pip-ring{background:var(--card,#fff);isolation:isolate}.ring.iyv-pip-ring:before{display:none}.ring{width:min(68vw,calc(100vh - 96px),210px);min-width:84px;max-width:100%;aspect-ratio:1;padding:12px}.iyv-pip-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:rotate(-90deg)}.iyv-pip-svg circle{fill:none;stroke-width:5.5;stroke-linecap:round}.iyv-pip-track{stroke:var(--ln,#ddd)}.iyv-pip-remaining{stroke:var(--acc,#777);stroke-dasharray:100 100;transition:stroke-dashoffset .45s linear}.ring.iyv-pip-ring #pip-time,.ring.iyv-pip-ring #pip-phase{position:relative;z-index:1;max-width:100%;overflow-wrap:anywhere}main{max-width:100%;min-width:0;display:grid;justify-items:center}#pip-time{font-size:clamp(.95rem,min(8vw,10vh),2.35rem)}#pip-time.long-clock{font-size:clamp(.7rem,min(3.9vw,5vh),1.15rem)}.actions{margin:8px 0 0}button:focus-visible{outline:2px solid var(--ink,#222);outline-offset:2px}@media(prefers-reduced-motion:reduce){.iyv-pip-remaining{transition:none}}";
-function iyvDecorateToast(el){const icon=iyvNode('span','iyv-toast-icon');icon.setAttribute('aria-hidden','true');el.prepend(icon)}
+const iyvPipStyle=".ring.iyv-pip-ring{background:transparent;isolation:isolate;border:0;gap:1px}.ring.iyv-pip-ring:before{display:none}.ring{width:min(76vw,calc(100dvh - 92px),230px);min-width:76px;max-width:100%;aspect-ratio:1;padding:15px}.iyv-pip-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:rotate(-90deg)}.iyv-pip-svg circle{fill:none;stroke-width:9;stroke-linecap:round}.iyv-pip-track{stroke:var(--ln,#ddd);transition:stroke-dasharray .45s linear,stroke-dashoffset .45s linear}.iyv-pip-remaining{stroke:var(--acc,#777);transition:stroke-dashoffset .45s linear}.ring #pip-time,.ring #pip-phase,.ring #pip-unit{position:relative;z-index:1;max-width:100%;overflow-wrap:anywhere}main{max-width:100%;min-width:0;display:grid;justify-items:center}#pip-time{font:700 clamp(1.2rem,min(11vw,13vh),3rem)/1 var(--pip-body-font,system-ui,sans-serif);color:var(--ink,#222)}#pip-time.long-clock{font-size:clamp(.8rem,min(6vw,8vh),1.8rem)}#pip-unit,#pip-phase{font:500 clamp(.55rem,3vw,.75rem)/1.2 var(--pip-body-font,system-ui,sans-serif);color:var(--ink,#222)}.actions{margin:6px 0 0}button:focus-visible{outline:2px solid var(--ink,#222);outline-offset:2px}@media(prefers-reduced-motion:reduce){.iyv-pip-remaining,.iyv-pip-track{transition:none}}";
+function iyvDecorateToast(el,saved=false){const icon=iyvNode('span','iyv-toast-icon'+(saved?' iyv-save-confirm':''));icon.setAttribute('aria-hidden','true');el.prepend(icon)}
 function iyvInstall(){
  let queued=false;const run=()=>{queued=false;try{iyvLens();if(A&&view==='app'){document.querySelectorAll('.iy-quote').forEach(iyvGuestbook);document.querySelectorAll('.iy-journal').forEach(iyvBook);const drawer=document.getElementById('pomo-goal-drawer');if(drawer)iyvGoalControls(drawer)}}catch(error){console.warn('Visual enhancement skipped',error)}};
  const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(run)}};

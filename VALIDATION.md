@@ -419,3 +419,13 @@ The production starting commit af360f5 failed to parse its inline application sc
 - Addressed review findings: resetting the separate analysis view does not erase retained focus from saved goal totals/chart; same-period sync conflicts identify daily/weekly/monthly goals in both languages. Tests simulate Istanbul content rollover separately from the existing local-date task rollover.
 
 - Daily-news caching refinement: matching date-key responses can be reused, but their TTL is capped at Istanbul midnight; mismatched/expired dates and unkeyed requests stay uncached. This avoids both stale daily content and unnecessary RSS fetches.
+
+### 2026-12-07 — reference 23(5).mp4
+- Inspected frames at 0.5/1.5/2.5, 4–19 and 22–30 seconds: save pill with spinner/check; round thick progress arc; goal drawer with large number and history bars. Implemented actual-success-only visual confirmation, compact remaining minutes/seconds with explicit unit and long-time fallback, separated rounded arc, shared validation for empty goals and explicit no-goal action. Goal chart uses recorded focus and day.month labels, responsive scroll and theme tokens.
+- Added browser checks for empty input, preserved existing targets, explicit removal, compact timer boundaries, actual ring state and all eight requested viewport sizes. Existing native PiP availability remains browser-dependent; isolated document and fallback tests are not physical OS window validation. No migration.
+
+- Language-switch news fix: RSS publication date must be the current Istanbul day, in both languages. The client checks response day, language and actual publication timestamp, rejects stale/future responses, uses a versioned query to bypass legacy cached responses and retries after 120s. If no current article is found, it explicitly says so; verified daily knowledge remains visible. Added deterministic midnight and language switch tests.
+
+- Initial CI #420 exposed two old source assertions that required the full visible PiP formatter. Updated them to verify compact visual formatting and the exact full countdown via accessibility/title; added executable minute/second/long-session boundary tests. Enlarged chart tap targets and guarded superseded news requests.
+
+- Native Chromium Document PiP browser test now checks the actual two-digit display, explicit unit, exact accessible clock, and theme token parity across all 17 themes; retains timer continuation while the main page navigates, phase transition, pause/reset and close. Added goal chart hover/click and save-confirmation marker assertions.

@@ -93,12 +93,14 @@ module.exports=async function verifyProductivityPolish(browser,engine,origin='ht
     clearInterval(pm.iv);pm.iv=0; // Force the secondary window to supply ticks.
     goTo('app','todo');
    });
-   await page.waitForFunction(()=>pg==='todo'&&pm.left<=3&&pomoPipWindow.document.getElementById('pip-time').textContent!=='00:04');
+   await page.waitForFunction(()=>pg==='todo'&&pm.left<=3&&pomoPipWindow.document.getElementById('pip-time').textContent!=='04'&&pomoPipWindow.document.getElementById('pip-unit').textContent==='sn');
    await page.waitForFunction(()=>pm.n===1&&pm.ph==='b'&&pomoPipWindow.document.getElementById('pip-phase').textContent==='mola');
    await page.evaluate(()=>pomoPipWindow.document.getElementById('pip-toggle').click());
    assert.deepEqual(await page.evaluate(()=>[pm.run,pomoPipInterval]),[0,0]);
    await page.evaluate(()=>pomoPipWindow.document.getElementById('pip-reset').click());
-   assert.equal(await page.evaluate(()=>pomoPipWindow.document.getElementById('pip-time').textContent),'25:00');
+   assert.deepEqual(await page.evaluate(()=>{const d=pomoPipWindow.document,time=d.getElementById('pip-time');return [time.textContent,d.getElementById('pip-unit').textContent,time.getAttribute('aria-label')] }),['25','dk','25:00']);
+   const paletteCheck=await page.evaluate(()=>{const original=curTheme(),checks=[];try{for(const theme of THEMES){setTheme(theme);updatePomoPip();const doc=pomoPipWindow.document,root=getComputedStyle(document.documentElement),other=doc.defaultView.getComputedStyle(doc.documentElement);checks.push({theme,colors:['--acc','--ink','--bg','--ln'].every(p=>root.getPropertyValue(p).trim()===other.getPropertyValue(p).trim()),arc:doc.querySelectorAll('.iyv-pip-svg').length})}return checks}finally{setTheme(original);updatePomoPip()}});
+   assert.equal(paletteCheck.length,17);assert.ok(paletteCheck.every(p=>p.colors&&p.arc===1),'native PiP mirrors all 17 theme palettes');
    await page.evaluate(()=>pomoPipWindow.close());
    await page.waitForFunction(()=>pomoPipWindow===null);
   }else{
