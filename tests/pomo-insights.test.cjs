@@ -6,7 +6,7 @@ const iso=s=>Date.parse(s);
 function fixture(){
  let now='2027-01-03',output='',saves=0;
  const fields=new Map();
- const c={A:{u:'fixture',focusHistory:[]},pg:'pomo',pm:{},tr:()=>true,fmt:d=>d,t:k=>k,
+ const c={A:{u:'fixture',focusHistory:[]},pg:'pomo',pm:{},tr:()=>true,fmt:d=>d,t:k=>k,IYProfileMerge:require('../profile-merge.js'),
   esc:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),
   istanbulDayKey:d=>d?new Date(d.getTime()+10800000).toISOString().slice(0,10):now,
   M:s=>{output=s},P:{pomo(){}},$:s=>fields.get(s),save(){saves++},toast(){}};
@@ -37,7 +37,7 @@ test('paused break intervals are measured once and isolated by account',()=>{
  assert.equal(f.recordPomoBreak(at),true);assert.equal(f.recordPomoBreak(at),false);
  assert.equal(f.recordPomoInsightEvent('missed',at,120),true);
  c.A={u:'other'};c.pm={ph:'b',run:0,segmentStart:at-60000};assert.equal(f.recordPomoBreak(at),false);
- assert.equal(Object.keys(one.pomoInsightEvents).length,2);assert.equal(c.A.pomoInsightEvents,undefined);
+ assert.equal(Object.keys(one.pomoInsightEvents).length,1);assert.equal(c.A.pomoInsightEvents,undefined);
  const total=f.insightTotals(f.insightData(one));assert.equal(total.rest,60);assert.equal(total.missed,120);
 });
 test('editing only current weekend periods; reading remains unrestricted',()=>{
@@ -81,7 +81,7 @@ test('independent break records and weekly notes merge without losing either dev
  const left={pomoInsightEvents:{'break-1':{kind:'break',at:1,seconds:60}},pomoInsightNotes:{'week:2026-12-28':{text:'first',updatedAt:1}}};
  const right={pomoInsightEvents:{'missed-2':{kind:'missed',at:2,seconds:120}},pomoInsightNotes:{'month:2027-01':{text:'second',updatedAt:2}}};
  const result=merge(base,left,right);
- assert.deepEqual(result.conflicts,[]);assert.equal(Object.keys(result.merged.pomoInsightEvents).length,2);assert.equal(Object.keys(result.merged.pomoInsightNotes).length,2);
+ assert.deepEqual(result.conflicts,[]);assert.equal(Object.values(result.merged.pomoInsightEvents).flatMap(bucket=>bucket.ids.split(',')).length,2);assert.equal(Object.keys(result.merged.pomoInsightNotes).length,2);
 });
 test('a recorded next completed period gets comparative advice and daily frequency metrics',()=>{
  const {c,f,output,setDay}=fixture();setDay('2027-01-12');
@@ -117,4 +117,31 @@ test('monthly note controls open on final day and close at midnight without relo
  setDay('2028-03-01');f.updatePomoInsightEditWindow();assert.equal(field.readOnly,true);assert.equal(button.hidden,true);assert.equal(notice.hidden,false);
  assert.equal(f.savePomoInsightNote('month','2028-02',{isConnected:true}),false);
  assert.equal(field.value,'Draft kept');assert.equal(c.A.pomoInsightNotes['month:2028-02'].text,'Draft kept');assert.equal(saves(),1);
+});
+
+test('compact daily buckets preserve every distinct measured event past the old 2000-entry threshold',()=>{
+ const {appendInsightEvent,insightEventDays}=require('../profile-merge.js');let events={};
+ const at=Date.parse('2026-12-01T12:00Z');
+ // 2100 one-minute intervals across 15 days, including missed records.
+ let expectedRest=0,expectedMissed=0;
+ for(let i=0;i<2100;i++){
+  const kind=i%7===0?'missed':'break',end=at+Math.floor(i/140)*86400000+(i%140)*60000;
+  events=appendInsightEvent(events,kind,end,60);assert.ok(events);
+  if(kind==='break')expectedRest+=60;else expectedMissed+=60;
+ }
+ assert.equal(Object.keys(events).length,15);
+ const totals=Object.values(insightEventDays(events,'2027-01-01')).reduce((a,b)=>({rest:a.rest+b.rest,missed:a.missed+b.missed,breakCount:a.breakCount+b.breakCount,missedCount:a.missedCount+b.missedCount}),{rest:0,missed:0,breakCount:0,missedCount:0});
+ assert.equal(totals.rest,expectedRest);assert.equal(totals.missed,expectedMissed);assert.equal(totals.breakCount+totals.missedCount,2100);
+ assert.equal(appendInsightEvent(events,'missed',at,60),null);
+});
+test('two devices adding same compact event and distinct events converge without duplication',()=>{
+ const {appendInsightEvent,insightEventDays,merge}=require('../profile-merge.js');
+ const at=Date.parse('2027-01-02T12:00Z'),base={pomoInsightEvents:appendInsightEvent({},'break',at,60)};
+ const shared=appendInsightEvent(base.pomoInsightEvents,'break',at+60000,60);
+ const local={pomoInsightEvents:appendInsightEvent(shared,'break',at+120000,60)};
+ const remote={pomoInsightEvents:appendInsightEvent(shared,'missed',at+180000,120)};
+ const result=merge(base,local,remote);assert.deepEqual(result.conflicts,[]);
+ const day=insightEventDays(result.merged.pomoInsightEvents,'2027-01-03')['2027-01-02'];
+ assert.equal(day.rest,180);assert.equal(day.breakCount,3);assert.equal(day.missed,120);
+ const reset=merge(base,{pomoInsightEvents:{}},remote);assert.ok(reset.conflicts.includes('pomoInsightEvents'));
 });
