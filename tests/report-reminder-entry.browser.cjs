@@ -27,6 +27,31 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.equal(await page.locator('.welcome-account-prompt').count(),0);
   assert.equal(await page.evaluate(()=>Object.keys(DB.accounts).length),4);
 
+  // A rejected settings session is not an instruction to forget a profile.
+  await page.route('**/rest/v1/rpc/iydu_account_status',route=>route.fulfill({
+   status:401,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({code:'PGRST301',message:'JWT expired'})
+  }));
+  await page.evaluate(async()=>{
+   const uid='fixture-3';
+   A=norm(DB.accounts.saved3);DB.accounts.saved3=A;DB.lastUser=A.u;
+   setItem(SESS_KEY,JSON.stringify({access_token:'fixture-expired',user:{id:uid}}));
+   const base={authUid:uid,u:A.u},profile={...base,bio:'unsynced fixture'};
+   localStorage.setItem(cloudDraftPrefix(uid)+'retention-fixture',JSON.stringify({uid,base,profile,at:Date.now()}));
+   setItem(LSK,JSON.stringify(DB));view='app';pg='set';
+   await IYAccount.refresh();
+  });
+  await page.waitForFunction(()=>A===null&&view==='login');
+  assert.deepEqual(await page.evaluate(()=>({
+   remembered:Object.keys(DB.accounts).length,
+   persisted:!!JSON.parse(localStorage.getItem(LSK)).accounts.saved3,
+   draft:cloudDraftEntries('fixture-3').some(d=>d.profile.bio==='unsynced fixture'),
+   auth:sbSession()
+  })),{remembered:4,persisted:true,draft:true,auth:null});
+  await page.reload();
+  assert.match(await page.locator('.welcome-account-prompt').innerText(),/Saved 3/);
+  assert.equal(await page.evaluate(()=>cloudDraftEntries('fixture-3').some(d=>d.profile.bio==='unsynced fixture')),true);
+  await page.unroute('**/rest/v1/rpc/iydu_account_status');
+
   await page.goto(root+'/review-app.html?lang=tr&page=home&date=2027-01-31');
   await page.locator('#journal-input').fill('Arşiv bağlantısı kontrolü');
   await page.locator('button[onclick="saveJournal()"]').click();
