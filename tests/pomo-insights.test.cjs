@@ -10,7 +10,7 @@ function fixture(){
   esc:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),
   istanbulDayKey:d=>d?new Date(d.getTime()+10800000).toISOString().slice(0,10):now,
   M:s=>{output=s},P:{pomo(){}},$:s=>fields.get(s),save(){saves++},toast(){}};
- vm.createContext(c);vm.runInContext(section('/* Pomodoro insights:','function persistPomodoroState(){')+'\nthis.api={insightData,insightTotals,insightPeriods,insightWeek,insightMonthEnd,insightCanEdit,insightAdvice,recordPomoInsightEvent,recordPomoBreak,openPomoInsight,renderPomoInsight,savePomoInsightNote};',c);
+ vm.createContext(c);vm.runInContext(section('/* Pomodoro insights:','function persistPomodoroState(){')+'\nthis.api={insightData,insightTotals,insightPeriods,insightWeek,insightMonthEnd,insightCanEdit,updatePomoInsightEditWindow,insightAdvice,recordPomoInsightEvent,recordPomoBreak,openPomoInsight,renderPomoInsight,savePomoInsightNote};',c);
  return {c,f:c.api,fields,output:()=>output,saves:()=>saves,setDay:d=>now=d};
 }
 test('Istanbul midnight splits actual focus and recorded break intervals across years',()=>{
@@ -44,7 +44,7 @@ test('editing only current weekend periods; reading remains unrestricted',()=>{
  const {f}=fixture();assert.equal(f.insightCanEdit('week','2026-12-28','2027-01-02'),true);
  assert.equal(f.insightCanEdit('week','2026-12-28','2027-01-03'),true);
  assert.equal(f.insightCanEdit('week','2026-12-28','2027-01-04'),false);
- assert.equal(f.insightCanEdit('month','2027-01','2027-01-03'),true);
+ assert.equal(f.insightCanEdit('month','2027-01','2027-01-03'),false);
  assert.equal(f.insightCanEdit('month','2026-12','2027-01-03'),false);
 });
 test('advice uses recorded data, not fabricated causal or productivity judgments',()=>{
@@ -89,4 +89,32 @@ test('a recorded next completed period gets comparative advice and daily frequen
  f.openPomoInsight('week','2026-12-28');f.renderPomoInsight();
  assert.match(output(),/Sonraki tamamlanmış dönemin tavsiyesi/);
  assert.match(output(),/En sık seans tamamlanan gün/);assert.match(output(),/Günlük ayrıntılar/);
+});
+
+test('monthly editing follows 28, 29, 30 and 31 day months including century leap rules',()=>{
+ const {f}=fixture();
+ for(const [month,last,next] of [
+ ['2027-02','2027-02-28','2027-03-01'],['2028-02','2028-02-29','2028-03-01'],
+ ['2027-04','2027-04-30','2027-05-01'],['2027-01','2027-01-31','2027-02-01'],
+ ['2026-12','2026-12-31','2027-01-01'],['2100-02','2100-02-28','2100-03-01'],
+ ['2000-02','2000-02-29','2000-03-01']]){
+  assert.equal(f.insightCanEdit('month',month,last),true,last);
+  assert.equal(f.insightCanEdit('month',month,month+'-01'),false);
+  assert.equal(f.insightCanEdit('month',month,last.slice(0,8)+String(Number(last.slice(-2))-1).padStart(2,'0')),false);
+  assert.equal(f.insightCanEdit('month',month,next),false);
+ }
+ assert.equal(f.insightCanEdit('month','2100-02','2100-02-29'),false);
+ assert.equal(f.insightCanEdit('invalid','2027-02','2027-02-28'),false);
+});
+test('monthly note controls open on final day and close at midnight without reloading or mutating draft',()=>{
+ const {c,f,fields,setDay,saves}=fixture();
+ const field={value:'Draft kept',readOnly:true},button={hidden:true},notice={hidden:false};
+ fields.set('#pomo-insight-note',field);fields.set('#pomo-insight-save',button);fields.set('#pomo-insight-edit-notice',notice);
+ f.openPomoInsight('month','2028-02');
+ setDay('2028-02-28');f.updatePomoInsightEditWindow();assert.equal(field.readOnly,true);
+ setDay('2028-02-29');f.updatePomoInsightEditWindow();assert.equal(field.readOnly,false);assert.equal(button.hidden,false);assert.equal(notice.hidden,true);
+ assert.equal(f.savePomoInsightNote('month','2028-02',{isConnected:true}),true);
+ setDay('2028-03-01');f.updatePomoInsightEditWindow();assert.equal(field.readOnly,true);assert.equal(button.hidden,true);assert.equal(notice.hidden,false);
+ assert.equal(f.savePomoInsightNote('month','2028-02',{isConnected:true}),false);
+ assert.equal(field.value,'Draft kept');assert.equal(c.A.pomoInsightNotes['month:2028-02'].text,'Draft kept');assert.equal(saves(),1);
 });
