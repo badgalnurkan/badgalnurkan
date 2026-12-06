@@ -44,10 +44,12 @@ window.IYAccount=(()=>{
   if(!response.ok||data.ok!==true)throw Object.assign(Error(data.code||'SERVICE_UNAVAILABLE'),{code:data.code});
   return data;
  }
- async function status(user){
+ async function status(user,isCurrent){
   const expected=user?.id||sbSession()?.user?.id;
   const data=await sb('/rest/v1/rpc/iydu_account_status',{method:'POST',body:{}});
   if(!expected||!data||data.user_id!==expected||sbSession()?.user?.id!==expected)throw Object.assign(Error('UNAUTHORIZED'),{code:'UNAUTHORIZED'});
+  // A response for a replaced session must not update even same-UID profile details.
+  if(isCurrent&&!isCurrent())throw Error('STALE_SESSION');
   state=data;stateUid=expected;lastCheck=Date.now();
   if(A?.authUid===expected){A.email=data.email||'';A.mail=A.email;}
   return data;
@@ -106,7 +108,7 @@ window.IYAccount=(()=>{
    if(s.state!=='active'||s.password_required){gate(s);return}
    renderDetails();
   };
-  try{applyStatus(await status())}
+  try{applyStatus(await status(undefined,unchanged))}
   catch(e){
    if(!unchanged())return;
    if(!unauthorized(e)){showError(e);return}
@@ -123,7 +125,7 @@ window.IYAccount=(()=>{
     }
     if(!renewed?.access_token)return;
     attempted=renewed;
-    try{applyStatus(await status())}
+    try{applyStatus(await status(undefined,unchanged))}
     catch(retryError){
      if(!unchanged())return;
      if(unauthorized(retryError))rejectSession(retryError);
