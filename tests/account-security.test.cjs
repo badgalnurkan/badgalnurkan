@@ -346,3 +346,54 @@ test('settings network failures keep the current profile and session',async()=>{
  assert.ok(content.textContent);
  assert.ok(!events.includes('clear-local'));
 });
+
+
+const activeSettingsStatus={user_id:'u',email:'owner@example.invalid',state:'active',email_verified:true,has_password:true};
+const expiredSettingsError=()=>Object.assign(Error('JWT expired'),{status:401,code:'PGRST301'});
+test('renewable settings token refreshes once and retains local account and quick access',async()=>{
+ const {ctx,ui,events,nodes}=uiFixture();
+ ctx.session.refresh_token='valid-refresh';let requests=0,renewals=0;
+ ctx.sb=async()=>{if(++requests===1)throw expiredSettingsError();return activeSettingsStatus};
+ ctx.sbRefresh=async()=>{renewals++;ctx.session={user:{id:'u'},access_token:'fresh',refresh_token:'rotated'};return true};
+ ctx.window.IYQuickSession={forget(){throw Error('renewal must not revoke quick access')}};
+ ctx.goLogin=()=>{throw Error('renewal must not sign out')};
+ const content={innerHTML:''};nodes.set('security-content',content);
+ await ui.refresh();
+ assert.equal(requests,2);assert.equal(renewals,1);assert.equal(ctx.session.access_token,'fresh');
+ assert.equal(ctx.A.authUid,'u');assert.match(content.innerHTML,/owner@example.invalid/);
+ assert.ok(!events.includes('clear-local'));
+});
+test('refresh denial or repeated 401 signs out without deleting remembered account',async()=>{
+ for(const denied of [true,false]){
+  const {ctx,ui,events}=uiFixture();const original=ctx.DB.accounts.local;
+  const forgotten=[];ctx.window.IYQuickSession={forget:uid=>forgotten.push(uid)};
+  ctx.session.refresh_token='fixture-refresh';let requests=0,renewals=0;
+  ctx.sb=async()=>{requests++;throw expiredSettingsError()};
+  ctx.sbRefresh=async()=>{renewals++;ctx.session=denied?null:{user:{id:'u'},access_token:'fresh',refresh_token:'rotated'};return !denied};
+  ctx.goLogin=()=>{ctx.A=null;ctx.session=null;events.push('signout')};
+  await ui.refresh();
+  assert.equal(renewals,1);assert.equal(requests,denied?1:2);
+  assert.equal(ctx.A,null);assert.equal(ctx.session,null);assert.equal(ctx.DB.accounts.local,original);
+  assert.deepEqual(forgotten,['u']);assert.ok(events.includes('signout'));assert.ok(!events.includes('clear-local'));
+ }
+});
+test('temporary refresh failure preserves the profile and allows retry later',async()=>{
+ const {ctx,ui,nodes}=uiFixture();ctx.session.refresh_token='fixture-refresh';const original=ctx.session;
+ ctx.sb=async()=>{throw expiredSettingsError()};ctx.sbRefresh=async()=>false;
+ ctx.goLogin=()=>{throw Error('temporary error must not sign out')};
+ const content={textContent:''};nodes.set('security-content',content);
+ await ui.refresh();assert.equal(ctx.session,original);assert.equal(ctx.A.authUid,'u');assert.ok(content.textContent);
+});
+test('account switch during renewal or status retry cannot sign out the new session',async()=>{
+ for(const during of ['renew','retry']){
+  const {ctx,ui}=uiFixture();ctx.session.refresh_token='fixture-refresh';
+  let requests=0,finish,started;
+  const pending=new Promise(resolve=>{started=resolve});
+  ctx.sb=async()=>{if(++requests===1)throw expiredSettingsError();started();return new Promise((_,reject)=>{finish=()=>reject(expiredSettingsError())})};
+  ctx.sbRefresh=async()=>{if(during==='renew'){started();return new Promise(resolve=>{finish=()=>resolve(false)})}ctx.session={user:{id:'u'},access_token:'fresh',refresh_token:'rotated'};return true};
+  ctx.goLogin=()=>{throw Error('stale request must not sign out')};
+  const work=ui.refresh();await pending;
+  ctx.A={authUid:'other',u:'other'};ctx.session={user:{id:'other'},access_token:'other-session',refresh_token:'other-refresh'};finish();await work;
+  assert.equal(ctx.A.authUid,'other');assert.equal(ctx.session.access_token,'other-session');
+ }
+});
