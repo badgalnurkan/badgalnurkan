@@ -72,3 +72,13 @@ test('bilingual original quote pools contain 60 unique entries and follow the Is
 test('welcome version is aligned with package metadata',()=>{
  const version=require('../package.json').version;assert.match(html,new RegExp("const SITE_VERSION='"+version.replace(/\./g,'\\.')+"'"));assert.ok(html.includes('v.${SITE_VERSION}'));
 });
+
+test('matching daily news requests cache only until Istanbul midnight, unlike stale day queries',async()=>{
+ const vm=require('node:vm'),source=fs.readFileSync('api/daily-fact.js','utf8');
+ const now=Date.parse('2026-12-07T20:59:40Z');
+ const fixedDate=class extends Date{static now(){return now}};
+ const c={require:path=>require('../daily-facts.js'),module:{exports:{}},Date:fixedDate,URL,AbortSignal,fetch:async()=>({ok:false})};
+ vm.createContext(c);vm.runInContext(source,c);
+ let cache,payload;await c.module.exports({method:'GET',query:{day:'2026-12-07',lang:'tr'}},{setHeader(k,v){if(k==='Cache-Control')cache=v},status(){return this},json(v){payload=v}});
+ assert.equal(payload.day,'2026-12-07');assert.equal(cache,'public, max-age=20, s-maxage=20');
+});

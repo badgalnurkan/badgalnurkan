@@ -73,7 +73,7 @@ const IYFacts=(()=>{
    const lang=turkish?'tr':'en',key=day+lang;
    if(!requests.has(key)){
      if(requests.size>=4)requests.clear();
-     requests.set(key,fetch('/api/daily-fact?lang='+lang+'&day='+day,{cache:'no-store',signal:AbortSignal.timeout(9000)}).then(r=>r.ok?r.json():null).catch(()=>null));
+     requests.set(key,fetch('/api/daily-fact?lang='+lang+'&day='+day,{signal:AbortSignal.timeout(9000)}).then(r=>r.ok?r.json():null).catch(()=>null));
    }
    requests.get(key).then(data=>{
      if(!slot.isConnected||slot.closest('#daily-fact')?.dataset.day!==day||slot.closest('#daily-fact')?.dataset.lang!==lang||data?.day!==day||!data.title||!data.link)return;

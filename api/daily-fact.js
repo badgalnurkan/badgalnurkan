@@ -23,6 +23,11 @@ async function handler(req,res){
  // A midnight boundary or stale client query must never cache yesterday's response under today's key.
  res.setHeader('Cache-Control','no-store');
  if(req.query.day!==undefined&&req.query.day!==day)return res.status(200).json({day});
+ const send=(payload,ttl)=>{const current=Date.now(),currentDay=dayKey(current);if(currentDay!==day)return res.status(200).json({day:currentDay});
+   // Istanbul is UTC+03:00; limit both browser and shared TTL to the remaining calendar day.
+   const remaining=Math.max(0,Math.floor((Date.parse(day+'T00:00:00+03:00')+86400000-current)/1000));
+   if(req.query.day===day&&remaining>0)res.setHeader('Cache-Control','public, max-age='+Math.min(ttl,300,remaining)+', s-maxage='+Math.min(ttl,remaining));
+   return res.status(200).json({day,...payload});};
  const [aa,trt,bbc]=feeds[select(day).topic.id];
  const choices=lang==='tr'?[['Anadolu Ajansı','https://www.aa.com.tr/tr/rss/default?cat='+aa,['www.aa.com.tr']],['TRT Haber','https://www.trthaber.com/'+trt+'_articles.rss',['www.trthaber.com']]]:[['BBC','https://feeds.bbci.co.uk/'+bbc+'/rss.xml',['www.bbc.com','www.bbc.co.uk']]];
  for(const [source,feed,hosts] of choices){
@@ -31,10 +36,10 @@ async function handler(req,res){
      const reader=response.body.getReader(),decoder=new TextDecoder();let xml='',size=0;
      while(size<768000){const {done,value}=await reader.read();if(done)break;size+=value.length;xml+=decoder.decode(value,{stream:true});if(xml.includes('</item>')&&item(xml,hosts,now))break}
      await reader.cancel();const found=item(xml,hosts,now);
-     if(found){return res.status(200).json({day,source,...found})}
+     if(found){return send({source,...found},1800)}
    }catch{}
  }
- return res.status(200).json({day});
+ return send({},120);
 }
 module.exports=handler;
 module.exports.item=item;

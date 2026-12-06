@@ -417,3 +417,5 @@ The production starting commit af360f5 failed to parse its inline application sc
 - Added midnight, unique rotation, source links, cache mismatch, version and mobile browser geometry tests. Latest candidate CI/preview required before merge. Earlier #415 succeeded for 48cd0e4; PR #75 is superseded, not merged.
 
 - Addressed review findings: resetting the separate analysis view does not erase retained focus from saved goal totals/chart; same-period sync conflicts identify daily/weekly/monthly goals in both languages. Tests simulate Istanbul content rollover separately from the existing local-date task rollover.
+
+- Daily-news caching refinement: matching date-key responses can be reused, but their TTL is capped at Istanbul midnight; mismatched/expired dates and unkeyed requests stay uncached. This avoids both stale daily content and unnecessary RSS fetches.
