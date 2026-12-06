@@ -6,6 +6,7 @@ const IYOfflinePad=(()=>{
  function forget(uid){try{sessionStorage.removeItem(marker);if(!uid||localStorage.getItem(marker)===uid)localStorage.removeItem(marker)}catch{}}
  function prepareReturn(uid){try{if(uid&&uid===owner())sessionStorage.setItem('iydu.offline.return.v1',uid)}catch{}}
  function takeReturn(){try{const id=sessionStorage.getItem('iydu.offline.return.v1');sessionStorage.removeItem('iydu.offline.return.v1');return id===owner()?id:null}catch{return null}}
+ function localDay(at=new Date()){return at.getFullYear()+'-'+String(at.getMonth()+1).padStart(2,'0')+'-'+String(at.getDate()).padStart(2,'0')}
  function key(uid,id){return prefix+uid+'.'+id}
  function list(uid){
    if(!uid)return [];
@@ -41,7 +42,7 @@ const IYOfflinePad=(()=>{
    (account.activeDays||={})[new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul'}).format(e.at)]=true;
    (account.offlineDraftIds||={})[e.id]=true;return 'added';
  }
- return {owner,remember,forget,prepareReturn,takeReturn,list,newEntry,apply,put,remove};
+ return {owner,remember,forget,prepareReturn,takeReturn,list,newEntry,apply,put,remove,localDay};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=IYOfflinePad;
 if(typeof document!=='undefined'&&document.querySelector('#offline-entry')){
@@ -50,7 +51,7 @@ if(typeof document!=='undefined'&&document.querySelector('#offline-entry')){
  const tr=(a,b)=>turkish?a:b;
  document.documentElement.lang=turkish?'tr':'en';
  document.querySelectorAll('[data-en]').forEach(el=>{if(!turkish)el.textContent=el.dataset.en});
- const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul'}).format(new Date());form.elements.day.value=today;
+ form.elements.day.value=IYOfflinePad.localDay();
  if(!uid){form.querySelector('fieldset').disabled=true;message.textContent=tr('Bu cihazda çevrimiçi giriş yaptıktan sonra çevrimdışı kayıt açılır.','Sign in online on this device first to enable offline entry.')}
  form.elements.kind.onchange=()=>{form.elements.body.maxLength=form.elements.kind.value==='task'?120:500};
  form.onsubmit=event=>{event.preventDefault();try{

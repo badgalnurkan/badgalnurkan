@@ -1,3 +1,10 @@
+# 7 Aralık 2026 — Gece yarısı çevrimdışı tarih uyumu ve pointer düzeltmesi
+
+- f7ca9cf CI #47707420556: 425/425 birim testi, Firefox başarılı; Chromium offline replay bekleme hatası üç çalışmada tekrarlandı. Anonim/sentetik CI özeti iki yerel onay, sıfır bekleyen kayıt ve sıfır çatışma gösterdi. Ana sayfa cihaz yerel tarihini, çevrimdışı form İstanbul tarihini kullanıyordu. Gece yarısı ayrışması güçlü kök neden adayıdır; yeni test ve CI ile doğrulanmalıdır.
+- Yalnızca yeni çevrimdışı formun varsayılan günü ana takvimle uyumlu yapıldı; kullanıcının seçtiği tarih ve mevcut kayıtlar değiştirilmez. Cache sürümü yenilendi. Qodo hover active istisnaları düzeltildi. Yeni aday CI bekleniyor. Üretim Supabase değişikliği yok.
+
+---
+
 # 7 Aralık 2026 — Video zaman aralıklarıyla ayrıntı düzeltmeleri (PR #77)
 
 - Kaynak: 23 ve Adsız tasarım videoları. Ana sayfa günlük editörü ile rapor arşiv kitabı ayrıldı; arşiv tarihleri dd:mm:yy, kapak ve sayfa hareketleri eklendi. Bildirim temizleme sağa kayar, hedef grafiği gerçek odak kayıtlarından hover/focus/tap bilgisi verir; PiP iki haneli zaman alanlarını kullanır (uzun sürelerde saat de görünür). Rapor kilit ve saklama kuralları değişmedi. Hedefler mevcut önizleme kapsamındadır; kalıcılık eklenmedi.

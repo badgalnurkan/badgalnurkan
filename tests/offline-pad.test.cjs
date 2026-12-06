@@ -83,3 +83,9 @@ test('older pending snapshots are sent before importing a new offline entry',asy
  assert.equal(f.remote().nick,'Earlier unsynced edit');
  assert.equal(pad.list(f.uid).length,0);
 });
+
+test('offline default uses the device civil day even when Türkiye is already on the next day',()=>{
+ const child=require('node:child_process').spawnSync(process.execPath,['-e',"const pad=require('./offline-pad.js');console.log(pad.localDay(new Date('2026-12-06T22:00:00Z')));"],{cwd:require('node:path').resolve(__dirname,'..'),env:{...process.env,TZ:'UTC'},encoding:'utf8'});
+ assert.equal(child.status,0,child.stderr);assert.equal(child.stdout.trim(),'2026-12-06');
+ const local=new Date(2026,11,6,23,59);assert.equal(pad.localDay(local),'2026-12-06');assert.equal(pad.localDay(new Date(2026,11,7,0,0)),'2026-12-07');
+});
