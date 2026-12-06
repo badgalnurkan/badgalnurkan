@@ -284,6 +284,8 @@ module.exports=async function verifyReportsAndReminders(browser){
   await page.locator('.iyv-subnav summary').click();
   assert.equal(await page.locator('.iyv-subnav[open]').count(),1);
   await page.locator('.iyv-subnav summary').click();
+  // Static palette measurements must not sample the intermediate transition colors.
+  await page.emulateMedia({reducedMotion:'reduce'});
   const visual=await page.evaluate(()=>{
    const before=JSON.stringify(A),root=document.documentElement,original=root.dataset.t;
    const result=[];
@@ -292,19 +294,25 @@ module.exports=async function verifyReportsAndReminders(browser){
    const tabs=document.querySelectorAll('.iyv-quote-tab'),editor=document.querySelector('#journal-input');
    if(tabs.length<2||!editor||getComputedStyle(editor).display==='none')throw Error('Missing reference layout: '+theme);
     const quote=document.querySelector('.iy-quote'),journal=document.querySelector('.iy-journal');
-    const fact=document.querySelector('#daily-fact'),link=fact?.querySelector('a'),chip=document.querySelector('.account-chip'),avatar=chip.querySelector('.avatar');
+    const fact=document.querySelector('#daily-fact'),link=fact?.querySelector('a'),chip=document.querySelector('.account-chip'),avatar=chip?.querySelector('.avatar');
+    if(!fact||!link||!chip||!avatar)throw Error('Missing fact link or account chip/avatar: '+theme);
     const style=getComputedStyle(chip),rootStyle=getComputedStyle(root);
     const expectedInk=rootStyle.getPropertyValue('--ink').trim(),expectedOnAcc=rootStyle.getPropertyValue('--on-acc').trim();
     const probe=document.createElement('span');document.body.append(probe);probe.style.color=expectedInk;const ink=getComputedStyle(probe).color;probe.style.color=expectedOnAcc;const onAcc=getComputedStyle(probe).color;probe.remove();
-    result.push({theme,quote:getComputedStyle(quote).borderInlineStartWidth,journal:getComputedStyle(journal).borderInlineStartWidth,background:getComputedStyle(quote).backgroundColor,linkThemed:!!link&&getComputedStyle(link).color===ink,chipThemed:style.color===onAcc&&getComputedStyle(avatar).color===onAcc});
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');
+    const lum=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);const rgba=ctx.getImageData(0,0,1,1).data;if(rgba[3]!==255)throw Error('Non-opaque palette color '+theme+': '+color);const rgb=Array.from(rgba).slice(0,3).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};
+    const contrast=(fg,bg)=>{const a=lum(fg),b=lum(bg);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+    const linkRatio=contrast(getComputedStyle(link).color,getComputedStyle(fact).backgroundColor),chipRatio=contrast(style.color,style.backgroundColor),avatarStyle=getComputedStyle(avatar),avatarRatio=contrast(avatarStyle.color,avatarStyle.backgroundColor);
+    result.push({theme,quote:getComputedStyle(quote).borderInlineStartWidth,journal:getComputedStyle(journal).borderInlineStartWidth,background:getComputedStyle(quote).backgroundColor,linkThemed:getComputedStyle(link).color===ink,chipThemed:style.color===onAcc&&avatarStyle.color===onAcc,linkRatio,chipRatio,avatarRatio});
    }
    root.dataset.t=original;
    return {result,unchanged:JSON.stringify(A)===before};
   });
   assert.equal(visual.unchanged,true);
   assert.equal(visual.result.length,17);
-  for(const item of visual.result){assert.equal(item.quote,'3px',item.theme);assert.equal(item.journal,'5px',item.theme);assert.equal(item.linkThemed,true,item.theme+' fact link');assert.equal(item.chipThemed,true,item.theme+' account chip')}
-  console.log('PASS: all 17 theme palettes preserve readable themed fact link and account foreground');
+  for(const item of visual.result){assert.equal(item.quote,'3px',item.theme);assert.equal(item.journal,'5px',item.theme);assert.equal(item.linkThemed,true,item.theme+' fact link');assert.equal(item.chipThemed,true,item.theme+' account chip');for(const key of ['linkRatio','chipRatio','avatarRatio'])assert.ok(item[key]>=4.5,item.theme+' '+key+' '+item[key])}
+  console.log('PASS: all 17 theme palettes match tokens and fact link/account chip/avatar contrast >= 4.5:1');
+  await page.emulateMedia({reducedMotion:'no-preference'});
   for(const width of [320,375,430,1440]){
    await page.setViewportSize({width,height:812});
    const geometry=await page.evaluate(()=>{const q=document.querySelector('.iy-quote').getBoundingClientRect(),j=document.querySelector('.iy-journal').getBoundingClientRect();return [q.left,q.right,j.left,j.right,innerWidth]});
