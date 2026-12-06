@@ -1,4 +1,4 @@
-name: Independent visual audit a1c3500
+name: Independent visual audit corrected candidate
 on:
   push:
     branches: ['qa/visual-a1c3500-20261207']
@@ -36,6 +36,9 @@ jobs:
                 for(const page of ['welcome','home','pomo','todo','pc','rep','set']){
                   await p.goto(base+page);
                   await p.waitForFunction(()=>document.body.dataset.previewReady!==undefined);
+                  if(await p.locator('#storage-notice').count())await p.locator('#storage-notice button').click();
+                  await p.evaluate(()=>document.querySelectorAll('.notification-banner').forEach(b=>dismissTopNotification(b)));
+                  await p.waitForFunction(()=>!document.querySelector('.notification-banner'));
                   const file='visual-audit/'+engine.name()+'-'+name+'-'+page+'.png';
                   await p.screenshot({path:file,animations:'disabled'});
                   images.push({label:name+' '+page,file});
@@ -45,9 +48,15 @@ jobs:
               await p.goto(base+'home');
               await p.waitForFunction(()=>document.body.dataset.previewReady!==undefined);
               const themes=await p.evaluate(()=>[...THEMES]);assert.equal(themes.length,17);
+              await p.evaluate(()=>document.querySelectorAll('.notification-banner').forEach(b=>dismissTopNotification(b)));
+              await p.waitForFunction(()=>!document.querySelector('.notification-banner'));
               for(const [i,theme] of themes.entries()){
                 await p.evaluate(theme=>setTheme(theme),theme);
                 assert.equal(await p.evaluate(()=>curTheme()),theme);
+                await p.evaluate(()=>IYAccount.cookieInfo(true));
+                const notice='visual-audit/'+engine.name()+'-notice-'+i+'.png';
+                await p.screenshot({path:notice,animations:'disabled'});images.push({label:theme+' storage notice',file:notice});
+                await p.locator('#storage-notice button').click();
                 const file='visual-audit/'+engine.name()+'-theme-'+i+'.png';
                 await p.screenshot({path:file,animations:'disabled'});
                 images.push({label:theme,file});
@@ -64,6 +73,6 @@ jobs:
           NODE
       - uses: actions/upload-artifact@v4
         with:
-          name: visual-a1c3500
+          name: visual-corrected-candidate
           path: visual-audit/
           retention-days: 7

@@ -421,13 +421,24 @@ module.exports=async function verifyReportsAndReminders(browser){
   // Exercise each actual palette, without claiming physical-device or pixel-reference equivalence.
   await page.emulateMedia({reducedMotion:'reduce'});
   const themes=await page.evaluate(()=>[...THEMES]);assert.equal(themes.length,17);
+  await page.evaluate(()=>IYAccount.cookieInfo(true));
+  await page.locator('#storage-notice').waitFor({state:'visible'});
   for(const theme of themes){
     await page.evaluate(theme=>setTheme(theme),theme);
     assert.equal(await page.evaluate(()=>curTheme()),theme);
     const result=await page.evaluate(()=>{const style=getComputedStyle(document.body),button=document.getElementById('welcome-continue'),r=button.getBoundingClientRect();return {ink:style.getPropertyValue('--ink').trim(),accent:style.getPropertyValue('--acc').trim(),card:style.getPropertyValue('--card').trim(),fits:r.left>=-1&&r.right<=innerWidth+1}});
     assert.ok(result.ink&&result.accent&&result.card&&result.fits,'welcome palette and layout '+theme);
+    const ratios=await page.evaluate(()=>{
+      const notice=document.getElementById('storage-notice');
+      const luminance=color=>{const rgb=color.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};
+      const bg=luminance(getComputedStyle(notice).backgroundColor);
+      return [...notice.querySelectorAll('p,a')].map(el=>{const fg=luminance(getComputedStyle(el).color);return (Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05)});
+    });
+    assert.equal(ratios.length,2);assert.ok(ratios.every(r=>r>=4.5),'storage notice text and link contrast '+theme+': '+ratios.join(','));
   }
-  console.log('PASS: all 17 actual welcome theme palettes and mobile control bounds');
+  console.log('PASS: all 17 actual welcome theme palettes, mobile control bounds and storage notice text/link contrast >= 4.5:1');
+  await page.locator('#storage-notice button').click();
+  await page.locator('#storage-notice').waitFor({state:'detached'});
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.setViewportSize({width:1440,height:900});
   const btn=page.locator('#welcome-continue');await btn.hover();
