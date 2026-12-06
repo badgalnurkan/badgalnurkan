@@ -403,3 +403,5 @@ The production starting commit af360f5 failed to parse its inline application sc
 ### 2026-12-07 — independent visual audit
 - CI #408 passed 430/430 unit tests, Chromium, WebKit, Firefox, isolated Auth and restore at a1c3500. Preview HTML matched source except Vercel feedback injection; critical JavaScript matched byte-for-byte.
 - Separate QA workflow 47710663876 captured 62 Chromium/WebKit screenshots from unchanged application source. Visual inspection found storage notice text nearly invisible in light palettes because --text is not the application's theme variable. Switched to --ink and --ln and added actual computed 4.5:1 contrast checks for text/link across all 17 themes. New CI and screenshot review required. No physical devices or original video pixel-match claimed.
+
+- Second visual run 47711014144 produced 96 screenshots from 7f40170, SHA-256 e37cfae81382516eb2a4ad1429c0f63118e96a43f2310b95a1a03c21c9cccf73. The storage notice fix was visually confirmed. Remaining visible dark-theme source link and account avatar used default blue/white; switched to theme foreground tokens and added real computed-color tests. No storage/auth/timer logic changes.

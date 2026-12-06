@@ -292,14 +292,19 @@ module.exports=async function verifyReportsAndReminders(browser){
    const tabs=document.querySelectorAll('.iyv-quote-tab'),editor=document.querySelector('#journal-input');
    if(tabs.length<2||!editor||getComputedStyle(editor).display==='none')throw Error('Missing reference layout: '+theme);
     const quote=document.querySelector('.iy-quote'),journal=document.querySelector('.iy-journal');
-    result.push({theme,quote:getComputedStyle(quote).borderInlineStartWidth,journal:getComputedStyle(journal).borderInlineStartWidth,background:getComputedStyle(quote).backgroundColor});
+    const fact=document.querySelector('#daily-fact'),link=fact?.querySelector('a'),chip=document.querySelector('.account-chip'),avatar=chip.querySelector('.avatar');
+    const style=getComputedStyle(chip),rootStyle=getComputedStyle(root);
+    const expectedInk=rootStyle.getPropertyValue('--ink').trim(),expectedOnAcc=rootStyle.getPropertyValue('--on-acc').trim();
+    const probe=document.createElement('span');document.body.append(probe);probe.style.color=expectedInk;const ink=getComputedStyle(probe).color;probe.style.color=expectedOnAcc;const onAcc=getComputedStyle(probe).color;probe.remove();
+    result.push({theme,quote:getComputedStyle(quote).borderInlineStartWidth,journal:getComputedStyle(journal).borderInlineStartWidth,background:getComputedStyle(quote).backgroundColor,linkThemed:!!link&&getComputedStyle(link).color===ink,chipThemed:style.color===onAcc&&getComputedStyle(avatar).color===onAcc});
    }
    root.dataset.t=original;
    return {result,unchanged:JSON.stringify(A)===before};
   });
   assert.equal(visual.unchanged,true);
   assert.equal(visual.result.length,17);
-  for(const item of visual.result){assert.equal(item.quote,'3px',item.theme);assert.equal(item.journal,'5px',item.theme)}
+  for(const item of visual.result){assert.equal(item.quote,'3px',item.theme);assert.equal(item.journal,'5px',item.theme);assert.equal(item.linkThemed,true,item.theme+' fact link');assert.equal(item.chipThemed,true,item.theme+' account chip')}
+  console.log('PASS: all 17 theme palettes preserve readable themed fact link and account foreground');
   for(const width of [320,375,430,1440]){
    await page.setViewportSize({width,height:812});
    const geometry=await page.evaluate(()=>{const q=document.querySelector('.iy-quote').getBoundingClientRect(),j=document.querySelector('.iy-journal').getBoundingClientRect();return [q.left,q.right,j.left,j.right,innerWidth]});

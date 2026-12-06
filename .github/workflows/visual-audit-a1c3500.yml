@@ -73,6 +73,6 @@ jobs:
           NODE
       - uses: actions/upload-artifact@v4
         with:
-          name: visual-corrected-candidate
+          name: visual-final-candidate
           path: visual-audit/
           retention-days: 7
