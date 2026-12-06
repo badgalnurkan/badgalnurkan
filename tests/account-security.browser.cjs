@@ -392,33 +392,35 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
    assert.match(await monthCard.locator('h2').innerText(),/Aralık 2026/);
    assert.match(await monthCard.innerText(),/30 gün kaldı/);assert.equal(await monthCard.locator('time').count(),0);
 
-   // Exercise a partial first year and both independent January 1 locks.
+   // Exercise December 31 submission, the January 1 archive, and its midnight close.
    await productivity.evaluate(()=>{
      A.hist['2026-12-30']=[{t:'December task',done:true}];A.hist['2025-12-31']=[{t:'Older task',done:true}];
    });
-   await changeDay('2026-12-31');await productivity.locator('.period-questionnaire[data-period="2026-12"]').waitFor();
-   await productivity.locator('.annual-report time[datetime="2027-01-01"]').waitFor();
+   await changeDay('2026-12-30');
+   await productivity.locator('.annual-report time[datetime="2026-12-31"]').waitFor();
    assert.equal(await productivity.locator('.annual-questionnaire').count(),0);
-   await changeDay('2027-01-01');
+   await changeDay('2026-12-31');await productivity.locator('.period-questionnaire[data-period="2026-12"]').waitFor();
    const annual=productivity.locator('.annual-questionnaire[data-year="2026"]');
    await annual.waitFor();
    for(const field of await annual.locator('textarea').all())await field.fill('2026 yıllık yanıtım');
    await annual.getByRole('button',{name:'Gönder'}).click();
    await annual.waitFor({state:'detached'});
-   await productivity.locator('.annual-report time[datetime="2028-01-01"]').waitFor();
-   await productivity.evaluate(()=>showReportDetail('answers'));await productivity.getByText('Haftalık yanıtım',{exact:true}).first().waitFor();
-   assert.equal(await productivity.getByText('2026 yıllık yanıtım',{exact:true}).count(),3);
+   await productivity.locator('.annual-report time[datetime="2027-12-31"]').waitFor();
    await productivity.evaluate(()=>showReportDetail('summary'));
    await productivity.locator("#mn button[onclick=\"openDay('2026-12-30',true)\"]").waitFor();
    assert.equal(await productivity.locator("#mn button[onclick=\"openDay('2025-12-31',true)\"]").count(),0);
    await productivity.locator("#mn button[onclick=\"openDay('2026-12-30',true)\"]").click();
    await productivity.locator('#day-modal [data-annual-tasks]').waitFor();
    await productivity.locator('#day-modal #dn').fill('Takvim notu taslağım');
-   await changeDay('2027-01-02');
+   await changeDay('2027-01-01');
    assert.equal(await productivity.locator('#day-modal [data-annual-tasks]').count(),0,engine+' annual detail locks at midnight');
    assert.equal(await productivity.locator('#day-modal #dn').inputValue(),'Takvim notu taslağım',engine+' independent note draft is retained');
    await productivity.evaluate(()=>closeModal('day-modal'));await productivity.locator('#day-modal').waitFor({state:'detached'});
-   assert.equal(await productivity.locator('time[datetime="2028-01-01"]').count(),1);
+   assert.equal(await productivity.locator('time[datetime="2027-12-31"]').count(),1);
+   await productivity.evaluate(()=>showReportDetail('answers'));await productivity.getByText('Haftalık yanıtım',{exact:true}).first().waitFor();
+   assert.equal(await productivity.getByText('2026 yıllık yanıtım',{exact:true}).count(),3);
+   await changeDay('2027-01-02');
+   assert.equal(await productivity.getByText('2026 yıllık yanıtım',{exact:true}).count(),0);
    await productivity.evaluate(()=>showReportDetail('month-previous'));assert.equal(await productivity.locator('.period-questionnaire').count(),0);
    await productivity.goto('http://127.0.0.1:4173/review-app.html?page=pc&lang=tr&date=2026-11-28');
    await productivity.locator('.progress-month-trigger').click();
