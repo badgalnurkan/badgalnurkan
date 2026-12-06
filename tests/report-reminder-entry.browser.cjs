@@ -236,6 +236,72 @@ module.exports=async function verifyReportsAndReminders(browser){
   await page.locator('form:has(#cw) button[type=submit]').click();
   const compact=await page.locator('#pomo-input-error').evaluate(el=>({background:getComputedStyle(el).backgroundColor,width:el.getBoundingClientRect().width,parent:el.parentElement.getBoundingClientRect().width}));
   assert.equal(compact.background,'rgba(0, 0, 0, 0)');assert.ok(compact.width<compact.parent*.8);
+
+  // Motion-only checks in the isolated review app; no production account access.
+  await page.close();page=await freshPage();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto(root+'/review-app.html?lang=tr&page=home&date=2027-01-03');
+  if(await page.locator('#storage-notice').count()){await page.locator('#storage-notice button').click();await page.locator('#storage-notice').waitFor({state:'detached'})}
+  assert.equal(await page.locator('.iy-quote').count(),1);
+  assert.equal(await page.locator('.iy-journal #journal-input').count(),1);
+  const visual=await page.evaluate(()=>{
+   const before=JSON.stringify(A),root=document.documentElement,original=root.dataset.t;
+   const result=[];
+   for(const theme of THEMES){
+    root.dataset.t=theme;
+    const quote=document.querySelector('.iy-quote'),journal=document.querySelector('.iy-journal');
+    result.push({theme,quote:getComputedStyle(quote).borderInlineStartWidth,journal:getComputedStyle(journal).borderInlineStartWidth,background:getComputedStyle(quote).backgroundColor});
+   }
+   root.dataset.t=original;
+   return {result,unchanged:JSON.stringify(A)===before};
+  });
+  assert.equal(visual.unchanged,true);
+  assert.equal(visual.result.length,17);
+  for(const item of visual.result){assert.equal(item.quote,'3px',item.theme);assert.equal(item.journal,'5px',item.theme)}
+  for(const width of [320,375,430,1440]){
+   await page.setViewportSize({width,height:812});
+   const geometry=await page.evaluate(()=>{const q=document.querySelector('.iy-quote').getBoundingClientRect(),j=document.querySelector('.iy-journal').getBoundingClientRect();return [q.left,q.right,j.left,j.right,innerWidth]});
+   assert.ok(geometry[0]>=-1&&geometry[2]>=-1&&geometry[1]<=geometry[4]+1&&geometry[3]<=geometry[4]+1,'motion cards fit '+width);
+  }
+  await page.locator('#top-date-trigger').click();
+  const calendar=page.locator('#mini-cal');
+  await calendar.locator('.iy-mini-header button').last().click();
+  assert.equal(await calendar.locator('.mini-cal-grid > *').count(),49);
+  assert.equal(await calendar.locator('.mini-cal-grid').evaluate(el=>getComputedStyle(el).animationName),'iy-grid');
+  await calendar.locator('.iy-mini-header button').first().click();
+  assert.equal(await calendar.locator('.mini-cal-grid > *').count(),49);
+  await page.evaluate(()=>closeMiniCal());
+  // The native OTP input remains the same node, with its original id and semantics.
+  const otp=await page.evaluate(()=>{
+   const form=document.createElement('div'),input=document.createElement('input');
+   input.id='browser-verify-code';input.type='text';input.autocomplete='one-time-code';
+   form.append(input);document.body.append(form);iyDecorateOtp(input);input.focus();
+   input.value='123456';input.dispatchEvent(new Event('input',{bubbles:true}));
+   const cells=[...form.querySelectorAll('.iy-otp-cell')];
+   const result={same:form.querySelector('#browser-verify-code')===input,value:input.value,code:cells.map(c=>c.textContent).join(''),count:cells.length,active:cells.filter(c=>c.classList.contains('iy-otp-active')).length};
+   input.value='12345';input.dispatchEvent(new Event('input',{bubbles:true}));result.deleted=cells[5].textContent;
+   form.remove();return result;
+  });
+  assert.deepEqual(otp,{same:true,value:'123456',code:'123456',count:6,active:1,deleted:''});
+  const motion=await page.evaluate(()=>{
+   const e=document.getElementById('top-date-trigger'),clock=istanbulTime,states=[];
+   try{for(const t of ['23:59:58','00:00:00','00:00:02']){istanbulTime=()=>t;iyDateWindow();states.push(e.classList.contains('iy-date-roll'))}}finally{istanbulTime=clock}
+   const sample=document.createElement('span');document.body.append(sample);sample.textContent='00:10';iyCounter(sample,'00:09');const counter={value:sample.textContent,animated:!!sample._iyCounterAnimation};sample.remove();
+   return {states,counter,ring:iyPipCSS.includes('conic-gradient')};
+  });
+  assert.deepEqual(motion.states,[true,true,false]);
+  assert.equal(motion.counter.value,'00:09');assert.equal(motion.counter.animated,true);assert.equal(motion.ring,true);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await page.evaluate(()=>{const el=document.createElement('span');document.body.append(el);iyReplay(el,'iy-shake');const active=el.classList.contains('iy-shake');el.remove();return active}),false);
+  await page.evaluate(()=>goTo('app','pomo'));
+  await page.getByRole('button',{name:'Odak hedefleri'}).click();
+  const goals=page.locator('#pomo-goal-drawer');
+  assert.equal(await goals.locator('input[type=number]').count(),3);
+  const saved=await page.evaluate(()=>JSON.stringify(A));
+  await goals.locator('input').first().fill('30');
+  assert.equal(await page.evaluate(()=>JSON.stringify(A)),saved);
+  await goals.getByRole('button',{name:'Kapat'}).click();
+  await goals.waitFor({state:'detached'});
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
 };
