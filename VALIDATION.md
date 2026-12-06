@@ -399,3 +399,7 @@ The production starting commit af360f5 failed to parse its inline application sc
 ### 2026-12-07 — follow-up review / ek denetim
 - Addressed Qodo's follow-up findings on authoring-zone note expiry and interrupted clear-all animations. Added boundary cases west/east of Istanbul, including DST, and preserved legacy expiry behavior. New arrivals no longer replace swept DOM nodes. / Çevrimdışı notların kaynak saat dilimi ve bildirim animasyonu düzeltildi.
 - GitHub Actions #407 passed all 429 unit tests and the three browser engines plus isolated Auth/restore, for fe4fdae only. The new candidate requires its own CI results. Physical devices and independent visual comparison are not verified; no production publication authorized before release gates pass.
+
+### 2026-12-07 — independent visual audit
+- CI #408 passed 430/430 unit tests, Chromium, WebKit, Firefox, isolated Auth and restore at a1c3500. Preview HTML matched source except Vercel feedback injection; critical JavaScript matched byte-for-byte.
+- Separate QA workflow 47710663876 captured 62 Chromium/WebKit screenshots from unchanged application source. Visual inspection found storage notice text nearly invisible in light palettes because --text is not the application's theme variable. Switched to --ink and --ln and added actual computed 4.5:1 contrast checks for text/link across all 17 themes. New CI and screenshot review required. No physical devices or original video pixel-match claimed.
