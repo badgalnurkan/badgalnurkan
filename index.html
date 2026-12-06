@@ -4052,6 +4052,7 @@ function renderPage(){
 
 let reportRenderedDay='';
 setInterval(()=>{if(A&&A.day!==today())shell();if(A&&view==='app'&&pg==='rep'&&reportRenderedDay!==istanbulDayKey())P.rep();
+ if(A&&pg==='pomo'&&view==='app')updatePomoInsightEditWindow();
  if(A&&pg==='home'&&view==='app'){const el=document.getElementById('daily-fact'),day=istanbulDayKey();if(el&&el.dataset.day!==day){el.outerHTML=IYFacts.card(day,tr());IYFacts.refresh(day,tr())}}},1000);
 
 const P={};const M=h=>{const main=$('#mn');if(main){main.innerHTML=h;fitTextFields(main);if(!main.classList.contains('an'))motionReveal(main)}};
@@ -5300,8 +5301,24 @@ function insightPeriodLabel(kind,p){
  return fmt(p.start)+' – '+fmt(p.end)+' · '+p.end.slice(0,4);
 }
 function insightCanEdit(kind,key,day=istanbulDayKey()){
- const dow=new Date(day+'T00:00Z').getUTCDay();
- return (dow===0||dow===6)&&key===(kind==='week'?insightWeek(day):day.slice(0,7));
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;
+ const date=new Date(day+'T00:00Z');
+ if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==day)return false;
+ if(kind==='month')return key===day.slice(0,7)&&day===insightMonthEnd(key);
+ if(kind==='week'){const dow=date.getUTCDay();return (dow===0||dow===6)&&key===insightWeek(day)}
+ return false;
+}
+function insightEditNotice(kind){
+ return kind==='month'?(tr()?'Notlar yalnızca ilgili ayın son günü, Türkiye saatiyle 00.00–24.00 arasında düzenlenebilir.':'Notes can be edited only on the last day of the relevant month (Türkiye time).'):(tr()?'Notlar yalnızca ilgili haftanın cumartesi ve pazar günleri, pazartesi 00.00’a kadar düzenlenebilir.':'Notes can be edited only on Saturday and Sunday of the relevant week, until Monday 00:00 Türkiye time.');
+}
+function updatePomoInsightEditWindow(){
+ if(!pomoInsightView||pomoInsightOwner!==A)return;
+ const field=$('#pomo-insight-note');if(!field)return;
+ const {mode,key}=pomoInsightView,editable=insightCanEdit(mode,key);
+ field.readOnly=!editable;
+ const button=$('#pomo-insight-save'),notice=$('#pomo-insight-edit-notice');
+ if(button)button.hidden=!editable;
+ if(notice)notice.hidden=editable;
 }
 function insightAdvice(total,previous,complete){
  if(!total.sessions&&!total.missedCount)return {tone:'neutral',text:tr()?'Bu dönem için yeterli odak kaydı yok. Kendine uygun bir süre seçerek başlayabilirsin.':'There is not enough focus history for this period. Start with a duration that suits you.'};
@@ -5372,7 +5389,7 @@ function renderPomoInsight(){
  const status=tr()?{positive:'Olumlu',neutral:'Nötr',negative:'Geliştirilebilir'}:{positive:'Positive',neutral:'Neutral',negative:'Needs adjustment'};
  const note=A.pomoInsightNotes?.[state.mode+':'+p.key]?.text||'';
  const editable=insightCanEdit(state.mode,p.key,now);
- const noteMarkup='<label for="pomo-insight-note">'+(tr()?'Bir sonraki dönem için notun':'Your note for the next period')+'</label><textarea id="pomo-insight-note" maxlength="500" rows="3" '+(editable?'':'readonly')+'>'+esc(note)+'</textarea>'+(editable?'<button onclick="savePomoInsightNote(\''+state.mode+'\',\''+p.key+'\',this)">'+t('save')+'</button>':'<p class="mut">'+(tr()?'Notlar ilgili dönemin cumartesi ve pazar günleri düzenlenebilir.':'Notes can be edited on Saturday and Sunday within the period.')+'</p>');
+ const noteMarkup='<label for="pomo-insight-note">'+(tr()?'Bir sonraki dönem için notun':'Your note for the next period')+'</label><textarea id="pomo-insight-note" maxlength="500" rows="3" '+(editable?'':'readonly')+'>'+esc(note)+'</textarea><button id="pomo-insight-save" '+(editable?'':'hidden')+' onclick="savePomoInsightNote(\''+state.mode+'\',\''+p.key+'\',this)">'+t('save')+'</button><p id="pomo-insight-edit-notice" class="mut" '+(editable?'hidden':'')+'>'+insightEditNotice(state.mode)+'</p>';
  M(heading+'<section class="card"><div class="row"><h3>'+esc(insightPeriodLabel(state.mode,p))+'</h3><button class="g s" onclick="openPomoInsight(\''+state.mode+'\')">'+(tr()?'Tüm dönemler':'All periods')+'</button></div><p class="mut">'+(complete?(tr()?'Tamamlanmış dönem':'Finished period'):(tr()?'Devam eden dönem':'Current period'))+'</p><div class="insight-grid">'+
  metric(tr()?'Odak süresi':'Focus time',insightTime(total.focus))+metric(tr()?'Tamamlanan seans':'Completed sessions',total.sessions)+metric(tr()?'Kaydedilen mola':'Recorded break time',total.rest>0?insightTime(total.rest):unknown)+metric(tr()?'Sıfırlanan odak süresi (kalan)':'Reset focus time (remaining)',total.missedCount?insightTime(total.missed):unknown)+metric(tr()?'En çok odaklanılan gün':'Most focused day',most?esc(most.day)+' · '+insightTime(most.focus):unknown)+metric(tr()?'En az odaklanılan kayıtlı gün':'Least focused recorded day',least?esc(least.day)+' · '+insightTime(least.focus):unknown)+metric(tr()?'En sık seans tamamlanan gün':'Most frequent session day',frequent?esc(frequent.day)+' · '+frequent.sessions:unknown)+metric(tr()?'En az seans tamamlanan kayıtlı gün':'Least frequent recorded session day',rare?esc(rare.day)+' · '+rare.sessions:unknown)+'</div><small class="mut">'+(tr()?'Ölçülmeyen mola ve boş zamanlar tahmin edilmez. Yalnızca sıfırlama anındaki kalan odak süresi kaydedilir.':'Unrecorded breaks and idle time are not estimated. Only remaining focus time at an explicit reset is recorded.')+'</small></section>'+
  '<section class="card"><h3>'+(tr()?'Günlük ayrıntılar':'Daily details')+'</h3>'+total.days.map(day=>'<div class="task insight-day"><time>'+esc(day.day)+'</time><span>'+insightTime(day.focus)+' · '+day.sessions+' '+(tr()?'seans':'sessions')+'</span></div>').join('')+'</section>'+
