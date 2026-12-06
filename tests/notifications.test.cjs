@@ -44,15 +44,15 @@ test('Pomodoro sounds once for each new phase in a hidden tab and stays silent o
 function toastFixture(){
  const timers=new Map(),listeners=new Map();let serial=0,element=null,opened=0;
  const document={activeElement:null,querySelector:()=>element,getElementById:()=>null,body:{appendChild(el){element=el}},
-  createElement(tag){return {tag,classList:{toggle(){},add(){}},children:[],setAttribute(){},
+  createElement(tag){const classes=new Set();return {tag,classList:{toggle(k,on){on?classes.add(k):classes.delete(k)},add(k){classes.add(k)},contains(k){return classes.has(k)}},children:[],setAttribute(){},querySelector(tag){return this.children.find(child=>child.tag===tag)||null},
    set textContent(value){this.text=value;this.children=[]},get textContent(){return this.text},
    appendChild(child){this.children.push(child)},contains(child){return child===this||this.children.includes(child)},
    addEventListener(type,fn){listeners.set(type,fn)},removeEventListener(type,fn){if(listeners.get(type)===fn)listeners.delete(type)},
    remove(){if(element===this)element=null}}}};
  const ctx={document,setTimeout(fn,delay){const id=++serial;timers.set(id,{fn,delay});return id},clearTimeout(id){timers.delete(id)}};
- vm.createContext(ctx);vm.runInContext(extract('function toast(txt,action){','let welcomeEntryBusy=false;'),ctx);
+ vm.createContext(ctx);vm.runInContext(extract('function toast(txt,action,routine=false){','let welcomeEntryBusy=false;'),ctx);
  return {document,show:(action=true)=>ctx.toast('Saved',action?{label:'Reports',open:()=>opened++}:undefined),
-  el:()=>element,opened:()=>opened,fire(){const id=element._t,entry=timers.get(id);timers.delete(id);entry.fn();return entry.delay},
+  routine:()=>ctx.toast('Routine confirmation',null,true),el:()=>element,opened:()=>opened,fire(){const id=element._t,entry=timers.get(id);timers.delete(id);entry.fn();return entry.delay},
   blur(target){document.activeElement=target;listeners.get('focusout')?.({relatedTarget:target})},listeners};
 }
 test('action toast remains while focused and closes when focus leaves',()=>{
@@ -69,4 +69,8 @@ test('replacement toast cancels old focus dismissal and uses its own timeout',()
 test('unfocused toast expires and action still navigates immediately',()=>{
  const f=toastFixture();f.show();assert.equal(f.fire(),12000);assert.equal(f.el(),null);
  f.show();f.el().children[0].onclick();assert.equal(f.opened(),1);assert.equal(f.el(),null);
+});
+
+test('routine toast preserves a visible action and its original timeout',()=>{
+ const f=toastFixture();f.show();const el=f.el(),button=el.children[0],timer=el._t;f.routine();assert.equal(f.el(),el);assert.equal(el.children[0],button);assert.equal(el._t,timer);assert.equal(el.textContent,'Saved');assert.equal(f.fire(),12000);assert.equal(f.el(),null);f.routine();assert.equal(f.el().textContent,'Routine confirmation');assert.equal(f.fire(),2600);
 });

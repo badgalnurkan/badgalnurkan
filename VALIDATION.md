@@ -1,3 +1,19 @@
+# 6 Aralık 2026 — PR #76 inceleme düzeltmeleri
+
+- Qodo bulguları: Pomodoro alt menüsü, taslak temizleme onayı, işlem toast'larının aksiyonlu bildirimi koruması, masaüstü sticky menü ve erişilebilir alıntı adları düzeltildi. İzole tarayıcı senaryoları eklendi; yeni commit'in CI sonucu beklenir.
+- CI action çalışma zamanı için checkout/setup-node v5 ve Supabase setup-cli v3; uygulama Node 22 ve sabit CLI 3.4.0 korunur. Üretim altyapısına veya kullanıcı kayıtlarına doğrudan işlem yok.
+- Önceki aday 3aa68fb: #47696508272 dört test işi başarılı; üretim kontrolü PR aşamasında atlandı. #52–54 gerçek QA, güvenlik ve ölçek kabul ölçütleri tamamlanmadığından açık tutulur.
+
+---
+
+# 6 Aralık 2026 — Video referanslı arayüz iyileştirmesi (PR #76)
+
+- Önceki aday `9858a195405d6b7f4699e0dcd5792b0922887122`: GitHub Actions #47695787753 başarılı (424 birim testi, Chromium/WebKit, Firefox, izole Auth ve iki cihazlı veritabanı kurtarma). 17 tema için hesap verisi değişmezliği, kart yerleşimi ve hesaplanmış stil kontrolleri tarayıcı takımına dahildir.
+- Yeni sürüm kimliği `2026-12-06-video-motion-refinement` ve tarihli iki dilli bildirim kaydı eklendi. Önceki sürüm kayıtları korunur. Bu değişiklik sonrası CI ve önizleme tekrar doğrulanmalıdır.
+- Üretim Supabase şeması, RLS, kimlik doğrulama ayarları ve kullanıcı kayıtlarına doğrudan müdahale yok. Fiziksel iOS/Android, bütün animasyonların referans videolarıyla birebir görsel uyumu ve her temanın bağımsız insan gözüyle ekran görüntüsü denetimi doğrulanmadı.
+
+---
+
 # 6 Aralık 2026 — Depo temizliği (yayın adayı)
 
 - Önceki üretim commit'i `c5db6ef1bcfe0c040dcbd53538c3cf921fe46c22` değişmeden `backup/pre-cleanup-20261206` dalına bağlandı. Git geçmişi yeniden yazılmadı.
