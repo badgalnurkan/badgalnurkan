@@ -4705,8 +4705,10 @@ function pendingReportCard(title,start,available){
    ${reportProgressBar(start,available,td)}</div>`;
 }
 function answerArchiveUnlocked(now,periodKey){
- const period=annualReportPeriod(now);
- return now===period.opens&&/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(periodKey)&&Number(periodKey.slice(0,4))===period.year;
+ const y=Number(String(now).slice(0,4)),md=String(now).slice(5);
+ const year=md==='12-31'?y:md==='01-01'?y-1:null;
+ if(year===null)return false;
+ return /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(String(periodKey))&&Number(String(periodKey).slice(0,4))===year;
 }
 function periodReportForm(kind,key,next){
   const weekly=kind==='week';
@@ -4759,8 +4761,9 @@ let reportDetail='';
 function showReportDetail(key){if(!['summary','summary-older','journals','answers','answers-older','week','month','week-previous','month-previous'].includes(key))return;reportDetail=key;P.rep();window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
 function reportBack(){reportDetail='';P.rep()}
 function archivePeriodList(keys,day,section){
-  const archiveYear=annualReportPeriod(day).year;
-  const older=keys.filter(key=>/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(key)&&Number(key.slice(0,4))<archiveYear);
+ const y=Number(String(day).slice(0,4)),md=String(day).slice(5);
+ const archiveYear=md==='12-31'?y:md==='01-01'?y-1:null;
+ const older=archiveYear===null?[]:keys.filter(key=>/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(key)&&Number(key.slice(0,4))<archiveYear);
   const showOlder=reportDetail===section+'-older';
   const periods=showOlder?older:keys.filter(key=>answerArchiveUnlocked(day,key));
   const link=!showOlder&&older.length?`<button class="g s" onclick="showReportDetail('${section}-older')">${tr()?'Daha eski yıllar':'Earlier years'}</button>`:'';
@@ -4777,13 +4780,15 @@ function reportDetailView(){
   if(reportDetail.startsWith('answers')){
     if(!annualAnswersOpen(day))return header+annualReportCard();
     const keys=[...new Set([...Object.keys(A.ql||{}),...Object.keys(A.planningLocks||{}),...Object.keys(A.annualReports||{})])]
-      .filter(k=>A.ql?.[k]||A.planningLocks?.[k]||Array.isArray(A.annualReports?.[k]?.answers));
-    const {periods,link}=archivePeriodList(keys,day,'answers');
-    const rows=periods.map(k=>{
-      const annual=A.annualReports?.[k];
-      if(/^\d{4}$/.test(k)&&Array.isArray(annual?.answers)){
-        return `<article class="note-tile"><b>${tr()?'Yıllık özet':'Annual summary'} · ${esc(k)}</b>${ANNUAL_QUESTIONS.map((question,i)=>`<div><b>${question[tr()?0:1]}</b><p>${esc(annual.answers[i]||'')}</p></div>`).join('')}</article>`;
-      }
+       const keys=[...new Set([...Object.keys(A.ql||{}),...Object.keys(A.planningLocks||{}),...Object.keys(A.annualReports||{}),...Object.keys(A.annualDrafts||{})])]
+  .filter(k=>A.ql?.[k]||A.planningLocks?.[k]||Array.isArray(A.annualReports?.[k]?.answers)||Array.isArray(A.annualDrafts?.[k]?.answers));
+ const {periods,link}=archivePeriodList(keys,day,'answers');
+ const rows=periods.map(k=>{
+  const annual=A.annualReports?.[k],draft=A.annualDrafts?.[k];
+  if(/^\d{4}$/.test(k)&&Array.isArray(draft?.answers)&&!Array.isArray(annual?.answers)){
+   return `<article class="note-tile"><b>${tr()?'Yıllık özet (tamamlanmadı)':'Annual summary (not completed)'} · ${esc(k)}</b>${ANNUAL_QUESTIONS.map((question,i)=>`<div><b>${question[tr()?0:1]}</b><p>${esc(draft.answers[i]||'')}</p></div>`).join('')}</article>`;
+  }
+  if(/^\d{4}$/.test(k)&&Array.isArray(annual?.answers)){
       const qs=A.ql?.[k]&&Array.isArray(A.qs[k])?A.qs[k]:[];
       const plans=(A.planningLocks?.[k]||A.ql?.[k])&&Array.isArray(A.planningQs?.[k])?A.planningQs[k]:[];
       const next=A.reportPlanLinks?.[k];
@@ -4880,8 +4885,8 @@ const ANNUAL_QUESTIONS=[
  ['Başlayan yılda neye öncelik vermek istiyorsun?','What do you want to prioritize in the year ahead?']
 ];
 function annualReportPeriod(day=istanbulDayKey()){
- const year=Number(day.slice(0,4))-(day.slice(5)==='01-01'?1:0);
- return {year,start:year+'-01-01',end:year+'-12-31',opens:(year+1)+'-01-01',closes:(year+1)+'-01-02'};
+ const year=Number(day.slice(0,4));
+ return {year,start:year+'-01-01',end:year+'-12-31',opens:year+'-12-31',closes:(year+1)+'-01-01'};
 }
 function annualReportOpen(day=istanbulDayKey()){
  const period=annualReportPeriod(day);
@@ -4891,7 +4896,8 @@ function annualReportOpen(day=istanbulDayKey()){
 }
 function annualAnswersOpen(day=istanbulDayKey()){
  if(!A||day.slice(5)!=='01-01')return false;
- return annualReportOpen(day)||Object.keys(A.ql||{}).some(key=>A.ql[key]&&answerArchiveUnlocked(day,key));
+ return Object.keys(A.ql||{}).some(key=>A.ql[key]&&answerArchiveUnlocked(day,key))
+  ||Object.keys(A.annualReports||{}).some(key=>answerArchiveUnlocked(day,key));
 }
 function submitAnnualReport(form){
  const day=istanbulDayKey(),period=annualReportPeriod(day),year=String(period.year);
@@ -4912,10 +4918,11 @@ function annualReportCard(){
    return `<section class="card annual-report"><h2>🔒 ${heading}</h2><p class="mut">${tr()?'Yanıtlama günü':'Answer day'} · <time datetime="${period.opens}">${reportDateLabel(period.opens)}</time> · ${tr()?'Türkiye saatiyle':'Türkiye time'}</p><p class="mut">${tr()?'Bu yılda en az bir görev, günlük veya tamamlanmış odak kaydı gerekir.':'This year needs at least one task, journal entry or completed focus session.'}</p></section>`;
  }
  const submitted=A.annualReports?.[period.year];
- const next=(period.year+2)+'-01-01';
+ const next=(period.year+1)+'-12-31';
  if(submitted)return `<section class="card annual-report"><h2>🔒 ${heading}</h2>${reportLockedNotice()}<p class="mut">${tr()?'Sonraki yıllık özet':'Next annual summary'} · <time datetime="${next}">${reportDateLabel(next)}</time></p></section>`;
- const questions=ANNUAL_QUESTIONS.map((question,i)=>`<label for="annual-answer-${i}">${question[tr()?0:1]}</label><textarea id="annual-answer-${i}" name="annual-answer-${i}" rows="2" maxlength="400" required></textarea>`).join('');
- return `<section class="card annual-report"><h2>${heading}</h2><p>${reportActivityLine(period.start,period.end)}</p><p class="mut">${tr()?'Türkiye saatiyle 2 Ocak 00.00’da kapanır. Gönderdiğinde yanıtların kilitlenir.':'Closes on January 2 at 00:00 Türkiye time. Answers lock on submission.'}</p><form class="annual-questionnaire" data-year="${period.year}" data-report-owner="${esc(A.authUid||A.u||'')}" onsubmit="event.preventDefault();submitAnnualReport(this)">${questions}<button type="submit">${tr()?'Gönder':'Submit'}</button></form></section>`;
+const draft=A.annualDrafts?.[String(period.year)];
+const questions=ANNUAL_QUESTIONS.map((question,i)=>`<label for="annual-answer-${i}">${question[tr()?0:1]}</label><textarea id="annual-answer-${i}" name="annual-answer-${i}" rows="2" maxlength="400" required oninput="if(currentAnnualForm(this))saveAnnualDraft(this.form)">${esc(draft?.answers?.[i]||'')}</textarea>`).join('');
+ return `<section class="card annual-report"><h2>${heading}</h2><p>${reportActivityLine(period.start,period.end)}</p><p class="mut">${tr()?'Türkiye saatiyle 1 Ocak 00.00’da kapanır. Gönderdiğinde yanıtların kilitlenir.':'Closes on January 1st at 00:00 Türkiye time. Answers lock on submission.'}</p><form class="annual-questionnaire" data-year="${period.year}" data-report-owner="${esc(A.authUid||A.u||'')}" onsubmit="event.preventDefault();submitAnnualReport(this)">${questions}<button type="submit">${tr()?'Gönder':'Submit'}</button></form></section>`;
 }
 function reportPlanningOverview(){
   const day=istanbulDayKey();
@@ -4927,6 +4934,46 @@ function reportPlanningOverview(){
 }
 P.rep=()=>{
  finishPendingReport();
+  /* Yıllık özet taslağı: pencere kapandığında yazılan yanıtlar kaybolmasın. */
+function annualDraftAnswers(form){
+ if(!form||typeof form!=='object')return null;
+ const year=String(form.dataset?.year||'');
+ if(!/^\d{4}$/.test(year))return null;
+ return {year,answers:ANNUAL_QUESTIONS.map((_,i)=>String(form.elements?.['annual-answer-'+i]?.value||'').trim().slice(0,400))};
+}
+function currentAnnualForm(control){
+ const form=control?.closest?.('.annual-questionnaire');
+ return !!A&&!!form?.isConnected&&form.dataset.reportOwner===String(A.authUid||A.u||'');
+}
+function saveAnnualDraft(form){
+ const draft=annualDraftAnswers(form);
+ if(!draft||!A)return false;
+ if(String(form.dataset?.reportOwner||'')!==String(A.authUid||A.u||''))return false;
+ if(!A.annualDrafts||typeof A.annualDrafts!=='object'||Array.isArray(A.annualDrafts))A.annualDrafts={};
+ A.annualDrafts[draft.year]={answers:draft.answers,updatedAt:Date.now()};
+ save();return true;
+}
+function finishPendingAnnual(){
+ const drafts=A&&A.annualDrafts;
+ if(!drafts||typeof drafts!=='object'||Array.isArray(drafts))return false;
+ const day=istanbulDayKey();
+ let changed=false;
+ for(const [year,draft] of Object.entries(drafts)){
+  if(!/^\d{4}$/.test(year)||!Array.isArray(draft.answers))continue;
+  const period=annualReportPeriod(year+'-12-31');
+  if(day<period.closes)continue;
+  if(istanbulDayKey(new Date(Number(draft.updatedAt)||0))>=period.closes)continue;
+  const answers=draft.answers.map(value=>String(value||'').trim().slice(0,400));
+  if(answers.length===ANNUAL_QUESTIONS.length&&answers.every(Boolean)){
+   if(!A.annualReports||typeof A.annualReports!=='object')A.annualReports={};
+   A.annualReports[year]={answers,submittedAt:new Date().toISOString(),autoArchived:true};
+   delete drafts[year];changed=true;
+  }
+ }
+ if(changed)save();
+ return changed;
+}
+
  reportRenderedDay=istanbulDayKey();
  if(!annualReportOpen(reportRenderedDay)){
    const annualTasks=document.querySelector('#day-modal [data-annual-tasks]');
