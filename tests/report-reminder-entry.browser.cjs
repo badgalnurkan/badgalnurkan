@@ -390,6 +390,7 @@ module.exports=async function verifyReportsAndReminders(browser){
   await goals.locator('.iyv-goal-steps button').first().click();
   assert.equal(await goals.locator('input').first().inputValue(),'30');
   assert.equal(await goals.locator('.iyv-goal-chart').count(),3);
+  const bars=goals.locator('.iy-goal-bar');if(await bars.count()){const first=bars.first(),label=await first.getAttribute('aria-label');assert.match(label,/^\d{2}\.\d{2} · /);await first.hover();assert.equal(await first.locator('xpath=../following-sibling::output[1]').textContent(),label);await first.click();assert.equal(await first.locator('xpath=../following-sibling::output[1]').textContent(),label)}
   assert.equal(await page.evaluate(()=>JSON.stringify(A)),saved);
   await goals.getByRole('button',{name:'Kapat'}).click();
   await goals.waitFor({state:'detached'});
@@ -407,6 +408,7 @@ module.exports=async function verifyReportsAndReminders(browser){
   await goals.locator('#iy-goal-month').fill('600');
   await goals.locator('button[type=submit]').click();
   await goals.waitFor({state:'detached'});
+  assert.equal(await page.locator('.toast .iyv-save-confirm').count(),1);
   assert.deepEqual(await page.evaluate(()=>A.focusGoals),{day:30,week:150,month:600});
   const persisted=await page.evaluate(()=>{const local=JSON.parse(localStorage.getItem(LSK));return local.accounts[A.u].focusGoals});
   assert.deepEqual(persisted,{day:30,week:150,month:600});
