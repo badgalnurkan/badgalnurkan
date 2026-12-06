@@ -250,6 +250,10 @@ module.exports=async function verifyReportsAndReminders(browser){
   await page.locator('.iyv-quote-tab').nth(1).click();
   assert.equal(await page.locator('.iyv-quote-tab[aria-expanded=true]').count(),1);
   assert.equal(await page.locator('.iyv-quote-tab').nth(1).getAttribute('aria-expanded'),'true');
+  assert.ok(await page.locator('.iyv-quote-tab').nth(1).evaluate(el=>el.getAttribute('aria-label').includes(el.querySelector('.iyv-quote-copy').textContent.replace(/^“|”$/g,''))));
+  await page.evaluate(()=>{toast('Journal saved',{label:'View in Reports',open(){}});toast('Routine confirmation',null,true)});
+  assert.equal(await page.locator('.toast.on button').innerText(),'View in Reports');
+  await page.evaluate(()=>document.querySelector('.toast')?.remove());
   await page.locator('.iyv-book-toolbar button').click();
   await page.locator('.iyv-book-cover').waitFor();
   await page.locator('.iyv-book-cover').click();
@@ -259,6 +263,11 @@ module.exports=async function verifyReportsAndReminders(browser){
   await page.locator('#journal-input').fill('Isolated visual draft');
   assert.equal(await page.locator('.iyv-draft-pill').isVisible(),true);
   await page.locator('.iyv-draft-pill button').click();
+  assert.equal(await page.locator('#journal-input').inputValue(),'Isolated visual draft');
+  await page.getByRole('button',{name:'Koru',exact:true}).click();
+  assert.equal(await page.locator('#journal-input').inputValue(),'Isolated visual draft');
+  await page.locator('.iyv-draft-pill button').click();
+  await page.getByRole('button',{name:'Evet, temizle',exact:true}).click();
   assert.equal(await page.locator('#journal-input').inputValue(),'');
   assert.equal(await page.evaluate(()=>JSON.stringify(A)),beforeReadOnly);
   await page.locator('.iyv-subnav summary').click();
@@ -316,7 +325,13 @@ module.exports=async function verifyReportsAndReminders(browser){
   await page.emulateMedia({reducedMotion:'reduce'});
   assert.equal(await page.evaluate(()=>{const el=document.createElement('span');document.body.append(el);iyReplay(el,'iy-shake');const active=el.classList.contains('iy-shake');el.remove();return active}),false);
   await page.evaluate(()=>goTo('app','pomo'));
-  await page.getByRole('button',{name:'Odak hedefleri'}).click();
+  await page.locator('.focus-history').waitFor();
+  await page.locator('.iyv-subnav summary').click();
+  assert.equal(await page.locator('.iyv-subnav').getByRole('button',{name:'Analiz',exact:true}).count(),1);
+  await page.locator('.iyv-subnav summary').click();
+  await page.setViewportSize({width:1440,height:812});
+  assert.equal(await page.locator('#nav-aside').evaluate(el=>getComputedStyle(el).position),'sticky');
+  await page.getByRole('button',{name:'Odak hedefleri',exact:true}).filter({visible:true}).click();
   const goals=page.locator('#pomo-goal-drawer');
   assert.equal(await goals.locator('input[type=number]').count(),3);
   const saved=await page.evaluate(()=>JSON.stringify(A));

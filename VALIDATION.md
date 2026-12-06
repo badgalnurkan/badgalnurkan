@@ -1,3 +1,11 @@
+# 6 Aralık 2026 — PR #76 inceleme düzeltmeleri
+
+- Qodo bulguları: Pomodoro alt menüsü, taslak temizleme onayı, işlem toast'larının aksiyonlu bildirimi koruması, masaüstü sticky menü ve erişilebilir alıntı adları düzeltildi. İzole tarayıcı senaryoları eklendi; yeni commit'in CI sonucu beklenir.
+- CI action çalışma zamanı için checkout/setup-node v5 ve Supabase setup-cli v3; uygulama Node 22 ve sabit CLI 3.4.0 korunur. Üretim altyapısına veya kullanıcı kayıtlarına doğrudan işlem yok.
+- Önceki aday 3aa68fb: #47696508272 dört test işi başarılı; üretim kontrolü PR aşamasında atlandı. #52–54 gerçek QA, güvenlik ve ölçek kabul ölçütleri tamamlanmadığından açık tutulur.
+
+---
+
 # 6 Aralık 2026 — Video referanslı arayüz iyileştirmesi (PR #76)
 
 - Önceki aday `9858a195405d6b7f4699e0dcd5792b0922887122`: GitHub Actions #47695787753 başarılı (424 birim testi, Chromium/WebKit, Firefox, izole Auth ve iki cihazlı veritabanı kurtarma). 17 tema için hesap verisi değişmezliği, kart yerleşimi ve hesaplanmış stil kontrolleri tarayıcı takımına dahildir.
