@@ -394,9 +394,12 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
 
    // Exercise December 31 submission, the January 1 archive, and its midnight close.
    await productivity.evaluate(()=>{
-     A.hist['2026-12-30']=[{t:'December task',done:true}];A.hist['2025-12-31']=[{t:'Older task',done:true}];
+     A.hist['2025-12-31']=[{t:'Older task',done:true}];
    });
    await changeDay('2026-12-30');
+   // Model an actual task on the current day. Midnight rollover archives it.
+   // Pre-populating hist for the current day is not a valid live-task fixture.
+   await productivity.evaluate(()=>{A.tasks=[{t:'December task',s:'done'}];save();P.rep()});
    await productivity.locator('.annual-report time[datetime="2026-12-31"]').waitFor();
    assert.equal(await productivity.locator('.annual-questionnaire').count(),0);
    await changeDay('2026-12-31');await productivity.locator('.period-questionnaire[data-period="2026-12"]').waitFor();
