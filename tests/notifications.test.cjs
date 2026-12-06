@@ -8,6 +8,7 @@ function fixture(){
  tr:()=>context.DB.lang==='tr',t:k=>k,pad:n=>String(n).padStart(2,'0'),esc:s=>String(s).replace(/</g,'&lt;'),save(){},setInterval(){},setTimeout(){},clearInterval(){},
  renderPage(){},istanbulDayKey:at=>new Date((at?.getTime()||Date.now())+10800000).toISOString().slice(0,10),
  document:{visibilityState:'visible',hidden:false,getElementById:id=>nodes.get(id)||null,addEventListener(){}},window:{crypto:{randomUUID:()=> 'test-project'}},openModal:(id,html)=>{opened.push({id,html});nodes.set(id,{})},closeModal:id=>nodes.delete(id),motionReveal(){},goTo(){},$:()=>null,TITLE:'App',beep:phase=>context.alarms.push(phase),alarms:[],ft:x=>String(x),persistPomodoroState(){},logFocusSegment(){},pi(){},swRender(){}};
+ context.recordPomoBreak=()=>false;
  vm.createContext(context);vm.runInContext(extract('const SITE_RELEASE=','/* End shared notification inbox. */')+extract('function persistPomodoroState(){','const fmtDuration=')+extract('function formatPomoClock(','/* kronometre:')+extract('function pTick(silent=false){','function pS(){')+'\nthis.f={ensureReleaseNotification,addNotification,deleteNotification,openNotifications,notificationList,checkAppReminders,pTick,restorePomodoroState};showTopNotification=item=>announcements.push(item);',context);
  return {context,f:context.f,nodes,announcements,opened,classes};
 }
