@@ -117,7 +117,7 @@ const IYReconcile=(()=>{
   journal:['Günlük','Journal'],future:['Geleceğe notlar','Future notes'],futureMeta:['Not tarihleri','Note dates'],
   timedArchive:['Not ve hatırlatma arşivi','Notes and reminders archive'],notes:['Notlar','Notes'],
   projects:['Projeler','Projects'],presets:['Pomodoro süreleri','Pomodoro presets'],pomo:['Pomodoro sayacı','Pomodoro timer'],
-  focusHistory:['Odak oturumları','Focus sessions'],stopwatch:['Kronometre','Stopwatch'],laps:['Turlar','Laps'],
+  focusHistory:['Odak oturumları','Focus sessions'],pomoInsightEvents:['Pomodoro mola ve sıfırlama kayıtları','Pomodoro break and reset records'],pomoInsightNotes:['Pomodoro dönem notları','Pomodoro period notes'],stopwatch:['Kronometre','Stopwatch'],laps:['Turlar','Laps'],
   qs:['Rapor yanıtları','Report answers'],planningQs:['Rapor planları','Report plans'],annualReports:['Yıllık özet','Annual summary'],
   answers:['Yanıtlar','Answers'],notificationPrefs:['Bildirim tercihleri','Notification preferences'],
   notifications:['Bildirimler','Notifications'],theme:['Tema','Theme'],nick:['Görünen ad','Display name'],
@@ -155,6 +155,9 @@ const IYReconcile=(()=>{
     +(typeof recordDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(recordDate)?' <small>· '+esc(dateLabel(recordDate))+'</small>':'')
     +(typeof value.a==='string'&&value.a?'<div>'+readable(value.a,group,depth+1)+'</div>':'')
     +(Array.isArray(value.tasks)?readable(value.tasks,'tasks',depth+1):'');
+  }
+  if(group==='pomoInsightEvents'&&value?.v===1&&typeof value.ids==='string'&&value.days){
+   return list(Object.entries(value.days).map(([day,item])=>'<b>'+esc(dateLabel(day))+'</b> · '+esc(text('Mola: ','Break: ')+Math.floor((Number(item.rest)||0)/60)+' '+t('minutes')+' · '+text('Kalan odak: ','Unfinished focus: ')+Math.floor((Number(item.missed)||0)/60)+' '+t('minutes'))));
   }
   if(Number.isFinite(value.at)&&Number.isFinite(value.seconds)&&Math.abs(value.at)<=8640000000000000){
    return esc(dateLabel(istanbulDayKey(new Date(value.at)))+' · '+clk(value.seconds*1000));
