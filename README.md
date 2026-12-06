@@ -1,37 +1,48 @@
-## Hi there 👋
+# Improvin’ Your Day
 
-<!--
-**badgalnurkan/badgalnurkan** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+TR / EN günlük planlama ve odak uygulaması.
 
-Here are some ideas to get you started:
+- Canlı uygulama: https://badgalnurkan.com (www adresi de aynı Vercel projesine bağlı).
+- Üretim giriş noktası: `index.html`.
+- GitHub Actions: otomatik birim, tarayıcı, hesap güvenliği ve veritabanı kurtarma testleri.
+- Supabase: doğrulanmış kimlik, kullanıcıya özel veriler ve hesap izolasyonu.
+- Cloudflare: DNS ve güvenlik; ayrı Workers derlemesi üretim için gerekli değildir.
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## Proje yapısı
 
-## deneme.html — özellikler
+| Yol | Görev |
+| --- | --- |
+| `index.html` | Üretim arayüzü ve uygulama mantığı |
+| `account-security.js`, `browser-verification.js`, `recovery-browser.js`, `quick-session.js`, `turnstile-auth.js` | Hesap güvenliği ve doğrulama akışları |
+| `offline-pad.js`, `cloud-reconcile.js`, `profile-merge.js`, `sw.js` | Çevrimdışı kullanım ve eşitleme |
+| `database/`, `supabase/` | Veritabanı ve sunucu tarafı kaynakları |
+| `tests/` | Güncel uygulamaya yönelik regresyon ve entegrasyon testleri |
+| `scripts/build-preview.py` | İzole yerel test önizlemesi (üretim giriş noktası değildir) |
+| `vercel.json` | Güvenlik başlıkları ve eski URL yönlendirmeleri |
+| `docs/`, `VALIDATION.md` | Geliştirme rehberleri ve doğrulama kayıtları |
 
-Tek dosyalık uygulama (`deneme.html`). Veriler tarayıcıda `localStorage` içinde hesap bazında saklanır.
+## Yerel geliştirme ve test
 
-- **Giriş**: şifre alanında **Enter** ile giriş; cihazda hatırlanan kullanıcı adı otomatik dolu gelir (sadece şifre yazman yeterli).
-- **TR / EN**: welcome, giriş, kayıt, şifre sıfırlama ve Ayarlar'dan dil seçimi; alıntılar ve sorular her iki dilde ayrı yazılmıştır.
-- **Geçişler**: giriş sonrası Türkiye saatine göre "Günaydın / Tünaydın / İyi geceler" → menü alttan yukarı → içerik yukarıdan aşağı sıralanır.
-- **Header sağ üst tarih (09.11)**: takvim sayıları hover'da fade-in/out ve açık bej; herhangi bir güne tıklayınca tüm arayüz açık bej temaya geçer ve o güne not eklenir.
-- **İlerleme**: %1 = 1 gün. Kayıt gününden bugüne her gün sayılır, hiçbir koşula bağlı değildir. Geçmişte tamamlanmayan günler sisli, gelecek günlere not eklenebilir.
-- **Pomodoro / kronometre**: toplam 3 haneli sıfır (`SS.dss`).
-- **Footer**: "← Giriş ekranına dön".
-- **Duyarlı**: telefon, tablet, masaüstü ve farklı en/boy oranlarında simetrik düzen (yatay taşma yok).
+Node.js 22, Python 3 ve güncel tarayıcılar gerekir.
 
-### Testler
-
-```bash
-npm test          # yapısal testler (node --test)
-npm run test:e2e  # gerçek tarayıcıda uçtan uca testler (Edge/Chrome)
+```sh
+npm test
+npm run build:preview
+npm install --no-save --ignore-scripts --package-lock=false playwright@1.56.1
+npx playwright install chromium webkit firefox
+npm run test:e2e
 ```
 
+Linux'ta tarayıcı sistem bağımlılıkları gerekiyorsa Playwright kurulumunda `--with-deps` kullanılabilir. `test:e2e`, izole `dist/` test sunucusunda gerçek tarayıcıları çalıştırır. Üretim hesapları yerine sentetik/mok veriler kullanır; örnek arayüzü üretime taşımayın. GitHub Actions, gerçek Auth ve kurtarmayı ayrıca geçici yerel Supabase ortamında doğrular.
+
+## Güvenli yayın ve veri koruması
+
+- Güncellemeyi ayrı çalışma dalında yap; PR'da Node, Chromium, WebKit, Firefox ve yerel Auth/kurtarma kontrolleri tamamlanmadan main'e birleştirme.
+- RLS, hesabın doğrulanmış kimliği, çevrimdışı bekleyen kayıtlar ve rapor takvimi davranışları korunmalıdır.
+- Gerçek hesap verilerini, tokenları veya gizli anahtarları test çıktısına yazma.
+- Önizleme ile üretim giriş noktasını karıştırma.
+- Eski prototip adresleri (/deneme.html, /deneme_final.html, /demo.html) ana sayfaya yönlendirilir; bu URL'ler korunur.
+
+## Eski sürümlere erişim
+
+Temizlik öncesi sürüm `backup/pre-cleanup-20261206` dalında, commit `c5db6ef1bcfe0c040dcbd53538c3cf921fe46c22` olarak korunur. Eski prototipler ve Windows'a özel file-URL testleri Git geçmişinden incelenebilir. Yeni geliştirmelerde yalnızca güncel üretim giriş noktası ve desteklenen test akışları kullanılmalıdır.

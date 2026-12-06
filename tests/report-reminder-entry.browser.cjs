@@ -97,6 +97,48 @@ module.exports=async function verifyReportsAndReminders(browser){
   await page.locator('#timed-project-restore button[onclick^="saveRestored"]').click();
   assert.match(await page.locator('.project-task').innerText(),/3 gün kaldı/);
   assert.equal(await page.evaluate(()=>A.projects[0].d===addD(istanbulDayKey(),-4)),true);
+  await page.close();page=await freshPage();
+  await page.goto(root+'/review-app.html?lang=tr&page=todo&date=2027-01-03');
+  await page.locator('#nt').fill('   ');
+  await page.locator('button[onclick="addT()"]').click();
+  assert.equal(await page.locator('#nt').getAttribute('aria-invalid'),'true');
+  assert.match(await page.locator('#nt-error').innerText(),/görev yaz/);
+  await page.locator('#nt').fill('Yeni görev');
+  assert.equal(await page.locator('#nt-error').innerText(),'');
+  assert.equal(await page.locator('#plan-input').isDisabled(),true);
+  await page.goto(root+'/review-app.html?lang=tr&page=home&date=2027-01-03');
+  await page.locator('#pn').fill('');
+  await page.locator('#pd').fill('');
+  await page.locator('.project-add button[type=submit]').click();
+  assert.equal(await page.locator('#pn').getAttribute('aria-invalid'),'true');
+  assert.equal(await page.locator('#pd').getAttribute('aria-invalid'),'true');
+  assert.match(await page.locator('#project-add-error').innerText(),/Proje adını yaz.*Lütfen bir tarih seç/);
+  await page.goto(root+'/review-app.html?lang=tr&page=pomo&date=2027-01-03');
+  await page.locator('form:has(#cw) button[type=submit]').click();
+  assert.equal(await page.locator('#cw').getAttribute('aria-invalid'),'true');
+  assert.equal(await page.locator('#cb').getAttribute('aria-invalid'),'true');
+  assert.match(await page.locator('#pomo-input-error').innerText(),/alanları doldur/);
+  await page.evaluate(()=>{
+   const at=Date.parse('2027-01-02T12:00Z');
+   A.focusHistory=[{at,seconds:1500,completed:true}];
+   A.pomoInsightEvents={b:{kind:'break',at:at+300000,seconds:300}};
+   P.pomo();
+  });
+  if(await page.locator('#storage-notice').count()){
+   await page.locator('#storage-notice button').click();
+   await page.locator('#storage-notice').waitFor({state:'detached'});
+  }
+  await page.locator('.insight-link button').click();
+  assert.equal(await page.locator('.insight-bar-item').count(),7);
+  assert.match(await page.locator('.insight-grid').innerText(),/25 dk/);
+  await page.locator('.insight-heading button').click();
+  await page.locator('.insight-total').first().click();
+  await page.locator('.insight-period').first().click();
+  assert.match(await page.locator('.insight-grid').innerText(),/Kaydedilen mola[\s\S]*5 dk/);
+  await page.locator('.insight-heading button').click();
+  await page.locator('.insight-total').nth(1).click();
+  await page.locator('.insight-period').first().click();
+  assert.match(await page.locator('.insight-grid').innerText(),/25 dk/);
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
 };

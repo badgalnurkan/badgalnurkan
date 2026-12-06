@@ -22,6 +22,108 @@ const IYProfileMerge=(()=>{
     return false;
   }
 
+
+  // Keep exact event identities compactly, but persist one summary per day.
+  // IDs are retained for replay/cross-device deduplication; no historical
+  // measured duration is deleted by compaction.
+  const insightOffset=10800000,insightDayMs=86400000;
+  const insightDay=at=>new Date(at+insightOffset).toISOString().slice(0,10);
+  function insightToken(kind,at,seconds){
+    if(!['break','missed'].includes(kind)||!Number.isFinite(at)||Math.abs(at)>=8640000000000000-insightOffset||!Number.isFinite(seconds)||seconds<1||seconds>36000)return null;
+    return (kind==='break'?'b':'m')+Math.trunc(at).toString(36)+':'+Math.floor(seconds).toString(36);
+  }
+  function insightDecode(token){
+    if(typeof token!=='string'||!/^[bm]-?[0-9a-z]+:[0-9a-z]+$/.test(token))return null;
+    const [at,duration]=token.slice(1).split(':'),kind=token[0]==='b'?'break':'missed';
+    const event={kind,at:parseInt(at,36),seconds:parseInt(duration,36)};
+    return insightToken(kind,event.at,event.seconds)===token?event:null;
+  }
+  function insightEmptyDay(){return {rest:0,missed:0,breakCount:0,missedCount:0}}
+  function insightDayBucket(tokens){
+    const ids=[...new Set(tokens)].sort(),days={};
+    const row=day=>days[day]||=(insightEmptyDay());
+    for(const id of ids){
+      const event=insightDecode(id);if(!event)throw Error('SYNC_INVALID_INSIGHT_EVENT');
+      const day=insightDay(event.at);
+      if(event.kind==='missed'){row(day).missed+=event.seconds;row(day).missedCount++;continue}
+      row(day).breakCount++;
+      let cursor=event.at-event.seconds*1000;
+      while(cursor<event.at){
+        const end=Math.min(event.at,(Math.floor((cursor+insightOffset)/insightDayMs)+1)*insightDayMs-insightOffset);
+        if(end<=cursor)throw Error('SYNC_INVALID_INSIGHT_EVENT');
+        row(insightDay(cursor)).rest+=(end-cursor)/1000;cursor=end;
+      }
+    }
+    return {v:1,ids:ids.join(','),days};
+  }
+  function insightTokenSet(events){
+    const tokens=new Set();
+    if(events===ABSENT||events===undefined||events===null)return tokens;
+    if(!object(events))return null;
+    for(const [key,value] of Object.entries(events)){
+      if(/^day:\d{4}-\d{2}-\d{2}$/.test(key)&&value?.v===1&&typeof value.ids==='string'){
+        for(const token of value.ids?value.ids.split(','):[]){
+          const event=insightDecode(token);
+          if(!event||'day:'+insightDay(event.at)!==key)return null;
+          tokens.add(token);
+        }
+      }else{
+        const token=insightToken(value?.kind,value?.at,value?.seconds);
+        if(!token)return null;
+        tokens.add(token);
+      }
+    }
+    return tokens;
+  }
+  function insightPack(tokens){
+    const groups=new Map();
+    for(const token of tokens){
+      const event=insightDecode(token);if(!event)throw Error('SYNC_INVALID_INSIGHT_EVENT');
+      const key='day:'+insightDay(event.at);
+      if(!groups.has(key))groups.set(key,[]);groups.get(key).push(token);
+    }
+    return Object.fromEntries([...groups.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([key,ids])=>[key,insightDayBucket(ids)]));
+  }
+  function appendInsightEvent(events,kind,at,seconds){
+    const token=insightToken(kind,at,seconds);if(!token)return null;
+    const source=object(events)?events:{};
+    if(Object.entries(source).every(([key,v])=>/^day:\d{4}-\d{2}-\d{2}$/.test(key)&&v?.v===1&&typeof v.ids==='string')){
+      const key='day:'+insightDay(Math.trunc(at)),ids=source[key]?.ids?source[key].ids.split(','):[];
+      if(ids.includes(token))return null;
+      if(ids.some(id=>!insightDecode(id)||'day:'+insightDay(insightDecode(id).at)!==key))return null;
+      return {...source,[key]:insightDayBucket([...ids,token])};
+    }
+    // A legacy/invalid document is never overwritten by a failed migration.
+    const tokens=insightTokenSet(events);
+    if(!tokens||tokens.has(token))return null;
+    tokens.add(token);return insightPack(tokens);
+  }
+  function insightEventDays(events,now){
+    const source=object(events)?events:{};
+    const compact=Object.entries(source).every(([key,v])=>/^day:\d{4}-\d{2}-\d{2}$/.test(key)&&v?.v===1&&typeof v.ids==='string');
+    const tokens=compact?null:insightTokenSet(source);
+    const buckets=compact?source:tokens?insightPack(tokens):{};
+    const result={};
+    for(const [key,bucket] of Object.entries(buckets)){
+      if(key.slice(4)>now)continue;
+      const days=object(bucket.days)?bucket.days:insightDayBucket(bucket.ids?bucket.ids.split(','):[]).days;
+      for(const [day,values] of Object.entries(days)){
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day>now||!object(values))continue;
+        const row=result[day]||=(insightEmptyDay());
+        for(const field of Object.keys(row))if(Number.isFinite(values[field])&&values[field]>=0)row[field]+=values[field];
+      }
+    }
+    return result;
+  }
+  function mergeInsightEvents(base,local,remote){
+    const before=insightTokenSet(base),left=insightTokenSet(local),right=insightTokenSet(remote);
+    if(!before||!left||!right)return null;
+    // A reset/deletion is not an append. Ordinary conflict handling preserves
+    // both alternatives rather than resurrecting or discarding a user's data.
+    if([...before].some(id=>!left.has(id)||!right.has(id)))return null;
+    return insightPack(new Set([...left,...right]));
+  }
+
   function mergeProjectsWithDeletedReminders(base, local, remote, conflicts, preferLocal) {
     const versions=[base===ABSENT?[]:base,local,remote];
     if(!versions.every(Array.isArray))return null;
@@ -57,6 +159,12 @@ const IYProfileMerge=(()=>{
     if (equal(local, remote)) return clone(local);
     if (equal(local, base)) return clone(remote);
     if (equal(remote, base)) return clone(local);
+    if(path.length===1&&path[0]==='pomoInsightEvents'){
+      const merged=mergeInsightEvents(base,local,remote);
+      if(merged)return merged;
+      conflicts.push(path.join('.'));
+      return clone((typeof preferLocal==='function'?preferLocal(path.join('.')):preferLocal)?local:remote);
+    }
     // Independent appends retain their identities and order. Ambiguous edits and removals
     // continue to the ordinary conflict path so a user's existing task cannot disappear.
     if(path.length===1&&path[0]==='tasks'&&Array.isArray(local)&&Array.isArray(remote)&&Array.isArray(base)){
@@ -138,6 +246,6 @@ const IYProfileMerge=(()=>{
     return { merged, conflicts };
   }
 
-  return {merge,equal};
+  return {merge,equal,appendInsightEvent,insightEventDays};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=IYProfileMerge;
