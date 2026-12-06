@@ -316,7 +316,7 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.deepEqual(otp,{same:true,value:'123456',code:'123456',count:6,active:1,deleted:''});
   const motion=await page.evaluate(()=>{
    const e=document.getElementById('top-date-trigger'),clock=istanbulTime,states=[];
-   try{for(const t of ['23:59:58','00:00:00','00:00:02']){istanbulTime=()=>t;iyDateWindow();states.push(e.classList.contains('iy-date-roll'))}}finally{istanbulTime=clock}
+   try{for(const t of ['23:59:59','00:00:01','00:00:02']){istanbulTime=()=>t;iyDateWindow();states.push(e.classList.contains('iy-date-roll'))}}finally{istanbulTime=clock}
    const sample=document.createElement('span');document.body.append(sample);sample.textContent='00:10';iyCounter(sample,'00:09');const counter={value:sample.textContent,animated:!!sample._iyCounterAnimation};sample.remove();
    return {states,counter,ring:iyPipCSS.includes('conic-gradient')};
   });
@@ -345,6 +345,36 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.equal(await page.evaluate(()=>JSON.stringify(A)),saved);
   await goals.getByRole('button',{name:'Kapat'}).click();
   await goals.waitFor({state:'detached'});
+
+  // Exercise the same ring renderer in a separate document, without opening a real account or native OS window.
+  const pipVisual=await page.evaluate(()=>{
+   const original=pm,account=JSON.stringify(A);
+   const frame=document.createElement('iframe');document.body.append(frame);
+   const doc=frame.contentDocument,ring=doc.createElement('div');ring.className='ring';doc.body.append(ring);
+   const style=doc.createElement('style');style.textContent=iyvPipStyle;doc.head.append(style);
+   const values=[];
+   try{
+    const read=()=>{iyvPipRing(doc,ring);const arc=ring.querySelector('.iyv-pip-remaining');values.push({remaining:Number(ring.dataset.iyvValue),offset:Number(arc.style.strokeDashoffset),opacity:arc.style.opacity,transition:arc.style.transition,arcs:ring.querySelectorAll('.iyv-pip-svg').length})};
+    pm={...original,w:25,b:5,ph:'w',lg:0,left:1500,run:1};read();pm.left=1499;read();pm.left=750;read();pm.left=0;read();
+    pm.ph='b';pm.left=300;read();pm.left=150;pm.run=0;read();
+    pm.ph='w';pm.left=1500;read();
+    pm={...original,w:90,ph:'w',lg:0,left:2700,run:0};read();
+    pm.left=NaN;read();
+    return {values,unchanged:JSON.stringify(A)===account,rounded:doc.defaultView.getComputedStyle(ring.querySelector('.iyv-pip-remaining')).strokeLinecap};
+   }finally{pm=original;frame.remove()}
+  });
+  assert.deepEqual(pipVisual.values.map(v=>Math.round(v.remaining)),[100,100,50,0,100,50,100,50,0]);
+  assert.deepEqual(pipVisual.values.map(v=>Math.round(v.offset)),[0,0,50,100,0,50,0,50,100]);
+  assert.equal(pipVisual.values[3].opacity,'0');
+  assert.equal(pipVisual.values[4].transition,'none');
+  assert.equal(pipVisual.values[6].transition,'none');
+  assert.ok(pipVisual.values.every(v=>v.arcs===1));
+  assert.equal(pipVisual.rounded,'round');assert.equal(pipVisual.unchanged,true);
+  // Fallback has the same circular rendering on browsers without native Document PiP.
+  await page.evaluate(()=>{openPomoOverlay();updatePomoOverlay()});
+  assert.equal(await page.locator('#pomo-ring .iyv-pip-remaining').count(),1);
+  await page.evaluate(()=>closePomoOverlay());
+  await page.locator('#pomo-overlay').waitFor({state:'detached'});
 
   // Reproduce the mobile recording: return without a horizontal swipe.
   await page.close();page=await freshPage(true);
@@ -378,9 +408,10 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.equal(await page.locator('body > .iy-theme-blinds').count(),0);
   await page.setViewportSize({width:1440,height:900});
   const btn=page.locator('#welcome-continue');await btn.hover();
+  await page.waitForFunction(()=>document.getElementById('welcome-continue').classList.contains('iy-pointer-hover'));
   await page.waitForFunction(()=>parseFloat(getComputedStyle(document.getElementById('welcome-continue')).scale)>1);
   await page.mouse.move(0,0);
-  await page.waitForFunction(()=>['none','1'].includes(getComputedStyle(document.getElementById('welcome-continue')).scale));
+  await page.waitForFunction(()=>!document.getElementById('welcome-continue').classList.contains('iy-pointer-hover')&&(getComputedStyle(document.getElementById('welcome-continue')).scale==='none'||parseFloat(getComputedStyle(document.getElementById('welcome-continue')).scale)===1));
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
 };

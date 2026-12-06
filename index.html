@@ -1941,6 +1941,20 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 .welcome-preferences .themebar button[aria-pressed=true]{box-shadow:inset 0 1px 2px #ffffff55,0 2px 6px #0002}
 @media(prefers-reduced-motion:reduce){#app :is(button,a[role=button],summary){scale:1!important;transition:none!important}#nav-aside a[data-k] .nav-icon{scale:1!important;transition:none!important}.iyv-subnav-items,.shell .nav-shell.is-collapsed aside,.shell .nav-shell.is-collapsed .mobile-menu-toggle,.welcome-eyebrow,.welcome-art>.iy-theme-blinds{animation:none!important}.iyv-nav-lens,.shell .nav-shell aside::before{transition:none!important}}
 </style>
+<style id="iydu-pip-motion">
+/* Same round SVG arc in the native window and the supported in-page focus surface. */
+.pomo-ring.iyv-pip-ring{position:relative;isolation:isolate;background:var(--card);transition:none}
+.pomo-ring.iyv-pip-ring>.pomo-ring-inner{position:relative;z-index:1;background:transparent}
+.pomo-ring>.iyv-pip-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:rotate(-90deg)}
+.pomo-ring .iyv-pip-svg circle{fill:none;stroke-width:5.5;stroke-linecap:round}
+.pomo-ring .iyv-pip-track{stroke:var(--ln)}
+.pomo-ring .iyv-pip-remaining{stroke:var(--acc);stroke-dasharray:100 100;transition:stroke-dashoffset .45s linear}
+#app :is(button:not(:disabled),a[role=button],summary).iy-pointer-hover:not(.task-grip):not(.notification-banner-main):not(.notification-item-main):not(.iyv-quote-tab):not(.mini-dot):not(.brand-logo-trigger){scale:1.025}
+#app :is(button:not(:disabled),a[role=button],summary).iy-pointer-hover:active{scale:.97}
+#nav-aside a[data-k].iy-pointer-hover{scale:1!important;transform:none!important}
+#nav-aside a[data-k].iy-pointer-hover .nav-icon{scale:1.12;transition:scale 150ms var(--iyv-ease)}
+@media(prefers-reduced-motion:reduce){#app :is(button,a[role=button],summary).iy-pointer-hover,#nav-aside a[data-k].iy-pointer-hover .nav-icon{scale:1!important;transition:none!important}.pomo-ring .iyv-pip-remaining{transition:none!important}}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -2072,6 +2086,17 @@ function smoothClickFeedback(event){
  motionReveal(target);
 }
 document.addEventListener('click',smoothClickFeedback,true);
+// Use real mouse pointer events as well as CSS capability queries. Headless/ hybrid
+// devices may report no primary hover capability even when a mouse is attached.
+function iyPointerFeedback(event,entering){
+ if(event.pointerType!=='mouse')return;
+ const target=event.target?.closest?.('#app button:not(:disabled),#app a[role=button],#app summary');
+ if(!target||target.matches('[aria-disabled="true"]')||target.closest('[inert]')||target.contains(event.relatedTarget))return;
+ target.classList.toggle('iy-pointer-hover',entering);
+}
+document.addEventListener('pointerover',e=>iyPointerFeedback(e,true),{passive:true});
+document.addEventListener('pointerout',e=>iyPointerFeedback(e,false),{passive:true});
+window.addEventListener('blur',()=>document.querySelectorAll('.iy-pointer-hover').forEach(el=>el.classList.remove('iy-pointer-hover')));
 /* yumusak sayfa gecisi: destekleyen tarayicida View Transitions, digerlerinde ayni davranis */
 let softPaintTimer=0;
 function softPaint(){
@@ -2843,7 +2868,7 @@ function welcomeDisplayName(){
 /* One inbox for release news, project dates, tasks and focus reminders. */
 const SITE_RELEASE='2026-12-06-responsive-glass-motion';
 const SITE_CHANGES=[
- {date:'2026-12-06',trTitle:'Mobil gezinme ve hareketler',enTitle:'Mobile navigation and motion',items:[['Küçülen alt menüde tüm sayfalara ulaşmak için menü düğmesi, raporlarda geri dönüş ve tema uyumlu cam görünümü eklendi.','The collapsed dock now offers an all-pages button, a report return action and a theme-aware glass appearance.'],['Karşılama animasyonu ve dokunma/fare geri bildirimi güncellendi; küçük ekranlarda menü yerleşimi iyileştirildi.','Welcome motion and pointer feedback were refined; small-screen navigation layout was improved.']]},
+ {date:'2026-12-06',trTitle:'Mobil gezinme ve hareketler',enTitle:'Mobile navigation and motion',items:[['Küçülen alt menüde tüm sayfalara ulaşmak için menü düğmesi, raporlarda geri dönüş ve tema uyumlu cam görünümü eklendi.','The collapsed dock now offers an all-pages button, a report return action and a theme-aware glass appearance.'],['Karşılama animasyonu ve dokunma/fare geri bildirimi güncellendi; küçük ekranlarda menü yerleşimi iyileştirildi.','Welcome motion and pointer feedback were refined; small-screen navigation layout was improved.'],['Pomodoro mini pencere ve odak ekranında yuvarlak uçlu kalan süre halkası, odak/mola ve sıfırlama ile eşleşir.','The round-ended remaining-time ring in the Pomodoro mini-window and focus screen follows focus/break and reset.']]},
  {date:'2026-12-06',trTitle:'Arayüz ve geçişler yenilendi',enTitle:'Refined interface and transitions',items:[['Takvim, ana ve alt menüler, günlük kitabı ve alıntı kartlarının geçişleri yenilendi.','Calendar, main and section navigation, journal book and quote card transitions were refined.'],['İşlem bildirimleri, tema geçişleri ve doğrulama kutularının görünümü güncellendi.','Action notifications, theme transitions and verification code boxes were updated.'],['Pomodoro mini pencere halkası kalan süreyi gösterir; odak hedefleri mevcut kayıtlarla önizlenebilir.','The Pomodoro mini-window ring displays remaining time; focus goals can be previewed against existing records.']]},
  {date:'2026-12-06',trTitle:'Pomodoro analizini yeniden başlat',enTitle:'Start your Pomodoro analysis again',items:[['Analiz geçmişini onayla sıfırlayabilir, ayrıntılardan aynı konuma dönebilirsin.','Reset analysis with confirmation and return from details to your previous position.'],['Mobil form uyarıları, alt menü ve takvim seçimi güncellendi.','Mobile form feedback, bottom navigation and calendar selection were updated.']]},
  {date:'2026-12-06',trTitle:'Pomodoro içgörüleri ve form uyarıları',enTitle:'Pomodoro insights and form feedback',items:[['Odak geçmişini toplam ve haftalık/aylık ayrıntılarla incele.','Review your focus history with totals and weekly/monthly details.'],['Görev, proje tarihi ve Pomodoro alanlarında eksik girişler işaretlenir.','Missing task, project date and Pomodoro inputs are marked.']]},
@@ -5791,7 +5816,7 @@ function updatePomoOverlay(){
   const el=$('#pomo-overlay');if(!el){updatePomoPip();return}
   const total=Math.max(1,(pm.ph==='w'?pm.w:(pm.lg?Math.max(pm.b,...(A?.presets||[]).map(p=>Number(p.b)||0)):pm.b))*60);
   const pctRemain=Math.min(100,Math.max(0,pm.left/total*100));
-  const ring=$('#pomo-ring');if(ring)ring.style.setProperty('--ring',pctRemain+'%');
+  const ring=$('#pomo-ring');if(ring){ring.style.setProperty('--ring',pctRemain+'%');if(typeof iyvPipRing==='function')iyvPipRing(document,ring)}
   const value=$('#pomo-overlay-time');if(value){if(typeof iyCounter==='function')iyCounter(value,pomoClock());else value.textContent=pomoClock();value.classList.toggle('pomo-long-clock',pomoPhaseMinutes()>=60)}
   const label=$('#pomo-overlay-phase');if(label)label.textContent=pomoPhaseLabel();
   const toggle=$('#pomo-overlay-toggle');if(toggle)toggle.textContent=pm.run?(tr()?'Duraklat':'Pause'):(tr()?'Devam et':'Resume');
@@ -5872,7 +5897,9 @@ async function openPomoPip(){
     const reset=doc.getElementById('pip-reset');reset.textContent=t('reset');
     reset.addEventListener('click',()=>{if(A===owner)pR()});
     updatePomoPip();
-  }catch(_){toast(tr()?'PiP açılmadı; tarayıcı izni gerekiyor olabilir.':'Could not open PiP; your browser may require permission.')}
+    // The floating window is now available; let the user navigate the main app.
+    closePomoOverlay();
+  }catch(_){toast(tr()?'PiP açılmadı; odak ekranını kullanabilirsin.':'Could not open PiP; use Focus screen instead.');if(A)openPomoOverlay()}
 }
 async function pomoFullscreen(){
   openPomoOverlay();
@@ -6983,9 +7010,9 @@ function iyThemeBlinds(){if(iyReduced())return;const art=document.querySelector(
 function iyProgressMotion(previous,next){const grid=document.querySelector('.progress-calendar');if(!grid||!previous||previous===next)return;grid.style.setProperty('--iy-grid-x',next>previous?'20px':'-20px');iyReplay(grid,'iy-grid-motion')}
 function iyMiniReset(){const el=document.getElementById('mini-cal');if(!el||!A)return;const day=istanbulDayKey();el.dataset.iyMonth=day.slice(0,7);const info=miniCalendarData(day),grid=el.querySelector('.mini-cal-grid'),title=el.querySelector('.mini-month-title');if(grid)grid.innerHTML=info.mc;if(title)title.textContent=monthName(info.mo)+' '+info.y}
 function iyMiniStep(delta){const el=document.getElementById('mini-cal');if(!el||!A)return;const day=istanbulDayKey(),current=el.dataset.iyMonth||day.slice(0,7);const [year,month]=current.split('-').map(Number),next=new Date(year,month-1+delta,1);if(next.getFullYear()<2026||next.getFullYear()>9999)return;const key=next.getFullYear()+'-'+pad(next.getMonth()+1),info=miniCalendarData(day,key+'-01');el.dataset.iyMonth=key;const grid=el.querySelector('.mini-cal-grid'),title=el.querySelector('.mini-month-title');if(title){title.textContent=monthName(info.mo)+' '+info.y;iyReplay(title,'iy-grid-motion')}if(grid){grid.innerHTML=info.mc;grid.style.setProperty('--iy-grid-x',delta>0?'32px':'-32px');iyReplay(grid,'iy-grid-motion')}placeMiniCal()}
-function iyDateWindow(){const trigger=document.getElementById('top-date-trigger');if(!trigger)return;const time=istanbulTime().split(':').map(Number);if(time.length!==3)return;const sec=(time[0]%24)*3600+time[1]*60+time[2];if(sec===86398||sec===0){if(trigger.dataset.iyRoll!==String(sec)){trigger.dataset.iyRoll=String(sec);iyReplay(trigger,'iy-date-roll')}}if(sec>=2&&sec<86398){trigger.classList.remove('iy-date-roll');delete trigger.dataset.iyRoll}}
+function iyDateWindow(){const trigger=document.getElementById('top-date-trigger');if(!trigger)return;const time=istanbulTime().split(':').map(Number);if(time.length!==3||time.some(n=>!Number.isFinite(n)))return;const sec=(time[0]%24)*3600+time[1]*60+time[2];const stage=sec>=86398?'out':sec<2?'in':'';if(stage){if(trigger.dataset.iyRoll!==stage){trigger.dataset.iyRoll=stage;iyReplay(trigger,'iy-date-roll')}}else{trigger.classList.remove('iy-date-roll');delete trigger.dataset.iyRoll}}
 function iyCounter(el,next){if(!el||el.textContent===next)return;el.textContent=next;const win=el.ownerDocument?.defaultView||window;if(!iyReduced(win)&&typeof el.animate==='function'){el._iyCounterAnimation?.cancel();el._iyCounterAnimation=el.animate([{opacity:.5,transform:'translateY(4px) rotateX(-12deg)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.23,1,.32,1)'})}}
-function iyRemain(){return Math.max(0,Math.min(100,pm.left/Math.max(1,pomoPhaseMinutes()*60)*100))}
+function iyRemain(){const total=Number(pomoPhaseMinutes())*60,left=Number(pm.left);return Number.isFinite(total)&&total>0&&Number.isFinite(left)?Math.max(0,Math.min(100,left/total*100)):0}
 const iyPipCSS='.ring{border:0;position:relative;isolation:isolate;background:conic-gradient(var(--acc,#777) var(--iy-remaining,100%),var(--ln,#ddd) 0);padding:12px}.ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--card,#fff);z-index:-1}';
 function iyDecorateOtp(input){
  if(!input||input.dataset.iyOtp||!input.parentNode)return;
@@ -7057,9 +7084,19 @@ function iyvGoalControls(dialog){
 function iyvPipRing(doc,ring){
  let svg=ring.querySelector('.iyv-pip-svg');if(!svg){const ns='http://www.w3.org/2000/svg';svg=doc.createElementNS(ns,'svg');svg.setAttribute('class','iyv-pip-svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');
  for(const role of ['track','remaining']){const circle=doc.createElementNS(ns,'circle');circle.setAttribute('cx','50');circle.setAttribute('cy','50');circle.setAttribute('r','44');circle.setAttribute('pathLength','100');circle.setAttribute('class','iyv-pip-'+role);svg.append(circle)}ring.prepend(svg);ring.classList.add('iyv-pip-ring')}
- const arc=svg.querySelector('.iyv-pip-remaining'),value=iyRemain();arc.style.strokeDasharray=value+' '+(100-value);arc.style.opacity=value<=0?'0':'1';
+ const arc=svg.querySelector('.iyv-pip-remaining'),value=iyRemain(),phase=pm.ph+':'+pm.lg+':'+pomoPhaseMinutes(),previous=Number(ring.dataset.iyvValue);
+ // Use one normalized circumference. Reset/phase changes snap; only ordinary running decrements animate.
+ const samePhase=ring.dataset.iyvPhase===phase,smooth=samePhase&&pm.run&&Number.isFinite(previous)&&value<previous&&(previous-value)<=100/Math.max(1,pomoPhaseMinutes()*60)*2;
+ if(!samePhase||value!==previous||!ring.dataset.iyvValue){
+   arc.style.transition=smooth&&!iyReduced(doc.defaultView||window)?'':'none';
+   arc.style.strokeDasharray='100 100';
+   arc.style.strokeDashoffset=String(100-value);
+   arc.style.opacity=value<=0?'0':'1';
+   ring.dataset.iyvPhase=phase;ring.dataset.iyvValue=String(value);
+ }
+
 }
-const iyvPipStyle='.ring.iyv-pip-ring{background:var(--card,#fff);isolation:isolate}.ring.iyv-pip-ring:before{display:none}.iyv-pip-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:rotate(-90deg)}.iyv-pip-svg circle{fill:none;stroke-width:5.5;stroke-linecap:round}.iyv-pip-track{stroke:var(--ln,#ddd)}.iyv-pip-remaining{stroke:var(--acc,#777);transition:stroke-dasharray .6s linear}.ring.iyv-pip-ring #pip-time,.ring.iyv-pip-ring #pip-phase{position:relative;z-index:1}@media(prefers-reduced-motion:reduce){.iyv-pip-remaining{transition:none}}';
+const iyvPipStyle=".ring.iyv-pip-ring{background:var(--card,#fff);isolation:isolate}.ring.iyv-pip-ring:before{display:none}.ring{width:min(68vw,calc(100vh - 96px),210px);min-width:84px;max-width:100%;aspect-ratio:1;padding:12px}.iyv-pip-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:rotate(-90deg)}.iyv-pip-svg circle{fill:none;stroke-width:5.5;stroke-linecap:round}.iyv-pip-track{stroke:var(--ln,#ddd)}.iyv-pip-remaining{stroke:var(--acc,#777);stroke-dasharray:100 100;transition:stroke-dashoffset .45s linear}.ring.iyv-pip-ring #pip-time,.ring.iyv-pip-ring #pip-phase{position:relative;z-index:1;max-width:100%;overflow-wrap:anywhere}main{max-width:100%;min-width:0;display:grid;justify-items:center}#pip-time{font-size:clamp(.95rem,min(8vw,10vh),2.35rem)}#pip-time.long-clock{font-size:clamp(.7rem,min(3.9vw,5vh),1.15rem)}.actions{margin:8px 0 0}button:focus-visible{outline:2px solid var(--ink,#222);outline-offset:2px}@media(prefers-reduced-motion:reduce){.iyv-pip-remaining{transition:none}}";
 function iyvDecorateToast(el){const icon=iyvNode('span','iyv-toast-icon');icon.setAttribute('aria-hidden','true');el.prepend(icon)}
 function iyvInstall(){
  let queued=false;const run=()=>{queued=false;try{iyvLens();if(A&&view==='app'){document.querySelectorAll('.iy-quote').forEach(iyvGuestbook);document.querySelectorAll('.iy-journal').forEach(iyvBook);const drawer=document.getElementById('pomo-goal-drawer');if(drawer)iyvGoalControls(drawer)}}catch(error){console.warn('Visual enhancement skipped',error)}};

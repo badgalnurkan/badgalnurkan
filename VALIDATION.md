@@ -1,3 +1,10 @@
+# 6 Aralık 2026 — PiP countdown and cross-browser pointer feedback (PR #77)
+
+- Candidate eec7d9a: #47700874103 Chromium/WebKit, reports and isolated Auth/restore passed. Firefox password recovery scenarios passed, but the suite failed at the hover scale assertion. Real mouse pointer entry/exit now updates the visual state in addition to CSS media queries; the same assertion remains, with explicit pointer state checks.
+- Shared normalized SVG countdown ring renders in Document PiP and focus fallback; phase/reset jumps snap; ordinary decrements animate. Added isolated separate-document tests covering full/half/zero, long durations, pause, phase/reset and account invariance. This does not establish native OS PiP or physical device compatibility. Native window opening depends on browser support. Midnight animation tolerates missed boundary ticks. No production data or auth changes. New CI pending.
+
+---
+
 # 6 Aralık 2026 — Responsive glass and navigation refinement
 
 - Based on production commit 48d4697. Its PR regression #47697432096 and production regression #47697527347 succeeded (425 unit tests, Chromium/WebKit, Firefox, isolated auth/restore and production file verification).
