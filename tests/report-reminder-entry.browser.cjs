@@ -384,7 +384,7 @@ module.exports=async function verifyReportsAndReminders(browser){
   const persisted=await page.evaluate(()=>{const local=JSON.parse(localStorage.getItem(LSK));return local.accounts[A.u].focusGoals});
   assert.deepEqual(persisted,{day:30,week:150,month:600});
   const after=await page.evaluate(()=>{const copy=JSON.parse(JSON.stringify(A));delete copy.focusGoals;delete copy.updatedAt;return copy});
-  const before=JSON.parse(saved);delete before.updatedAt;assert.deepEqual(after,before);
+  const goalBaseline=JSON.parse(saved);delete goalBaseline.updatedAt;assert.deepEqual(after,goalBaseline);
   await page.getByRole('button',{name:'Odak hedefleri',exact:true}).filter({visible:true}).click();
   assert.equal(await goals.locator('#iy-goal-day').inputValue(),'30');
   assert.equal(await goals.locator('#iy-goal-week').inputValue(),'150');
