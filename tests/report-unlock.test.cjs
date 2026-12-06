@@ -286,5 +286,5 @@ test('joining on any month-end includes a completed focus before midnight and cl
  assert.equal(c.submitPeriodReport('week',key),false);assert.deepEqual(messages,['Device storage failed']);
  c.current='2026-12-31';c.A.authUid='owner-one';const elements=Object.fromEntries(['First','Second','Third'].map((value,i)=>['annual-answer-'+i,{value}]));
  assert.equal(c.submitAnnualReport({isConnected:true,dataset:{year:'2026',reportOwner:'owner-one'},elements}),false);assert.deepEqual(messages,['Device storage failed','Device storage failed']);
- assert.deepEqual(c.A.annualReports['2026'].answers,['First','Second','Third']);
+ assert.deepEqual(Array.from(c.A.annualReports['2026'].answers),['First','Second','Third']);
 });

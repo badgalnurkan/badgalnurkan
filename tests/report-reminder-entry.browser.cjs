@@ -418,6 +418,17 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.equal(await greeting.evaluate(el=>el.isConnected),true,'theme change does not rebuild the greeting');
   assert.equal(await page.locator('.welcome-art .iy-theme-blinds').count(),1);
   assert.equal(await page.locator('body > .iy-theme-blinds').count(),0);
+  // Exercise each actual palette, without claiming physical-device or pixel-reference equivalence.
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const themes=await page.evaluate(()=>[...THEMES]);assert.equal(themes.length,17);
+  for(const theme of themes){
+    await page.evaluate(theme=>setTheme(theme),theme);
+    assert.equal(await page.evaluate(()=>curTheme()),theme);
+    const result=await page.evaluate(()=>{const style=getComputedStyle(document.body),button=document.getElementById('welcome-continue'),r=button.getBoundingClientRect();return {ink:style.getPropertyValue('--ink').trim(),accent:style.getPropertyValue('--acc').trim(),card:style.getPropertyValue('--card').trim(),fits:r.left>=-1&&r.right<=innerWidth+1}});
+    assert.ok(result.ink&&result.accent&&result.card&&result.fits,'welcome palette and layout '+theme);
+  }
+  console.log('PASS: all 17 actual welcome theme palettes and mobile control bounds');
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await page.setViewportSize({width:1440,height:900});
   const btn=page.locator('#welcome-continue');await btn.hover();
   await page.waitForFunction(()=>document.getElementById('welcome-continue').classList.contains('iy-pointer-hover'));
