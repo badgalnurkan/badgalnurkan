@@ -1562,9 +1562,14 @@ body{font-size:1rem!important}
 .report-send{margin-block-start:1rem}
 .report-field-error{margin:.2rem 0 .65rem;font-weight:650;font-size:.9rem;color:#a31927;background:#fff1f1;border-radius:.35rem;padding:.2rem .45rem;width:fit-content}
 .report-field-error:empty{display:none}
-textarea[aria-invalid="true"]{outline:2px solid #d44650;outline-offset:1px}
+.project-add-error.report-field-error{color:#a31927;background:#fff1f1}
+@media(hover:hover) and (pointer:fine){.tomorrow-plan-add textarea:disabled,.tomorrow-plan-add button:disabled{cursor:not-allowed;pointer-events:auto}}
+.todo-entry-error,.pomo-entry-error{flex-basis:100%;margin-block:.2rem .65rem}
+
+textarea[aria-invalid="true"],input[aria-invalid="true"].shared-validation{outline:2px solid #d44650;outline-offset:1px}
 @media(prefers-reduced-motion:no-preference){
- textarea[aria-invalid="true"]{animation:report-nudge .19s ease-in-out}
+ textarea[aria-invalid="true"],input[aria-invalid="true"].shared-validation{animation:report-nudge .19s ease-in-out}
+ .report-nudge-repeat{animation:report-nudge .19s ease-in-out!important}
  @keyframes report-nudge{25%,75%{translate:-2px 0}50%{translate:2px 0}}
 }
 .toast.on:has(button){pointer-events:auto}
@@ -3503,7 +3508,7 @@ async function login(){
       sbClear();A=norm(localAcc);A.accountOrigin='local';restorePomodoroState();applyTheme();save();goTo('app','home',true,false);playWelcomeTransition();
       toast(tr()?'Bu yalnızca yerel eski hesap. Diğer cihazlarda e-posta ile bulut hesabına giriş yapmalısın.':'Legacy local account only.');return;
     }
-    msg=tr()?'Başka cihazda kayıtlıysan kullanıcı adı yerine e-posta adresinle giriş yap.':'Sign in with email on a new device.';
+    msg=tr()?'Giriş için hesabının e-posta adresini ve şifreni kullanabilirsin.':'Enter your account email and password.';
     renderAppOrAuth();
   }finally{loginBusy(false)}
 }
@@ -4078,7 +4083,7 @@ P.home=()=>{
   M(`<div class="card"><div class="mut">${t('quoteOfTheDay')}</div><h2>“${esc(q)}”</h2></div>
   ${dailyFactCard()}${A.authUid?`<div class="card sync-home"><button type="button" class="g" onclick="IYReconcile.show()">${tr()?'Bekleyen kayıtları incele':'Review pending entries'}</button></div>`:''}<div class="card"><h2>${t('dailyReport')} — ${fmt(today())}</h2><p>${dn}/${it.length} ${t('tasksDone')} · ${t('total')} <b>%${pct()}</b></p><div class="bar"><i style="width:${it.length?dn/it.length*100:0}%"></i></div><p class="mut">${t('pctHint')}</p></div>
   <div class="card"><h2>${tr()?'Kısa günlük':'Daily journal'}</h2><p class="mut">${tr()?'Bugünün kısa notu; Raporlar → Geçmiş özet bölümünde saklanır.':'Today\'s note appears in Reports → Past summary.'}</p><textarea id="journal-input" rows="4" maxlength="2000" oninput="updateJournalCounter(this)" placeholder="${tr()?'Bugün neler oldu?':'How was your day?'}"></textarea><div class="row"><button onclick="saveJournal()">${t('save')}</button><span class="mut" id="journal-counter" aria-live="polite">0/2000</span></div></div>
-  <div class="card"><div class="row"><h2>${t('projectReminders')}</h2><button type="button" class="g s" id="timed-archive-projects-trigger" data-timed-archive-trigger onclick="showTimedArchive('projects')">${timedArchiveButtonText('projects')}</button></div>${pr||'<p class="mut">'+t('noProjects')+'</p>'}<form class="project-add" novalidate onsubmit="event.preventDefault();addProj()"><textarea id="pn" rows="1" maxlength="40" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();this.form.requestSubmit()}" aria-label="${t('projectName')}" aria-describedby="project-add-error" placeholder="${t('projectName')}" required></textarea><div class="project-date-field"><label for="pd">${tr()?'Proje tarihi':'Project date'}</label><input id="pd" type="date" min="${today()}" aria-label="${tr()?'Proje tarihi':'Project date'}" aria-describedby="project-add-error" required></div><button type="submit">${t('add')}</button><p id="project-add-error" class="project-add-error" role="status" aria-live="polite"></p></form><p class="mut reminder-help">${tr()?'Varsayılan hatırlatma: proje günü Türkiye saatiyle 09.00. Her projenin Hatırlatma düğmesinden saati değiştirebilirsin.':'Default reminder: 09:00 Türkiye time on the project date. Use each project’s Reminder button to change it.'}</p></div>`);
+  <div class="card"><div class="row"><h2>${t('projectReminders')}</h2><button type="button" class="g s" id="timed-archive-projects-trigger" data-timed-archive-trigger onclick="showTimedArchive('projects')">${timedArchiveButtonText('projects')}</button></div>${pr||'<p class="mut">'+t('noProjects')+'</p>'}<form class="project-add" novalidate onsubmit="event.preventDefault();addProj()"><textarea id="pn" rows="1" maxlength="40" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();this.form.requestSubmit()}" aria-label="${t('projectName')}" aria-describedby="project-add-error" placeholder="${t('projectName')}" required></textarea><div class="project-date-field"><label for="pd">${tr()?'Proje tarihi':'Project date'}</label><input id="pd" type="date" min="${today()}" aria-label="${tr()?'Proje tarihi':'Project date'}" aria-describedby="project-add-error" required></div><button type="submit">${t('add')}</button><p id="project-add-error" class="project-add-error report-field-error" role="status" aria-live="polite"></p></form><p class="mut reminder-help">${tr()?'Varsayılan hatırlatma: proje günü Türkiye saatiyle 09.00. Her projenin Hatırlatma düğmesinden saati değiştirebilirsin.':'Default reminder: 09:00 Türkiye time on the project date. Use each project’s Reminder button to change it.'}</p></div>`);
   if(typeof IYFacts!=='undefined')IYFacts.refresh(istanbulDayKey(),tr());
 };
 function updateJournalCounter(el){const e=document.getElementById('journal-counter');if(e)e.textContent=String(el?.value?.length||0)+'/2000'}
@@ -4135,10 +4140,14 @@ function addProj(){
  if(!nameInput||!dateInput)return;
  const n=nameInput.value.trim().slice(0,40),d=dateInput.value;
  nameInput.removeAttribute('aria-invalid');dateInput.removeAttribute('aria-invalid');if(error)error.textContent='';
- const invalid=!n?nameInput:!validProgressDate(d)||d<today()?dateInput:null;
- if(invalid){
-  if(error)error.textContent=!n?(tr()?'Proje adını yaz.':'Enter a project name.'):(tr()?'Bugün veya sonrası için geçerli bir proje tarihi seç.':'Choose a valid project date for today or later.');
-  invalid.setAttribute('aria-invalid','true');invalid.focus();return;
+ const invalid=[];
+ if(!n)invalid.push([nameInput,tr()?'Proje adını yaz.':'Enter a project name.']);
+ if(!validProgressDate(d)||d<today())invalid.push([dateInput,!d?(tr()?'Lütfen bir tarih seç.':'Please select a date.'):(tr()?'Bugün veya sonrası için geçerli bir proje tarihi seç.':'Choose a valid project date for today or later.')]);
+ if(invalid.length){
+  if(error)error.textContent=invalid.map(pair=>pair[1]).join(' ');
+  for(const [field] of invalid){field.setAttribute('aria-invalid','true');field.classList?.add('shared-validation')}
+  invalid[0][0].focus();if(typeof window!=='undefined'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)window.navigator?.vibrate?.(35);
+  return;
  }
  const project={n,d,reminderAt:new Date(d+'T09:00:00+03:00').toISOString(),reminderEnabled:true};
  projectId(project);A.projects.push(project);recordActivity();P.home();checkAppReminders();$('#pn')?.focus();
@@ -4170,8 +4179,8 @@ P.todo=()=>{
     ?(tr()?'Bugünkü görevlerin raporlara kaydedildi. Bundan sonraki yeni görevler yarına eklenir.':'Today is completed and archived. New tasks will be planned for tomorrow.')
     :t('addTask');
   const todayTasksMarkup=renderedTodayTasks||`<p class="mut">${esc(emptyTodayText)}</p>`;
-  M(`<div class="card"><h2>${t('today')} — ${fmt(today())}</h2><div class="task-sort-control"><label for="task-sort-mode">${tr()?'Sıralama':'Sort by'}</label><select id="task-sort-mode" class="task-sort-select" onchange="setTaskOrder(this.value)"><option value="manual" ${taskSortMode()==='manual'?'selected':''}>${tr()?'Manuel':'Manual'}</option><option value="alpha" ${taskSortMode()==='alpha'?'selected':''}>${tr()?'Alfabetik (A–Z)':'Alphabetical (A–Z)'}</option><option value="newest" ${taskSortMode()==='newest'?'selected':''}>${tr()?'En yeni eklenen':'Newest added'}</option><option value="reverse" ${taskSortMode()==='reverse'?'selected':''}>${tr()?'En sondan başa':'Last to first'}</option></select></div><div id="tl">${todayTasksMarkup}</div><div class="row" style="margin-top:.8rem"><textarea rows="1" class="task-compose" id="nt" maxlength="120" aria-label="${dayFinished?(tr()?'Yarın için yeni görev':'New task for tomorrow'):t('newTask')}" placeholder="${dayFinished?(tr()?'Yarın için yeni görev':'New task for tomorrow'):t('newTask')}" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();addT()}"></textarea><button onclick="addT()">${dayFinished?(tr()?'Yarına ekle':'Add tomorrow'):t('add')}</button><button type="button" class="g s" onclick="suggestRandomTask()">${tr()?'Rastgele görev öner':'Suggest random task'}</button></div></div>
-  <div class="card"><h2>${tr()?'Yarın için planlama':'Plan for tomorrow'} · ${fmt(next)}</h2><p class="mut">${tr()?'Bugünkü tüm görevleri tamamladığında buraya yazdıkların yarın açılır.':'Complete all of today\'s tasks to unlock tomorrow\'s list.'}</p><div id="tomorrow-plans">${planned||'<p class="mut">'+(tr()?'Henüz plan yok.':'No plans yet.')+'</p>'}</div><div class="tomorrow-plan-add"><textarea rows="1" class="task-compose" id="plan-input" ${dayFinished?'':'disabled'} maxlength="120" placeholder="${tr()?'Yarın ne yapacaksın?':'Tomorrow\'s task'}" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();addTomorrowPlan()}"></textarea><button onclick="addTomorrowPlan()" ${dayFinished?'':'disabled'}>${tr()?'Yarına ekle':'Add tomorrow'}</button></div>${dayFinished?'':`<small class="mut">${tr()?'Önce bugünkü görevlerin tümünü tamamla.':'Complete all of today\'s tasks first.'}</small>`}</div>
+  M(`<div class="card"><h2>${t('today')} — ${fmt(today())}</h2><div class="task-sort-control"><label for="task-sort-mode">${tr()?'Sıralama':'Sort by'}</label><select id="task-sort-mode" class="task-sort-select" onchange="setTaskOrder(this.value)"><option value="manual" ${taskSortMode()==='manual'?'selected':''}>${tr()?'Manuel':'Manual'}</option><option value="alpha" ${taskSortMode()==='alpha'?'selected':''}>${tr()?'Alfabetik (A–Z)':'Alphabetical (A–Z)'}</option><option value="newest" ${taskSortMode()==='newest'?'selected':''}>${tr()?'En yeni eklenen':'Newest added'}</option><option value="reverse" ${taskSortMode()==='reverse'?'selected':''}>${tr()?'En sondan başa':'Last to first'}</option></select></div><div id="tl">${todayTasksMarkup}</div><div class="row" style="margin-top:.8rem"><textarea rows="1" class="task-compose" id="nt" aria-describedby="nt-error" oninput="clearInputError(this,'nt-error')" maxlength="120" aria-label="${dayFinished?(tr()?'Yarın için yeni görev':'New task for tomorrow'):t('newTask')}" placeholder="${dayFinished?(tr()?'Yarın için yeni görev':'New task for tomorrow'):t('newTask')}" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();addT()}"></textarea><button onclick="addT()">${dayFinished?(tr()?'Yarına ekle':'Add tomorrow'):t('add')}</button><button type="button" class="g s" onclick="suggestRandomTask()">${tr()?'Rastgele görev öner':'Suggest random task'}</button><p id="nt-error" class="report-field-error todo-entry-error" role="status" aria-live="polite"></p></div></div>
+  <div class="card"><h2>${tr()?'Yarın için planlama':'Plan for tomorrow'} · ${fmt(next)}</h2><p class="mut">${tr()?'Bugünkü tüm görevleri tamamladığında buraya yazdıkların yarın açılır.':'Complete all of today\'s tasks to unlock tomorrow\'s list.'}</p><div id="tomorrow-plans">${planned||'<p class="mut">'+(tr()?'Henüz plan yok.':'No plans yet.')+'</p>'}</div><div class="tomorrow-plan-add"><textarea rows="1" class="task-compose" id="plan-input" aria-describedby="plan-input-error" oninput="clearInputError(this,'plan-input-error')" ${dayFinished?'':'disabled'} maxlength="120" placeholder="${tr()?'Yarın ne yapacaksın?':'Tomorrow\'s task'}" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();addTomorrowPlan()}"></textarea><button onclick="addTomorrowPlan()" ${dayFinished?'':'disabled'}>${tr()?'Yarına ekle':'Add tomorrow'}</button></div><p id="plan-input-error" class="report-field-error" role="status" aria-live="polite"></p>${dayFinished?'':`<small class="mut">${tr()?'Önce bugünkü görevlerin tümünü tamamla.':'Complete all of today\'s tasks first.'}</small>`}</div>
   <div class="card"><h2>${t('backlog')} (${A.backlog.length}/10)</h2>${bl||'<p class="mut">'+t('noRecords')+'</p>'}</div><section class="card backlog-archive"><details><summary>${tr()?'Birikim arşivi':'Backlog archive'} · ${(A.backlogArchive||[]).length}</summary><div class="backlog-archive-list">${archivedBacklog||'<p class="mut">'+t('noRecords')+'</p>'}</div></details></section>`);
 };
 function vibrateTask(){try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}}
@@ -4344,8 +4353,8 @@ function fromBack(i,archived=false){
 function delT(i){if(A.day!==today()){shell();return}if(!A.tasks[i])return;A.tasks.splice(i,1);archiveFinishedTasks();vibrateTask();recordActivity();P.todo()}
 function addT(){
   if(A.day!==today())roll();
-  const v=String($('#nt')?.value||'').trim().slice(0,120);
-  if(!v)return;
+  const field=$('#nt'),v=String(field?.value||'').trim().slice(0,120);
+  if(!v){showInputErrors([field],$('#nt-error'),tr()?'Lütfen bir görev yaz.':'Please enter a task.');return;}
   if(allTodayTasksArchived()){
     if(addTomorrowPlan(v))$('#nt')?.focus({preventScroll:true});
     return;
@@ -4381,7 +4390,8 @@ function pushTomorrowPlan(value){
 function addTomorrowPlan(text){
   if(A.day!==today()){shell();return false}
   if(!allTodayTasksArchived())return false;
-  const v=String(text||$('#plan-input')?.value||'').trim().slice(0,120);
+  const field=$('#plan-input'),v=String(text||field?.value||'').trim().slice(0,120);
+  if(!v){showInputErrors([field],$('#plan-input-error'),tr()?'Lütfen bir görev yaz.':'Please enter a task.');return false}
   if(!pushTomorrowPlan(v))return false;
   recordActivity();P.todo();
   return true;
@@ -4723,6 +4733,23 @@ function clearReportError(field){
  field.removeAttribute('aria-invalid');
  const error=document.getElementById(field.id+'-error');
  if(error)error.textContent='';
+}
+function clearInputError(field,errorId){
+ if(!String(field.value||'').trim())return;
+ if(field.type==='number'&&(!Number.isInteger(Number(field.value))||Number(field.value)<1||Number(field.value)>600))return;
+ field.removeAttribute('aria-invalid');field.classList.remove('report-nudge-repeat');
+ const error=document.getElementById(errorId);
+ if(error&&!field.form?.querySelector('[aria-invalid="true"]'))error.textContent='';
+}
+function showInputErrors(fields,error,message){
+ const invalid=fields.filter(Boolean);
+ if(error)error.textContent=message;
+ for(const field of invalid){
+  field.setAttribute('aria-invalid','true');field.classList.add('shared-validation');
+  field.classList.remove('report-nudge-repeat');void field.offsetWidth;field.classList.add('report-nudge-repeat');
+ }
+ invalid[0]?.focus();
+ if(typeof window!=='undefined'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)window.navigator?.vibrate?.(35);
 }
 function reportErrorSlot(id){
  return '<p class="report-field-error" id="'+id+'-error"></p>';
@@ -5446,7 +5473,7 @@ P.pomo=()=>{
   const pr=pomoPresetRows();
   const laps=(A.laps||[]).map((x,i)=>`<div class="lap-row"><span>Lap ${i+1}</span><b>${stopwatchFormat(x)}</b></div>`).reverse().join('');
   M(`<div class="card"><div class="mut" style="text-align:center" id="pl"></div><div class="tm ${pomoPhaseMinutes()>=60?'pomo-long-clock':''}" id="pt">${pomoClock()}</div><div class="row" style="justify-content:center"><button onclick="pS()">${pm.run?(tr()?'Duraklat':'Pause'):t('startPause')}</button><button class="g" onclick="pR()">${t('reset')}</button><button class="g" onclick="openPomoOverlay()">${tr()?'Odak ekranı':'Focus screen'}</button><button class="g" onclick="openPomoPip()">PiP</button><button class="g" onclick="pomoFullscreen()">${tr()?'Tam ekran':'Fullscreen'}</button></div><p id="pi" class="mut" style="text-align:center"></p></div>
-  <div class="card"><h2>${t('focusAndBreak')}</h2><div id="pomo-presets">${pr||'<p class="mut">'+t('addLength')+'</p>'}</div><form class="row" onsubmit="event.preventDefault();addP()"><input id="cw" type="number" min="1" max="600" step="1" required aria-label="${t('focus')} (${t('minutes')})" placeholder="${t('focus')} (${t('minutes')})"><input id="cb" type="number" min="1" max="600" step="1" required aria-label="${t('break')} (${t('minutes')})" placeholder="${t('break')} (${t('minutes')})"><button type="submit">${tr()?'Ekle / Güncelle':'Add / Update'}</button></form><p class="mut">${t('afterFive')}</p></div>
+  <div class="card"><h2>${t('focusAndBreak')}</h2><div id="pomo-presets">${pr||'<p class="mut">'+t('addLength')+'</p>'}</div><form class="row" novalidate onsubmit="event.preventDefault();addP()"><input id="cw" type="number" min="1" max="600" step="1" required aria-describedby="pomo-input-error" oninput="clearInputError(this,'pomo-input-error')" aria-label="${t('focus')} (${t('minutes')})" placeholder="${t('focus')} (${t('minutes')})"><input id="cb" type="number" min="1" max="600" step="1" required aria-describedby="pomo-input-error" oninput="clearInputError(this,'pomo-input-error')" aria-label="${t('break')} (${t('minutes')})" placeholder="${t('break')} (${t('minutes')})"><button type="submit">${tr()?'Ekle / Güncelle':'Add / Update'}</button><p id="pomo-input-error" class="report-field-error pomo-entry-error" role="status" aria-live="polite"></p></form><p class="mut">${t('afterFive')}</p></div>
   <div class="card stopwatch-card" data-swipe-stopwatch="true" ontouchstart="swTouchStart(event)" ontouchend="swTouchEnd(event)"><h2>${t('stopwatch')}</h2><div class="row sw-mode-controls" style="justify-content:center"><button class="${stopwatchView==='timer'?'':'g'} s" data-stopwatch-mode="timer" aria-pressed="${stopwatchView==='timer'}" onclick="swMode('timer')">${tr()?'Kronometre':'Stopwatch'}</button><button class="${stopwatchView==='clock'?'':'g'} s" data-stopwatch-mode="clock" aria-pressed="${stopwatchView==='clock'}" onclick="swMode('clock')">${tr()?'Saat':'Clock'}</button></div>
   <div class="stopwatch-face">${stopwatchFace()}</div>
   <div class="row stopwatch-actions"><button onclick="swStart()" ${A.stopwatch.running?'disabled':''}>${tr()?'Başlat':'Start'}</button><button class="g" onclick="swStop()" ${A.stopwatch.running?'':'disabled'}>${tr()?'Durdur':'Stop'}</button><button class="g" onclick="lap()" ${A.stopwatch.running?'':'disabled'}>Lap</button><button class="g" onclick="swR()">${t('reset')}</button></div><div class="laps">${laps}</div>
@@ -5480,8 +5507,12 @@ let editIdx=-1;
 function editP(i){const p=A.presets[i];$('#cw').value=p.w;$('#cb').value=p.b;editIdx=i}
 function delP(i){A.presets.splice(i,1);save();P.pomo()}
 function addP(){
-  const w=Math.round(+$('#cw').value),b=Math.round(+$('#cb').value);
-  if(w>0&&b>0&&w<=600&&b<=600){if(editIdx>=0){A.presets[editIdx]={w,b};editIdx=-1}else A.presets.push({w,b});save();if(!setP(w,b))P.pomo()}
+  const work=$('#cw'),rest=$('#cb'),w=Number(work?.value),b=Number(rest?.value);
+  const valid=n=>Number.isInteger(n)&&n>=1&&n<=600;
+  if(!valid(w)||!valid(b)){
+   showInputErrors([!valid(w)?work:null,!valid(b)?rest:null],$('#pomo-input-error'),!w||!b?(tr()?'Lütfen bu alanları doldur.':'Please fill in these fields.'):(tr()?'1–600 arasında tam dakika gir.':'Enter whole minutes between 1 and 600.'));return;
+  }
+  if(editIdx>=0){A.presets[editIdx]={w,b};editIdx=-1}else A.presets.push({w,b});save();if(!setP(w,b))P.pomo()
 }
 function pTick(silent=false){
   if(!A||!pm.run||!pm.end)return;
