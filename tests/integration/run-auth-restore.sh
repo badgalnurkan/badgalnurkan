@@ -28,7 +28,23 @@ psql "$DB_URL" -v ON_ERROR_STOP=1 --quiet -f tests/integration/local-foundation.
 for f in supabase/migrations/*.sql; do psql "$DB_URL" -v ON_ERROR_STOP=1 --quiet -f "$f"; done
 psql "$DB_URL" -v ON_ERROR_STOP=1 --quiet -f database/account_retention_30_60_staging.sql
 psql "$DB_URL" -v ON_ERROR_STOP=1 -qc "update iydu_private.browser_verification_config set enabled=true; notify pgrst,'reload schema';"
-node tests/integration/real-auth-sync.mjs
+# GoTrue may cache a fallback email template during initial Kong startup.
+# Restart only the disposable Auth container once the local stack is ready.
+auth_container=supabase_auth_iydu-ci
+docker inspect "$auth_container" --format '{{.State.Running}}' | grep -qx true
+docker restart "$auth_container" >/dev/null
+ready=false
+for attempt in $(seq 1 60); do
+  if curl -fsS -H "apikey: $ANON_KEY" "$API_URL/auth/v1/health" >/dev/null 2>&1; then ready=true; break; fi
+  sleep 1
+done
+test "$ready" = true
+# Keep logs free of emails, tokens, URLs and database credentials.
+if ! node tests/integration/real-auth-sync.mjs; then
+  echo "Local Auth template-fetch error count:"
+  docker logs "$auth_container" 2>&1 | grep -c 'templatemailer_template_body_http_error' || true
+  exit 1
+fi
 container=$(docker ps --format '{{.Names}}' --filter 'name=supabase_db_' | head -1)
 test -n "$container"
 # Both source and recovery target are disposable CI PostgreSQL instances.
