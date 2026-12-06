@@ -124,6 +124,10 @@ module.exports=async function verifyReportsAndReminders(browser){
    A.pomoInsightEvents={b:{kind:'break',at:at+300000,seconds:300}};
    P.pomo();
   });
+  if(await page.locator('#storage-notice').count()){
+   await page.locator('#storage-notice button').click();
+   await page.locator('#storage-notice').waitFor({state:'detached'});
+  }
   await page.locator('.insight-link button').click();
   assert.equal(await page.locator('.insight-bar-item').count(),7);
   assert.match(await page.locator('.insight-grid').innerText(),/25 dk/);
