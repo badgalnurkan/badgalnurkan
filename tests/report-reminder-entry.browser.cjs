@@ -265,14 +265,14 @@ module.exports=async function verifyReportsAndReminders(browser){
   const quoteBefore=await page.locator('.iyv-quote-copy').first().textContent();
   await page.locator('#journal-input').fill('Midnight draft');
   const midnightProfile=await page.evaluate(()=>JSON.stringify(A));
-  await page.evaluate(()=>{const url=new URL(location.href);url.searchParams.set('date','2027-01-04');history.replaceState(history.state,'',url);refreshDailyContent()});
+  await page.evaluate(()=>{window.__dailyOriginalDay=istanbulDayKey;istanbulDayKey=(...args)=>args.length?window.__dailyOriginalDay(...args):'2027-01-04';refreshDailyContent()});
   assert.equal(await page.locator('#daily-fact').getAttribute('data-day'),'2027-01-04');
   assert.notEqual(await page.locator('#daily-fact p').first().innerText(),dailyBefore);
   assert.notEqual(await page.locator('.iyv-quote-copy').first().textContent(),quoteBefore);
   assert.equal(await page.locator('#journal-input').inputValue(),'Midnight draft');
   assert.equal(await page.evaluate(()=>JSON.stringify(A)),midnightProfile);
   await page.locator('#journal-input').fill('');
-  await page.evaluate(()=>{const url=new URL(location.href);url.searchParams.set('date','2027-01-03');history.replaceState(history.state,'',url);refreshDailyContent()});
+  await page.evaluate(()=>{istanbulDayKey=window.__dailyOriginalDay;delete window.__dailyOriginalDay;refreshDailyContent()});
   for(const width of [320,375,430]){
    await page.setViewportSize({width,height:812});
    for(const tab of await page.locator('.iyv-quote-tab').all()){

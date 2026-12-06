@@ -415,3 +415,5 @@ The production starting commit af360f5 failed to parse its inline application sc
 ### 2026-12-07 — Daily content, responsive cards, v1.3.0
 - Expanded from 12 to 48 source-linked facts and 12 to 60 original bilingual motivational entries. The independent Istanbul content refresh updates only fact/quote cards on interval, focus and visibility/page return; no profile mutation or journal replacement. News requests reject mismatched day keys and use no-store. Responsive quote tabs stack on small screens, long fact/news text wraps, and version metadata matches package.json.
 - Added midnight, unique rotation, source links, cache mismatch, version and mobile browser geometry tests. Latest candidate CI/preview required before merge. Earlier #415 succeeded for 48cd0e4; PR #75 is superseded, not merged.
+
+- Addressed review findings: resetting the separate analysis view does not erase retained focus from saved goal totals/chart; same-period sync conflicts identify daily/weekly/monthly goals in both languages. Tests simulate Istanbul content rollover separately from the existing local-date task rollover.

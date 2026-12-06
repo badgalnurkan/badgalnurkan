@@ -117,7 +117,7 @@ const IYReconcile=(()=>{
   journal:['Günlük','Journal'],future:['Geleceğe notlar','Future notes'],futureMeta:['Not tarihleri','Note dates'],
   timedArchive:['Not ve hatırlatma arşivi','Notes and reminders archive'],notes:['Notlar','Notes'],
   projects:['Projeler','Projects'],presets:['Pomodoro süreleri','Pomodoro presets'],pomo:['Pomodoro sayacı','Pomodoro timer'],
-  focusHistory:['Odak oturumları','Focus sessions'],pomoInsightEvents:['Pomodoro mola ve sıfırlama kayıtları','Pomodoro break and reset records'],pomoInsightNotes:['Pomodoro dönem notları','Pomodoro period notes'],stopwatch:['Kronometre','Stopwatch'],laps:['Turlar','Laps'],
+  focusHistory:['Odak oturumları','Focus sessions'],focusGoals:['Odak hedefleri','Focus goals'],pomoInsightEvents:['Pomodoro mola ve sıfırlama kayıtları','Pomodoro break and reset records'],pomoInsightNotes:['Pomodoro dönem notları','Pomodoro period notes'],stopwatch:['Kronometre','Stopwatch'],laps:['Turlar','Laps'],
   qs:['Rapor yanıtları','Report answers'],planningQs:['Rapor planları','Report plans'],annualReports:['Yıllık özet','Annual summary'],
   answers:['Yanıtlar','Answers'],notificationPrefs:['Bildirim tercihleri','Notification preferences'],
   notifications:['Bildirimler','Notifications'],theme:['Tema','Theme'],nick:['Görünen ad','Display name'],
@@ -130,8 +130,10 @@ const IYReconcile=(()=>{
  };
  const heading=path=>{
   const [key,...parts]=path.split('.');
+  const periods={day:['Günlük','Daily'],week:['Haftalık','Weekly'],month:['Aylık','Monthly']};
+  const goalPeriod=key==='focusGoals'&&Object.hasOwn(periods,parts[0])?[text(...periods[parts[0]])]:[];
   const dates=parts.filter(part=>/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(part)).map(dateLabel);
-  return [text(...(Object.hasOwn(labels,key)?labels[key]:['Hesap ayarı','Account setting'])),...dates].join(' · ');
+  return [text(...(Object.hasOwn(labels,key)?labels[key]:['Hesap ayarı','Account setting'])),...goalPeriod,...dates].join(' · ');
  };
  const field=(value,path)=>path==='$'?value:path.split('.').reduce((parent,key)=>Object.hasOwn(parent||{},key)?parent[key]:undefined,value);
  const privateFields=new Set(['authUid','user_id','id','qid','pw','salt','email','mail','phone','updatedAt','createdAt','archivedAt','submittedAt','iyduSyncVersion','offlineDraftIds']);

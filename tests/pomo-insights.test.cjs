@@ -184,6 +184,7 @@ test('goals recur with actual Istanbul calendar totals and profile merge retains
  assert.deepEqual(read('2027-01-03'),[['day',1800,30],['week',3000,120],['month',3000,300]]);
  assert.deepEqual(read('2027-01-04'),[['day',0,30],['week',0,120],['month',3000,300]]);
  assert.deepEqual(read('2027-02-01'),[['day',0,30],['week',0,120],['month',0,300]]);
+ one.pomoAnalysisResetAt=iso('2027-01-03T13:00Z');assert.equal(c.api.insightTotals(c.api.insightData(one,'2027-01-03')).focus,0);assert.deepEqual(read('2027-01-03'),[['day',1800,30],['week',3000,120],['month',3000,300]]);
  const {merge}=require('../profile-merge.js'),base={journal:{x:'keep'},focusGoals:{day:25,week:100}},local={...base,focusGoals:{...base.focusGoals,day:30}},remote={...base,focusGoals:{...base.focusGoals,week:200}};
  const combined=merge(base,local,remote);assert.deepEqual(combined.conflicts,[]);assert.deepEqual(combined.merged.focusGoals,{day:30,week:200});assert.deepEqual(combined.merged.journal,base.journal);
  assert.ok(merge(base,local,{...base,focusGoals:{...base.focusGoals,day:null}}).conflicts.includes('focusGoals.day'));

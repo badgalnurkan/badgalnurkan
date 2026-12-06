@@ -297,3 +297,13 @@ test('a permanent reminder deletion survives concurrent restoration and retains 
  assert.equal(merge(device,device,cloud).merged.projects[0].reminderDeleted,true);
  assert.equal(cloud.projects[0].reminderEnabled,true);
 });
+
+test('goal conflict headings identify the actual period in both languages',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require('node:path').join(__dirname,'../cloud-reconcile.js'),'utf8');
+ const start=source.indexOf(' const labels={'),end=source.indexOf(' const field=',start);
+ assert.ok(start>=0&&end>start);
+ let tr=true;const c={text:(a,b)=>tr?a:b,reportDateLabel:s=>s};vm.createContext(c);
+ vm.runInContext(source.slice(start,end)+'\nthis.label=heading;',c);
+ assert.equal(c.label('focusGoals.day'),'Odak hedefleri · Günlük');assert.equal(c.label('focusGoals.week'),'Odak hedefleri · Haftalık');assert.equal(c.label('focusGoals.month'),'Odak hedefleri · Aylık');
+ tr=false;assert.equal(c.label('focusGoals.month'),'Focus goals · Monthly');
+});

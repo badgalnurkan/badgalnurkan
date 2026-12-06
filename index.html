@@ -7115,8 +7115,9 @@ function iyGoalPatch(account,initial,values){
  }
  return {patch};
 }
+function iyGoalData(account,now){return insightData({...account,pomoAnalysisResetAt:0},now)}
 function iyGoalPeriods(account,now){
- const data=insightData(account,now),week=insightWeek(now),month=now.slice(0,7)+'-01';
+ const data=iyGoalData(account,now),week=insightWeek(now),month=now.slice(0,7)+'-01';
  return [['day',tr()?'Günlük':'Daily',now],['week',tr()?'Haftalık':'Weekly',week],['month',tr()?'Aylık':'Monthly',month]].map(([key,label,from])=>{
   const seconds=Object.entries(data).filter(([d])=>d>=from&&d<=now).reduce((n,[,v])=>n+Math.max(0,Number(v.focus)||0),0);
   return {key,label,seconds,goal:iyGoalValue(account,key)};
@@ -7215,7 +7216,7 @@ function iyArchiveTurn(control,delta){
  else if(control.disabled)(delta>0?previous:forward)?.focus();
 }
 function iyvGoalControls(dialog){
- if(dialog.dataset.iyv||!A)return;dialog.dataset.iyv='1';const now=istanbulDayKey(),data=insightData(A,now),days=Object.keys(data).filter(d=>d<=now).sort();
+ if(dialog.dataset.iyv||!A)return;dialog.dataset.iyv='1';const now=istanbulDayKey(),data=iyGoalData(A,now),days=Object.keys(data).filter(d=>d<=now).sort();
  [...dialog.querySelectorAll('.iy-goal-row')].forEach((row,i)=>{const input=row.querySelector('input');if(!input)return;const steps=iyvNode('div','iyv-goal-steps'),max=IY_GOAL_LIMITS[input.dataset.goal];input.max=String(max);
  const change=delta=>{const current=Number(input.value)||0;input.value=String(Math.max(1,Math.min(max,Math.round(current)+delta)));input.dispatchEvent(new Event('input',{bubbles:true}))};
  const minus=iyvButton('−',()=>change(-5)),plus=iyvButton('+',()=>change(5));minus.setAttribute('aria-label',tr()?'Hedefi azalt':'Decrease goal');plus.setAttribute('aria-label',tr()?'Hedefi artır':'Increase goal');
