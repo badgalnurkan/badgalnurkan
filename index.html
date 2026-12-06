@@ -4097,7 +4097,7 @@ P.home=()=>{
   M(`<div class="card"><div class="mut">${t('quoteOfTheDay')}</div><h2>“${esc(q)}”</h2></div>
   ${dailyFactCard()}${A.authUid?`<div class="card sync-home"><button type="button" class="g" onclick="IYReconcile.show()">${tr()?'Bekleyen kayıtları incele':'Review pending entries'}</button></div>`:''}<div class="card"><h2>${t('dailyReport')} — ${fmt(today())}</h2><p>${dn}/${it.length} ${t('tasksDone')} · ${t('total')} <b>%${pct()}</b></p><div class="bar"><i style="width:${it.length?dn/it.length*100:0}%"></i></div><p class="mut">${t('pctHint')}</p></div>
   <div class="card"><h2>${tr()?'Kısa günlük':'Daily journal'}</h2><p class="mut">${tr()?'Bugünün kısa notu; Raporlar → Geçmiş özet bölümünde saklanır.':'Today\'s note appears in Reports → Past summary.'}</p><textarea id="journal-input" rows="4" maxlength="2000" oninput="updateJournalCounter(this)" placeholder="${tr()?'Bugün neler oldu?':'How was your day?'}"></textarea><div class="row"><button onclick="saveJournal()">${t('save')}</button><span class="mut" id="journal-counter" aria-live="polite">0/2000</span></div></div>
-  <div class="card"><div class="row"><h2>${t('projectReminders')}</h2><button type="button" class="g s" id="timed-archive-projects-trigger" data-timed-archive-trigger onclick="showTimedArchive('projects')">${timedArchiveButtonText('projects')}</button></div>${pr||'<p class="mut">'+t('noProjects')+'</p>'}<form class="project-add" novalidate onsubmit="event.preventDefault();addProj()"><textarea id="pn" rows="1" maxlength="40" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();this.form.requestSubmit()}" aria-label="${t('projectName')}" aria-describedby="project-add-error" placeholder="${t('projectName')}" required></textarea><div class="project-date-field"><label for="pd">${tr()?'Proje tarihi':'Project date'}</label><input id="pd" type="date" min="${today()}" aria-label="${tr()?'Proje tarihi':'Project date'}" aria-describedby="project-add-error" required></div><button type="submit">${t('add')}</button><p id="project-add-error" class="project-add-error report-field-error" role="status" aria-live="polite"></p></form><p class="mut reminder-help">${tr()?'Varsayılan hatırlatma: proje günü Türkiye saatiyle 09.00. Her projenin Hatırlatma düğmesinden saati değiştirebilirsin.':'Default reminder: 09:00 Türkiye time on the project date. Use each project’s Reminder button to change it.'}</p></div>`);
+  <div class="card"><div class="row"><h2>${t('projectReminders')}</h2><button type="button" class="g s" id="timed-archive-projects-trigger" data-timed-archive-trigger onclick="showTimedArchive('projects')">${timedArchiveButtonText('projects')}</button></div>${pr||'<p class="mut">'+t('noProjects')+'</p>'}<form class="project-add" novalidate onsubmit="event.preventDefault();addProj()"><textarea id="pn" rows="1" maxlength="40" oninput="clearInputError(this,'project-add-error')" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();this.form.requestSubmit()}" aria-label="${t('projectName')}" aria-describedby="project-add-error" placeholder="${t('projectName')}" required></textarea><div class="project-date-field"><label for="pd">${tr()?'Proje tarihi':'Project date'}</label><input id="pd" type="date" oninput="clearInputError(this,'project-add-error')" min="${today()}" aria-label="${tr()?'Proje tarihi':'Project date'}" aria-describedby="project-add-error" required></div><button type="submit">${t('add')}</button><p id="project-add-error" class="project-add-error report-field-error" role="status" aria-live="polite"></p></form><p class="mut reminder-help">${tr()?'Varsayılan hatırlatma: proje günü Türkiye saatiyle 09.00. Her projenin Hatırlatma düğmesinden saati değiştirebilirsin.':'Default reminder: 09:00 Türkiye time on the project date. Use each project’s Reminder button to change it.'}</p></div>`);
   if(typeof IYFacts!=='undefined')IYFacts.refresh(istanbulDayKey(),tr());
 };
 function updateJournalCounter(el){const e=document.getElementById('journal-counter');if(e)e.textContent=String(el?.value?.length||0)+'/2000'}
@@ -4153,13 +4153,13 @@ function addProj(){
  const nameInput=$('#pn'),dateInput=$('#pd'),error=$('#project-add-error');
  if(!nameInput||!dateInput)return;
  const n=nameInput.value.trim().slice(0,40),d=dateInput.value;
- nameInput.removeAttribute('aria-invalid');dateInput.removeAttribute('aria-invalid');if(error)error.textContent='';
+ nameInput.removeAttribute('aria-invalid');dateInput.removeAttribute('aria-invalid');nameInput.classList?.remove('report-nudge-repeat');dateInput.classList?.remove('report-nudge-repeat');if(error)error.textContent='';
  const invalid=[];
  if(!n)invalid.push([nameInput,tr()?'Proje adını yaz.':'Enter a project name.']);
  if(!validProgressDate(d)||d<today())invalid.push([dateInput,!d?(tr()?'Lütfen bir tarih seç.':'Please select a date.'):(tr()?'Bugün veya sonrası için geçerli bir proje tarihi seç.':'Choose a valid project date for today or later.')]);
  if(invalid.length){
   if(error)error.textContent=invalid.map(pair=>pair[1]).join(' ');
-  for(const [field] of invalid){field.setAttribute('aria-invalid','true');field.classList?.add('shared-validation')}
+  for(const [field] of invalid){field.setAttribute('aria-invalid','true');field.classList?.add('shared-validation');field.classList?.remove('report-nudge-repeat');void field.offsetWidth;field.classList?.add('report-nudge-repeat')}
   invalid[0][0].focus();if(typeof window!=='undefined'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)window.navigator?.vibrate?.(35);
   return;
  }
@@ -4751,6 +4751,7 @@ function clearReportError(field){
 function clearInputError(field,errorId){
  if(!String(field.value||'').trim())return;
  if(field.type==='number'&&(!Number.isInteger(Number(field.value))||Number(field.value)<1||Number(field.value)>600))return;
+ if(field.type==='date'&&(!validProgressDate(field.value)||field.value<today()))return;
  field.removeAttribute('aria-invalid');field.classList.remove('report-nudge-repeat');
  const error=document.getElementById(errorId);
  if(error&&!field.form?.querySelector('[aria-invalid="true"]'))error.textContent='';
@@ -5305,7 +5306,7 @@ function insightCanEdit(kind,key,day=istanbulDayKey()){
 function insightAdvice(total,previous,complete){
  if(!total.sessions&&!total.missedCount)return {tone:'neutral',text:tr()?'Bu dönem için yeterli odak kaydı yok. Kendine uygun bir süre seçerek başlayabilirsin.':'There is not enough focus history for this period. Start with a duration that suits you.'};
  if(total.missedCount>total.sessions)return {tone:'negative',text:tr()?'Yarım bırakılan seanslar tamamlananlardan fazla. İstersen bir sonraki seansı kısaltıp aralara dinlenme ekle.':'More sessions were reset than completed. Consider a shorter session and room to rest.'};
- if(complete&&previous?.sessions&&total.sessions>previous.sessions)return {tone:'positive',text:tr()?'Önceki tamamlanmış döneme göre daha fazla seans tamamladın. Sana iyi gelen ritmi koruyabilirsin.':'You completed more sessions than in the previous finished period. Keep a rhythm that works for you.'};
+ if((complete&&previous?.sessions&&total.sessions>previous.sessions)||(!previous?.sessions&&total.sessions>0&&total.missedCount===0))return {tone:'positive',text:previous?.sessions?(tr()?'Önceki tamamlanmış döneme göre daha fazla seans tamamladın. Sana iyi gelen ritmi koruyabilirsin.':'You completed more sessions than in the previous finished period. Keep a rhythm that works for you.'):(tr()?'Tamamladığın seansların var. Sana uygun ritmi ve molalarını koruyabilirsin.':'You have completed sessions. Keep a rhythm and breaks that suit you.')};
  return {tone:'neutral',text:tr()?'Kaydedilen seanslarını gözden geçir. Bir sonraki dönem için gerçekçi bir hedef ve yeterli mola seç.':'Review your recorded sessions. Choose a realistic goal and enough breaks for the next period.'};
 }
 function recordPomoInsightEvent(kind,at,seconds){
