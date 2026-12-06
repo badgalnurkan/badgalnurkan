@@ -419,3 +419,7 @@ The production starting commit af360f5 failed to parse its inline application sc
 - Addressed review findings: resetting the separate analysis view does not erase retained focus from saved goal totals/chart; same-period sync conflicts identify daily/weekly/monthly goals in both languages. Tests simulate Istanbul content rollover separately from the existing local-date task rollover.
 
 - Daily-news caching refinement: matching date-key responses can be reused, but their TTL is capped at Istanbul midnight; mismatched/expired dates and unkeyed requests stay uncached. This avoids both stale daily content and unnecessary RSS fetches.
+
+### 2026-12-07 — reference 23(5).mp4
+- Inspected frames at 0.5/1.5/2.5, 4–19 and 22–30 seconds: save pill with spinner/check; round thick progress arc; goal drawer with large number and history bars. Implemented actual-success-only visual confirmation, compact remaining minutes/seconds with explicit unit and long-time fallback, separated rounded arc, shared validation for empty goals and explicit no-goal action. Goal chart uses recorded focus and day.month labels, responsive scroll and theme tokens.
+- Added browser checks for empty input, preserved existing targets, explicit removal, compact timer boundaries, actual ring state and all eight requested viewport sizes. Existing native PiP availability remains browser-dependent; isolated document and fallback tests are not physical OS window validation. No migration.

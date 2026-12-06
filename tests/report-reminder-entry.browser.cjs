@@ -395,6 +395,9 @@ module.exports=async function verifyReportsAndReminders(browser){
   await goals.waitFor({state:'detached'});
   await page.getByRole('button',{name:'Odak hedefleri',exact:true}).filter({visible:true}).click();
   assert.equal(await goals.locator('input').first().inputValue(),'','dismissed draft did not persist');
+  await goals.locator('button[type=submit]').click();
+  assert.equal(await goals.locator('input[aria-invalid=true]').count(),3);
+  assert.equal(await goals.locator('#iy-goal-day').evaluate(el=>getComputedStyle(el).outlineColor),'rgb(212, 70, 80)');
   await goals.locator('#iy-goal-day').fill('1441');
   await goals.locator('button[type=submit]').click();
   assert.equal(await goals.locator('#iy-goal-day').getAttribute('aria-invalid'),'true');
@@ -413,6 +416,9 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.equal(await goals.locator('#iy-goal-day').inputValue(),'30');
   assert.equal(await goals.locator('#iy-goal-week').inputValue(),'150');
   await goals.locator('#iy-goal-day').fill('');
+  await goals.locator('button[type=submit]').click();assert.equal(await goals.locator('#iy-goal-day').getAttribute('aria-invalid'),'true');
+  assert.equal(await page.evaluate(()=>A.focusGoals.day),30);
+  await goals.locator('.iy-goal-clear').first().click();
   await goals.locator('button[type=submit]').click();await goals.waitFor({state:'detached'});
   assert.deepEqual(await page.evaluate(()=>A.focusGoals),{day:null,week:150,month:600});
   await page.evaluate(()=>{A=norm(JSON.parse(localStorage.getItem(LSK)).accounts[A.u]);DB.accounts[A.u]=A;P.pomo()});
@@ -440,12 +446,13 @@ module.exports=async function verifyReportsAndReminders(browser){
    }finally{pm=original;frame.remove()}
   });
   assert.deepEqual(pipVisual.values.map(v=>Math.round(v.remaining)),[100,100,50,0,100,50,100,50,0]);
-  assert.deepEqual(pipVisual.values.map(v=>Math.round(v.offset)),[0,0,50,100,0,50,0,50,100]);
+  assert.deepEqual(pipVisual.values.map(v=>Math.round(v.offset)),[0,0,46,92,0,46,0,46,92]);
   assert.equal(pipVisual.values[3].opacity,'0');
   assert.equal(pipVisual.values[4].transition,'none');
   assert.equal(pipVisual.values[6].transition,'none');
   assert.ok(pipVisual.values.every(v=>v.arcs===1));
   assert.equal(pipVisual.rounded,'round');assert.equal(pipVisual.unchanged,true);
+  assert.deepEqual(await page.evaluate(()=>[0,9,59,60,61,1500,5400,6000,36000].map(n=>iyPipCompact(n).value)),['00','09','59','01','02','25','90','01:40','10:00']);
   assert.deepEqual(await page.evaluate(()=>[0,9,59,60,3599,3600,36000].map(iyPipClock)),['00:00','00:09','00:59','01:00','59:59','01:00:00','10:00:00']);
   // Fallback has the same circular rendering on browsers without native Document PiP.
   await page.evaluate(()=>{openPomoOverlay();updatePomoOverlay()});
@@ -472,6 +479,11 @@ module.exports=async function verifyReportsAndReminders(browser){
       await page.waitForFunction(key=>document.querySelector('#nav-aside a.on')?.dataset.k===key,key);
       const bounds=await page.locator('#nav-aside').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,w:innerWidth}});
       assert.ok(bounds.left>=-1&&bounds.right<=bounds.w+1,'navigation stays within '+width+'×'+height+' '+key);
+      if(key==='pomo'){
+       await page.evaluate(()=>iyOpenGoals());const drawer=page.locator('#pomo-goal-drawer');await drawer.locator('.iyv-goal-steps').first().waitFor();
+       const fit=await drawer.evaluate(el=>{const card=el.querySelector('.card'),r=card.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&card.scrollWidth<=card.clientWidth+1});assert.ok(fit,'goal drawer fits '+width+'×'+height);
+       await drawer.getByRole('button',{name:'Kapat'}).click();await drawer.waitFor({state:'detached'});
+      }
     }
   }
   await page.close();page=await freshPage();
