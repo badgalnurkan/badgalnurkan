@@ -18,7 +18,7 @@ function gestureFixture(){
  const handlers={},changes=[];
  let time=1000,modal=false,selection=false;
  const context={
-  A:{},view:'app',pg:'pomo',innerWidth:390,NAV:navigation,
+  A:{},view:'app',pg:'pomo',pomoInsightView:null,innerWidth:390,NAV:navigation,
   Date:{now:()=>time},
   document:{addEventListener:(type,fn)=>{handlers[type]=fn},querySelector:()=>modal?{}:null},
   window:{scrollY:0,getSelection:()=>({isCollapsed:!selection})},

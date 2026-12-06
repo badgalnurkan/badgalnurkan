@@ -70,7 +70,7 @@ test('empty inputs use the report palette, animation and reduced motion preferen
  let vibrated=0;const error={textContent:''},c={window:{matchMedia:()=>({matches:false}),navigator:{vibrate:n=>{vibrated=n}}}};
  vm.createContext(c);vm.runInContext(section('function showInputErrors(','function reportErrorSlot('),c);
  c.showInputErrors(fields,error,'Required');assert.equal(error.textContent,'Required');assert.ok(fields.every(f=>f.attrs['aria-invalid']==='true'));assert.equal(fields[0].focused,true);assert.equal(vibrated,35);
- c.window.matchMedia=()=>({matches:true});vibrated=0;c.showInputErrors(fields,error,'Required');assert.equal(vibrated,0);
+ c.window.matchMedia=query=>({matches:query.includes("reduced-motion")});vibrated=0;c.showInputErrors(fields,error,'Required');assert.equal(vibrated,0);
  assert.match(html,/cursor:not-allowed;pointer-events:auto/);assert.match(html,/#a31927/);assert.match(html,/\.report-field-error\{[^}]*background:transparent/);assert.match(html,/#d44650/);
 });
 
@@ -144,4 +144,18 @@ test('two devices adding same compact event and distinct events converge without
  const day=insightEventDays(result.merged.pomoInsightEvents,'2027-01-03')['2027-01-02'];
  assert.equal(day.rest,180);assert.equal(day.breakCount,3);assert.equal(day.missed,120);
  const reset=merge(base,{pomoInsightEvents:{}},remote);assert.ok(reset.conflicts.includes('pomoInsightEvents'));
+});
+
+test('reset starts all analysis periods at the same instant and retains post-reset portions across midnight',()=>{
+ const {f}=fixture(),reset=iso('2027-01-01T20:59:00Z'),end=reset+120000;
+ const merge=require('../profile-merge.js');
+ let events=merge.appendInsightEvent({},'missed',reset,60);
+ events=merge.appendInsightEvent(events,'break',end,300);
+ const history=[{at:reset,seconds:20,completed:true},{at:end,seconds:300,completed:true}];
+ const data=f.insightData({focusHistory:history,pomoInsightEvents:events,pomoAnalysisResetAt:reset});
+ assert.equal(f.insightTotals(data).sessions,1);assert.equal(f.insightTotals(data).missed,0);
+ for(const day of ['2027-01-01','2027-01-02']){assert.equal(data[day].focus,60);assert.equal(data[day].rest,60)}
+ assert.equal(history.length,2);
+ const joined=merge.merge({},{pomoAnalysisResetAt:reset},{pomoAnalysisResetAt:end});
+ assert.deepEqual(joined.conflicts,[]);assert.equal(joined.merged.pomoAnalysisResetAt,end);
 });

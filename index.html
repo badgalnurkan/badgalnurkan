@@ -1678,7 +1678,7 @@ main#mn.an{animation:menuFadeIn 165ms cubic-bezier(.2,.65,.3,1) both}
  .shell .nav-shell aside a.press{filter:brightness(1.12)}
  .shell .nav-shell .mobile-menu-toggle,.shell .nav-shell aside .lg{display:none}
  .shell main{scroll-margin-bottom:calc(7rem + env(safe-area-inset-bottom,0px))}
- .shell:has(main :is(input,textarea,select):focus) .nav-shell{
+ html[data-keyboard-open] .shell:has(main :is(input,textarea,select):focus) .nav-shell{
    opacity:0;visibility:hidden;pointer-events:none;
  }
 }
@@ -1763,6 +1763,27 @@ main#mn.an{animation:menuFadeIn 165ms cubic-bezier(.2,.65,.3,1) both}
 .stopwatch-face .sw-display{padding-block:clamp(.45rem,2vw,1.25rem)}
 .stopwatch-card .laps:empty{display:none}
 @media(prefers-reduced-motion:reduce){.pomo-overlay.pomo-exit,#browser-verify-gate:not(.is-closing),#browser-verify-gate:not(.is-closing) .card{animation:none!important}}
+@media(max-width:600px){
+ header.top{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 44px!important}
+ header.top .header-title-group{grid-column:2/4;justify-self:center;text-align:center}
+ header.top .top-clock{grid-column:1/3}
+ header.top #top-date-trigger{grid-column:3;justify-self:end}
+}
+.insight-actions{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.insight-actions .insight-link{margin-left:auto}
+@media(hover:hover) and (pointer:fine){
+ :is(button:not(:disabled),a[href],summary,[role="button"]:not([aria-disabled="true"])):hover{
+  outline:1px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:-1px
+ }
+ .insight-total:hover,.insight-period:hover,
+ .focus-history .focus-day:hover,.insight-day:hover,.insight-metric:hover,.insight-bar-item:hover{
+  outline:1px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:-1px;
+  background-color:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--ink)
+ }
+ @media(prefers-reduced-motion:no-preference){
+  :where(button,a[href],summary,[role="button"],.focus-day,.insight-day,.insight-metric,.insight-bar-item){transition:background-color .16s ease,color .16s ease,outline-color .16s ease,box-shadow .16s ease}
+ }
+}
 </style>
 <link rel="stylesheet" href="/account-security.css">
 <meta name="referrer" content="no-referrer">
@@ -1928,7 +1949,7 @@ let pageSwapTimer=0;
 function goTo(v,p,push=true,animate=true){
   if(v==='setup'&&view!=='setup')formDat.ack=false;
   cancelRowReorder();
-  pomoInsightView=null;pomoInsightOwner=null;
+  pomoInsightView=null;pomoInsightOwner=null;insightOrigin=null;
   if(view==='app'&&(v!=='app'||p!==pg))closeTimedArchiveDialogs();
   if(v==='app'&&p!==pg)resetMobileDockForPage();
   const same=A&&v==='app'&&view==='app'&&document.getElementById('mn')&&document.querySelector('#nav-aside,aside');
@@ -2001,7 +2022,13 @@ function centerNav(immediate=false){
   }else try{aside.scrollTo({left,behavior:'smooth'})}catch(e){aside.scrollLeft=left}
 }
 window.addEventListener('popstate',e=>{
-  if(A)return;
+  if(A){
+    if(view==='app'&&pg==='pomo'&&insightOrigin?.owner===A&&e.state?.insightVisit===insightOrigin.id){
+      if(e.state.mode)showInsightPage(e.state.mode,e.state.key||'');
+      else restoreInsightOrigin();
+    }
+    return;
+  }
   if(e.state){view=e.state.v;pg=e.state.p}else{view='welcome';pg='home'}
   msg='';selDay=null;renderAppOrAuth();
 });
@@ -2541,11 +2568,11 @@ function resetMobileDockForPage(){
   setMobileDockCollapsed(false);
 }
 function handleMobileDockScroll(){
+  if(!A||view!=='app'||window.innerWidth>900)return;
   const {y,bottom}=mobileDockPosition();
   const delta=y-mobileDockLastY;
   mobileDockLastY=y;
-  if(!A||view!=='app'||window.innerWidth>900||
-    !document.querySelector('.shell .nav-shell'))return;
+  if(Math.abs(delta)<.5)return;
   if(y<=8){
     mobileDockTravel=0;
     mobileDockDirection=0;
@@ -2553,8 +2580,7 @@ function handleMobileDockScroll(){
     return;
   }
   // Rubber-band scrolling and a resizing address bar can move the viewport at the bottom.
-  if(y>=bottom-2&&bottom>50){setMobileDockCollapsed(true);mobileDockTravel=0;return}
-  if(Math.abs(delta)<.5)return;
+  if(delta>0&&y>=bottom-2&&bottom>50){setMobileDockCollapsed(true);mobileDockTravel=0;return}
   const direction=delta>0?1:-1;
   if(mobileDockDirection!==direction){
     mobileDockDirection=direction;
@@ -2581,6 +2607,12 @@ const NAV_ICON_PATHS={
   rep:'<path d="M14 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9Zm0 0v6h6M8 16v2m4-5v5m4-7v7"/>',
   set:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="var(--card)"/><circle cx="16" cy="12" r="2" fill="var(--card)"/><circle cx="10" cy="18" r="2" fill="var(--card)"/>'
 };
+function updateKeyboardDock(){
+ const vp=window.visualViewport;
+ const open=vp&&vp.scale===1&&innerHeight-vp.height>120;
+ document.documentElement.toggleAttribute('data-keyboard-open',!!open);
+}
+window.visualViewport?.addEventListener('resize',updateKeyboardDock,{passive:true});
 function navIcon(key){return `<span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">${NAV_ICON_PATHS[key]||NAV_ICON_PATHS.home}</svg></span>`}
 function openNavMenu(){
   const previous=document.getElementById('mobile-menu');
@@ -2644,8 +2676,9 @@ function welcomeDisplayName(){
   return name?(tr()?'Hoş geldin, ':'Welcome, ')+esc(name):t('welcome');
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_RELEASE='2026-12-06-focus-insights';
+const SITE_RELEASE='2026-12-06-analysis-reset-mobile';
 const SITE_CHANGES=[
+ {date:'2026-12-06',trTitle:'Pomodoro analizini yeniden başlat',enTitle:'Start your Pomodoro analysis again',items:[['Analiz geçmişini onayla sıfırlayabilir, ayrıntılardan aynı konuma dönebilirsin.','Reset analysis with confirmation and return from details to your previous position.'],['Mobil form uyarıları, alt menü ve takvim seçimi güncellendi.','Mobile form feedback, bottom navigation and calendar selection were updated.']]},
  {date:SITE_RELEASE.slice(0,10),trTitle:'Pomodoro içgörüleri ve form uyarıları',enTitle:'Pomodoro insights and form feedback',items:[['Odak geçmişini toplam ve haftalık/aylık ayrıntılarla incele.','Review your focus history with totals and weekly/monthly details.'],['Görev, proje tarihi ve Pomodoro alanlarında eksik girişler işaretlenir.','Missing task, project date and Pomodoro inputs are marked.']]},
  {date:'2026-12-06',trTitle:'Raporlar, günlükler ve hatırlatmalar',enTitle:'Reports, journals and reminders',items:[
   ['Boş rapor yanıtları işaretlenir. Haftalık ve aylık değerlendirmelere yeni sorular eklendi.','Empty report answers are marked. Weekly and monthly reviews have new questions.'],
@@ -4053,6 +4086,7 @@ document.addEventListener('touchend',ev=>{
   if(ev.touches.length||start.page!==pg||Math.abs(window.scrollY-start.scrollY)>8||window.getSelection?.()?.isCollapsed===false)return;
   const direction=pageSwipeDirection(start,ev.changedTouches[0],Date.now());
   if(!direction)return;
+  if(pg==='pomo'&&pomoInsightView){closePomoInsight();return}
   const idx=NAV.findIndex(v=>v[0]===pg),next=idx+direction;
   if(idx>=0&&next>=0&&next<NAV.length)navGo(null,'app',NAV[next][0]);
 },{passive:true});
@@ -4567,7 +4601,7 @@ function openProgressMonth(y,mo){
  </div>
  <label for="progress-month">${tr()?'Ay':'Month'}</label><select id="progress-month">${Array.from({length:12},(_,i)=>`<option value="${i}" ${i===mo?'selected':''}>${monthName(i)}</option>`).join('')}</select>
  <p id="progress-month-error" role="status"></p>
- <div class="row"><button type="submit">${tr()?'Git':'Go'}</button><button type="button" class="g" onclick="jumpProgressToday()">${tr()?'Bugün':'Today'}</button><button type="button" class="g" onclick="closeModal('progress-month-picker')">${t('cancel')}</button></div></form>`);
+ <div class="row"><button type="submit">${tr()?'Git':'Go'}</button><button type="button" class="g" onclick="closeModal('progress-month-picker')">${t('cancel')}</button></div></form>`);
  setProgressYears(y);
  $('#progress-year').focus();
 }
@@ -4792,8 +4826,18 @@ function showInputErrors(fields,error,message){
   field.setAttribute('aria-invalid','true');field.classList?.add('shared-validation');
   field.classList?.remove('report-nudge-repeat');void field.offsetWidth;field.classList?.add('report-nudge-repeat');
  }
- invalid[0]?.focus();
+ focusValidationFeedback(invalid[0],error);
  if(typeof window!=='undefined'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)window.navigator?.vibrate?.(35);
+}
+function focusValidationFeedback(field,error){
+ if(!field)return;
+ if(typeof window!=='undefined'&&window.matchMedia?.('(pointer: coarse)')?.matches){
+  const description=field.getAttribute?.('aria-describedby')?.split(/\s+/).map(id=>document.getElementById(id)).find(el=>el?.textContent);
+  const target=error||description||document.getElementById(field.id+'-error');
+  if(target){target.tabIndex=-1;target.focus();return}
+  document.activeElement?.blur?.();return;
+ }
+ field.focus?.();
 }
 function reportErrorSlot(id){
  return '<p class="report-field-error" id="'+id+'-error"></p>';
@@ -4806,7 +4850,7 @@ function showReportErrors(fields){
    const error=field.id&&document.getElementById(field.id+'-error');
    if(error)error.textContent=message;
  }
- fields.find(Boolean)?.focus();
+ focusValidationFeedback(fields.find(Boolean));
  if(typeof window!=='undefined'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
    window.navigator?.vibrate?.(35);
  }
@@ -5234,7 +5278,8 @@ function focusPatternSummary(history,now=istanbulDayKey()){
  return {hour:most(byHour),weekday:most(byWeekday),heavy};
 }
 function focusPatternCard(){
- const patterns=focusPatternSummary(A?.focusHistory);
+ const since=A?.pomoAnalysisResetAt||0;
+ const patterns=focusPatternSummary(since?(A.focusHistory||[]).filter(item=>item?.at>since):A?.focusHistory);
  if(!patterns.hour&&!patterns.heavy)return '';
  const hour=patterns.hour?'<p>'+(tr()?'En çok seans tamamladığın saat: ':'Most sessions finished around: ')
   +'<b>'+String(patterns.hour[0]).padStart(2,'0')+'.00</b> ('+patterns.hour[1]+')</p>':'';
@@ -5246,7 +5291,9 @@ function focusPatternCard(){
 
 function focusHistoryCard(){
   const now=istanbulDayKey(),month=now.slice(0,7)+'-01',week=insightWeek(now);
-  const entries=new Map(Object.entries(insightData(A,now)).filter(([,entry])=>entry.focus>0||entry.sessions>0).map(([day,entry])=>[day,{seconds:entry.focus,sessions:entry.sessions}]));
+  const data=insightData(A,now);
+  if(!Object.keys(data).length)return '<section class="card focus-history"><h2>'+(tr()?'Pomodoro çalışma analizi':'Pomodoro focus analysis')+'</h2><p class="mut" role="status">'+(tr()?'Henüz bir veri görünmüyor. Görünmesi için başlayabilirsin.':'No data yet. Start a session to see your analysis here.')+'</p></section>';
+  const entries=new Map(Object.entries(data).filter(([,entry])=>entry.focus>0||entry.sessions>0).map(([day,entry])=>[day,{seconds:entry.focus,sessions:entry.sessions}]));
   const totalSince=start=>{
     const total={seconds:0,sessions:0};
     for(const [date,entry] of entries)if(date>=start){total.seconds+=entry.seconds;total.sessions+=entry.sessions}
@@ -5264,23 +5311,36 @@ function focusHistoryCard(){
     ${focusPatternCard()}<h3>${tr()?'Gün gün':'Day by day'}</h3>
     ${rows.length?rows.slice(0,3).join(''):`<p class="mut">${tr()?'Henüz tamamlanmış odak seansı yok.':'No completed focus sessions yet.'}</p>`}
     ${older.length?`<details class="focus-history-details"><summary><span class="expand">${tr()?'Daha fazlası':'More details'}</span><span class="collapse">${tr()?'Daha az göster':'Show less'}</span> <small>(${older.length})</small></summary><div class="focus-history-older" tabindex="0" role="region" aria-label="${tr()?'Önceki odak günleri':'Earlier focus days'}">${older.join('')}</div></details>`:''}
-    <div class="insight-link"><button class="g s" onclick="openPomoInsight('overview')">${tr()?'İçgörülerini gör':'See your insight'} →</button></div>
+    <div class="insight-actions"><button class="g s" onclick="askAnalysisReset()">${tr()?'Analizi sıfırla':'Reset analysis'}</button><div class="insight-link"><button class="g s" onclick="openPomoInsight('overview')">${tr()?'İçgörülerini gör':'See your insight'} →</button></div></div>
   </section>`;
 }
 
 /* Pomodoro insights: derive from real records; never infer historical breaks or idle time. */
-let pomoInsightView=null,pomoInsightOwner=null;
+let pomoInsightView=null,pomoInsightOwner=null,insightOrigin=null;
+function askAnalysisReset(){
+ const owner=A;if(!owner||pg!=='pomo')return;
+ openModal('analysis-reset','<h2>'+(tr()?'Analizi sıfırlamak istediğine emin misin?':'Reset your analysis?')+'</h2><p>'+(tr()?'Günlük, haftalık ve aylık analiz yeni kayıtlarla başlar. Sayacın ve kayıtlı sürelerin korunur.':'Daily, weekly and monthly analysis will start with new records. Your timer and presets are kept.')+'</p><div class="row"><button class="g" onclick="closeModal(&quot;analysis-reset&quot;)">'+(tr()?'Hayır':'No')+'</button><button data-reset-confirm>'+(tr()?'Evet':'Yes')+'</button></div>');
+ const dialog=document.getElementById('analysis-reset');
+ dialog.querySelector('[data-reset-confirm]').onclick=()=>{
+  closeModal('analysis-reset');
+  if(A!==owner||view!=='app'||pg!=='pomo')return;
+  A.pomoAnalysisResetAt=Math.max(Date.now(),A.pomoAnalysisResetAt||0);
+  save();P.pomo();document.querySelector('.focus-history')?.scrollIntoView({block:'nearest'});
+  toast(tr()?'Analiz başarıyla sıfırlandı.':'Analysis reset successfully.');
+ };
+}
 const insightDay=at=>istanbulDayKey(new Date(at));
 function insightAddDay(day,amount){const d=new Date(day+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+amount);return d.toISOString().slice(0,10)}
 function insightWeek(day){return insightAddDay(day,-((new Date(day+'T00:00:00Z').getUTCDay()+6)%7))}
 function insightMonthEnd(key){const d=new Date(key+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+1,0);return d.toISOString().slice(0,10)}
 function insightData(account,now=istanbulDayKey()){
+ const since=Number.isFinite(account?.pomoAnalysisResetAt)?account.pomoAnalysisResetAt:0;
  const perDay={};
  const row=day=>perDay[day]||=( {focus:0,sessions:0,rest:0,missed:0,breakCount:0,missedCount:0} );
  const validPart=p=>Number.isFinite(p?.at)&&Math.abs(p.at)<8640000000000000&&Number.isFinite(p.seconds)&&p.seconds>0&&p.seconds<=36000;
  function split(part,field){
   if(!validPart(part))return;
-  let cursor=part.at-part.seconds*1000;
+  let cursor=since?Math.max(since,part.at-part.seconds*1000):part.at-part.seconds*1000;
   while(cursor<part.at){
    const day=insightDay(cursor),boundary=Date.parse(insightAddDay(day,1)+'T00:00:00+03:00'),next=Math.min(boundary,part.at);
    if(!Number.isFinite(next)||next<=cursor)break;
@@ -5290,13 +5350,13 @@ function insightData(account,now=istanbulDayKey()){
  }
  const seen=new Set();
  for(const item of Array.isArray(account?.focusHistory)?account.focusHistory:[]){
-  if(item?.completed!==true||!validPart(item)||seen.has(item.at))continue;
+  if(item?.completed!==true||!validPart(item)||(since&&item.at<=since)||seen.has(item.at))continue;
   seen.add(item.at);
   const day=insightDay(item.at);if(day>now)continue;
   for(const part of Array.isArray(item.parts)&&item.parts.length?item.parts:[item])split(part,'focus');
   row(day).sessions++;
  }
- for(const [day,values] of Object.entries(IYProfileMerge.insightEventDays(account?.pomoInsightEvents,now))){
+ for(const [day,values] of Object.entries(IYProfileMerge.insightEventDays(account?.pomoInsightEvents,now,since))){
   const target=row(day);for(const field of ['rest','missed','breakCount','missedCount'])target[field]+=values[field];
  }
  return perDay;
@@ -5360,9 +5420,41 @@ function recordPomoBreak(at){
 }
 function openPomoInsight(mode,key=''){
  if(!A||pg!=='pomo'||!['overview','week','month'].includes(mode))return;
- pomoInsightOwner=A;pomoInsightView={mode,key};P.pomo();
+ if(typeof history!=='undefined'){
+  if(!pomoInsightView){
+   const card=document.querySelector('.focus-history');
+   insightOrigin={owner:A,id:crypto.randomUUID(),offset:card?.getBoundingClientRect().top||0,expanded:!!card?.querySelector('details')?.open};
+   history.replaceState({v:'app',p:'pomo',insightVisit:insightOrigin.id},'','');
+   history.pushState({v:'app',p:'pomo',insightVisit:insightOrigin.id,mode,key},'','');
+  }else if(insightOrigin)history.replaceState({...history.state,mode,key},'','');
+ }
+ showInsightPage(mode,key);
 }
-function closePomoInsight(){pomoInsightOwner=null;pomoInsightView=null;P.pomo()}
+function showInsightPage(mode,key){
+ pomoInsightOwner=A;pomoInsightView={mode,key};P.pomo();
+ if(typeof window!=='undefined'){
+  window.scrollTo({top:0,behavior:'instant'});
+  document.querySelector('.insight-heading h2')?.focus({preventScroll:true});
+ }
+}
+function restoreInsightOrigin(){
+ const origin=insightOrigin;
+ pomoInsightOwner=null;pomoInsightView=null;P.pomo();
+ if(!origin||origin.owner!==A)return;
+ const card=document.querySelector('.focus-history'),details=card?.querySelector('details');
+ if(details)details.open=origin.expanded;
+ if(!card)return;
+ const restore=()=>{
+  if(!card.isConnected||pomoInsightView||origin.owner!==A)return;
+  window.scrollTo({top:window.scrollY+card.getBoundingClientRect().top-origin.offset,behavior:'instant'});
+ };
+ restore();requestAnimationFrame(restore);
+ card.tabIndex=-1;card.focus({preventScroll:true});
+}
+function closePomoInsight(){
+ if(insightOrigin?.owner===A&&history.state?.mode&&history.state.insightVisit===insightOrigin.id){history.back();return}
+ restoreInsightOrigin();
+}
 function savePomoInsightNote(kind,key,control){
  if(!A||A!==pomoInsightOwner||pomoInsightView?.mode!==kind||pomoInsightView?.key!==key||!control?.isConnected||!insightCanEdit(kind,key))return false;
  const field=$('#pomo-insight-note');if(!field)return false;
@@ -5373,7 +5465,7 @@ function savePomoInsightNote(kind,key,control){
 function renderPomoInsight(){
  const now=istanbulDayKey(),data=insightData(A,now),state=pomoInsightView;
  const label=state.mode==='overview'?(tr()?'Odak içgörülerin':'Your insights'):state.mode==='week'?(tr()?'Haftalık analiz':'Weekly analysis'):(tr()?'Aylık analiz':'Monthly analysis');
- const heading='<div class="card row insight-heading"><h2>'+label+'</h2><button class="g s" onclick="closePomoInsight()">← '+t('back')+'</button></div>';
+ const heading='<div class="card row insight-heading"><h2 tabindex="-1">'+label+'</h2><button class="g s" onclick="closePomoInsight()">← '+t('back')+'</button></div>';
  const metric=(name,value)=>'<div class="insight-metric"><small>'+name+'</small><b>'+value+'</b></div>';
  if(state.mode==='overview'){
   const total=insightTotals(data),days=Array.from({length:7},(_,i)=>insightAddDay(now,i-6));
@@ -5408,7 +5500,8 @@ function renderPomoInsight(){
  const advice=insightAdvice(total,previous,complete);
  const nextAdvice=complete&&later?insightAdvice(later,total,true):null;
  const status=tr()?{positive:'Olumlu',neutral:'Nötr',negative:'Geliştirilebilir'}:{positive:'Positive',neutral:'Neutral',negative:'Needs adjustment'};
- const note=A.pomoInsightNotes?.[state.mode+':'+p.key]?.text||'';
+ const savedNote=A.pomoInsightNotes?.[state.mode+':'+p.key];
+ const note=savedNote&&(!A.pomoAnalysisResetAt||savedNote.updatedAt>A.pomoAnalysisResetAt)?savedNote.text:'';
  const editable=insightCanEdit(state.mode,p.key,now);
  const noteMarkup='<label for="pomo-insight-note">'+(tr()?'Bir sonraki dönem için notun':'Your note for the next period')+'</label><textarea id="pomo-insight-note" maxlength="500" rows="3" '+(editable?'':'readonly')+'>'+esc(note)+'</textarea><button id="pomo-insight-save" '+(editable?'':'hidden')+' onclick="savePomoInsightNote(\''+state.mode+'\',\''+p.key+'\',this)">'+t('save')+'</button><p id="pomo-insight-edit-notice" class="mut" '+(editable?'hidden':'')+'>'+insightEditNotice(state.mode)+'</p>';
  M(heading+'<section class="card"><div class="row"><h3>'+esc(insightPeriodLabel(state.mode,p))+'</h3><button class="g s" onclick="openPomoInsight(\''+state.mode+'\')">'+(tr()?'Tüm dönemler':'All periods')+'</button></div><p class="mut">'+(complete?(tr()?'Tamamlanmış dönem':'Finished period'):(tr()?'Devam eden dönem':'Current period'))+'</p><div class="insight-grid">'+
