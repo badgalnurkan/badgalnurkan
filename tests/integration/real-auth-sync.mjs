@@ -35,23 +35,37 @@ async function signIn(record){
 const mailbox=new URL(process.env.MAILPIT_URL||process.env.INBUCKET_URL||'http://127.0.0.1:54324');
 assert.ok(['127.0.0.1','localhost'].includes(mailbox.hostname));
 async function readMail(address,extract){
- const search=new URL('/api/v1/search',mailbox);search.searchParams.set('query','to:'+address);
- for(let attempt=0;attempt<30;attempt++){
-  const list=await fetch(search);assert.equal(list.status,200,'Mailpit search');
-  for(const message of (await list.json()).messages||[]){
-   const detail=await (await fetch(new URL('/api/v1/message/'+message.ID,mailbox))).json();
-   if(!detail.To.some(to=>to.Address===address))continue;
+ // The mailbox is disposable and contains only fixture messages. Filter exact
+ // recipients ourselves rather than relying on search tokenization.
+ const listURL=new URL('/api/v1/messages',mailbox);listURL.searchParams.set('limit','100');
+ let matched=0,total=0;
+ for(let attempt=0;attempt<60;attempt++){
+  const list=await fetch(listURL);assert.equal(list.status,200,'Mailpit message list');
+  const body=await list.json();assert.ok(Array.isArray(body.messages),'Mailpit message-list schema');
+  total=body.messages.length;matched=0;
+  for(const message of body.messages){
+   const response=await fetch(new URL('/api/v1/message/'+encodeURIComponent(message.ID),mailbox));
+   assert.equal(response.status,200,'Mailpit message detail');
+   const detail=await response.json();
+   if(!detail.To?.some(to=>String(to.Address).toLowerCase()===address.toLowerCase()))continue;
+   matched++;
    const value=extract(detail);if(value)return value;
   }
-  await new Promise(resolve=>setTimeout(resolve,350));
+  await new Promise(resolve=>setTimeout(resolve,500));
  }
- throw Error('Expected message was not received in local Mailpit');
+ // Do not log message content, verification codes, or addresses.
+ throw Error('Local Mailpit expected content missing (messages='+total+', matching recipient='+matched+')');
 }
 const people=[];
 for(let i=0;i<3;i++){
  const record={email:'qa-'+randomUUID()+'@example.invalid',password:randomUUID()+'Aa7!'};
- await checked('/auth/v1/signup',{email:record.email,password:record.password,data:{username:'qa'+i}});
- const signupCode=await readMail(record.email,mail=>mail.HTML.match(/>\s*(\d{6})\s*</)?.[1]);
+ const signup=await checked('/auth/v1/signup',{email:record.email,password:record.password,data:{username:'qa'+i}});
+ assert.ok(!signup.access_token,'Local signup must require email confirmation');
+ const signupCode=await readMail(record.email,mail=>{
+  if(mail.Subject!=='Signup confirmation')return;
+  const html=String(mail.HTML||''),plain=String(mail.Text||'');
+  return html.match(/>\s*(\d{6})\s*</)?.[1]||plain.match(/^\s*(\d{6})\s*$/m)?.[1];
+ });
  await checked('/auth/v1/verify',{type:'email',email:record.email,token:signupCode});
  const session=await signIn(record),doc={authUid:session.user.id,u:'qa'+i,tasks:[{id:randomUUID(),t:'Private '+i}],future:{}};
  assert.ok(await write(session,{},doc));people.push({record,session,doc});
