@@ -4392,7 +4392,8 @@ function refreshDailyContent(){
  if(!A||view!=='app'||pg!=='home')return;
  const day=istanbulDayKey(),lang=DB.lang==='tr'?'tr':'en';
  const fact=document.getElementById('daily-fact');
- if(fact&&(fact.dataset.day!==day||fact.dataset.lang!==lang)){fact.outerHTML=dailyFactCard();if(typeof IYFacts!=='undefined')IYFacts.refresh(day,tr())}
+ if(fact&&(fact.dataset.day!==day||fact.dataset.lang!==lang)){fact.outerHTML=dailyFactCard();}
+ if(typeof IYFacts!=='undefined'&&fact)IYFacts.refresh(day,tr());
  const quote=document.querySelector('.iy-quote');
  if(quote&&(quote.dataset.day!==day||quote.dataset.lang!==lang)){quote.dataset.day=day;quote.dataset.lang=lang;quote.querySelector('.iyv-quote-track')?.remove();delete quote.dataset.iyv;const heading=quote.querySelector('h2');if(heading)heading.textContent='“'+getDailyQuoteIn(lang,day)+'”';iyvGuestbook(quote)}
 }
@@ -7107,7 +7108,7 @@ function iyMiniStep(delta){const el=document.getElementById('mini-cal');if(!el||
 function iyDateWindow(){const trigger=document.getElementById('top-date-trigger');if(!trigger)return;const time=istanbulTime().split(':').map(Number);if(time.length!==3||time.some(n=>!Number.isFinite(n)))return;const sec=(time[0]%24)*3600+time[1]*60+time[2];const stage=sec>=86398?'out':sec<2?'in':'';if(stage){if(trigger.dataset.iyRoll!==stage){trigger.dataset.iyRoll=stage;iyReplay(trigger,'iy-date-roll')}}else{trigger.classList.remove('iy-date-roll');delete trigger.dataset.iyRoll}}
 function iyCounter(el,next){if(!el||el.textContent===next)return;el.textContent=next;const win=el.ownerDocument?.defaultView||window;if(!iyReduced(win)&&typeof el.animate==='function'){el._iyCounterAnimation?.cancel();el._iyCounterAnimation=el.animate([{opacity:.5,transform:'translateY(4px) rotateX(-12deg)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.23,1,.32,1)'})}}
 function iyPipClock(seconds){const n=Math.max(0,Math.floor(Number(seconds)||0)),h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=n%60;return (h>0?pad(h)+':':'')+pad(m)+':'+pad(s)}
-function iyPipCompact(seconds){const n=Math.max(0,Math.floor(Number(seconds)||0));if(n<60)return {value:pad(n),tr:'sn',en:'sec'};const minutes=Math.ceil(n/60);if(minutes<=99)return {value:pad(minutes),tr:'dk',en:'min'};return {value:pad(Math.floor(n/3600))+':'+pad(Math.floor(n/60)%60),tr:'sa:dk',en:'h:min'}}
+function iyPipCompact(seconds){const n=Number.isFinite(Number(seconds))?Math.max(0,Math.floor(Number(seconds))):0;if(n<60)return {value:pad(n),tr:'sn',en:'sec'};const minutes=Math.ceil(n/60);if(minutes<=99)return {value:pad(minutes),tr:'dk',en:'min'};return {value:pad(Math.floor(n/3600))+':'+pad(Math.floor(n/60)%60),tr:'sa:dk',en:'h:min'}}
 function iyRemain(){const total=Number(pomoPhaseMinutes())*60,left=Number(pm.left);return Number.isFinite(total)&&total>0&&Number.isFinite(left)?Math.max(0,Math.min(100,left/total*100)):0}
 const iyPipCSS='.ring{border:0;position:relative;isolation:isolate;background:conic-gradient(var(--acc,#777) var(--iy-remaining,100%),var(--ln,#ddd) 0);padding:12px}.ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--card,#fff);z-index:-1}';
 function iyDecorateOtp(input){
@@ -7243,7 +7244,7 @@ function iyvGoalControls(dialog){
  const change=delta=>{const current=Number(input.value)||0;input.value=String(Math.max(1,Math.min(max,Math.round(current)+delta)));input.dispatchEvent(new Event('input',{bubbles:true}))};
  const minus=iyvButton('−',()=>change(-5)),plus=iyvButton('+',()=>change(5));minus.setAttribute('aria-label',tr()?'Hedefi azalt':'Decrease goal');plus.setAttribute('aria-label',tr()?'Hedefi artır':'Increase goal');
  const old=input.parentElement;input.remove();steps.append(minus,input,plus);old.replaceWith(steps);
- const clear=iyvButton(tr()?'Hedef yok':'No goal',()=>{const selected=input.dataset.goalClear==='1';if(selected){delete input.dataset.goalClear;input.disabled=false;minus.disabled=false;plus.disabled=false;clear.setAttribute('aria-pressed','false');input.focus()}else{input.value='';input.dataset.goalClear='1';input.disabled=true;minus.disabled=true;plus.disabled=true;clear.setAttribute('aria-pressed','true');iyGoalPreview(input)}},'g s iy-goal-clear');clear.setAttribute('aria-pressed','false');clear.setAttribute('aria-label',(input.getAttribute('aria-label')||'')+' · '+(tr()?'Hedef yok':'No goal'));row.append(clear);
+ const clear=iyvButton(tr()?'Hedef yok':'No goal',()=>{const selected=input.dataset.goalClear==='1';if(selected){delete input.dataset.goalClear;input.disabled=false;minus.disabled=false;plus.disabled=false;clear.setAttribute('aria-pressed','false');input.focus()}else{input.value='';input.dataset.goalClear='1';input.disabled=true;minus.disabled=true;plus.disabled=true;clear.setAttribute('aria-pressed','true');iyGoalPreview(input)}},'g s iy-goal-clear');clear.setAttribute('aria-pressed','false');clear.setAttribute('aria-label',(input.getAttribute('aria-label')||'')+' · '+(tr()?'Hedef yok':'No goal'));row.append(clear);if(Object.hasOwn(A.focusGoals||{},input.dataset.goal)&&A.focusGoals[input.dataset.goal]===null)clear.click();
  const from=i===0?addD(now,-13):i===1?insightWeek(now):now.slice(0,7)+'-01',values=days.filter(d=>d>=from&&Number(data[d]?.focus)>0).map(d=>({day:d,seconds:Math.max(0,Number(data[d]?.focus)||0)})),highest=Math.max(1,...values.map(v=>v.seconds)),chart=iyvNode('div','iyv-goal-chart');chart.setAttribute('role','group');chart.setAttribute('aria-label',tr()?'Kayıtlı odak süreleri':'Recorded focus durations');
  const tip=iyvNode('output','iy-goal-tip',values.length?(tr()?'Bir güne dokun veya üzerine gel.':'Tap or hover a day.'):'');tip.setAttribute('aria-live','polite');
  for(const v of values){const label=fmt(v.day)+' · '+insightTime(v.seconds),show=()=>{tip.textContent=label};const bar=iyvButton('',show,'iy-goal-bar');bar.setAttribute('aria-label',label);bar.title=label;bar.style.setProperty('--iyv-bar',(100*v.seconds/highest)+'%');bar.addEventListener('pointerenter',show);bar.addEventListener('focus',show);chart.append(bar)}row.append(iyvNode('small','iyv-goal-chart-label',values.length?(tr()?'Kayıtlı odak süreleri':'Recorded focus durations'):(tr()?'Henüz kayıt yok.':'No recorded sessions yet.')),chart,tip)})
@@ -7255,7 +7256,7 @@ function iyvPipRing(doc,ring){
  // Use one normalized circumference. Reset/phase changes snap; only ordinary running decrements animate.
  const samePhase=ring.dataset.iyvPhase===phase,smooth=samePhase&&pm.run&&Number.isFinite(previous)&&value<previous&&(previous-value)<=100/Math.max(1,pomoPhaseMinutes()*60)*2;
  if(!samePhase||value!==previous||!ring.dataset.iyvValue){
-   arc.style.transition=smooth&&!iyReduced(doc.defaultView||window)?'':'none';
+   arc.style.transition=smooth&&!iyReduced(doc.defaultView||window)?'':'none';track.style.transition=arc.style.transition;
    const length=92,filled=length*value/100;
    arc.style.strokeDasharray=length+' 100';
    arc.style.strokeDashoffset=String(length-filled);

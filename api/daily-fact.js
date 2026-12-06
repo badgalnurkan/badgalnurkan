@@ -13,7 +13,7 @@ function item(xml,allowed,now){
  for(const match of xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)){
    const get=tag=>xmlText(match[1].match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>','i'))?.[1]);
    const title=get('title'),date=Date.parse(get('pubDate'));let url;try{url=new URL(get('link'))}catch{continue}
-   if(!title||url.protocol!=='https:'||!allowed.includes(url.hostname)||!Number.isFinite(date)||date>now||now-date>10*86400000)continue;
+   if(!title||url.protocol!=='https:'||!allowed.includes(url.hostname)||!Number.isFinite(date)||date>now||dayKey(date)!==dayKey(now))continue;
    return {title:title.slice(0,240),link:url.href,published:new Date(date).toISOString()};
  }return null;
 }
@@ -27,7 +27,7 @@ async function handler(req,res){
    // Istanbul is UTC+03:00; limit both browser and shared TTL to the remaining calendar day.
    const remaining=Math.max(0,Math.floor((Date.parse(day+'T00:00:00+03:00')+86400000-current)/1000));
    if(req.query.day===day&&remaining>0)res.setHeader('Cache-Control','public, max-age='+Math.min(ttl,300,remaining)+', s-maxage='+Math.min(ttl,remaining));
-   return res.status(200).json({day,...payload});};
+   return res.status(200).json({day,lang,...payload});};
  const [aa,trt,bbc]=feeds[select(day).topic.id];
  const choices=lang==='tr'?[['Anadolu Ajansı','https://www.aa.com.tr/tr/rss/default?cat='+aa,['www.aa.com.tr']],['TRT Haber','https://www.trthaber.com/'+trt+'_articles.rss',['www.trthaber.com']]]:[['BBC','https://feeds.bbci.co.uk/'+bbc+'/rss.xml',['www.bbc.com','www.bbc.co.uk']]];
  for(const [source,feed,hosts] of choices){

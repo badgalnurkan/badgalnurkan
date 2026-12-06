@@ -71,17 +71,21 @@ const IYFacts=(()=>{
  function refresh(day,turkish){
    const slot=document.querySelector('#daily-fact[data-day="'+day+'"] [data-fact-news]');if(!slot)return;
    const lang=turkish?'tr':'en',key=day+lang;
-   if(!requests.has(key)){
+   const now=Date.now();let entry=requests.get(key);
+   if(!entry||entry.expires<=now){
      if(requests.size>=4)requests.clear();
-     requests.set(key,fetch('/api/daily-fact?lang='+lang+'&day='+day,{signal:AbortSignal.timeout(9000)}).then(r=>r.ok?r.json():null).catch(()=>null));
+     entry={expires:now+120000,promise:fetch('/api/daily-fact?lang='+lang+'&day='+day+'&policy=2',{signal:AbortSignal.timeout(9000)}).then(r=>r.ok?r.json():null).catch(()=>null)};
+     requests.set(key,entry);
    }
-   requests.get(key).then(data=>{
-     if(!slot.isConnected||slot.closest('#daily-fact')?.dataset.day!==day||slot.closest('#daily-fact')?.dataset.lang!==lang||data?.day!==day||!data.title||!data.link)return;
+   if(slot._iyNewsEntry===entry)return;
+   slot._iyNewsEntry=entry;entry.promise.then(data=>{
+     if(!slot.isConnected||slot.closest('#daily-fact')?.dataset.day!==day||slot.closest('#daily-fact')?.dataset.lang!==lang )return;
+     const date=new Date(data?.published),valid=data?.day===day&&data?.lang===lang&&data.title&&data.link&&Number.isFinite(date.getTime())&&date.getTime()<=Date.now()&&dayKey(date)===day;
+     if(!valid){slot.textContent=turkish?'Bugüne ait doğrulanmış haber henüz bulunamadı.':'No verified news for today yet.';slot.hidden=false;return;}
      let url;try{url=new URL(data.link)}catch{return}
      if(url.protocol!=='https:'||!['www.aa.com.tr','www.trthaber.com','www.bbc.com','www.bbc.co.uk','www.nasa.gov'].includes(url.hostname))return;
      const link=document.createElement('a');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=data.title;
-     const date=new Date(data.published);if(!Number.isFinite(date.getTime()))return;
-     slot.replaceChildren(document.createTextNode((turkish?'Konuyla ilgili son haber':'Recent reporting')+' · '+data.source+' · '+date.toLocaleDateString(lang,{timeZone:'Europe/Istanbul'})+' — '),link);slot.hidden=false;
+     slot.replaceChildren(document.createTextNode((turkish?'Bugünün haberi':'Today’s news')+' · '+data.source+' · '+day.split('-').reverse().join('.')+' — '),link);slot.hidden=false;
    });
  }
  return {select,card,refresh,dayKey,count:topics.reduce((n,t)=>n+t.facts.length,0)};

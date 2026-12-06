@@ -82,3 +82,24 @@ test('matching daily news requests cache only until Istanbul midnight, unlike st
  let cache,payload;await c.module.exports({method:'GET',query:{day:'2026-12-07',lang:'tr'}},{setHeader(k,v){if(k==='Cache-Control')cache=v},status(){return this},json(v){payload=v}});
  assert.equal(payload.day,'2026-12-07');assert.equal(cache,'public, max-age=20, s-maxage=20');
 });
+
+test('daily news filters the actual Istanbul publication date in both languages',()=>{
+ const {item}=require('../api/daily-fact.js'),now=Date.parse('2026-12-07T01:00:00+03:00');
+ const article=(title,host,at)=>'<item><title>'+title+'</title><link>https://'+host+'/article</link><pubDate>'+new Date(at).toUTCString()+'</pubDate></item>';
+ for(const host of ['www.aa.com.tr','www.trthaber.com','www.bbc.com']){
+  const yesterday=article('Yesterday',host,'2026-12-06T23:59:59+03:00'),today=article('Today',host,'2026-12-07T00:00:00+03:00'),future=article('Future',host,'2026-12-07T02:00:00+03:00');
+  assert.equal(item(yesterday,[host],now),null);assert.equal(item(future,[host],now),null);assert.equal(item(yesterday+future+today,[host],now).title,'Today');
+ }
+});
+test('daily news UI ignores stale, cross-language and future articles',async()=>{
+ const code=fs.readFileSync('daily-facts.js','utf8'),now=Date.parse('2026-12-07T02:00:00+03:00');
+ const Fixed=class extends Date{static now(){return now}};
+ let slot,payload,requests=[];
+ const c={Date:Fixed,Intl,URL,AbortSignal,document:{querySelector(){return slot},createElement(){return {}},createTextNode(s){return s}},fetch:async url=>{requests.push(url);return {ok:true,json:async()=>payload}},module:{exports:{}}};vm.createContext(c);vm.runInContext(code,c);
+ const facts=c.module.exports,day='2026-12-07';
+ const make=lang=>({hidden:true,isConnected:true,textContent:'',closest(){return {dataset:{day,lang}}},replaceChildren(...children){this.children=children}});
+ const base={day,lang:'en',title:'Today',source:'BBC',link:'https://www.bbc.com/news/test',published:'2026-12-06T21:00:00Z'};
+ payload=base;slot=make('en');facts.refresh(day,false);await new Promise(setImmediate);assert.equal(slot.children[1].textContent,'Today');
+ payload={...base,lang:'tr',published:'2026-12-06T20:59:59Z'};slot=make('tr');facts.refresh(day,true);await new Promise(setImmediate);assert.match(slot.textContent,/Bugüne ait/);assert.equal(slot.children,undefined);
+ assert.equal(requests.length,2);assert.ok(requests[0].includes('lang=en')&&requests[1].includes('lang=tr'));
+});
