@@ -3,23 +3,21 @@ set -euo pipefail
 root=$(pwd); state=$(mktemp -d)
 trap 'cd "$state" && supabase stop --no-backup >/dev/null 2>&1 || true; rm -rf "$state"' EXIT
 cd "$state"
-supabase init >/dev/null
-# Exercise the real signup template and both address-change emails in the local mail catcher.
+mkdir -p supabase
 cp "$root/supabase/email-templates/confirm-signup-otp.html" supabase/signup.html
-python3 - <<'PYCONFIG'
-from pathlib import Path
-import re, tomllib
-config=Path('supabase/config.toml')
-text=config.read_text()
-text=re.sub(r'(?ms)(^\[auth.email\]\s.*?^enable_confirmations\s*=\s*)false',r'\g<1>true',text,count=1)
-# Use the same OTP length as the deployed email provider.
-text=re.sub(r'(?m)^otp_length\s*=\s*\d+', 'otp_length = 6',text,count=1)
-text=re.sub(r'(?m)^email_sent\s*=\s*\d+', 'email_sent = 30',text,count=1)
-text += '\n[auth.email.template.confirmation]\nsubject = "Signup confirmation"\ncontent_path = "./supabase/signup.html"\n'
-settings=tomllib.loads(text)['auth']['email']
-assert settings['enable_confirmations'] and settings['double_confirm_changes'] and settings.get('otp_length',6)==6
-config.write_text(text)
-PYCONFIG
+# This disposable local stack uses the production code length and two separate test inboxes.
+cat > supabase/config.toml <<'CONFIG'
+project_id = "iydu-ci"
+[auth.email]
+enable_confirmations = true
+double_confirm_changes = true
+otp_length = 6
+[auth.rate_limit]
+email_sent = 30
+[auth.email.template.confirmation]
+subject = "Signup confirmation"
+content_path = "./supabase/signup.html"
+CONFIG
 supabase start -x studio,imgproxy,logflare,vector,realtime,storage-api,postgres-meta,supavisor,edge-runtime > "$state/start.log" 2>&1 || { tail -24 "$state/start.log" | sed -E 's/(eyJ|sb_secret_)[^ ]+/[redacted]/g'; exit 1; }
 supabase status -o env > "$state/local.env"
 set -a
