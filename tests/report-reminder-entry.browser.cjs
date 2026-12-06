@@ -244,11 +244,33 @@ module.exports=async function verifyReportsAndReminders(browser){
   if(await page.locator('#storage-notice').count()){await page.locator('#storage-notice button').click();await page.locator('#storage-notice').waitFor({state:'detached'})}
   assert.equal(await page.locator('.iy-quote').count(),1);
   assert.equal(await page.locator('.iy-journal #journal-input').count(),1);
+  await page.locator('.iyv-quote-tab').first().waitFor();
+  await page.locator('.iyv-book-spread').waitFor();
+  const beforeReadOnly=await page.evaluate(()=>JSON.stringify(A));
+  await page.locator('.iyv-quote-tab').nth(1).click();
+  assert.equal(await page.locator('.iyv-quote-tab[aria-expanded=true]').count(),1);
+  assert.equal(await page.locator('.iyv-quote-tab').nth(1).getAttribute('aria-expanded'),'true');
+  await page.locator('.iyv-book-toolbar button').click();
+  await page.locator('.iyv-book-cover').waitFor();
+  await page.locator('.iyv-book-cover').click();
+  await page.locator('.iyv-book-spread').waitFor();
+  assert.equal(await page.locator('.iy-journal button[onclick="saveJournal()"]').count(),1);
+  assert.equal(await page.evaluate(()=>JSON.stringify(A)),beforeReadOnly);
+  await page.locator('#journal-input').fill('Isolated visual draft');
+  assert.equal(await page.locator('.iyv-draft-pill').isVisible(),true);
+  await page.locator('.iyv-draft-pill button').click();
+  assert.equal(await page.locator('#journal-input').inputValue(),'');
+  assert.equal(await page.evaluate(()=>JSON.stringify(A)),beforeReadOnly);
+  await page.locator('.iyv-subnav summary').click();
+  assert.equal(await page.locator('.iyv-subnav[open]').count(),1);
+  await page.locator('.iyv-subnav summary').click();
   const visual=await page.evaluate(()=>{
    const before=JSON.stringify(A),root=document.documentElement,original=root.dataset.t;
    const result=[];
    for(const theme of THEMES){
     root.dataset.t=theme;
+   const tabs=document.querySelectorAll('.iyv-quote-tab'),book=document.querySelector('.iyv-book-spread');
+   if(tabs.length<2||!book||getComputedStyle(book).display==='none')throw Error('Missing reference layout: '+theme);
     const quote=document.querySelector('.iy-quote'),journal=document.querySelector('.iy-journal');
     result.push({theme,quote:getComputedStyle(quote).borderInlineStartWidth,journal:getComputedStyle(journal).borderInlineStartWidth,background:getComputedStyle(quote).backgroundColor});
    }
@@ -298,7 +320,13 @@ module.exports=async function verifyReportsAndReminders(browser){
   const goals=page.locator('#pomo-goal-drawer');
   assert.equal(await goals.locator('input[type=number]').count(),3);
   const saved=await page.evaluate(()=>JSON.stringify(A));
+  await goals.locator('.iyv-goal-steps').first().waitFor();
   await goals.locator('input').first().fill('30');
+  await goals.locator('.iyv-goal-steps button').nth(1).click();
+  assert.equal(await goals.locator('input').first().inputValue(),'35');
+  await goals.locator('.iyv-goal-steps button').first().click();
+  assert.equal(await goals.locator('input').first().inputValue(),'30');
+  assert.equal(await goals.locator('.iyv-goal-chart').count(),3);
   assert.equal(await page.evaluate(()=>JSON.stringify(A)),saved);
   await goals.getByRole('button',{name:'Kapat'}).click();
   await goals.waitFor({state:'detached'});
