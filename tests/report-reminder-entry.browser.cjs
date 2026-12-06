@@ -284,6 +284,8 @@ module.exports=async function verifyReportsAndReminders(browser){
   await page.locator('.iyv-subnav summary').click();
   assert.equal(await page.locator('.iyv-subnav[open]').count(),1);
   await page.locator('.iyv-subnav summary').click();
+  // Static palette measurements must not sample the intermediate transition colors.
+  await page.emulateMedia({reducedMotion:'reduce'});
   const visual=await page.evaluate(()=>{
    const before=JSON.stringify(A),root=document.documentElement,original=root.dataset.t;
    const result=[];
@@ -305,6 +307,7 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.equal(visual.result.length,17);
   for(const item of visual.result){assert.equal(item.quote,'3px',item.theme);assert.equal(item.journal,'5px',item.theme);assert.equal(item.linkThemed,true,item.theme+' fact link');assert.equal(item.chipThemed,true,item.theme+' account chip')}
   console.log('PASS: all 17 theme palettes preserve readable themed fact link and account foreground');
+  await page.emulateMedia({reducedMotion:'no-preference'});
   for(const width of [320,375,430,1440]){
    await page.setViewportSize({width,height:812});
    const geometry=await page.evaluate(()=>{const q=document.querySelector('.iy-quote').getBoundingClientRect(),j=document.querySelector('.iy-journal').getBoundingClientRect();return [q.left,q.right,j.left,j.right,innerWidth]});
