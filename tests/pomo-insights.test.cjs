@@ -71,7 +71,7 @@ test('empty inputs use the report palette, animation and reduced motion preferen
  vm.createContext(c);vm.runInContext(section('function showInputErrors(','function reportErrorSlot('),c);
  c.showInputErrors(fields,error,'Required');assert.equal(error.textContent,'Required');assert.ok(fields.every(f=>f.attrs['aria-invalid']==='true'));assert.equal(fields[0].focused,true);assert.equal(vibrated,35);
  c.window.matchMedia=()=>({matches:true});vibrated=0;c.showInputErrors(fields,error,'Required');assert.equal(vibrated,0);
- assert.match(html,/cursor:not-allowed;pointer-events:auto/);assert.match(html,/#a31927/);assert.match(html,/#fff1f1/);assert.match(html,/#d44650/);
+ assert.match(html,/cursor:not-allowed;pointer-events:auto/);assert.match(html,/#a31927/);assert.match(html,/\.report-field-error\{[^}]*background:transparent/);assert.match(html,/#d44650/);
 });
 
 

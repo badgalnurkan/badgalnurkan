@@ -112,7 +112,47 @@ module.exports=async function verifyReportsAndReminders(browser){
   await page.locator('.project-add button[type=submit]').click();
   assert.equal(await page.locator('#pn').getAttribute('aria-invalid'),'true');
   assert.equal(await page.locator('#pd').getAttribute('aria-invalid'),'true');
-  assert.match(await page.locator('#project-add-error').innerText(),/Proje adını yaz.*Lütfen bir tarih seç/);
+  assert.equal(await page.locator('#project-add-error').innerText(),'Proje adını yaz.');
+  assert.equal(await page.locator('#project-date-error').innerText(),'Lütfen bir tarih seçin.');
+  const datePosition=await page.locator('#pd').boundingBox(),dateErrorPosition=await page.locator('#project-date-error').boundingBox();
+  assert.ok(dateErrorPosition.y>=datePosition.y+datePosition.height-1);
+  assert.ok(Math.abs(dateErrorPosition.x-datePosition.x)<2);
+  const journalBefore=await page.evaluate(()=>JSON.stringify(A.journal));
+  await page.locator('#journal-input').fill('   ');
+  await page.locator('button[onclick="saveJournal()"]').click();
+  assert.equal(await page.locator('#journal-input').getAttribute('aria-invalid'),'true');
+  assert.equal(await page.locator('#journal-input-error').innerText(),'Günlük boş bırakılamaz.');
+  assert.equal(await page.evaluate(()=>JSON.stringify(A.journal)),journalBefore);
+  await page.locator('#journal-input').fill('Düzeltilen günlük');
+  assert.equal(await page.locator('#journal-input-error').innerText(),'');
+  await page.goto(root+'/review-app.html?lang=tr&page=pc&date=2027-01-03');
+  if(await page.locator('#storage-notice').count()){await page.locator('#storage-notice button').click();await page.locator('#storage-notice').waitFor({state:'detached'})}
+  const notesBefore=await page.evaluate(()=>JSON.stringify(A.future));
+  await page.locator('#fnd').fill('');
+  await page.locator('#fn-text').fill('   ');
+  await page.locator('button[onclick="newNote()"]').click();
+  assert.equal(await page.locator('#future-date-error').innerText(),'Lütfen bir tarih seçin.');
+  assert.equal(await page.locator('#future-note-error').innerText(),'Not boş bırakılamaz.');
+  assert.equal(await page.locator('#day-modal').count(),0);
+  assert.equal(await page.evaluate(()=>JSON.stringify(A.future)),notesBefore);
+  await page.locator('#fnd').fill('2027-01-04');
+  assert.equal(await page.locator('#future-date-error').innerText(),'');
+  assert.equal(await page.locator('#future-note-error').innerText(),'Not boş bırakılamaz.');
+  await page.locator('#fn-text').fill('Yeni not');
+  assert.equal(await page.locator('#future-note-error').innerText(),'');
+  await page.goto(root+'/review-app.html?lang=tr&page=set&date=2027-01-03');
+  const profileBefore=await page.evaluate(()=>[A.u,A.nick]);
+  await page.locator('#su').fill('');await page.locator("button[onclick=\"chg('u')\"]").click();
+  assert.equal(await page.locator('#su-error').innerText(),'Kullanıcı adı boş bırakılamaz.');
+  await page.locator('#sn').fill('  ');await page.locator("button[onclick=\"chg('n')\"]").click();
+  assert.equal(await page.locator('#sn-error').innerText(),'Bir görünür ad yazın.');
+  assert.deepEqual(await page.evaluate(()=>[A.u,A.nick]),profileBefore);
+  await page.evaluate(()=>openProfile());
+  await page.locator('#prof-u').fill('');await page.locator('#prof-n').fill('');
+  await page.locator('#profile-modal button[onclick="saveProfile()"]').click();
+  assert.equal(await page.locator('#prof-u-error').innerText(),'Kullanıcı adı boş bırakılamaz.');
+  assert.equal(await page.locator('#prof-n-error').innerText(),'Bir görünür ad yazın.');
+  assert.deepEqual(await page.evaluate(()=>[A.u,A.nick]),profileBefore);
   await page.goto(root+'/review-app.html?lang=tr&page=pomo&date=2027-01-03');
   await page.locator('form:has(#cw) button[type=submit]').click();
   assert.equal(await page.locator('#cw').getAttribute('aria-invalid'),'true');
@@ -139,6 +179,25 @@ module.exports=async function verifyReportsAndReminders(browser){
   await page.locator('.insight-total').nth(1).click();
   await page.locator('.insight-period').first().click();
   assert.match(await page.locator('.insight-grid').innerText(),/25 dk/);
+  // Check actual desktop navigation motion, including entry into Pomodoro
+  // from a long scrolled page, without modifying timer state.
+  await page.close();page=await freshPage();
+  await page.setViewportSize({width:1440,height:800});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto(root+'/review-app.html?lang=tr&page=home&date=2027-01-03');
+  if(await page.locator('#storage-notice').count()){await page.locator('#storage-notice button').click();await page.locator('#storage-notice').waitFor({state:'detached'})}
+  await page.evaluate(()=>{window.__motion=[];document.getElementById('mn').addEventListener('animationstart',event=>{if(event.target.id==='mn')window.__motion.push({page:pg,name:event.animationName})});});
+  await page.evaluate(()=>goTo('app','rep'));
+  await page.waitForFunction(()=>window.__motion.some(x=>x.page==='rep'&&x.name==='menuFadeIn'));
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  const timerBefore=await page.evaluate(()=>[pm.run,pm.end,pm.left]);
+  await page.evaluate(()=>goTo('app','pomo'));
+  await page.waitForFunction(()=>window.__motion.some(x=>x.page==='pomo'&&x.name==='menuFadeIn'));
+  await page.waitForFunction(()=>window.scrollY===0);
+  assert.deepEqual(await page.evaluate(()=>[pm.run,pm.end,pm.left]),timerBefore);
+  await page.locator('form:has(#cw) button[type=submit]').click();
+  const compact=await page.locator('#pomo-input-error').evaluate(el=>({background:getComputedStyle(el).backgroundColor,width:el.getBoundingClientRect().width,parent:el.parentElement.getBoundingClientRect().width}));
+  assert.equal(compact.background,'rgba(0, 0, 0, 0)');assert.ok(compact.width<compact.parent*.8);
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
 };

@@ -5,14 +5,14 @@ const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').matc
 function extract(from,to){const a=source.indexOf(from),b=source.indexOf(to,a+from.length);assert.ok(a>=0&&b>a,from);return source.slice(a,b)}
 function fixture(name='Yeni proje',date='2026-11-16',turkish=true){
  const field=value=>({value,attributes:{},focus(){this.focused=true},setAttribute(k,v){this.attributes[k]=v},removeAttribute(k){delete this.attributes[k]}});
- const controls={'#pn':field(name),'#pd':field(date),'#project-add-error':{textContent:''}};
+ const controls={'#pn':field(name),'#pd':field(date),'#project-add-error':{textContent:''},'#project-date-error':{textContent:''}};
  const existing={id:'existing',n:'Existing project',d:'2026-11-20'};
  const context={A:{projects:[existing]},$:selector=>controls[selector],tr:()=>turkish,today:()=> '2026-11-15',
   projectId:p=>{p.id='new-project'},recordActivity:()=>{context.saved=(context.saved||0)+1},checkAppReminders:()=>{context.reminders=(context.reminders||0)+1},
   P:{home:()=>{context.rendered=(context.rendered||0)+1;controls['#pn']=field('');controls['#pd']=field('')}},
  };
  vm.createContext(context);
- vm.runInContext(extract('function validProgressDate(','function progressDayDistance(')+extract('function addProj(){','/* eski/bozuk kayitlar')+'\nthis.add=addProj;',context);
+ vm.runInContext(extract('function validProgressDate(','function progressDayDistance(')+extract('function clearFieldFeedback(','function reportErrorSlot(')+extract('function addProj(){','/* eski/bozuk kayitlar')+'\nthis.add=addProj;',context);
  return {context,controls,existing};
 }
 test('a valid project keeps existing data, schedules 09:00 Türkiye time and focuses the new field',()=>{
@@ -32,7 +32,7 @@ test('missing, impossible and past dates do not save or trigger a reminder',()=>
  for(const date of ['','not-a-date','2026-02-31','2027-02-29','2026-11-14']){
   const {context,controls}=fixture('Valid name',date);context.add();
   assert.equal(context.A.projects.length,1,date);assert.equal(context.saved,undefined);assert.equal(context.reminders,undefined);
-  assert.equal(controls['#pd'].attributes['aria-invalid'],'true');assert.equal(controls['#pd'].focused,true);assert.match(controls['#project-add-error'].textContent,date===''?/Lütfen bir tarih seç/:/geçerli/);
+  assert.equal(controls['#pd'].attributes['aria-invalid'],'true');assert.equal(controls['#pd'].focused,true);assert.match(controls['#project-date-error'].textContent,date===''?/Lütfen bir tarih seç/:/geçerli/);
  }
 });
 test('today and valid leap-day dates remain accepted',()=>{
@@ -41,10 +41,10 @@ test('today and valid leap-day dates remain accepted',()=>{
 test('English validation clears when corrected and only one project is added',()=>{
  const {context,controls}=fixture('','2026-11-16',false);context.add();assert.equal(controls['#project-add-error'].textContent,'Enter a project name.');
  controls['#pn'].value='Corrected';context.add();assert.equal(controls['#project-add-error'].textContent,'');assert.equal(context.A.projects.length,2);assert.equal(context.saved,1);
- const invalid=fixture('Project','',false);invalid.context.add();assert.match(invalid.controls['#project-add-error'].textContent,/Please select a date/);
+ const invalid=fixture('Project','',false);invalid.context.add();assert.match(invalid.controls['#project-date-error'].textContent,/Please select a date/);
 });
 test('a signed-out account cannot create a project',()=>{
  const {context}=fixture();context.A=null;assert.doesNotThrow(()=>context.add());assert.equal(context.saved,undefined);
 });
 
-test('both empty project fields are marked together',()=>{const {context,controls}=fixture('','');context.add();assert.match(controls['#project-add-error'].textContent,/Proje adını yaz.*Lütfen bir tarih seç/);assert.equal(controls['#pn'].attributes['aria-invalid'],'true');assert.equal(controls['#pd'].attributes['aria-invalid'],'true');assert.equal(context.saved,undefined)});
+test('both empty project fields are marked together',()=>{const {context,controls}=fixture('','');context.add();assert.equal(controls['#project-add-error'].textContent,'Proje adını yaz.');assert.equal(controls['#project-date-error'].textContent,'Lütfen bir tarih seçin.');assert.equal(controls['#pn'].attributes['aria-invalid'],'true');assert.equal(controls['#pd'].attributes['aria-invalid'],'true');assert.equal(context.saved,undefined)});

@@ -330,3 +330,5 @@ test('the bottom bounce keeps the dock collapsed until a real upward movement',(
  for(const y of [80,580,600,640,600,595]){context.window.scrollY=y;handlers.scroll();assert.equal(classes.has('is-collapsed'),true)}
  context.window.scrollY=552;handlers.scroll();assert.equal(classes.has('is-collapsed'),false);
 });
+
+test('Pomodoro uses the same scroll reset as all other menus without stopping the timer',()=>{const f=transitionFixture();f.context.innerWidth=390;f.context.window.scrollY=400;f.context.pm={run:true,end:123456,left:120};const scroll=[];f.context.window.scrollTo=(...args)=>scroll.push(args);f.context.goTo('app','pomo');f.flush();assert.deepEqual(f.renders,['pomo']);assert.deepEqual(scroll,[[0,0]]);assert.equal(f.context.pm.end,123456);assert.equal(f.context.pm.run,true)});
