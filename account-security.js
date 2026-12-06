@@ -83,9 +83,23 @@ window.IYAccount=(()=>{
  }
  async function refresh(){
   if(!A?.authUid)return;
-  const uid=A.authUid;
+  const uid=A.authUid,startedSession=sbSession();
   try{const s=await status();if(A?.authUid!==uid)return;if(s.state!=='active'||s.password_required){gate(s);return}renderDetails()}
-  catch(e){if(e.code==='UNAUTHORIZED'&&A?.authUid===uid){clearIdentity();toast(message(e));return}const el=document.getElementById('security-content');if(el)el.textContent=message(e)}
+  catch(e){
+   if(A?.authUid!==uid)return;
+   const current=sbSession();
+   // An old request must never revoke a newer or different account session.
+   if(current&&(current.user?.id!==uid||current.access_token!==startedSession?.access_token))return;
+   if(e.code==='UNAUTHORIZED'||e.status===401){
+    // A rejected session is not a confirmed account closure. Retain the
+    // remembered profile, cached data and UID-scoped pending sync records.
+    // Revoke quick access even if the failed request already cleared the token.
+    window.IYQuickSession?.forget(uid);
+    challenge=null;lastCheck=0;
+    signOut();toast(message(e));return;
+   }
+   const el=document.getElementById('security-content');if(el)el.textContent=message(e);
+  }
  }
  async function checkAccess(user){
   const s=await status(user);
