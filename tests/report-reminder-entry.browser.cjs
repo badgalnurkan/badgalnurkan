@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 
 module.exports=async function verifyReportsAndReminders(browser){
  const errors=[];
- const freshPage=async()=>{const p=await browser.newPage({viewport:{width:375,height:812},reducedMotion:'reduce',serviceWorkers:'block'});p.on('pageerror',error=>errors.push(error.message));return p};
+ const freshPage=async(hasTouch=false)=>{const p=await browser.newPage({hasTouch,viewport:{width:375,height:812},reducedMotion:'reduce',serviceWorkers:'block'});p.on('pageerror',error=>errors.push(error.message));return p};
  let page=await freshPage();
  const root='http://127.0.0.1:4173';
  try{
@@ -154,6 +154,7 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.equal(await page.locator('#prof-n-error').innerText(),'Bir görünür ad yazın.');
   assert.deepEqual(await page.evaluate(()=>[A.u,A.nick]),profileBefore);
   await page.goto(root+'/review-app.html?lang=tr&page=pomo&date=2027-01-03');
+  await page.clock.setFixedTime(new Date('2027-01-03T10:00:00Z'));
   await page.locator('form:has(#cw) button[type=submit]').click();
   assert.equal(await page.locator('#cw').getAttribute('aria-invalid'),'true');
   assert.equal(await page.locator('#cb').getAttribute('aria-invalid'),'true');
@@ -179,6 +180,43 @@ module.exports=async function verifyReportsAndReminders(browser){
   await page.locator('.insight-total').nth(1).click();
   await page.locator('.insight-period').first().click();
   assert.match(await page.locator('.insight-grid').innerText(),/25 dk/);
+  await page.goBack();
+  await page.locator('.focus-history').waitFor();
+  const week=page.locator('.insight-total').first();
+  await week.scrollIntoViewIfNeeded();
+  const cardTop=()=>page.locator('.focus-history').evaluate(el=>el.getBoundingClientRect().top);
+  const before=await cardTop();
+  await week.click();
+  await page.locator('.insight-heading').waitFor();
+  await page.goBack();await week.waitFor();
+  assert.ok(Math.abs(await cardTop()-before)<4,'browser Back restores the analysis position');
+  await page.getByRole('button',{name:'Analizi sıfırla'}).click();
+  await page.getByRole('button',{name:'Hayır',exact:true}).click();
+  await page.locator('#analysis-reset').waitFor({state:'detached'});
+  assert.match(await page.locator('.focus-history-totals').innerText(),/25 dk/);
+  await page.getByRole('button',{name:'Analizi sıfırla'}).click();
+  await page.getByRole('button',{name:'Evet',exact:true}).click();
+  await page.getByText('Henüz bir veri görünmüyor. Görünmesi için başlayabilirsin.').waitFor();
+  assert.equal(await page.locator('.insight-total,.focus-day').count(),0);
+  assert.equal(await page.evaluate(()=>A.focusHistory.length),1);
+  await page.evaluate(()=>{A.focusHistory.push({at:A.pomoAnalysisResetAt+1,seconds:60,completed:true});P.pomo()});
+  assert.equal(await page.locator('.focus-day').count(),1);
+  await page.close();page=await freshPage(true);
+  await page.goto(root+'/review-app.html?lang=tr&page=pomo&date=2027-01-03');
+  if(await page.locator('#storage-notice').count()){await page.locator('#storage-notice button').click();await page.locator('#storage-notice').waitFor({state:'detached'})}
+  await page.locator('#cw').focus();
+  await page.locator('form:has(#cw) button[type=submit]').click();
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'pomo-input-error');
+  assert.equal(await page.locator('#nav-aside').isVisible(),true);
+  for(const width of [320,375,430]){
+   await page.setViewportSize({width,height:812});
+   const center=await page.locator('.header-title-group').evaluate(el=>{const r=el.getBoundingClientRect();return Math.abs(r.left+r.width/2-innerWidth/2)});
+   assert.ok(center<2,'header centered at '+width+'px: '+center);
+  }
+  await page.evaluate(()=>goTo('app','pc'));
+  await page.locator('.progress-month-trigger').click();
+  assert.equal(await page.locator('#progress-month-picker').getByRole('button',{name:'Bugün'}).count(),0);
+  assert.equal(await page.locator('.progress-today button').count(),1);
   // Check actual desktop navigation motion, including entry into Pomodoro
   // from a long scrolled page, without modifying timer state.
   await page.close();page=await freshPage();

@@ -39,15 +39,16 @@ const IYProfileMerge=(()=>{
     return insightToken(kind,event.at,event.seconds)===token?event:null;
   }
   function insightEmptyDay(){return {rest:0,missed:0,breakCount:0,missedCount:0}}
-  function insightDayBucket(tokens){
+  function insightDayBucket(tokens,since=0){
     const ids=[...new Set(tokens)].sort(),days={};
     const row=day=>days[day]||=(insightEmptyDay());
     for(const id of ids){
       const event=insightDecode(id);if(!event)throw Error('SYNC_INVALID_INSIGHT_EVENT');
+      if(since&&event.at<=since)continue;
       const day=insightDay(event.at);
       if(event.kind==='missed'){row(day).missed+=event.seconds;row(day).missedCount++;continue}
       row(day).breakCount++;
-      let cursor=event.at-event.seconds*1000;
+      let cursor=since?Math.max(since,event.at-event.seconds*1000):event.at-event.seconds*1000;
       while(cursor<event.at){
         const end=Math.min(event.at,(Math.floor((cursor+insightOffset)/insightDayMs)+1)*insightDayMs-insightOffset);
         if(end<=cursor)throw Error('SYNC_INVALID_INSIGHT_EVENT');
@@ -98,7 +99,7 @@ const IYProfileMerge=(()=>{
     if(!tokens||tokens.has(token))return null;
     tokens.add(token);return insightPack(tokens);
   }
-  function insightEventDays(events,now){
+  function insightEventDays(events,now,since=0){
     const source=object(events)?events:{};
     const compact=Object.entries(source).every(([key,v])=>/^day:\d{4}-\d{2}-\d{2}$/.test(key)&&v?.v===1&&typeof v.ids==='string');
     const tokens=compact?null:insightTokenSet(source);
@@ -106,7 +107,10 @@ const IYProfileMerge=(()=>{
     const result={};
     for(const [key,bucket] of Object.entries(buckets)){
       if(key.slice(4)>now)continue;
-      const days=object(bucket.days)?bucket.days:insightDayBucket(bucket.ids?bucket.ids.split(','):[]).days;
+      if(since&&key.slice(4)<insightDay(since))continue;
+      // The next day's break can straddle the reset instant.
+      const crossesReset=since&&key.slice(4)<=insightDay(since+insightDayMs);
+      const days=!crossesReset&&object(bucket.days)?bucket.days:insightDayBucket(bucket.ids?bucket.ids.split(','):[],since).days;
       for(const [day,values] of Object.entries(days)){
         if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day>now||!object(values))continue;
         const row=result[day]||=(insightEmptyDay());
@@ -155,7 +159,7 @@ const IYProfileMerge=(()=>{
 
   function mergeNode(base, local, remote, path, conflicts, preferLocal=false) {
     if (path.length===1 && path[0]==='iyduSyncVersion')return clone(remote);
-    if (path.length===1 && path[0]==='updatedAt' && Number.isFinite(local) && Number.isFinite(remote))return Math.max(local,remote);
+    if (path.length===1 && ['updatedAt','pomoAnalysisResetAt'].includes(path[0]) && Number.isFinite(local) && Number.isFinite(remote))return Math.max(local,remote);
     if (equal(local, remote)) return clone(local);
     if (equal(local, base)) return clone(remote);
     if (equal(remote, base)) return clone(local);

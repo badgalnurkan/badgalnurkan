@@ -347,3 +347,7 @@ Yerelde 390 Node testi ve statik önizleme derlemesi geçti. Chromium'un yerel P
 ## 2026-12-06 — reports, journal navigation, reminders and account entry
 
 The production starting commit af360f5 failed to parse its inline application script. The repaired archive renders annual drafts, annual submissions and period answers separately. The local Node suite passed all 391 tests. A Chromium mobile-viewport run verified per-field errors for all three report forms, journal archive navigation, account selection, registration, restored countdowns and a single project notification. Physical haptics and delivery to public email providers require device and inbox verification. Production Auth showed six-digit OTPs and secure email change enabled. Both deployed mail functions returned ready. No production account was closed during these checks.
+
+## 2026-12-06 · Pomodoro analizini sıfırlama ve mobil gezinme
+
+424 Node testi ve statik önizleme derlemesi geçti. Analiz başlangıcı hesapla eşitlenir. Tarih sınırını aşan odak ve mola sürelerinin yalnızca sıfırlama sonrasında geçen kısmı sayılır. Aynı hesapta iki cihaz sıfırladığında son zaman damgası geçerlidir. Raporların kullandığı odak kayıtları ile çalışan sayaç korunur. Tarayıcı regresyonu onay ve iptali, dokunmatik doğrulamayı, 320/375/430 piksel başlık hizasını ve tarayıcının Geri düğmesiyle analiz konumuna dönülmesini kapsar. Fiziksel telefon titreşimi bu otomasyonla ölçülmez.
