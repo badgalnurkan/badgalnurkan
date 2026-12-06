@@ -72,8 +72,13 @@ test('corrupt or empty primary storage cannot overwrite the last good backup',()
  }
 });
 test('legacy local identity alone cannot restore an authenticated session',()=>{
- const restore=new Function(section('function restoreSession()','/* baska sekmede')+'\nreturn restoreSession;')();
- assert.equal(restore(),false);
+ const legacy={u:'legacy',nick:'Fixture',accountOrigin:'local',pw:'legacy-verifier'};
+ const raw=JSON.stringify({u:'legacy',user:'legacy',at:Date.now()});
+ const {api,map}=storageFixture({entries:{b1:JSON.stringify({accounts:{legacy},lastUser:'legacy'}),b1s:raw,'b1.this':raw}});
+ const c={A:null,A0:null,DB:api.DB,view:'welcome',pg:'home',OTURUM:'b1s',LOCAL_OTURUM:'b1.this',getItem:api.getItem,readJson:key=>JSON.parse(api.getItem(key)||'null'),findUser:key=>key==='legacy'?'legacy':null,norm:x=>x};
+ vm.createContext(c);vm.runInContext(section('function restoreSession()','/* baska sekmede')+'\nthis.restore=restoreSession;',c);
+ assert.equal(c.restore(),false);assert.equal(c.A,null);assert.equal(c.A0,null);assert.equal(c.view,'welcome');
+ assert.equal(map.get('b1s'),raw);assert.equal(map.get('b1.this'),raw);assert.equal(api.DB.lastUser,'legacy');
 });
 test('legacy password migration validates salted PBKDF2 and rejects wrong passwords',async()=>{
  const context=vm.createContext({crypto:webcrypto,TextEncoder,Uint8Array,rndHex:()=> 'fixture-salt'});
