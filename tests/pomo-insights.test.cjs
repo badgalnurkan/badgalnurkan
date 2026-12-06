@@ -73,3 +73,20 @@ test('empty inputs use the report palette, animation and reduced motion preferen
  c.window.matchMedia=()=>({matches:true});vibrated=0;c.showInputErrors(fields,error,'Required');assert.equal(vibrated,0);
  assert.match(html,/cursor:not-allowed;pointer-events:auto/);assert.match(html,/#a31927/);assert.match(html,/#fff1f1/);assert.match(html,/#d44650/);
 });
+
+
+test('independent break records and weekly notes merge without losing either device history',()=>{
+ const {merge}=require('../profile-merge.js');
+ const base={pomoInsightEvents:{},pomoInsightNotes:{}};
+ const left={pomoInsightEvents:{'break-1':{kind:'break',at:1,seconds:60}},pomoInsightNotes:{'week:2026-12-28':{text:'first',updatedAt:1}}};
+ const right={pomoInsightEvents:{'missed-2':{kind:'missed',at:2,seconds:120}},pomoInsightNotes:{'month:2027-01':{text:'second',updatedAt:2}}};
+ const result=merge(base,left,right);
+ assert.deepEqual(result.conflicts,[]);assert.equal(Object.keys(result.merged.pomoInsightEvents).length,2);assert.equal(Object.keys(result.merged.pomoInsightNotes).length,2);
+});
+test('a recorded next completed period gets comparative advice and daily frequency metrics',()=>{
+ const {c,f,output,setDay}=fixture();setDay('2027-01-12');
+ c.A.focusHistory=[{at:iso('2026-12-29T12:00Z'),seconds:600,completed:true},{at:iso('2027-01-04T12:00Z'),seconds:600,completed:true},{at:iso('2027-01-05T12:00Z'),seconds:1200,completed:true}];
+ f.openPomoInsight('week','2026-12-28');f.renderPomoInsight();
+ assert.match(output(),/Sonraki tamamlanmış dönemin tavsiyesi/);
+ assert.match(output(),/En sık seans tamamlanan gün/);assert.match(output(),/Günlük ayrıntılar/);
+});
