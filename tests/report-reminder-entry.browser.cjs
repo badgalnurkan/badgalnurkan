@@ -2,9 +2,9 @@
 const assert=require('node:assert/strict');
 
 module.exports=async function verifyReportsAndReminders(browser){
- const page=await browser.newPage({viewport:{width:375,height:812},reducedMotion:'reduce'});
  const errors=[];
- page.on('pageerror',error=>errors.push(error.message));
+ const freshPage=async()=>{const p=await browser.newPage({viewport:{width:375,height:812},reducedMotion:'reduce',serviceWorkers:'block'});p.on('pageerror',error=>errors.push(error.message));return p};
+ let page=await freshPage();
  const root='http://127.0.0.1:4173';
  try{
   await page.goto(root+'/');
@@ -51,7 +51,10 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.match(await page.locator('.welcome-account-prompt').innerText(),/Saved 3/);
   assert.equal(await page.evaluate(()=>cloudDraftEntries('fixture-3').some(d=>d.profile.bio==='unsynced fixture')),true);
   await page.unroute('**/rest/v1/rpc/iydu_account_status');
-
+  // Account retention was verified across real reloads above. The review app
+  // is a separate fixture; use a fresh context rather than navigating the
+  // reloaded pushState history entry (WebKit 1.56.1 can crash on that sequence).
+  await page.close();page=await freshPage();
   await page.goto(root+'/review-app.html?lang=tr&page=home&date=2027-01-31');
   await page.locator('#journal-input').fill('Arşiv bağlantısı kontrolü');
   await page.locator('button[onclick="saveJournal()"]').click();
