@@ -418,10 +418,14 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.deepEqual(persisted,{day:30,week:150,month:600});
   const after=await page.evaluate(()=>{const copy=JSON.parse(JSON.stringify(A));delete copy.focusGoals;delete copy.updatedAt;return copy});
   const goalBaseline=JSON.parse(saved);delete goalBaseline.updatedAt;assert.deepEqual(after,goalBaseline);
-  await page.getByRole('button',{name:'Odak hedefleri',exact:true}).filter({visible:true}).click();
+  assert.equal(await page.evaluate(()=>{
+   iyOpenGoals();
+   return document.querySelectorAll('#pomo-goal-drawer .iyv-goal-steps input').length;
+  }),3,'focus goal controls must already exist before the next paint');
   assert.equal(await goals.locator('#iy-goal-day').inputValue(),'30');
   assert.equal(await goals.locator('#iy-goal-week').inputValue(),'150');
   await goals.locator('#iy-goal-day').fill('');
+  assert.equal(await goals.locator('#iy-goal-day').inputValue(),'');
   await goals.locator('button[type=submit]').click();assert.equal(await goals.locator('#iy-goal-day').getAttribute('aria-invalid'),'true');
   assert.equal(await page.evaluate(()=>A.focusGoals.day),30);
   await goals.locator('.iy-goal-clear').first().click();
