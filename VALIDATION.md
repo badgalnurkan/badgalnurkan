@@ -429,3 +429,11 @@ The production starting commit af360f5 failed to parse its inline application sc
 - Initial CI #420 exposed two old source assertions that required the full visible PiP formatter. Updated them to verify compact visual formatting and the exact full countdown via accessibility/title; added executable minute/second/long-session boundary tests. Enlarged chart tap targets and guarded superseded news requests.
 
 - Native Chromium Document PiP browser test now checks the actual two-digit display, explicit unit, exact accessible clock, and theme token parity across all 17 themes; retains timer continuation while the main page navigates, phase transition, pause/reset and close. Added goal chart hover/click and save-confirmation marker assertions.
+
+### 2026-12-07 — Welcome, theme lighting, single-day calendar and journal covers
+
+- The opening greeting animates each letter and exposes one complete greeting to assistive technology. Theme controls keep their DOM nodes, and light-to-dark, dark-to-light and light palette changes have distinct motion. The 17 existing theme choices still use the regular save path.
+- The Progress calendar folds from its trigger and highlights a single date. Its month/year jump and single-day note dialog use their existing data and date rules. The Reports journal archive has front/back covers and staggered page flips. Its date label is DD:MM:YY, with the ISO date on the time element and in stored records.
+- Chromium and WebKit browser tests exercise all eight requested viewport sizes, touch and click, keyboard focus return, and reduced motion. Tests use an isolated review profile. GitHub Actions records the exact candidate results. Physical devices are outside this automated check.
+
+- The first Chromium CI run caught a timing issue when reopening the focus-goal drawer and immediately clearing a saved value. The drawer now builds its controls in the opening event, before the first paint. The regression checks both immediate construction and blank-value validation on reopen.

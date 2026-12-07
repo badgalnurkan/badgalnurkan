@@ -1792,15 +1792,11 @@ main#mn.an{animation:menuFadeIn 165ms cubic-bezier(.2,.65,.3,1) both}
 <style id="iydu-motion-ui">
 :root{--iy-ease:cubic-bezier(.23,1,.32,1);--iy-spring:cubic-bezier(.2,.8,.2,1)}
 @keyframes iy-grid{from{opacity:.4;transform:translateX(var(--iy-grid-x,14px));filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
-@keyframes iy-swing{from{opacity:0;transform:perspective(450px) rotateX(-24deg) translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes iy-badge{0%{opacity:0;transform:translate(-6px,6px) scale(.2)}65%{opacity:1;transform:scale(1.2)}100%{opacity:1;transform:scale(1)}}
 @keyframes iy-toast{from{opacity:0;translate:0 9px;scale:.96}to{opacity:1;translate:0 0;scale:1}}
 @keyframes iy-shake{0%,100%{translate:0 0}20%,60%{translate:-4px 0}40%,80%{translate:4px 0}}
-@keyframes iy-blinds{from{opacity:.8;clip-path:inset(0 0 0 0)}to{opacity:0;clip-path:inset(0 0 100% 0)}}
 @keyframes iy-date{from{opacity:.4;filter:blur(3px);rotate:x -24deg}to{opacity:1;filter:none;rotate:none}}
 .iy-grid-motion{animation:iy-grid 250ms var(--iy-ease) both}
-.welcome-eyebrow{transform-origin:50% 0;animation:iy-swing 450ms var(--iy-ease) both}
-.iy-theme-blinds{position:fixed;inset:0;z-index:30000;pointer-events:none;background:repeating-linear-gradient(180deg,var(--iy-blind-color) 0,var(--iy-blind-color) calc(12.5% - 1px),transparent calc(12.5% - 1px),transparent 12.5%);animation:iy-blinds 420ms var(--iy-ease) both}
 .has-unread .notification-dot{animation:iy-badge 360ms var(--iy-spring) both}
 .notification-banners{gap:.45rem}.notification-banner{border-color:var(--ln);box-shadow:var(--sh),0 8px 24px color-mix(in srgb,var(--ink) 12%,transparent)}
 .notification-banner:not(.is-leaving):not(.is-dragging):not(:last-child){margin-inline:.35rem}
@@ -1832,7 +1828,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 @keyframes iy-drawer-out{to{opacity:0;transform:translateY(100%)}}
 @media(min-width:901px){#nav-aside a.on{background:linear-gradient(115deg,var(--acc),color-mix(in srgb,var(--acc) 88%,var(--card)));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--on-acc) 24%,transparent),0 5px 16px color-mix(in srgb,var(--acc) 22%,transparent)}}
 @media(max-width:900px){.shell .nav-shell aside::before{background:linear-gradient(125deg,var(--acc),color-mix(in srgb,var(--acc) 83%,var(--card)));transition:transform 300ms var(--iy-ease),background-color 240ms}.mobile-menu-item.is-current{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--on-acc) 25%,transparent)}}
-@media(prefers-reduced-motion:reduce){.iy-grid-motion,.welcome-eyebrow,.iy-theme-blinds,.has-unread .notification-dot,.toast.on,.iy-shake,.iy-date-roll,#pomo-goal-drawer>.card,#pomo-goal-drawer.is-closing>.card{animation:none!important}.iy-theme-blinds{display:none}.iy-otp-cell{transition:none}}
+@media(prefers-reduced-motion:reduce){.iy-grid-motion,.has-unread .notification-dot,.toast.on,.iy-shake,.iy-date-roll,#pomo-goal-drawer>.card,#pomo-goal-drawer.is-closing>.card{animation:none!important}.iy-otp-cell{transition:none}}
 </style>
 
 <style id="iydu-video-motion">
@@ -1840,10 +1836,9 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 @keyframes iyv-fabric{from{clip-path:inset(0 0 100% 0 round 16px);transform:translateY(-6px) scaleY(.92);opacity:.4}to{clip-path:inset(0 round 16px);transform:none;opacity:1}}
 @keyframes iyv-page{0%{transform:perspective(850px) rotateY(var(--iyv-angle,-30deg));opacity:.25;filter:brightness(.92)}100%{transform:none;opacity:1;filter:none}}
 @keyframes iyv-sheet{from{transform:perspective(700px) rotateX(-11deg) translateY(-8px);opacity:0}to{transform:none;opacity:1}}
-@keyframes iyv-slat{from{transform:scaleY(1);opacity:1}to{transform:scaleY(.08);opacity:0}}
 @keyframes iyv-check{from{transform:scale(.5);opacity:0}70%{transform:scale(1.1)}to{transform:scale(1);opacity:1}}
 #mini-cal.open,#progress-month-picker:not(.is-closing)>.card{animation:iyv-fabric 360ms var(--iyv-ease) both;transform-origin:top center}
-.progress-calendar.iy-grid-motion{animation:iyv-sheet 300ms var(--iyv-ease) both}
+
 .mini-cal-grid.iy-grid-motion{animation-duration:250ms}
 #nav-aside.iyv-glass-nav{isolation:isolate}
 @media(max-width:900px){#nav-aside.iyv-glass-nav{position:relative}}
@@ -1872,11 +1867,6 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 .iyv-book[data-closed=true] .iyv-book-cover{display:block;animation:iyv-page 300ms var(--iyv-ease) both}.iyv-book[data-closed=true] .iyv-book-spread{display:none}
 .iyv-draft-pill{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-top:.8rem;padding:.5rem .65rem;border-radius:12px;border:1px solid var(--ln);background:var(--card);font-size:.75rem}.iyv-draft-pill[hidden]{display:none}.iyv-draft-pill .row{gap:.3rem}
 @media(max-width:650px){.iyv-book-spread{grid-template-columns:1fr}.iyv-book-page{border-inline-end:0;border-bottom:1px solid var(--ln);box-shadow:none}.iyv-quote-tab{flex-basis:1.8rem}.iyv-quote-tab[aria-expanded=true]{padding:.65rem}}
-.iy-theme-blinds{background:none!important;clip-path:none!important;animation:none!important;opacity:1;display:grid;grid-template-rows:repeat(12,1fr)}
-.iyv-slat{background:var(--iy-blind-color);border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent);transform-origin:top;animation:iyv-slat 420ms var(--iyv-ease) both;animation-delay:calc(var(--iyv-i)*14ms)}
-.welcome-eyebrow{animation:iy-swing 530ms var(--iyv-ease) both}
-.welcome-preferences .themebar{border:1px solid var(--ln);border-radius:999px;padding:.2rem;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--card) 90%,var(--ln)) 0 4px,var(--card) 4px 6px)}
-.welcome-preferences .themebar button{border-radius:999px}
 @media(hover:hover) and (pointer:fine){.notification-banners:has(>.notification-banner:nth-child(2)){gap:0}.notification-banners:has(>.notification-banner:nth-child(2)) .notification-banner:not(:last-child):not(.is-leaving):not(.is-dragging){margin-bottom:-2.3rem;transform:scale(.95);opacity:.84}.notification-banners:hover .notification-banner:not(:last-child):not(.is-leaving):not(.is-dragging),.notification-banners:focus-within .notification-banner:not(:last-child):not(.is-leaving):not(.is-dragging){margin-bottom:.45rem;transform:none;opacity:1}.notification-banner{transition:margin-bottom 300ms var(--iyv-ease),transform 300ms var(--iyv-ease),opacity 240ms}}
 .toast.on{display:flex;align-items:center;justify-content:center;gap:.55rem;max-width:calc(100vw - 1.5rem);border:1px solid var(--ln);border-radius:999px;box-shadow:0 9px 32px color-mix(in srgb,var(--ink) 16%,transparent);overflow-wrap:anywhere}
 .iyv-toast-icon{flex:0 0 1rem;width:1rem;height:1rem;display:grid;place-items:center;color:var(--acc);animation:iyv-check 250ms var(--iyv-ease) both}.iyv-toast-icon::before{content:'•';font-size:1.3rem;line-height:1}
@@ -1891,7 +1881,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 #pomo-goal-drawer>.card{width:min(100%,34rem)!important}.iy-goal-row{grid-template-columns:1fr;gap:.6rem;text-align:center;padding:1rem .2rem}.iy-goal-row>div:first-child{text-align:left}
 .iyv-goal-steps{display:flex;justify-content:center;align-items:center;gap:.8rem}.iyv-goal-steps input{font-size:1.65rem!important;width:7rem;text-align:center;border:0;background:transparent;font-variant-numeric:tabular-nums;font-weight:700}.iyv-goal-steps button{min-width:42px;min-height:42px;border-radius:50%}
 .iyv-goal-chart{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:3rem;min-width:0}.iyv-goal-chart span{height:max(2px,var(--iyv-bar,0%));flex:1;max-width:1.3rem;background:var(--acc);border-radius:3px 3px 0 0}.iyv-goal-chart-label{color:var(--mut);font-size:.7rem}
-@media(prefers-reduced-motion:reduce){#mini-cal.open,#progress-month-picker:not(.is-closing)>.card,.progress-calendar.iy-grid-motion,.iyv-subnav-items,.iyv-quote-copy,.iyv-turn,.iyv-book-cover,.iyv-slat,.iyv-toast-icon,.iy-otp-cell::after{animation:none!important}.iyv-nav-lens,.iyv-quote-tab,.notification-banner{transition:none!important}.iy-theme-blinds{display:none!important}}
+@media(prefers-reduced-motion:reduce){#mini-cal.open,#progress-month-picker:not(.is-closing)>.card,.progress-calendar.iy-grid-motion,.iyv-subnav-items,.iyv-quote-copy,.iyv-turn,.iyv-book-cover,.iyv-toast-icon,.iy-otp-cell::after{animation:none!important}.iyv-nav-lens,.iyv-quote-tab,.notification-banner{transition:none!important}}
 </style>
 
 <style id="iydu-responsive-motion">
@@ -1955,14 +1945,8 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 #nav-aside a[data-k]:active{scale:1!important}
 #nav-aside a[data-k]:active .nav-icon{scale:.93}
 #app :is(button,a[role=button],summary):focus-visible{outline-offset:2px}
-.welcome-eyebrow{transform-origin:50% 100%;animation:iyduMerciSwing 540ms cubic-bezier(.2,.75,.25,1) both}
-@keyframes iyduMerciSwing{0%{opacity:0;transform:perspective(500px) rotateX(-78deg) translateY(5px)}65%{opacity:1;transform:perspective(500px) rotateX(7deg)}100%{opacity:1;transform:none}}
 .welcome-art{position:relative;isolation:isolate;overflow:hidden;border-radius:24px}
-.welcome-art>.iy-theme-blinds{position:absolute;inset:0;z-index:0;display:block;pointer-events:none;background:repeating-linear-gradient(156deg,transparent 0 22px,color-mix(in srgb,var(--ink) 14%,transparent) 28px 38px,transparent 46px 64px)!important;opacity:0;clip-path:none;animation:iyduLocalBlinds 480ms ease-out both!important}
-@keyframes iyduLocalBlinds{0%{opacity:0;transform:translateY(-14px)}40%{opacity:.75}100%{opacity:0;transform:translateY(14px)}}
-.welcome-preferences .themebar{background:color-mix(in srgb,var(--card) 92%,var(--bg));border-radius:999px}
-.welcome-preferences .themebar button[aria-pressed=true]{box-shadow:inset 0 1px 2px #ffffff55,0 2px 6px #0002}
-@media(prefers-reduced-motion:reduce){#app :is(button,a[role=button],summary){scale:1!important;transition:none!important}#nav-aside a[data-k] .nav-icon{scale:1!important;transition:none!important}.iyv-subnav-items,.shell .nav-shell.is-collapsed aside,.shell .nav-shell.is-collapsed .mobile-menu-toggle,.welcome-eyebrow,.welcome-art>.iy-theme-blinds{animation:none!important}.iyv-nav-lens,.shell .nav-shell aside::before{transition:none!important}}
+@media(prefers-reduced-motion:reduce){#app :is(button,a[role=button],summary){scale:1!important;transition:none!important}#nav-aside a[data-k] .nav-icon{scale:1!important;transition:none!important}.iyv-subnav-items,.shell .nav-shell.is-collapsed aside,.shell .nav-shell.is-collapsed .mobile-menu-toggle{animation:none!important}.iyv-nav-lens,.shell .nav-shell aside::before{transition:none!important}}
 </style>
 <style id="iydu-pip-motion">
 /* Same round SVG arc in the native window and the supported in-page focus surface. */
@@ -1987,8 +1971,20 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 .iy-archive-page p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
 .iy-archive-page h3{font-family:var(--fs);font-variant-numeric:tabular-nums}
 .iy-archive-cover{display:block;width:100%;min-height:12rem;border-radius:8px 20px 20px 8px;background:linear-gradient(125deg,color-mix(in srgb,var(--acc) 80%,var(--card)),var(--acc));box-shadow:inset 8px 0 0 #0002,0 5px 0 var(--ln);color:var(--on-acc);font:600 1.3rem var(--fs)}
-.iy-archive-riffle{animation:iy-archive-riffle .65s var(--iyv-ease) both}
-@keyframes iy-archive-riffle{0%{transform:perspective(900px) rotateY(-24deg);box-shadow:8px 0 var(--ln),16px 0 var(--card),24px 0 var(--ln)}25%{transform:perspective(900px) rotateY(12deg)}50%{transform:perspective(900px) rotateY(-8deg)}75%{transform:perspective(900px) rotateY(3deg)}100%{transform:none}}
+.iy-archive-open[hidden]{display:none}
+.iy-archive-cover{position:relative;isolation:isolate;transform-origin:left center;overflow:clip}
+.iy-archive-cover[data-back-cover]{background:linear-gradient(145deg,var(--acc),color-mix(in srgb,var(--acc) 82%,var(--ink)))}
+.iy-archive-leaves{position:absolute;inset:0;pointer-events:none;perspective:950px;z-index:-1}
+.iy-archive-leaves i{position:absolute;inset:4px 2px 4px 8px;border-radius:6px 16px 16px 6px;transform-origin:left center;
+  background:linear-gradient(90deg,var(--ln),var(--card) 15%,var(--bg));box-shadow:1px 1px 0 var(--ln);opacity:0}
+.iy-archive-riffle{animation:archiveCover .68s var(--iyv-ease) both}
+.iy-archive-riffle .iy-archive-leaves i{animation:archiveLeaf 340ms var(--iyv-ease) both}
+.iy-archive-riffle .iy-archive-leaves i:nth-child(2){animation-delay:55ms}
+.iy-archive-riffle .iy-archive-leaves i:nth-child(3){animation-delay:110ms}
+.iy-archive-riffle .iy-archive-leaves i:nth-child(4){animation-delay:165ms}
+.iy-archive-riffle .iy-archive-leaves i:nth-child(5){animation-delay:220ms}
+@keyframes archiveCover{0%{transform:perspective(950px) rotateY(-40deg)}60%{transform:perspective(950px) rotateY(6deg)}100%{transform:none}}
+@keyframes archiveLeaf{0%{transform:rotateY(0deg);opacity:0}25%{opacity:.9}100%{transform:rotateY(-165deg);opacity:0}}
 .iyv-clear-sweep{overflow:hidden}.notification-item.iyv-clearing{pointer-events:none;animation:iy-clear-right 350ms var(--iyv-ease) both}
 .notification-item.iyv-clearing:nth-child(2n){animation-delay:20ms}
 @keyframes iy-clear-right{to{translate:105% 0;opacity:0}}
@@ -2009,12 +2005,79 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 #pomo-goal-drawer .iy-goal-bar::after{border-radius:2px 2px 0 0;background:var(--ink)}
 #pomo-goal-drawer>.card{width:min(100%,34rem)!important;max-height:min(85dvh,54rem)!important;overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
 @media(max-height:480px){#pomo-goal-drawer>.card{max-height:94dvh!important;padding:.8rem}}
-.iy-day-select{animation:iy-day-select 240ms var(--iyv-ease) both}
-@keyframes iy-day-select{0%{scale:1}40%{scale:.93}100%{scale:1}}
 .iyv-subnav[open]{box-shadow:0 8px 24px color-mix(in srgb,var(--ink) 12%,transparent);border-color:color-mix(in srgb,var(--acc) 20%,var(--ln))}
 .iyv-nav-lens{background:linear-gradient(155deg,color-mix(in srgb,var(--card) 45%,var(--acc)),color-mix(in srgb,var(--acc) 80%,var(--card)));box-shadow:inset 0 2px 1px #ffffff75,inset 0 -2px 3px #0002,0 6px 12px color-mix(in srgb,var(--ink) 18%,transparent)}
-.welcome-art>.iy-theme-blinds{background:repeating-linear-gradient(156deg,transparent 0 22px,color-mix(in srgb,var(--ink) 14%,transparent) 28px 38px,transparent 46px 64px)!important;transform-origin:50% 50%}
-@media(prefers-reduced-motion:reduce){.iy-archive-riffle,.notification-item.iyv-clearing,.iy-day-select{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.iy-archive-riffle,.iy-archive-riffle .iy-archive-leaves i,.notification-item.iyv-clearing{animation:none!important}}
+/* Welcome lettering, locally lit theme controls, and the Progress calendar. */
+.welcome-eyebrow{font-size:clamp(1.15rem,2.4vw,1.8rem);font-weight:600;letter-spacing:0;line-height:1.25}
+.welcome-greeting-text{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.welcome-greeting-word{display:inline-block;white-space:nowrap}
+.welcome-glyph{display:inline-block;transform-origin:center top;animation:welcomeSwing .54s cubic-bezier(.2,.75,.25,1) both;animation-delay:calc(var(--glyph) * 22ms)}
+@keyframes welcomeSwing{
+  0%{opacity:0;transform:perspective(240px) translateY(-.4em) rotateX(-65deg) rotateZ(-19deg)}
+  60%{opacity:1;transform:perspective(240px) translateY(.05em) rotateX(12deg) rotateZ(7deg)}
+  82%{transform:translateY(-.015em) rotateZ(-2deg)}
+  100%{opacity:1;transform:none}
+}
+#theme-anchor{max-width:100%;display:flex;justify-content:flex-end}
+#theme-anchor .themebar{--switch-pad:.2rem;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0!important;position:relative;isolation:isolate;
+  padding:var(--switch-pad);max-width:100%;box-sizing:border-box;border:1px solid var(--ln);border-radius:999px;
+  background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--ink) 9%,transparent) 0 1px,transparent 1px 4px),var(--card);
+  box-shadow:inset 0 2px 5px color-mix(in srgb,var(--ink) 12%,transparent)}
+#theme-anchor .themebar::before{content:'';position:absolute;z-index:-1;pointer-events:none;inset-block:var(--switch-pad);left:var(--switch-pad);
+  width:calc(50% - var(--switch-pad));border-radius:inherit;transform:translateX(var(--switch-x,0%));
+  transition:transform 560ms var(--iyv-ease),background-color 500ms ease;
+  background-color:color-mix(in srgb,var(--ink) 12%,var(--card));box-shadow:inset 0 1px 1px #fff5,inset 0 -2px 3px #0002,0 2px 5px #0002}
+#theme-anchor .themebar[data-active=black]::before{--switch-x:100%}
+#theme-anchor .themebar:not([data-active=white],[data-active=black])::before{opacity:0}
+#theme-anchor .themebar .theme-choice{display:inline-flex;align-items:center;justify-content:center;margin:0;min-height:44px;min-width:0;
+  padding:.35rem clamp(.38rem,1.5vw,.9rem);gap:clamp(.26rem,1.2vw,.52rem);border-radius:999px;white-space:nowrap;color:var(--ink);background:transparent;
+  box-shadow:none!important;border:1px solid transparent;transform:none}
+#theme-anchor .theme-choice[aria-pressed=true] .theme-swatch{box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 26%,transparent)}
+#theme-anchor .theme-swatch{flex:none;width:clamp(.75rem,3.5vw,1.12rem);height:clamp(.75rem,3.5vw,1.12rem);transition:box-shadow 350ms ease}
+.welcome-art,.settings-theme{position:relative;isolation:isolate}
+.welcome-art>.theme-light{position:absolute;z-index:-1;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;perspective:440px;
+  background:linear-gradient(156deg,color-mix(in srgb,var(--acc2) 44%,var(--card)),transparent 74%);
+  opacity:.8;transition:opacity 620ms ease}
+.theme-light>i{display:block;position:absolute;inset:-55% -35%;transform:rotate(-23deg) translateY(-8%) rotateX(0deg);
+  background:repeating-linear-gradient(0deg,transparent 0 2.9rem,color-mix(in srgb,var(--ink) 12%,transparent) 3.35rem,color-mix(in srgb,var(--card) 78%,transparent) 4.1rem,transparent 4.8rem);
+  transition:transform 650ms var(--iyv-ease)}
+:root:is([data-t=black],[data-t=obsidian],[data-t=midnightblue]) .theme-light{opacity:.22}
+:root:is([data-t=black],[data-t=obsidian],[data-t=midnightblue]) .theme-light>i{transform:rotate(-23deg) translateY(13%) rotateX(57deg)}
+.theme-light>.iy-theme-blinds,.settings-theme>.iy-theme-blinds{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;overflow:hidden;
+  background:radial-gradient(ellipse at 30% 8%,color-mix(in srgb,var(--acc) 29%,transparent),transparent 72%);
+  transform-origin:50% 80%;animation:themeDawn 650ms var(--iyv-ease) both}
+.iy-theme-blinds[data-motion=dusk]{animation-name:themeDusk}
+.iy-theme-blinds[data-motion=palette]{animation-name:themePalette}
+@keyframes themeDawn{0%{opacity:0;transform:perspective(400px) translateY(20%) rotateX(35deg)}45%{opacity:.9}100%{opacity:0;transform:none}}
+@keyframes themeDusk{0%{opacity:0;transform:none}28%{opacity:.85}100%{opacity:0;transform:perspective(400px) translateY(22%) rotateX(44deg)}}
+@keyframes themePalette{0%{opacity:0;transform:perspective(400px) rotateX(23deg)}40%{opacity:.72}100%{opacity:0;transform:none}}
+.calendar-disclosure{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:.55rem;text-align:left}
+.calendar-disclosure .calendar-chevron{margin-inline-start:auto;transition:rotate 360ms var(--iyv-ease)}
+.calendar-disclosure[aria-expanded=true] .calendar-chevron{rotate:180deg}
+.calendar-fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows 410ms var(--iyv-ease);perspective:780px}
+.calendar-fold[inert]{grid-template-rows:0fr}
+.calendar-fold-clip{min-height:0;overflow:hidden;padding-inline:2px}
+.calendar-fold-body{transform-origin:top center;padding:.85rem .15rem .4rem;opacity:1;transform:none;transition:transform 520ms var(--iyv-ease),opacity 280ms ease}
+.calendar-fold[inert] .calendar-fold-body{opacity:0;transform:translateY(-.8rem) rotateX(-30deg) scaleY(.82)}
+.calendar-fold.is-unfolding .calendar-fold-body{animation:calendarUnfold 550ms var(--iyv-ease) both}
+@keyframes calendarUnfold{
+  0%{opacity:0;transform:translateY(-.8rem) rotateX(-30deg) scaleY(.82)}
+  60%{opacity:1;transform:translateY(.12rem) rotateX(5deg) scaleY(1.015)}
+  100%{opacity:1;transform:none}
+}
+#mn .calendar-panel .progress-calendar{padding:3px;overflow:clip}
+#mn .calendar-panel .progress-calendar .dot{touch-action:manipulation}
+#mn .calendar-panel .progress-calendar .dot[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px;box-shadow:inset 0 0 0 2px var(--card)}
+#mn .calendar-panel .progress-calendar .dot:focus-visible{outline:2px dashed var(--ink);outline-offset:1px}
+#mn .calendar-panel .progress-calendar .iy-day-select{animation:calendarSelect 410ms var(--iyv-ease) both}
+@keyframes calendarSelect{0%{scale:.88}55%{scale:1.045}100%{scale:1}}
+#day-modal[data-from-progress]:not(.is-closing)>.card{transform-origin:top center;animation:calendarUnfold 460ms var(--iyv-ease) both!important}
+@media(prefers-reduced-motion:reduce){
+  .welcome-glyph,.theme-light .iy-theme-blinds,.settings-theme .iy-theme-blinds,.calendar-fold.is-unfolding .calendar-fold-body,
+  #mn .calendar-panel .progress-calendar .iy-day-select,#day-modal[data-from-progress]:not(.is-closing)>.card{animation:none!important}
+  #theme-anchor .themebar::before,.theme-light,.theme-light>i,.calendar-fold,.calendar-fold-body,.calendar-chevron{transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -2719,25 +2782,34 @@ function applyTheme(){
 }
 function setTheme(v){
   if(!THEMES.includes(v))return;
-  const welcomeThemeChanged=view==='welcome'&&v!==curTheme();
+  const previous=curTheme();
   if(A){A.theme=v;rememberEntryTheme('')}else rememberEntryTheme(v);
   DB.themeChoice=v;
   setItem('b1.theme',v);applyTheme();
   if(typeof updatePomoPip==='function')updatePomoPip();
   if(A)save();
   if(view==='welcome'||view==='login'||view==='setup'){
-    const anchor=view==='welcome'?$('#theme-anchor'):null;
-    if(anchor&&typeof themePick==='function'){
-      anchor.innerHTML=themePick(true,false);
-      anchor.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
-      if(welcomeThemeChanged&&typeof iyThemeBlinds==='function')iyThemeBlinds();
-    }else renderAppOrAuth();
+    const picker=view==='welcome'?$('#theme-anchor .themebar'):null;
+    if(picker)refreshThemePicker(picker,v);
+    else renderAppOrAuth();
+  }else if(pg==='set'&&$('#mn')){
+    const picker=$('.settings-theme .theme-picker');
+    if(picker)refreshThemePicker(picker,v);
+    else P.set();
   }
-  else if($('#mn')){if(pg==='set')P.set()}
+  if(previous!==v&&typeof iyThemeBlinds==='function')iyThemeBlinds(previous,v);
+}
+function refreshThemePicker(picker,theme){
+  picker.dataset.active=theme;
+  for(const button of picker.querySelectorAll('.theme-choice')){
+    const selected=button.dataset.theme===theme;
+    button.setAttribute('aria-pressed',String(selected));
+    button.classList.toggle('g',!selected);
+  }
 }
 function themePick(compact,showTitle=true){
   const cur=curTheme(),choices=(view==='app'?THEMES:['white','black']);
-  return`<div class="themebar ${view==='app'&&!compact?'theme-picker':''}" role="group" aria-label="${tr()?'Tema seçimi':'Select theme'}" style="display:flex;gap:.4rem;justify-content:${compact?'flex-end':'center'};margin:0;align-items:center;flex-wrap:wrap">${showTitle?`<small class="mut theme-label">${tr()?'Tema':'Theme'}</small>`:''}${choices.map(v=>`<button type="button" class="${cur===v?'':'g'} s theme-choice" onclick="setTheme('${v}')" aria-pressed="${cur===v}" data-theme="${v}"><span class="theme-swatch" style="--swatch:${THEME_SWATCHES[v]}" aria-hidden="true"></span>${THEME_NAMES[v][tr()?0:1]}</button>`).join('')}</div>`;
+  return`<div class="themebar ${view==='app'&&!compact?'theme-picker':''}" data-active="${cur}" role="group" aria-label="${tr()?'Tema seçimi':'Select theme'}" style="display:flex;gap:.4rem;justify-content:${compact?'flex-end':'center'};margin:0;align-items:center;flex-wrap:wrap">${showTitle?`<small class="mut theme-label">${tr()?'Tema':'Theme'}</small>`:''}${choices.map(v=>`<button type="button" class="${cur===v?'':'g'} s theme-choice" onclick="setTheme('${v}')" aria-pressed="${cur===v}" data-theme="${v}"><span class="theme-swatch" style="--swatch:${THEME_SWATCHES[v]}" aria-hidden="true"></span>${THEME_NAMES[v][tr()?0:1]}</button>`).join('')}</div>`;
 }
 /* acilista secilen temayi uygula */
 try{const st=getItem('b1.theme');if(st)document.documentElement.dataset.t=resolvedTheme(st)}catch(e){}
@@ -2926,12 +2998,24 @@ function headerHome(el){
 function welcomeDisplayName(){
   const account=DB?.accounts?.[DB?.lastUser] || (A&&A.u?A:null);
   const name=String(account?.nick||DB?.last||'').trim().slice(0,40);
-  return name?(tr()?'Hoş geldin, ':'Welcome, ')+esc(name):t('welcome');
+  const greeting=tr()?'Hoş geldin':'Welcome';
+  return name?greeting+', '+name:greeting;
+}
+function welcomeGreetingMarkup(){
+  const label=welcomeDisplayName();
+  // Animate the greeting itself. Keep the optional display name together with normal wrapping.
+  const head=tr()?'Hoş geldin':'Welcome';
+  const greeting=label.startsWith(head)?label.slice(0,head.length):label;
+  let index=0;
+  const words=greeting.split(' ').map(word=>'<span class="welcome-greeting-word">'+Array.from(word,glyph=>
+    '<span class="welcome-glyph" style="--glyph:'+(index++)+'">'+esc(glyph)+'</span>').join('')+'</span>').join(' ');
+  return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+esc(label.slice(greeting.length))+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.3.1';
-const SITE_RELEASE='2026-12-07-reference23-focus';
+const SITE_VERSION='1.3.2';
+const SITE_RELEASE='2026-12-07-welcome-calendar-motion';
 const SITE_CHANGES=[
+ {date:'2026-12-07',trTitle:'Karşılama, tema ve takvim',enTitle:'Welcome, themes and calendar',items:[['Karşılama yazısı harf harf salınır; tema ışığı açık ve koyu arasında iki yönde hareket eder.','Welcome letters swing in one by one; theme lighting moves both ways between light and dark.'],['İlerleme takvimi katlanarak açılır ve tek seçili günü gösterir. Günlük kitabındaki tarihler gün:ay:yıl biçiminde kısaltıldı; arka kapakta sayfalar hızla çevrilir.','The Progress calendar unfolds and highlights one selected day. Journal book dates use a compact day:month:year format; the back cover flips through the pages.'],['Odak hedefi alanları çekmece açılır açılmaz düzenlemeye hazır.','Focus goal fields are ready to edit as soon as the drawer opens.']]},
  {date:'2026-12-07',trTitle:'Odak ve kayıt geri bildirimi',enTitle:'Focus and save feedback',items:[['Boş hedefler ortak doğrulama uyarısını kullanır; hedef kaldırmak ayrı bir seçimdir.','Blank goals use shared validation; clearing a goal is explicit.'],['Mini pencere ve hedef grafikleri video referansına göre sadeleştirildi.','Mini-window and goal charts were refined against the video reference.']]},
  {date:'2026-12-07',trTitle:'Her gün yeni bir keşif',enTitle:'A new discovery each day',items:[['Günün bilgisi ve alıntılar İstanbul takvimine göre yenilenir; kaynaklı bilgi ve özgün alıntı havuzları genişletildi.','Daily discoveries and original quotes refresh using the Istanbul calendar; both content pools have been expanded.'],['Mobil bilgi ve alıntı kartları yeniden düzenlendi. Karşılama ekranında sürüm numarası gösterilir.','Mobile discovery and quote cards were refined; the welcome screen displays the version.']]},
  {date:'2026-12-07',trTitle:'Kaydedilen odak hedefleri',enTitle:'Saved focus goals',items:[['Günlük, haftalık ve aylık odak hedeflerini kaydedebilir, değiştirebilir veya kaldırabilirsin. İlerleme gerçek odak kayıtlarından hesaplanır.','Save, edit or remove daily, weekly and monthly focus goals. Progress is calculated from recorded focus sessions.'],['Günlük kitabındaki ve hedef grafiğindeki tam tarihler gün.ay.yıl biçiminde gösterilir.','Full dates in the journal book and goal charts use day.month.year.']]},
@@ -3494,8 +3578,8 @@ function welcomeScreen(){
  const prompt=account?`<p class="welcome-account-prompt"><strong>${tr()?'Bu sen misin?':'Is this you?'}</strong> ${esc(account.nick||name)} · @${esc(name)}</p>`:'';
  const entry=remembered?'continueWithRememberedGoogle(this.dataset.user)':account?'useAccount(this.dataset.user)':'continueFromWelcome()';
  return `<div class="welcome-screen welcome-refresh"><div class="welcome-top"><div class="brand-badge">badgalnurkan<span>made with a little intention.</span></div><div class="welcome-preferences"><div class="langbar">${langBtns(true)}</div><div id="theme-anchor">${themePick(true,false)}</div>${notificationButton()}</div></div>
- <div class="welcome-hero"><div class="welcome-copy"><p class="welcome-eyebrow">${welcomeDisplayName()}</p><h1>Improvin’<br><em>your day.</em></h1><p class="welcome-lead">${tr()?'Her gün, kendin için küçük bir adım.':'A little step for yourself, every day.'}</p><p class="welcome-description">${tr()?'Gününü planla. Odaklanmak için alan aç. Küçük ilerlemelerinin birikmesini izle.':'Plan your day. Make room to focus. Watch your small steps add up.'}</p>${prompt}<div class="welcome-cta"><button id="welcome-continue" data-user="${esc(name)}" ${rememberedSignInBusy?'disabled aria-busy="true"':''} aria-describedby="welcome-signin-hint" onclick="${entry}">${remembered?(tr()?esc(email)+' ile devam et':'Continue with '+esc(email)):(tr()?'Devam':'Continue')} <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>${manualSignInButton(remembered)}${account?`<button type="button" class="g" onclick="skipRem=true;loginDat={u:'',p:''};goTo('login','home')">${tr()?'Başka hesapla giriş yap':'Use another account'}</button>`:''}<button type="button" class="g" onclick="goTo('setup','home')">${t('newAccount')}</button><button class="g" onclick="openGuideModal()">${t('howItWorks')}</button></div><p id="welcome-signin-hint" class="welcome-footnote">${remembered?(tr()?'Hızlı dönüş, son e-posta doğrulamasından itibaren 1 saat geçerlidir. Sonrasında yeniden e-posta kodu istenir.':'Quick return is available for one hour after email verification. After that, a new email code is required.'):(tr()?'Kendi ritminde, her gün biraz daha.':'At your own pace, a little more each day.')}</p></div>
- <div class="welcome-art" aria-hidden="true"><span class="orbit-label orbit-top">${tr()?'KÜÇÜK ADIMLAR':'SMALL STEPS'}</span><div class="day-orbit"><span class="orbit-point"></span><div class="day-disc"><span>${tr()?'bugün':'today'}</span><strong>${tr()?'sana<br>ait.':'is<br>yours.'}</strong><span class="day-spark">✳︎</span></div></div><div class="welcome-ritual"><span>01 ${tr()?'Planla':'Plan'}</span><span>02 ${tr()?'Odaklan':'Focus'}</span><span>03 ${tr()?'İlerle':'Grow'}</span></div><span class="orbit-label orbit-bottom">${tr()?'BİR GÜN, BİR ADIM.':'ONE DAY, ONE STEP.'}</span></div></div>
+ <div class="welcome-hero"><div class="welcome-copy"><p class="welcome-eyebrow">${welcomeGreetingMarkup()}</p><h1>Improvin’<br><em>your day.</em></h1><p class="welcome-lead">${tr()?'Her gün, kendin için küçük bir adım.':'A little step for yourself, every day.'}</p><p class="welcome-description">${tr()?'Gününü planla. Odaklanmak için alan aç. Küçük ilerlemelerinin birikmesini izle.':'Plan your day. Make room to focus. Watch your small steps add up.'}</p>${prompt}<div class="welcome-cta"><button id="welcome-continue" data-user="${esc(name)}" ${rememberedSignInBusy?'disabled aria-busy="true"':''} aria-describedby="welcome-signin-hint" onclick="${entry}">${remembered?(tr()?esc(email)+' ile devam et':'Continue with '+esc(email)):(tr()?'Devam':'Continue')} <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>${manualSignInButton(remembered)}${account?`<button type="button" class="g" onclick="skipRem=true;loginDat={u:'',p:''};goTo('login','home')">${tr()?'Başka hesapla giriş yap':'Use another account'}</button>`:''}<button type="button" class="g" onclick="goTo('setup','home')">${t('newAccount')}</button><button class="g" onclick="openGuideModal()">${t('howItWorks')}</button></div><p id="welcome-signin-hint" class="welcome-footnote">${remembered?(tr()?'Hızlı dönüş, son e-posta doğrulamasından itibaren 1 saat geçerlidir. Sonrasında yeniden e-posta kodu istenir.':'Quick return is available for one hour after email verification. After that, a new email code is required.'):(tr()?'Kendi ritminde, her gün biraz daha.':'At your own pace, a little more each day.')}</p></div>
+ <div class="welcome-art" aria-hidden="true"><div class="theme-light"><i></i></div><span class="orbit-label orbit-top">${tr()?'KÜÇÜK ADIMLAR':'SMALL STEPS'}</span><div class="day-orbit"><span class="orbit-point"></span><div class="day-disc"><span>${tr()?'bugün':'today'}</span><strong>${tr()?'sana<br>ait.':'is<br>yours.'}</strong><span class="day-spark">✳︎</span></div></div><div class="welcome-ritual"><span>01 ${tr()?'Planla':'Plan'}</span><span>02 ${tr()?'Odaklan':'Focus'}</span><span>03 ${tr()?'İlerle':'Grow'}</span></div><span class="orbit-label orbit-bottom">${tr()?'BİR GÜN, BİR ADIM.':'ONE DAY, ONE STEP.'}</span></div></div>
  <div class="welcome-footer-bar"><div>© 2026 nurkancanbulat</div><a class="welcome-contact" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=nurkancanbulat89%40gmail.com" target="_blank" rel="noopener noreferrer">${t('contact')} ↗</a><div class="social-links"><a href="https://tiktok.com/@badgalnurkan" target="_blank" rel="noopener">TikTok</a><a href="https://instagram.com/badgalnurkann" target="_blank" rel="noopener">Instagram</a><a href="https://x.com/badgalnurk" target="_blank" rel="noopener">X</a></div><small class="welcome-version" aria-label="${tr()?'Sürüm':'Version'} ${SITE_VERSION}">v.${SITE_VERSION}</small></div></div>`;
 }
 function renderAppOrAuth(){
@@ -4840,14 +4924,44 @@ P.pc=()=>{
     if(!future&&its.length>0)cls=its.every(x=>x.done)?'ok':its.some(x=>taskStatus(x)==='miss')?'miss-dot':'pending-dot';
     if(hasNote(k))cls+=' note';
     const dp=(!future&&its.length)?Math.round(its.filter(x=>x.done).length/its.length*100):null;
-    c+=`<button class="dot ${cls} ${k==today()?'td':''}" title="${fmt(k)}${dp!==null?' — %'+dp:''}" onmouseenter="fadeDot(this,1)" onmouseleave="fadeDot(this,0)" ${k<today()&&!A.fog?'disabled aria-disabled="true"':''} onclick="if(typeof iyReplay==='function')iyReplay(this,'iy-day-select');openDay('${k}')"><span>${d}</span><em class="dpct">${dp!==null?'%'+dp:'&nbsp;'}</em></button>`;
+    c+=`<button class="dot ${cls} ${k==today()?'td':''}" title="${fmt(k)}${dp!==null?' — %'+dp:''}" type="button" data-day="${k}" aria-pressed="${k===selDay}" onmouseenter="fadeDot(this,1)" onmouseleave="fadeDot(this,0)" ${k<today()&&!A.fog?'disabled aria-disabled="true"':''} onclick="selectProgressDay(this)"><span>${d}</span><em class="dpct">${dp!==null?'%'+dp:'&nbsp;'}</em></button>`;
   }
   const monthKey=`${y}-${pad(mo+1)}`;
-  const previousMonth=document.querySelector('.progress-calendar')?.dataset.iyMonth;
+  const previousGrid=document.querySelector('.progress-calendar');
+  const previousMonth=previousGrid?.dataset.iyMonth;
+  const collapsed=!!previousGrid?.closest('.calendar-fold')?.inert;
+  const selected=selDay?fmt(selDay):(tr()?'Takvim':'Calendar');
   const noteList=Object.keys(A.future||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k.slice(0,7)===monthKey).sort().map(k=>`<article class="note-tile future-note-tile"><b class="note-date">${fmt(k)}<small class="note-countdown">${futureNoteCountdown(k)}</small></b>${A.futureMeta?.[k]?.editedAt?`<small class="mut">${tr()?'Düzenlendi:':'Edited:'} ${journalDate(A.futureMeta[k].editedAt)}</small>`:''}<p>${esc(A.future[k])}</p><div class="row"><button class="g s" onclick="openDay('${k}',false,true)">${t('editNote')}</button><button class="g s" onclick="delNote('${k}')">${t('delete')}</button></div></article>`).join('');
-  M(`<div class="card"><div class="row" style="align-items:baseline;gap:1.2rem"><span class="pct-big">%${pct()}</span><span class="mut" style="font-size:1rem">${fmt(today())}</span></div><p class="mut" style="margin:.4rem 0 0;font-size:.82rem">${t('pctTitle')}<small class="mut" style="display:block;margin-top:.35rem;line-height:1.6">${t('pctHint')}</small></p><div class="row" style="margin-top:.8rem"><button class="g s ${A.fog?'':'on'}" onclick="A.fog=!A.fog;save();shell()">${t('fogToggle')}: ${A.fog?t('on'):t('off')}</button><button class="g s" onclick="toggleBeige()">${tr()?'Bej görünüm':'Beige look'}: ${DB.beige?t('on'):t('off')}</button></div></div><div class="card calendar-panel"><div class="row month-nav"><button class="g" ${calOff<=mn?'disabled':''} aria-label="${tr()?'Önceki ay':'Previous month'}" onclick="calOff--;P.pc()">‹</button><button type="button" class="g month-title progress-month-trigger" onclick="openProgressMonth(${y},${mo})" aria-haspopup="dialog" aria-label="${tr()?'Ay ve yıl seç':'Choose month and year'}">${monthName(mo)} ${y} ▾</button><button class="g" ${calOff>=mx?'disabled':''} aria-label="${tr()?'Sonraki ay':'Next month'}" onclick="calOff++;P.pc()">›</button></div><div class="progress-today"><button type="button" class="g s" onclick="jumpProgressToday()">${tr()?'Bugün':'Today'}</button></div><div class="cal progress-calendar" data-iy-month="${monthKey}">${c}</div><p class="mut" style="font-size:.82rem;margin:.8rem 0 0">${t('pastDaysFog')} ${t('futureDays')}</p></div><div class="card"><div class="row"><h2>${t('futureNotes')}</h2><button type="button" class="g s" id="timed-archive-notes-trigger" data-timed-archive-trigger onclick="showTimedArchive('notes')">${timedArchiveButtonText('notes')}</button></div><p class="mut">${t('futureNoteHint')}</p><div class="note-grid">${noteList||'<p class="mut">'+t('noNote')+'</p>'}</div><div class="future-add-row"><label for="fnd">${tr()?'Not tarihi seç':'Choose a note date'}</label><div class="future-fields"><div class="validation-field"><input id="fnd" type="date" aria-describedby="future-date-error" oninput="clearInputError(this,'future-date-error')" aria-label="${tr()?'Not tarihi':'Note date'}"><p id="future-date-error" class="report-field-error" role="status" aria-live="polite"></p></div><div class="future-note-compose"><div class="validation-field"><textarea id="fn-text" aria-describedby="future-note-error" oninput="clearInputError(this,'future-note-error')" rows="1" maxlength="500" autocomplete="off" aria-label="${tr()?'Geleceğe not metni':'Future note text'}" placeholder="${tr()?'Notunuzu buraya yazabilirsiniz':'Write your note here'}"></textarea><p id="future-note-error" class="report-field-error" role="status" aria-live="polite"></p></div><button type="button" onclick="newNote()">${t('addFutureNote')}</button></div></div></div></div>`);
+  M(`<div class="card"><div class="row" style="align-items:baseline;gap:1.2rem"><span class="pct-big">%${pct()}</span><span class="mut" style="font-size:1rem">${fmt(today())}</span></div><p class="mut" style="margin:.4rem 0 0;font-size:.82rem">${t('pctTitle')}<small class="mut" style="display:block;margin-top:.35rem;line-height:1.6">${t('pctHint')}</small></p><div class="row" style="margin-top:.8rem"><button class="g s ${A.fog?'':'on'}" onclick="A.fog=!A.fog;save();shell()">${t('fogToggle')}: ${A.fog?t('on'):t('off')}</button><button class="g s" onclick="toggleBeige()">${tr()?'Bej görünüm':'Beige look'}: ${DB.beige?t('on'):t('off')}</button></div></div><div class="card calendar-panel"><button type="button" class="g calendar-disclosure" aria-expanded="${!collapsed}" aria-controls="progress-calendar-fold" onclick="toggleProgressCalendar(this)"><span class="calendar-selection">${selected}</span><span class="calendar-chevron" aria-hidden="true">⌄</span></button><div class="calendar-fold" id="progress-calendar-fold" ${collapsed?'inert':''}><div class="calendar-fold-clip"><div class="calendar-fold-body"><div class="row month-nav"><button class="g" ${calOff<=mn?'disabled':''} aria-label="${tr()?'Önceki ay':'Previous month'}" data-step="-1" onclick="stepProgressMonth(-1)">‹</button><button type="button" class="g month-title progress-month-trigger" onclick="openProgressMonth(${y},${mo})" aria-haspopup="dialog" aria-label="${tr()?'Ay ve yıl seç':'Choose month and year'}">${monthName(mo)} ${y} ▾</button><button class="g" ${calOff>=mx?'disabled':''} aria-label="${tr()?'Sonraki ay':'Next month'}" data-step="1" onclick="stepProgressMonth(1)">›</button></div><div class="progress-today"><button type="button" class="g s" onclick="jumpProgressToday()">${tr()?'Bugün':'Today'}</button></div><div class="cal progress-calendar" data-iy-month="${monthKey}">${c}</div><p class="mut" style="font-size:.82rem;margin:.8rem 0 0">${t('pastDaysFog')} ${t('futureDays')}</p></div></div></div></div><div class="card"><div class="row"><h2>${t('futureNotes')}</h2><button type="button" class="g s" id="timed-archive-notes-trigger" data-timed-archive-trigger onclick="showTimedArchive('notes')">${timedArchiveButtonText('notes')}</button></div><p class="mut">${t('futureNoteHint')}</p><div class="note-grid">${noteList||'<p class="mut">'+t('noNote')+'</p>'}</div><div class="future-add-row"><label for="fnd">${tr()?'Not tarihi seç':'Choose a note date'}</label><div class="future-fields"><div class="validation-field"><input id="fnd" type="date" aria-describedby="future-date-error" oninput="clearInputError(this,'future-date-error')" aria-label="${tr()?'Not tarihi':'Note date'}"><p id="future-date-error" class="report-field-error" role="status" aria-live="polite"></p></div><div class="future-note-compose"><div class="validation-field"><textarea id="fn-text" aria-describedby="future-note-error" oninput="clearInputError(this,'future-note-error')" rows="1" maxlength="500" autocomplete="off" aria-label="${tr()?'Geleceğe not metni':'Future note text'}" placeholder="${tr()?'Notunuzu buraya yazabilirsiniz':'Write your note here'}"></textarea><p id="future-note-error" class="report-field-error" role="status" aria-live="polite"></p></div><button type="button" onclick="newNote()">${t('addFutureNote')}</button></div></div></div></div>`);
   if(typeof iyProgressMotion==='function')iyProgressMotion(previousMonth,monthKey);
 };
+function toggleProgressCalendar(button){
+  const body=$('#progress-calendar-fold');
+  if(!body)return;
+  const opening=body.inert;
+  body.inert=!opening;
+  button.setAttribute('aria-expanded',String(opening));
+  body.classList.remove('is-unfolding');
+  if(opening)iyReplay(body,'is-unfolding');
+}
+function selectProgressDay(button){
+  const key=button.dataset.day;
+  const panel=button.closest('.calendar-panel');
+  if(button.disabled||!panel)return;
+  panel.querySelector('.dot[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+  button.setAttribute('aria-pressed','true');
+  panel.querySelector('.calendar-selection').textContent=fmt(key);
+  iyReplay(button,'iy-day-select');
+  button.focus({preventScroll:true});
+  openDay(key);
+  $('#day-modal')?.setAttribute('data-from-progress','');
+}
+function stepProgressMonth(direction){
+  calOff+=direction;
+  P.pc();
+  const button=document.querySelector('.month-nav button[data-step="'+direction+'"]:not(:disabled)');
+  (button||document.querySelector('.progress-month-trigger'))?.focus({preventScroll:true});
+}
 function newNote(){
   if(!A)return;
   const date=$('#fnd'),note=$('#fn-text'),d=String(date?.value||''),draft=String(note?.value||'').trim().slice(0,500);
@@ -7101,7 +7215,19 @@ function toggleBeige(){DB.beige=!DB.beige;applyTheme();save();if(pg==='pc')P.pc(
 /* Motion UI: presentation only; existing data and timers remain authoritative. */
 function iyReduced(win=window){return !!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
 function iyReplay(el,cls){if(!el?.classList||iyReduced(el.ownerDocument?.defaultView||window))return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
-function iyThemeBlinds(){if(iyReduced())return;const art=document.querySelector('.welcome-art');if(!art)return;art.querySelector('.iy-theme-blinds')?.remove();const el=document.createElement('div');el.className='iy-theme-blinds';el.setAttribute('aria-hidden','true');art.prepend(el);setTimeout(()=>el.remove(),520)}
+function iyThemeBlinds(previous,next){
+  if(iyReduced())return;
+  const surface=document.querySelector(view==='welcome'?'.welcome-art .theme-light':'.settings-theme');
+  if(!surface)return;
+  const dark=theme=>['black','obsidian','midnightblue'].includes(theme);
+  surface.querySelector('.iy-theme-blinds')?.remove();
+  const wash=document.createElement('div');
+  wash.className='iy-theme-blinds';
+  wash.dataset.motion=dark(previous)===dark(next)?'palette':dark(next)?'dusk':'dawn';
+  wash.setAttribute('aria-hidden','true');
+  surface.prepend(wash);
+  setTimeout(()=>wash.remove(),700);
+}
 function iyProgressMotion(previous,next){const grid=document.querySelector('.progress-calendar');if(!grid||!previous||previous===next)return;grid.style.setProperty('--iy-grid-x',next>previous?'20px':'-20px');iyReplay(grid,'iy-grid-motion')}
 function iyMiniReset(){const el=document.getElementById('mini-cal');if(!el||!A)return;const day=istanbulDayKey();el.dataset.iyMonth=day.slice(0,7);const info=miniCalendarData(day),grid=el.querySelector('.mini-cal-grid'),title=el.querySelector('.mini-month-title');if(grid)grid.innerHTML=info.mc;if(title)title.textContent=monthName(info.mo)+' '+info.y}
 function iyMiniStep(delta){const el=document.getElementById('mini-cal');if(!el||!A)return;const day=istanbulDayKey(),current=el.dataset.iyMonth||day.slice(0,7);const [year,month]=current.split('-').map(Number),next=new Date(year,month-1+delta,1);if(next.getFullYear()<2026||next.getFullYear()>9999)return;const key=next.getFullYear()+'-'+pad(next.getMonth()+1),info=miniCalendarData(day,key+'-01');el.dataset.iyMonth=key;const grid=el.querySelector('.mini-cal-grid'),title=el.querySelector('.mini-month-title');if(title){title.textContent=monthName(info.mo)+' '+info.y;iyReplay(title,'iy-grid-motion')}if(grid){grid.innerHTML=info.mc;grid.style.setProperty('--iy-grid-x',delta>0?'32px':'-32px');iyReplay(grid,'iy-grid-motion')}placeMiniCal()}
@@ -7149,7 +7275,12 @@ function iyOpenGoals(){
  const owner=A,periods=iyGoalPeriods(owner,istanbulDayKey());
  const rows=periods.map(({key,label,seconds,goal})=>'<div class="iy-goal-row"><div><b>'+label+'</b><div class="mut">'+esc(insightTime(seconds))+'</div></div><label><small>'+(tr()?'Hedef (dk)':'Goal (min)')+'</small><input id="iy-goal-'+key+'" type="number" min="1" max="'+IY_GOAL_LIMITS[key]+'" step="1" value="'+(goal??'')+'" data-goal="'+key+'" data-seconds="'+seconds+'" aria-label="'+label+' '+(tr()?'hedef dakika':'goal minutes')+'" aria-describedby="iy-goal-error" oninput="iyGoalPreview(this)"></label><progress max="100" value="'+(goal?Math.min(100,seconds/60/goal*100):0)+'" aria-label="'+label+'"></progress><output class="iy-goal-progress mut" aria-live="polite"></output></div>').join('');
  openModal('pomo-goal-drawer','<div class="iy-goal-handle" aria-hidden="true"></div><h2>'+(tr()?'Odak hedefleri':'Focus goals')+'</h2><p class="mut">'+(tr()?'Her gün, hafta ve ay için hedef belirle. Hedefler dönemler boyunca tekrar kullanılır; ilerleme yeni dönemde gerçek odak kayıtlarına göre hesaplanır. Boş alanları doldur veya ilgili hedef için Hedef yok seçeneğini kullan.':'Set recurring daily, weekly and monthly goals. Progress is calculated from recorded focus sessions in each new period. Fill blank fields or explicitly select No goal for that period.')+'</p><form id="iy-goals-form" novalidate onsubmit="event.preventDefault();iySaveGoals(this)">'+rows+'<p id="iy-goal-error" class="report-field-error" role="alert"></p><div class="row" style="justify-content:flex-end;margin-top:1rem"><button type="button" class="g" onclick="closeModal(&quot;pomo-goal-drawer&quot;)">'+(tr()?'Kapat':'Close')+'</button><button type="submit">'+t('save')+'</button></div></form>');
- const dialog=document.getElementById('pomo-goal-drawer');dialog._goalOwner=owner;dialog._goalInitial=Object.fromEntries(periods.map(p=>[p.key,p.goal]));dialog.querySelectorAll('input[data-goal]').forEach(iyGoalPreview);
+ const dialog=document.getElementById('pomo-goal-drawer');
+ dialog._goalOwner=owner;
+ dialog._goalInitial=Object.fromEntries(periods.map(p=>[p.key,p.goal]));
+ // Build controls before the first paint so editing never races DOM reparenting.
+ iyvGoalControls(dialog);
+ dialog.querySelectorAll('input[data-goal]').forEach(iyGoalPreview);
 }
 function iyGoalPreview(input){
  const row=input.closest('.iy-goal-row'),progress=row?.querySelector('progress'),output=row?.querySelector('.iy-goal-progress');if(!progress||!output)return;
@@ -7218,28 +7349,60 @@ function iyvBook(card){
  resetDiscard();pill.append(status,actions);editor.append(pill);pill.hidden=!input.value.trim();input.addEventListener('input',()=>{resetDiscard();pill.hidden=!input.value.trim()});
 
 }
+function iyArchiveDate(key){
+ const [year,month,day]=key.split('-');
+ return day+':'+month+':'+year.slice(-2);
+}
 function iyArchiveMarkup(entries){
  if(!entries.length)return '<div class="card"><div class="journal-grid"><p class="mut">'+(tr()?'Henüz günlük yok.':'No journal entries yet.')+'</p></div></div>';
- const pages=entries.map(([k,v],i)=>'<article class="note-tile iy-archive-page" data-page="'+i+'" '+(i?'hidden':'')+'><h3>'+esc(fmtFullDate(k))+'</h3><p>'+esc(v.text||'')+'</p><button class="g s" onclick="openJournalEntry(\''+k+'\')">'+(tr()?'Görüntüle / düzenle':'View / edit')+'</button></article>').join('');
- return '<section class="card iy-archive-book" data-index="0"><div class="iy-archive-controls"><button type="button" class="g s" onclick="iyArchiveTurn(this,-1)" disabled aria-label="'+(tr()?'Önceki sayfa':'Previous page')+'">‹</button><span class="iy-archive-count" aria-live="polite">1 / '+entries.length+'</span><button type="button" class="g s" onclick="iyArchiveTurn(this,1)" '+(entries.length===1?'disabled ':'')+'aria-label="'+(tr()?'Sonraki sayfa':'Next page')+'">›</button></div><div class="journal-grid iy-archive-spread">'+pages+'</div><button type="button" class="iy-archive-cover" hidden onclick="iyArchiveTurn(this,0)">'+(tr()?'Günlük kitabını aç':'Open journal book')+'</button><div class="row"><button type="button" class="g s" onclick="iyArchiveTurn(this,2)">'+(tr()?'Kitabı kapat':'Close book')+'</button></div></section>';
+ const pages=entries.map(([key,entry],index)=>`<article class="note-tile iy-archive-page" ${index?'hidden':''}>
+   <h3><time datetime="${key}">${iyArchiveDate(key)}</time></h3><p>${esc(entry.text||'')}</p>
+   <button class="g s" onclick="openJournalEntry('${key}')">${tr()?'Görüntüle / düzenle':'View / edit'}</button></article>`).join('');
+ return `<section class="card iy-archive-book" data-index="0">
+   <button type="button" class="iy-archive-cover" onclick="iyArchiveTurn(this,0)">
+     <span class="iy-archive-leaves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+     <span class="iy-archive-cover-label">${tr()?'Günlük kitabını aç':'Open journal book'}</span>
+   </button>
+   <div class="iy-archive-open" hidden>
+     <div class="iy-archive-controls">
+       <button type="button" class="g s" onclick="iyArchiveTurn(this,-1)" disabled aria-label="${tr()?'Önceki sayfa':'Previous page'}">‹</button>
+       <span class="iy-archive-count" aria-live="polite"></span>
+       <button type="button" class="g s" onclick="iyArchiveTurn(this,1)" aria-label="${tr()?'Sonraki sayfa':'Next page'}">›</button>
+     </div>
+     <div class="journal-grid iy-archive-spread">${pages}</div>
+     <button type="button" class="g s" onclick="iyArchiveTurn(this,2)">${tr()?'Kitabı kapat':'Close book'}</button>
+   </div>
+ </section>`;
 }
 function iyArchiveTurn(control,delta){
- const book=control.closest('.iy-archive-book');if(!book||!book.isConnected||!A)return;
- const pages=[...book.querySelectorAll('.iy-archive-page')],spread=book.querySelector('.iy-archive-spread'),cover=book.querySelector('.iy-archive-cover'),count=book.querySelector('.iy-archive-count');if(!pages.length)return;
- const current=Number(book.dataset.index)||0;
+ const book=control.closest('.iy-archive-book');
+ if(!book?.isConnected||!A)return;
+ const pages=[...book.querySelectorAll('.iy-archive-page')],open=book.querySelector('.iy-archive-open');
+ const cover=book.querySelector('.iy-archive-cover'),count=book.querySelector('.iy-archive-count');
  const previous=book.querySelector('.iy-archive-controls button:first-child'),forward=book.querySelector('.iy-archive-controls button:last-child');
- if(delta===2){spread.hidden=true;cover.hidden=false;previous.disabled=true;forward.disabled=true;count.textContent=tr()?'Kitap kapalı':'Book closed';iyReplay(cover,'iy-archive-riffle');cover.focus();return}
- if(spread.hidden&&delta!==0)return;
- const next=delta===0?0:Math.max(0,Math.min(pages.length-1,current+delta));
- if(delta!==0&&next===current)return;
- previous.disabled=next===0;forward.disabled=next===pages.length-1;
- book.dataset.index=String(next);spread.hidden=false;cover.hidden=true;pages.forEach((p,i)=>p.hidden=i!==next);count.textContent=(next+1)+' / '+pages.length;
- pages[next].style.setProperty('--iyv-angle',delta<0?'34deg':'-34deg');iyReplay(pages[next],'iyv-turn');
- if(delta===0)(forward.disabled?pages[next].querySelector('button'):forward)?.focus();
- else if(control.disabled)(delta>0?previous:forward)?.focus();
+ const index=Number(book.dataset.index)||0,last=index===pages.length-1;
+ if(delta===2||(delta===1&&last)){
+   cover.querySelector('.iy-archive-cover-label').textContent=last?(tr()?'Başa dön':'Back to the front'):(tr()?'Günlük kitabını aç':'Open journal book');
+   cover.toggleAttribute('data-back-cover',last);
+   open.hidden=true;cover.hidden=false;iyReplay(cover,'iy-archive-riffle');cover.focus();return;
+ }
+ if(open.hidden&&delta!==0)return;
+ const next=delta===0?0:Math.max(0,index+delta);
+ if(delta!==0&&next===index)return;
+ book.dataset.index=String(next);cover.hidden=true;open.hidden=false;
+ previous.disabled=next===0;
+ const atEnd=next===pages.length-1;
+ forward.textContent=atEnd?'↪':'›';
+ forward.setAttribute('aria-label',atEnd?(tr()?'Arka kapağa geç':'Turn to back cover'):(tr()?'Sonraki sayfa':'Next page'));
+ pages.forEach((page,i)=>page.hidden=i!==next);
+ count.textContent=(next+1)+' / '+pages.length;
+ pages[next].style.setProperty('--iyv-angle',delta<0?'34deg':delta===0?'-75deg':'-34deg');
+ iyReplay(pages[next],'iyv-turn');
+ if(delta===0||control.disabled)forward.focus();
 }
+
 function iyvGoalControls(dialog){
- if(dialog.dataset.iyv||!A)return;dialog.dataset.iyv='1';const now=istanbulDayKey(),data=iyGoalData(A,now),days=Object.keys(data).filter(d=>d<=now).sort();
+ const now=istanbulDayKey(),data=iyGoalData(A,now),days=Object.keys(data).filter(d=>d<=now).sort();
  [...dialog.querySelectorAll('.iy-goal-row')].forEach((row,i)=>{const input=row.querySelector('input');if(!input)return;const steps=iyvNode('div','iyv-goal-steps'),max=IY_GOAL_LIMITS[input.dataset.goal];input.max=String(max);
  const change=delta=>{const current=Number(input.value)||0;input.value=String(Math.max(1,Math.min(max,Math.round(current)+delta)));input.dispatchEvent(new Event('input',{bubbles:true}))};
  const minus=iyvButton('−',()=>change(-5)),plus=iyvButton('+',()=>change(5));minus.setAttribute('aria-label',tr()?'Hedefi azalt':'Decrease goal');plus.setAttribute('aria-label',tr()?'Hedefi artır':'Increase goal');
@@ -7269,9 +7432,9 @@ function iyvPipRing(doc,ring){
 const iyvPipStyle=".ring.iyv-pip-ring{background:transparent;isolation:isolate;border:0;gap:1px}.ring.iyv-pip-ring:before{display:none}.ring{width:min(76vw,calc(100dvh - 92px),230px);min-width:76px;max-width:100%;aspect-ratio:1;padding:15px}.iyv-pip-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:rotate(-90deg)}.iyv-pip-svg circle{fill:none;stroke-width:9;stroke-linecap:round}.iyv-pip-track{stroke:var(--ln,#ddd);transition:stroke-dasharray .45s linear,stroke-dashoffset .45s linear}.iyv-pip-remaining{stroke:var(--acc,#777);transition:stroke-dashoffset .45s linear}.ring #pip-time,.ring #pip-phase,.ring #pip-unit{position:relative;z-index:1;max-width:100%;overflow-wrap:anywhere}main{max-width:100%;min-width:0;display:grid;justify-items:center}#pip-time{font:700 clamp(1.2rem,min(11vw,13vh),3rem)/1 var(--pip-body-font,system-ui,sans-serif);color:var(--ink,#222)}#pip-time.long-clock{font-size:clamp(.8rem,min(6vw,8vh),1.8rem)}#pip-unit,#pip-phase{font:500 clamp(.55rem,3vw,.75rem)/1.2 var(--pip-body-font,system-ui,sans-serif);color:var(--ink,#222)}.actions{margin:6px 0 0}button:focus-visible{outline:2px solid var(--ink,#222);outline-offset:2px}@media(prefers-reduced-motion:reduce){.iyv-pip-remaining,.iyv-pip-track{transition:none}}";
 function iyvDecorateToast(el,saved=false){const icon=iyvNode('span','iyv-toast-icon'+(saved?' iyv-save-confirm':''));icon.setAttribute('aria-hidden','true');el.prepend(icon)}
 function iyvInstall(){
- let queued=false;const run=()=>{queued=false;try{iyvLens();if(A&&view==='app'){document.querySelectorAll('.iy-quote').forEach(iyvGuestbook);document.querySelectorAll('.iy-journal').forEach(iyvBook);const drawer=document.getElementById('pomo-goal-drawer');if(drawer)iyvGoalControls(drawer)}}catch(error){console.warn('Visual enhancement skipped',error)}};
+ let queued=false;const run=()=>{queued=false;try{iyvLens();if(A&&view==='app'){document.querySelectorAll('.iy-quote').forEach(iyvGuestbook);document.querySelectorAll('.iy-journal').forEach(iyvBook)}}catch(error){console.warn('Visual enhancement skipped',error)}};
  const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(run)}};
- const observer=new MutationObserver(records=>{if(records.some(rec=>rec.type==='attributes'?rec.target.matches?.('#nav-aside a[data-k]'):rec.target.id==='app'||rec.target.id==='mn'||[...rec.addedNodes].some(el=>el.nodeType===1&&el.matches?.('#pomo-goal-drawer,#nav-aside,.iy-journal,.iy-quote,.shell'))))schedule()});
+ const observer=new MutationObserver(records=>{if(records.some(rec=>rec.type==='attributes'?rec.target.matches?.('#nav-aside a[data-k]'):rec.target.id==='app'||rec.target.id==='mn'||[...rec.addedNodes].some(el=>el.nodeType===1&&el.matches?.('#nav-aside,.iy-journal,.iy-quote,.shell'))))schedule()});
  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});window.addEventListener('resize',schedule,{passive:true});schedule()
 }
 if(typeof MutationObserver==='function')iyvInstall();
