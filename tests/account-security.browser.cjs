@@ -272,10 +272,12 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
     await productivity.locator('#nav-aside a[data-k="todo"]').click();
     await productivity.waitForFunction(()=>pg==='todo'&&document.querySelector('#mn')?.getAttribute('aria-label')===navLabel('todo'));
     const reverse=await productivity.evaluate(()=>({
-      direction:document.querySelector('#mn').style.getPropertyValue('--iydu-nav-dir'),
+      animation:getComputedStyle(document.querySelector('#mn')).animationName,
+      transform:getComputedStyle(document.querySelector('#mn')).transform,
       indicator:document.querySelector('#nav-aside').style.getPropertyValue('--nav-indicator-x')
     }));
-    assert.equal(reverse.direction,'-14px',engine+' Progress backwards transition');
+    assert.equal(reverse.animation,'menuFadeIn',engine+' Progress backwards fade');
+    assert.equal(reverse.transform,'none',engine+' reverse navigation never shifts the menu contents horizontally');
     assert.equal(reverse.indicator,'200%',engine+' Tasks highlight after backwards navigation');
     await productivity.evaluate(()=>goTo('app','home'));
     await productivity.waitForFunction(()=>pg==='home'&&document.querySelector('#mn')?.getAttribute('aria-label')===navLabel('home'));

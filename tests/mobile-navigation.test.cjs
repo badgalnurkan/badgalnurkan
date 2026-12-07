@@ -94,8 +94,7 @@ test('a gesture cannot finish on a different page from the one where it started'
 
 function transitionFixture(reduced=false){
  const timers=new Map(),renders=[];let nextId=0;
- const main={isConnected:true,classList:{add(){},remove(){}},setAttribute(){},
-  style:{setProperty(key,value){main.navShift={key,value}}}};
+ const main={isConnected:true,classList:{add(){},remove(){}},setAttribute(){}};
  const links=navigation.map(([key])=>({dataset:{k:key},classList:{toggle(){}},setAttribute(){},removeAttribute(){}}));
  const aside={querySelectorAll:()=>links};
  const context={A:{},view:'app',pg:'home',msg:'',selDay:null,pm:{run:false},TITLE:'App',NAV:navigation,
@@ -164,12 +163,14 @@ test('video-inspired mobile tabs emphasize selection while swipe navigation rema
  assert.match(html,/@media\(prefers-reduced-motion:reduce\)[\s\S]*?\.nav-shell aside a::after/);
  const f=gestureFixture();f.start();f.end(100,201);assert.deepEqual(f.changes,['todo']);
 });
-test('page transition movement tracks previous and newly selected menu item',()=>{
+test('forward and reverse page changes use one opacity-only transition',()=>{
  const f=transitionFixture();
- f.context.NAV=navigation;
- f.context.goTo('app','pc');assert.equal(f.main.navShift.value,'14px');
- f.flush();
- f.context.goTo('app','pomo');assert.equal(f.main.navShift.value,'-14px');
+ f.context.goTo('app','pc');f.flush();
+ f.context.goTo('app','pomo');f.flush();
+ assert.deepEqual(f.renders,['pc','pomo']);
+ const fade=html.match(/@keyframes menuFadeIn\{([^\n]+)/)?.[1];
+ assert.match(fade,/opacity:var\(--menu-dim\)/);
+ assert.doesNotMatch(fade,/transform|translate/);
 });
 
 test('reference-video navigation is fixed at the bottom on small viewports, not in top menu',()=>{
@@ -250,7 +251,6 @@ test('moving back from Progress cancels pending animations and resets mobile scr
  f.context.pg='pc';f.context.innerWidth=390;f.context.window.scrollY=320;
  const scroll=[];f.context.window.scrollTo=(...args)=>scroll.push(args);
  f.context.goTo('app','todo');
- assert.equal(f.main.navShift.value,'-14px');
  f.context.goTo('app','home');
  assert.equal(f.timers.size,1);
  f.flush();

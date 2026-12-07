@@ -1444,13 +1444,6 @@ body{font-size:1rem!important}
   .nav-shell aside a.on::after{transform:scaleX(1)}
   .nav-shell aside a.on .nav-icon svg{stroke-width:2.5;transform:scale(1.08)}
 }
-@media(max-width:900px) and (prefers-reduced-motion:no-preference){
-  .shell main.an{animation:mobileNavPageIn .3s var(--motion-ease) both}
-  @keyframes mobileNavPageIn{
-    from{opacity:.45;transform:translate3d(var(--iydu-nav-dir,0px),0,0)}
-    to{opacity:1;transform:translate3d(0,0,0)}
-  }
-}
 @media(prefers-reduced-motion:reduce){
   .nav-shell aside a::after,.nav-shell aside a .nav-icon svg{transition:none}
 }
@@ -1599,9 +1592,10 @@ textarea[aria-invalid="true"],input[aria-invalid="true"].shared-validation{outli
 .toast.on:has(button){pointer-events:auto}
 .toast button{margin-inline-start:.55rem}
 .welcome-account-prompt{overflow-wrap:anywhere}
-main#mn.swap{opacity:.66;transition:opacity 65ms ease-out}
-main#mn.an{animation:menuFadeIn 165ms cubic-bezier(.2,.65,.3,1) both}
-@keyframes menuFadeIn{from{opacity:.66}to{opacity:1}}
+:root{--menu-out-ms:100;--menu-in:260ms;--menu-dim:.74}
+main#mn.swap{opacity:var(--menu-dim);transition:opacity calc(var(--menu-out-ms)*1ms) ease-in}
+main#mn.an{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
+@keyframes menuFadeIn{from{opacity:var(--menu-dim)}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){main#mn.swap,main#mn.an{opacity:1;animation:none;transition:none}}
 
 /* Sorting changes only presentation; manual drag order remains persistent. */
@@ -1773,16 +1767,12 @@ main#mn.an{animation:menuFadeIn 165ms cubic-bezier(.2,.65,.3,1) both}
 .insight-actions{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
 .insight-actions .insight-link{margin-left:auto}
 @media(hover:hover) and (pointer:fine){
- :is(button:not(:disabled),a[href],summary,[role="button"]:not([aria-disabled="true"])):hover{
-  outline:1px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:-1px
- }
  .insight-total:hover,.insight-period:hover,
  .focus-history .focus-day:hover,.insight-day:hover,.insight-metric:hover,.insight-bar-item:hover{
-  outline:1px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:-1px;
-  background-color:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--ink)
+  color:var(--acc)
  }
  @media(prefers-reduced-motion:no-preference){
-  :where(button,a[href],summary,[role="button"],.focus-day,.insight-day,.insight-metric,.insight-bar-item){transition:background-color .16s ease,color .16s ease,outline-color .16s ease,box-shadow .16s ease}
+  :where(button,a[href],summary,[role="button"],.focus-day,.insight-day,.insight-metric,.insight-bar-item){transition:background-color .16s ease,color .16s ease,box-shadow .16s ease}
  }
 }
 </style>
@@ -1929,7 +1919,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
  .shell .nav-shell:not(.is-collapsed) aside{flex:1 1 auto;max-width:100%}
  .shell .nav-shell.is-collapsed aside,.shell .nav-shell.is-collapsed .mobile-menu-toggle{animation:iyduDockCompact 160ms ease-out both}
  @keyframes iyduDockCompact{from{opacity:.65;scale:.94}to{opacity:1;scale:1}}
- @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.shell .nav-shell aside,.shell .nav-shell.is-collapsed .mobile-menu-toggle{background-color:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(7px) saturate(1.12);backdrop-filter:blur(7px) saturate(1.12)}.shell .nav-shell.is-collapsed aside{background-color:var(--acc)}}
+ .shell .nav-shell aside,.shell .nav-shell.is-collapsed .mobile-menu-toggle{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 @media(max-width:340px){.shell .nav-shell aside a .nav-label-mobile{font-size:.54rem}.shell .nav-shell aside a .nav-icon svg{width:1.08rem;height:1.08rem}.iyv-subnav-items{grid-template-columns:1fr}}
 @media(max-height:450px) and (orientation:landscape){.shell .nav-shell aside a{min-height:40px}.shell .nav-shell{bottom:max(.3rem,env(safe-area-inset-bottom,0px))}.mobile-menu{max-height:calc(100dvh - 1rem)}}
@@ -2009,7 +1999,24 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 .iyv-nav-lens{background:linear-gradient(155deg,color-mix(in srgb,var(--card) 45%,var(--acc)),color-mix(in srgb,var(--acc) 80%,var(--card)));box-shadow:inset 0 2px 1px #ffffff75,inset 0 -2px 3px #0002,0 6px 12px color-mix(in srgb,var(--ink) 18%,transparent)}
 @media(prefers-reduced-motion:reduce){.iy-archive-riffle,.iy-archive-riffle .iy-archive-leaves i,.notification-item.iyv-clearing{animation:none!important}}
 /* Welcome lettering, locally lit theme controls, and the Progress calendar. */
-.welcome-eyebrow{font-size:clamp(1.15rem,2.4vw,1.8rem);font-weight:600;letter-spacing:0;line-height:1.25}
+.welcome-eyebrow{font-size:clamp(.95rem,1.45vw,1.28rem);font-weight:600;letter-spacing:0;line-height:1.3}
+.welcome-refresh h1{font-size:clamp(2.55rem,6vw,5rem);margin-block-end:clamp(1rem,2.5vw,1.55rem)}
+.welcome-refresh .welcome-lead{font-size:clamp(.98rem,1.35vw,1.2rem)}
+.welcome-refresh .welcome-description{font-size:clamp(.88rem,1.15vw,1rem);line-height:1.65}
+.welcome-art{gap:clamp(.85rem,2vw,1.4rem)}
+.welcome-art .day-orbit{width:min(100%,65vw,21rem);padding:clamp(1rem,2.4vw,1.55rem)}
+.welcome-art .day-disc strong{font-size:clamp(2rem,4vw,3.1rem)}
+@media(max-height:480px) and (orientation:landscape){
+  .welcome-hero{gap:1.4rem;padding-block:.5rem 1rem}
+  .welcome-refresh h1{font-size:clamp(2.25rem,8.5vh,3.25rem)}
+  .welcome-art .day-orbit{width:min(100%,55vh,15rem)}
+}
+:root[data-t=white]{color-scheme:only light}
+:root[data-t=white]:has(.welcome-refresh) body,:root[data-t=white] .welcome-refresh{background:#fff}
+:root[data-t=white] .welcome-art .day-disc{
+  background:linear-gradient(145deg,#fff,color-mix(in srgb,var(--acc2) 45%,#fff));
+  color:var(--ink);border:1px solid var(--ln)
+}
 .welcome-greeting-text{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .welcome-greeting-word{display:inline-block;white-space:nowrap}
 .welcome-glyph{display:inline-block;transform-origin:center top;animation:welcomeSwing .54s cubic-bezier(.2,.75,.25,1) both;animation-delay:calc(var(--glyph) * 22ms)}
@@ -2022,14 +2029,19 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 #theme-anchor{max-width:100%;display:flex;justify-content:flex-end}
 #theme-anchor .themebar{--switch-pad:.2rem;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0!important;position:relative;isolation:isolate;
   padding:var(--switch-pad);max-width:100%;box-sizing:border-box;border:1px solid var(--ln);border-radius:999px;
-  background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--ink) 9%,transparent) 0 1px,transparent 1px 4px),var(--card);
+  background:linear-gradient(170deg,color-mix(in srgb,var(--ink) 8%,var(--card)),var(--card));
+  touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;
   box-shadow:inset 0 2px 5px color-mix(in srgb,var(--ink) 12%,transparent)}
 #theme-anchor .themebar::before{content:'';position:absolute;z-index:-1;pointer-events:none;inset-block:var(--switch-pad);left:var(--switch-pad);
-  width:calc(50% - var(--switch-pad));border-radius:inherit;transform:translateX(var(--switch-x,0%));
+  width:calc(50% - var(--switch-pad));border-radius:inherit;transform:translateX(calc(var(--theme-dusk,0) * 100%));
   transition:transform 560ms var(--iyv-ease),background-color 500ms ease;
   background-color:color-mix(in srgb,var(--ink) 12%,var(--card));box-shadow:inset 0 1px 1px #fff5,inset 0 -2px 3px #0002,0 2px 5px #0002}
-#theme-anchor .themebar[data-active=black]::before{--switch-x:100%}
-#theme-anchor .themebar:not([data-active=white],[data-active=black])::before{opacity:0}
+#theme-anchor .themebar:not(.is-dragging):not([data-active=white],[data-active=black])::before{opacity:0}
+#theme-anchor .themebar.is-dragging::before,.welcome-refresh.is-theme-dragging .theme-light,
+.welcome-refresh.is-theme-dragging .theme-light>i{transition:none}
+#theme-anchor .themebar.is-dragging,#theme-anchor .themebar.is-dragging .theme-choice{cursor:grabbing}
+#theme-anchor .themebar .theme-choice{touch-action:pan-y pinch-zoom}
+#theme-anchor .theme-choice:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #theme-anchor .themebar .theme-choice{display:inline-flex;align-items:center;justify-content:center;margin:0;min-height:44px;min-width:0;
   padding:.35rem clamp(.38rem,1.5vw,.9rem);gap:clamp(.26rem,1.2vw,.52rem);border-radius:999px;white-space:nowrap;color:var(--ink);background:transparent;
   box-shadow:none!important;border:1px solid transparent;transform:none}
@@ -2038,12 +2050,15 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 .welcome-art,.settings-theme{position:relative;isolation:isolate}
 .welcome-art>.theme-light{position:absolute;z-index:-1;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;perspective:440px;
   background:linear-gradient(156deg,color-mix(in srgb,var(--acc2) 44%,var(--card)),transparent 74%);
-  opacity:.8;transition:opacity 620ms ease}
-.theme-light>i{display:block;position:absolute;inset:-55% -35%;transform:rotate(-23deg) translateY(-8%) rotateX(0deg);
-  background:repeating-linear-gradient(0deg,transparent 0 2.9rem,color-mix(in srgb,var(--ink) 12%,transparent) 3.35rem,color-mix(in srgb,var(--card) 78%,transparent) 4.1rem,transparent 4.8rem);
+  opacity:calc(.82 - var(--theme-dusk,0) * .58);transition:opacity 620ms ease}
+.theme-light>i{display:block;position:absolute;inset:-32% -22%;
+  --stripe:clamp(2.2rem,4.7vw,3.4rem);
+  transform:rotate(-19deg) translateY(calc(-7% + var(--theme-dusk,0) * 17%)) rotateX(calc(var(--theme-dusk,0) * 56deg));
+  background:repeating-linear-gradient(0deg,transparent 0 calc(var(--stripe) * .62),
+    color-mix(in srgb,var(--acc) 9%,transparent) calc(var(--stripe) * .76),
+    color-mix(in srgb,var(--card) 55%,transparent) calc(var(--stripe) * .9),transparent var(--stripe));
   transition:transform 650ms var(--iyv-ease)}
-:root:is([data-t=black],[data-t=obsidian],[data-t=midnightblue]) .theme-light{opacity:.22}
-:root:is([data-t=black],[data-t=obsidian],[data-t=midnightblue]) .theme-light>i{transform:rotate(-23deg) translateY(13%) rotateX(57deg)}
+:root:is([data-t=black],[data-t=obsidian],[data-t=midnightblue]) .welcome-refresh{--theme-dusk:1}
 .theme-light>.iy-theme-blinds,.settings-theme>.iy-theme-blinds{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;overflow:hidden;
   background:radial-gradient(ellipse at 30% 8%,color-mix(in srgb,var(--acc) 29%,transparent),transparent 72%);
   transform-origin:50% 80%;animation:themeDawn 650ms var(--iyv-ease) both}
@@ -2257,13 +2272,6 @@ function goTo(v,p,push=true,animate=true){
   if(view==='app'&&(v!=='app'||p!==pg))closeTimedArchiveDialogs();
   if(v==='app'&&p!==pg)resetMobileDockForPage();
   const same=A&&v==='app'&&view==='app'&&document.getElementById('mn')&&document.querySelector('#nav-aside,aside');
-  // Direction is derived from navigation order; existing left/right swipe
-  // detection remains untouched. Visual motion is disabled when requested.
-  if(same){
-    const from=NAV.findIndex(item=>item[0]===pg),to=NAV.findIndex(item=>item[0]===p);
-    const shift=from<0||to<0||from===to?'0px':to>from?'14px':'-14px';
-    document.getElementById('mn')?.style?.setProperty('--iydu-nav-dir',shift);
-  }
   view=v;pg=p;msg='';selDay=null;
   if(push){try{history.pushState({v,p},'','')}catch(e){}}
   if(same){swapPage();return}
@@ -2305,7 +2313,7 @@ function swapPage(){
   };
   if(main&&!reduced){
     main.classList.remove('an');main.classList.add('swap');
-    pageSwapTimer=setTimeout(finish,65);
+    pageSwapTimer=setTimeout(finish,uiMotionTime('--menu-out-ms',100));
   }else{finish()}
 }
 /* mobil/tablet: secilen sekme yatay menude ortalanir, sayfa ziplamaz */
@@ -3012,9 +3020,13 @@ function welcomeGreetingMarkup(){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+esc(label.slice(greeting.length))+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.3.2';
-const SITE_RELEASE='2026-12-07-welcome-calendar-motion';
+const SITE_VERSION='1.3.3';
+const SITE_RELEASE='2026-12-07-welcome-gesture-polish';
 const SITE_CHANGES=[
+ {date:'2026-12-07',trTitle:'Karşılama ve menü hareketleri',enTitle:'Welcome and navigation motion',items:[
+ ['Beyaz ve Siyah arasında fareyle veya dokunarak sürükle. Işık hareketi sürüklemeyi izler.','Drag between White and Black with a mouse or touch. The lighting follows the drag.'],
+ ['Karşılama yazıları ve çizgiler küçültüldü. Menü geçişi tüm ekranlarda aynı yumuşak solmayı kullanır.','Welcome type and light bands are smaller. Menus share the same gentle fade at every screen size.'],
+ ['Günlük arşivi tarihi gün.ay.yıl biçiminde gösterilir. Fareyle üzerine gelince görünen çerçeve kaldırıldı.','Journal dates use day.month.year. The pointer hover outline was removed.']]},
  {date:'2026-12-07',trTitle:'Karşılama, tema ve takvim',enTitle:'Welcome, themes and calendar',items:[['Karşılama yazısı harf harf salınır; tema ışığı açık ve koyu arasında iki yönde hareket eder.','Welcome letters swing in one by one; theme lighting moves both ways between light and dark.'],['İlerleme takvimi katlanarak açılır ve tek seçili günü gösterir. Günlük kitabındaki tarihler gün:ay:yıl biçiminde kısaltıldı; arka kapakta sayfalar hızla çevrilir.','The Progress calendar unfolds and highlights one selected day. Journal book dates use a compact day:month:year format; the back cover flips through the pages.'],['Odak hedefi alanları çekmece açılır açılmaz düzenlemeye hazır.','Focus goal fields are ready to edit as soon as the drawer opens.']]},
  {date:'2026-12-07',trTitle:'Odak ve kayıt geri bildirimi',enTitle:'Focus and save feedback',items:[['Boş hedefler ortak doğrulama uyarısını kullanır; hedef kaldırmak ayrı bir seçimdir.','Blank goals use shared validation; clearing a goal is explicit.'],['Mini pencere ve hedef grafikleri video referansına göre sadeleştirildi.','Mini-window and goal charts were refined against the video reference.']]},
  {date:'2026-12-07',trTitle:'Her gün yeni bir keşif',enTitle:'A new discovery each day',items:[['Günün bilgisi ve alıntılar İstanbul takvimine göre yenilenir; kaynaklı bilgi ve özgün alıntı havuzları genişletildi.','Daily discoveries and original quotes refresh using the Istanbul calendar; both content pools have been expanded.'],['Mobil bilgi ve alıntı kartları yeniden düzenlendi. Karşılama ekranında sürüm numarası gösterilir.','Mobile discovery and quote cards were refined; the welcome screen displays the version.']]},
@@ -3643,12 +3655,67 @@ function renderAppOrAuth(){
     h=`<div class="login-wrap auth-register"><div class="auth-brand">Improvin' your day.</div><div class="login-top">${themePick()}<div class="langbar">${langBtns(true)}</div></div>`+box(`<h2>${tr()?'E-posta doğrulama kodu':'Email verification code'}</h2>${m()}<p class="mut">${tr()?'Kod isteğin alındı, ancak e-posta teslimi henüz doğrulanmadı. Bu e-postayla zaten bir hesabın varsa yeni kod gelmeyebilir. Giriş yapmayı veya şifreni sıfırlamayı deneyebilirsin.':'Your request was accepted, but email delivery has not been confirmed. If you already have an account with this email, a new code may not arrive. Try signing in or resetting your password.'}</p><p><strong>${esc(pendingSignup.email)}</strong></p><p id="signup-code-status" role="status" aria-live="polite"></p><label for="signup-code-input">${tr()?'E-postadaki kod':'Code from your email'}</label><input id="signup-code-input" inputmode="numeric" type="text" pattern="[0-9]{6}|[0-9]{8}" autocomplete="one-time-code" maxlength="8" onkeydown="if(event.key==='Enter'){event.preventDefault();verifySignupCode()}">${typeof IYTurnstile!=='undefined'?IYTurnstile.markup('resend'):''}<div class="row"><button type="button" id="signup-code-submit" onclick="verifySignupCode()">${tr()?'Kodu doğrula':'Verify code'}</button><button class="g" type="button" id="signup-code-resend" onclick="resendSignupCode()">${tr()?'Yeni kod iste':'Resend code'}</button></div><button class="g s" type="button" id="signup-code-signin" onclick="signupOtpFinishWithSignIn(pendingSignup.email,tr()?'Mevcut hesabın varsa giriş yapabilir veya şifreni sıfırlayabilirsin.':'If you already have an account, sign in or reset your password.')">${tr()?'Giriş ekranına geç':'Go to sign in'}</button><button class="g s" type="button" onclick="pendingSignup=null;goTo('setup','home')">${tr()?'Geri dön':'Back'}</button>`);
   }
   else if(view==='forgot')h=`<div class="login-wrap auth-standard auth-recovery"><div class="auth-brand">Improvin' your day.</div><div class="login-top">${themePick()}<div class="langbar">${langBtns()}</div></div>`+box(`<h2 class="auth-signin-title">${t('forgot')}</h2>${m()}<label for="u">${t('email')}</label><input id="u" type="email" autocomplete="email">${typeof IYTurnstile!=='undefined'?IYTurnstile.markup('recovery'):''}<div class="row"><button id="forgot-reset-submit" type="button" onclick="fSend('email')">${tr()?'Şifre sıfırlama bağlantısı':'Password reset link'}</button><button class="g" type="button" onclick="IYRecovery.resume(document.getElementById('u').value)">${tr()?'Onay kodunu gir':'Enter confirmation code'}</button></div><p class="mut">${tr()?'Kayıtlı adresine güvenli bir yenileme bağlantısı gönderilir.':'A secure reset link will be sent to your registered email.'}</p><div id="fz"></div><div style="margin-top:.6rem"><a class="lg-link" role="button" tabindex="0" onclick="goTo('login','home')">← ${t('loginBack')}</a></div>`)+'</div>';
-  $('#app').innerHTML=h;fitTextFields($('#app'));ensureReleaseNotification();
+  $('#app').innerHTML=h;
+  if(view==='welcome')bindWelcomeThemeDrag();
+  fitTextFields($('#app'));ensureReleaseNotification();
   if(typeof IYTurnstile!=='undefined')IYTurnstile.mount();
   if(view==='login'){const pe=$('#p'),ue=$('#u');if(pe&&loginDat.u){pe.focus()}else if(ue){ue.focus()}}
 }
 
 
+function bindWelcomeThemeDrag(){
+ const track=$('#theme-anchor .themebar'),welcome=track?.closest('.welcome-refresh');
+ if(!welcome)return;
+ let gesture=null,frame=0,suppressClick=false;
+ track.addEventListener('pointerdown',event=>{
+   if(!event.isPrimary||event.button!==0||gesture)return;
+   suppressClick=false;
+   const button=event.target.closest('.theme-choice');
+   if(!button)return;
+   button.setPointerCapture(event.pointerId);
+   gesture={id:event.pointerId,x:event.clientX,y:event.clientY,span:track.clientWidth/2,
+     start:button.dataset.theme==='black'?1:0,progress:0,dragging:false};
+ });
+ track.addEventListener('pointermove',event=>{
+   if(!gesture||gesture.id!==event.pointerId)return;
+   const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
+   if(!gesture.dragging){
+     if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){gesture=null;return}
+     if(Math.abs(dx)<7)return;
+     gesture.dragging=true;
+     suppressClick=true;
+     track.classList.add('is-dragging');
+     welcome.classList.add('is-theme-dragging');
+   }
+   gesture.progress=Math.min(1,Math.max(0,gesture.start+dx/gesture.span));
+   if(!frame)frame=requestAnimationFrame(()=>{
+     frame=0;
+     if(gesture?.dragging&&!iyReduced())welcome.style.setProperty('--theme-dusk',gesture.progress);
+   });
+ });
+ function finish(event,commit){
+   if(!gesture||event.pointerId!==gesture.id)return;
+   const drag=gesture;gesture=null;
+   cancelAnimationFrame(frame);frame=0;
+   if(!drag.dragging)return;
+   track.classList.remove('is-dragging');
+   welcome.classList.remove('is-theme-dragging');
+   welcome.style.removeProperty('--theme-dusk');
+   if(commit){
+     const progress=drag.start+(event.clientX-drag.x)/drag.span;
+     const target=progress>=.5?'black':'white';
+     if(target!==curTheme())setTheme(target);
+   }
+ }
+ track.addEventListener('pointerup',event=>finish(event,true));
+ track.addEventListener('pointercancel',event=>finish(event,false));
+ track.addEventListener('lostpointercapture',event=>finish(event,false));
+ track.addEventListener('click',event=>{
+   if(suppressClick&&event.detail!==0){
+     event.preventDefault();event.stopImmediatePropagation();suppressClick=false;
+   }
+ },true);
+}
 function showCapsLock(event){
   const field=event?.target;
   if(!field?.matches?.('input[type="password"]')||typeof event?.getModifierState!=='function')return;
@@ -7351,7 +7418,7 @@ function iyvBook(card){
 }
 function iyArchiveDate(key){
  const [year,month,day]=key.split('-');
- return day+':'+month+':'+year.slice(-2);
+ return day+'.'+month+'.'+year.slice(-2);
 }
 function iyArchiveMarkup(entries){
  if(!entries.length)return '<div class="card"><div class="journal-grid"><p class="mut">'+(tr()?'Henüz günlük yok.':'No journal entries yet.')+'</p></div></div>';

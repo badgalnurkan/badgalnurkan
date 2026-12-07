@@ -1,5 +1,50 @@
 const assert=require('node:assert/strict');
 
+async function dragWelcomeTheme(page,engine,touch,source,destination,status='commit'){
+ const from=await source.boundingBox(),to=await destination.boundingBox();
+ const x=from.x+from.width/2,y=from.y+from.height/2,end=to.x+to.width/2;
+ const start=await page.evaluate(()=>curTheme());
+ let move,release;
+ if(!touch){
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  move=(position,vertical=y)=>page.mouse.move(position,vertical,{steps:4});
+  release=()=>page.mouse.up();
+ }else if(engine==='chromium'){
+  const cdp=await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  move=(position,vertical=y)=>cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:position,y:vertical}]});
+  release=async()=>{await cdp.send('Input.dispatchTouchEvent',{type:status==='cancel'?'touchCancel':'touchEnd',touchPoints:[]});await cdp.detach()};
+ }else{
+  // Playwright exposes native taps in WebKit, but no touch-move API.
+  const send=(type,position,vertical=y)=>source.evaluate((button,init)=>{
+   if(init.type==='pointerdown')button.setPointerCapture=()=>{};
+   button.dispatchEvent(new PointerEvent(init.type,{pointerType:'touch',pointerId:22,isPrimary:true,bubbles:true,clientX:init.position,clientY:init.vertical}));
+   if(init.type==='pointercancel'||init.type==='pointerup')delete button.setPointerCapture;
+  },{type,position,vertical});
+  await send('pointerdown',x);
+  move=(position,vertical)=>send('pointermove',position,vertical);
+  release=()=>send(status==='cancel'?'pointercancel':'pointerup',end);
+ }
+ if(status==='vertical'){
+  await move(x+3,y+28);await release();
+  assert.equal(await page.locator('.is-theme-dragging').count(),0);
+  assert.equal(await page.evaluate(()=>curTheme()),start);
+  return;
+ }
+ await move(x+(end-x)*.48);
+ await page.waitForFunction(()=>{
+  const amount=Number(document.querySelector('.welcome-refresh').style.getPropertyValue('--theme-dusk'));
+  return amount>.2&&amount<.8;
+ });
+ assert.equal(await page.evaluate(()=>curTheme()),start,'drag preview does not save a theme');
+ await move(end);
+ await release();
+ assert.equal(await page.locator('.is-theme-dragging').count(),0);
+ if(status==='cancel')assert.equal(await page.evaluate(()=>curTheme()),start);
+ else assert.equal(await destination.getAttribute('aria-pressed'),'true');
+}
+
 module.exports=async function verifyWelcomeCalendar(browser,engine){
  if(engine==='firefox')return;
  const root='http://127.0.0.1:4173';
@@ -31,6 +76,24 @@ module.exports=async function verifyWelcomeCalendar(browser,engine){
    assert.equal(await page.locator('.iy-theme-blinds').getAttribute('data-motion'),'dawn');
    assert.equal(await original.evaluate(el=>el.isConnected),true);
    assert.ok(await fits('#theme-anchor .themebar'));
+   await page.evaluate(()=>{DB.beige=true;applyTheme()});
+   assert.equal(await page.locator('.welcome-refresh').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
+   assert.match(await page.locator('html').evaluate(el=>getComputedStyle(el).colorScheme),/^(light only|only light)$/);
+   assert.ok(await page.locator('.welcome-refresh h1').evaluate(el=>parseFloat(getComputedStyle(el).fontSize)<=90),'headline stays at a moderate size');
+   await dragWelcomeTheme(page,engine,touch,white,black);
+   assert.equal(await page.locator('.iy-theme-blinds').getAttribute('data-motion'),'dusk');
+   await dragWelcomeTheme(page,engine,touch,black,white);
+   assert.equal(await page.locator('.iy-theme-blinds').getAttribute('data-motion'),'dawn');
+   if(i===1){
+    await dragWelcomeTheme(page,engine,touch,white,black,'cancel');
+    await dragWelcomeTheme(page,engine,touch,white,black,'vertical');
+   }
+   if(!touch){
+    const button=page.locator('#welcome-continue');
+    await button.hover();
+    await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('#welcome-continue')).scale)>1);
+    assert.equal(await button.evaluate(el=>getComputedStyle(el).outlineStyle),'none');
+   }
    if(i===0){
     await page.emulateMedia({reducedMotion:'reduce'});
     await activate(black);
@@ -67,6 +130,26 @@ module.exports=async function verifyWelcomeCalendar(browser,engine){
     await page.keyboard.press('Escape');await modal.waitFor({state:'detached'});
    }
    assert.ok(await fits('.calendar-panel'),width+'×'+height+' calendar exceeds viewport');
+   await page.emulateMedia({reducedMotion:'no-preference'});
+   const storageNotice=page.locator('#storage-notice');
+   if(await storageNotice.isVisible())await activate(storageNotice.getByRole('button',{name:'Anladım',exact:true}));
+   await page.evaluate(()=>{
+    window.scrollTo(0,0);resetMobileDockForPage();
+    window.menuFrames=[];
+    document.getElementById('mn').addEventListener('animationstart',event=>{
+     if(event.target.id!=='mn'||event.animationName!=='menuFadeIn')return;
+     const style=getComputedStyle(event.target);
+     menuFrames.push({page:pg,duration:style.animationDuration,transform:style.transform,width:document.documentElement.scrollWidth});
+    });
+   });
+   for(const key of ['pomo','todo','pc','rep','set','home']){
+    await activate(page.locator('#nav-aside a[data-k="'+key+'"]'));
+    await page.waitForFunction(key=>menuFrames.at(-1)?.page===key,key);
+    const frame=await page.evaluate(()=>menuFrames.at(-1));
+    assert.equal(frame.duration,'0.26s');
+    assert.equal(frame.transform,'none');
+    assert.ok(frame.width<=width+1,'menu overflow: '+key+' at '+width+'×'+height);
+   }
    assert.deepEqual(errors,[]);
   }finally{await page.close()}
  }
@@ -83,5 +166,5 @@ module.exports=async function verifyWelcomeCalendar(browser,engine){
    assert.equal(await page.evaluate(()=>A.theme),theme);
   }
  }finally{await page.close()}
- console.log('PASS '+engine+': welcome and single-day fold calendar at all eight sizes; mouse, touch, keyboard and reduced motion; direction and settings palette');
+ console.log('PASS '+engine+': welcome clicks and bidirectional drags, single-day calendar, pointer feedback and consistent menu fade at all eight sizes');
 };
