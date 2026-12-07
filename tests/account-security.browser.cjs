@@ -57,6 +57,7 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
    await verifyGrowingText(browser,engine);
    await require('./report-reminder-entry.browser.cjs')(browser);
    await require('./productivity-polish.browser.cjs')(browser,engine);
+   await require('./welcome-calendar.browser.cjs')(browser,engine);
    if(engine==='firefox'){await browser.close();continue}
    for(const width of [320,375,390,430,768,1440]){
     const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:2});
