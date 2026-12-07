@@ -65,7 +65,7 @@ module.exports=async function verifyReportsAndReminders(browser){
   await archive.getByRole('button',{name:'Günlük kitabını aç',exact:true}).click();
   assert.match(await page.locator('.journal-grid').innerText(),/Arşiv bağlantısı kontrolü/);
   const archiveDate=archive.locator('.iy-archive-page:visible time');
-  assert.equal(await archiveDate.innerText(),'31:01:27');
+  assert.equal(await archiveDate.innerText(),'31.01.27');
   assert.equal(await archiveDate.getAttribute('datetime'),'2027-01-31');
   const archiveBefore=await page.evaluate(()=>JSON.stringify(A));
   const previousPage=archive.getByRole('button',{name:'Önceki sayfa',exact:true}),nextPage=archive.getByRole('button',{name:'Sonraki sayfa',exact:true});

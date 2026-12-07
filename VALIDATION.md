@@ -437,3 +437,9 @@ The production starting commit af360f5 failed to parse its inline application sc
 - Chromium and WebKit browser tests exercise all eight requested viewport sizes, touch and click, keyboard focus return, and reduced motion. Tests use an isolated review profile. GitHub Actions records the exact candidate results. Physical devices are outside this automated check.
 
 - The first Chromium CI run caught a timing issue when reopening the focus-goal drawer and immediately clearing a saved value. The drawer now builds its controls in the opening event, before the first paint. The regression checks both immediate construction and blank-value validation on reopen.
+
+### 2026-12-07 — Welcome drag and responsive menu polish
+
+- White/Black now responds to a horizontal mouse or touch drag, including live lighting preview, reverse direction, vertical scroll cancellation and release-to-select. The explicit White choice sets a white welcome surface even with Beige look enabled and declares a light browser color scheme.
+- The same opacity-only menu transition runs on narrow, short landscape, tablet and wide screens. The former global pointer outline is gone while scale feedback and keyboard focus remain. Journal display dates use DD.MM.YY. Journal motion and ISO date keys stay in place.
+- Chromium/WebKit exercise the eight requested viewports. Chromium sends native emulated touch drags. WebKit sends native taps and synthetic touch pointer sequences for travel and cancellation. These tests run on emulated viewports.
