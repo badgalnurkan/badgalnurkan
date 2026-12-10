@@ -60,7 +60,7 @@ module.exports=async function verifyGlassUI(browser,engine){
   const count=await page.evaluate(()=>A.projects.filter(p=>p.n==='Test project').length);assert.equal(count,1);
   await page.evaluate(()=>goTo('app','pc'));await page.locator('#fnd').fill('2026-12-22');await page.locator('#fn-text').fill('Test future note');
   await page.locator('.future-note-compose button').click();await page.locator('#day-modal').waitFor();
-  await page.locator('#day-modal button[onclick^="saveNote"]').click();
+  await page.locator('#day-modal button[onclick^="saveNote"]').waitFor();await page.locator('#day-modal .iy-action').waitFor();await page.locator('#day-modal').getByRole('button',{name:'Save',exact:true}).click();
   await page.locator('.iy-confirm-card').filter({hasText:/note.*saved/i}).waitFor();
   assert.equal(await page.evaluate(()=>A.future['2026-12-22']),'Test future note');
 
