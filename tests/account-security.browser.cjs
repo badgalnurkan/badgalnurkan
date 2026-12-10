@@ -58,6 +58,7 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
    await require('./report-reminder-entry.browser.cjs')(browser);
    await require('./productivity-polish.browser.cjs')(browser,engine);
    await require('./welcome-calendar.browser.cjs')(browser,engine);
+   await require('./glass-ui.browser.cjs')(browser,engine);
    if(engine==='firefox'){await browser.close();continue}
    for(const width of [320,375,390,430,768,1440]){
     const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:2});
@@ -447,13 +448,14 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
    await productivity.getByRole('button',{name:'Minimize',exact:true}).click();
    await productivity.locator('#pomo-overlay').waitFor({state:'detached'});
    await productivity.evaluate(()=>{A.focusHistory=Array.from({length:6},(_,i)=>({at:new Date(2026,i===5?9:10,i===5?31:18-i,12).getTime(),seconds:(i+1)*60,completed:true}));P.pomo()});
-   const analysis=productivity.locator('.focus-history'),more=analysis.locator('summary'),dateRows=analysis.locator('.focus-day:visible');
+   const analysis=productivity.locator('.focus-history'),more=analysis.locator('.focus-history-details > summary'),outer=analysis.locator('.iy-glass-details > summary'),dateRows=analysis.locator('.focus-day:visible');
+   assert.equal(await dateRows.count(),0);await outer.click();
    const totals=await analysis.locator('.focus-history-totals').innerText();assert.equal(await dateRows.count(),3);
    assert.deepEqual(await dateRows.evaluateAll(rows=>rows.map(el=>el.dataset.focusDay)),['2026-11-18','2026-11-17','2026-11-16']);
    await more.click();assert.equal(await dateRows.count(),6);assert.equal(await dateRows.last().getAttribute('data-focus-day'),'2026-10-31',engine+' older month retained');assert.equal(await analysis.locator('.focus-history-totals').innerText(),totals);
    await more.click();assert.equal(await dateRows.count(),3);assert.ok(await productivity.evaluate(()=>A.focusHistory.length===6));
-   await productivity.evaluate(()=>{A.focusHistory=A.focusHistory.slice(0,3);P.pomo()});assert.equal(await dateRows.count(),3);assert.equal(await more.count(),0);
-   await productivity.evaluate(()=>{A.focusHistory.push({at:new Date(2026,10,12,12).getTime(),seconds:300,completed:true});P.pomo()});assert.equal(await dateRows.count(),3);assert.equal(await more.count(),1);await more.click();assert.equal(await dateRows.count(),4);
+   await productivity.evaluate(()=>{A.focusHistory=A.focusHistory.slice(0,3);P.pomo()});assert.equal(await dateRows.count(),0);await outer.click();assert.equal(await dateRows.count(),3);assert.equal(await more.count(),0);
+   await productivity.evaluate(()=>{A.focusHistory.push({at:new Date(2026,10,12,12).getTime(),seconds:300,completed:true});P.pomo()});assert.equal(await dateRows.count(),0);await outer.click();assert.equal(await dateRows.count(),3);assert.equal(await more.count(),1);await more.click();assert.equal(await dateRows.count(),4);
    await productivity.evaluate(()=>{A.focusHistory=[{at:Date.now(),seconds:60,completed:false}];P.pomo()});assert.equal(await dateRows.count(),0);assert.equal(await more.count(),0);
    assert.deepEqual(productivityErrors,[]);
    await productivity.close();

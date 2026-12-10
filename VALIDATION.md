@@ -1,3 +1,12 @@
+# 10 Aralık 2026 — v1.3.4 cam arayüz
+
+- Referanslar: kullanıcının 9 ekran kaydı ve LiquidGlass örnekleri. Mevcut vanilla HTML/CSS/JS uygulamasına bağımlılıksız tema uyumlu hareketler, yerel tarih makaraları, dönem sekmeleri, arama, onay ve bildirim kaydırma eklendi. WebGL/React bileşenleri birebir kopyalanmadı.
+- Kullanıcı profili, kayıt biçimi, eşitleme, auth, DB/RLS ve mevcut rapor takvim kuralları değişmedi. Arama yalnızca aktif hesap nesnesini okur; kilitli rapor arşivi görünürlük kurallarını korur ve sorguyu kaydetmez. Tarih makarası sadece mevcut form değerini değiştirir. Onay hareketi kaydetme/istek kabulü sonrası tetiklenir; e-posta isteği onayı yeni e-posta adresinin doğrulandığı anlamına gelmez.
+- Birim/contract: 442/442 başarılı. Statik önizleme oluşturuldu. İlk Chromium özel test turunda 8 ekran boyutu ve proje onayı/mobil bildirim kaydırma başarılı; tam regresyonda başlık merkezi sapması tespit edildi, beş sütunlu mobil başlıkla düzeltildi. Son adayın tam regresyonu GitHub Actions üzerinde doğrulanacak.
+- İzole sentetik veriler kullanılır, gerçek üretim Supabase satırlarına erişim veya değişiklik yok. Fiziksel cihazlar test edilmedi.
+
+---
+
 # 7 Aralık 2026 — Gece yarısı çevrimdışı tarih uyumu ve pointer düzeltmesi
 
 - f7ca9cf CI #47707420556: 425/425 birim testi, Firefox başarılı; Chromium offline replay bekleme hatası üç çalışmada tekrarlandı. Anonim/sentetik CI özeti iki yerel onay, sıfır bekleyen kayıt ve sıfır çatışma gösterdi. Ana sayfa cihaz yerel tarihini, çevrimdışı form İstanbul tarihini kullanıyordu. Gece yarısı ayrışması güçlü kök neden adayıdır; yeni test ve CI ile doğrulanmalıdır.

@@ -245,11 +245,11 @@ window.IYAccount=(()=>{
   if(!sessionVerified){
    // Do not expose account data under an unverified post-change session.
    state=null;stateUid='';goLogin();
-   toast(txt('Şifren kaydedildi. Güvenlik için yeni şifrenle tekrar giriş yap.','Password saved. For security, sign in again with your new password.'));
+   toast(txt('Şifren kaydedildi. Güvenlik için yeni şifrenle tekrar giriş yap.','Password saved. For security, sign in again with your new password.'),null,false,'saved');
    return;
   }
   if(prefix==='gate-'){closeModal('security-gate');await restoreCloudOnLoad()}else renderDetails();
-  toast(txt('Şifren yenilendi. Sonraki yenileme 90 gün sonra.','Password renewed. The next renewal is in 90 days.'));
+  toast(txt('Şifren yenilendi. Sonraki yenileme 90 gün sonra.','Password renewed. The next renewal is in 90 days.'),null,false,'saved');
  })}
  function consumeLink(){
   const p=new URLSearchParams(location.hash.slice(1));
