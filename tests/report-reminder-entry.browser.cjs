@@ -188,6 +188,7 @@ module.exports=async function verifyReportsAndReminders(browser){
    await page.locator('#storage-notice button').click();
    await page.locator('#storage-notice').waitFor({state:'detached'});
   }
+  await page.locator('.focus-history .iy-glass-details > summary').click();
   await page.locator('.insight-link button').click();
   assert.equal(await page.locator('.insight-bar-item').count(),7);
   assert.match(await page.locator('.insight-grid').innerText(),/25 dk/);

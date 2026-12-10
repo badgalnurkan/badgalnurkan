@@ -1775,6 +1775,56 @@ main#mn.an{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
   :where(button,a[href],summary,[role="button"],.focus-day,.insight-day,.insight-metric,.insight-bar-item){transition:background-color .16s ease,color .16s ease,box-shadow .16s ease}
  }
 }
+/* v1.3.4 — theme-native glass controls; functional state remains in the existing app. */
+/* Critical account confirmation controls must always remain a fixed target. */
+:is(#account-deactivate-final,#account-delete-final)>.card{animation:none!important;transform:none!important;opacity:1}
+:is(#account-deactivate-final,#account-delete-final) button{transition:none!important;animation:none!important;transform:none!important;scale:1!important;translate:none!important}
+
+:root{--iy-glass-rim:color-mix(in srgb,var(--ink) 15%,var(--ln));--iy-glass-highlight:color-mix(in srgb,var(--card) 70%,white);--iy-glass-ease:cubic-bezier(.22,.8,.26,1)}
+#app .iy-glass-control,.modal .iy-glass-control{border-radius:999px;box-shadow:inset 0 1px 1px color-mix(in srgb,var(--iy-glass-highlight) 65%,transparent),inset 0 -1px 1px var(--iy-glass-rim),0 3px 9px color-mix(in srgb,var(--ink) 9%,transparent);background-image:linear-gradient(155deg,color-mix(in srgb,white 14%,transparent),transparent 62%);transition:scale .24s var(--iy-glass-ease),box-shadow .24s,background-color .24s}
+#app .iy-glass-control:disabled,.modal .iy-glass-control:disabled{cursor:not-allowed}
+#app .iy-glass-control:active:not(:disabled),.modal .iy-glass-control:active:not(:disabled){scale:.96}
+.iy-glass-control.iy-glass-pulling{translate:var(--iy-pull-x,0px) var(--iy-pull-y,0px);transition:none!important}.iy-action{position:relative;display:inline-flex;justify-content:center;align-items:center;gap:.4rem;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.iy-action::after{content:"";display:inline-block;width:.92em;height:.92em;flex:none;background:currentColor;clip-path:polygon(0 44%,70% 44%,46% 20%,55% 11%,96% 50%,55% 89%,46% 80%,70% 56%,0 56%);transition:transform .24s var(--iy-glass-ease),background .24s;line-height:1}
+.iy-action:active::after,.iy-action:disabled::after{transform:translateX(-.18em) scale(.84)}
+.iy-action.iy-action-done::after{transform:scale(1.14);clip-path:polygon(9% 45%,35% 72%,85% 17%,97% 28%,35% 91%,0 56%)}
+.iy-action.iy-action-done{animation:iyGlassConfirm .35s var(--iy-glass-ease)}
+@keyframes iyGlassConfirm{0%{scale:.97}65%{scale:1.035}100%{scale:1}}
+#signup-terms{transition:background .25s var(--iy-glass-ease),border-color .25s,scale .25s}
+#signup-terms::after{content:'';width:.65rem;height:.32rem;border:solid var(--on-acc);border-width:0 0 2px 2px;transform:translateY(-.08rem) rotate(-45deg) scale(0);opacity:0;transition:transform .28s var(--iy-glass-ease),opacity .2s}
+#signup-terms:checked::after{transform:translateY(-.08rem) rotate(-45deg) scale(1);opacity:1;animation:iyGlassTick .35s var(--iy-glass-ease)}
+@keyframes iyGlassTick{0%{transform:translateY(-.08rem) rotate(-45deg) scale(.35)}65%{transform:translateY(-.08rem) rotate(-45deg) scale(1.2)}100%{transform:translateY(-.08rem) rotate(-45deg) scale(1)}}
+#iy-search-trigger{display:inline-grid;place-items:center;width:44px;min-width:44px;min-height:44px;padding:.5rem;color:var(--ink);background-color:var(--card);border:1px solid var(--ln)}
+#iy-search-trigger svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@media(max-width:600px){header.top{grid-template-columns:44px minmax(0,1fr) 44px minmax(44px,auto) 44px!important;gap:.35rem}header.top .header-title-group{grid-column:2/5}header.top .account-chip{grid-column:5}header.top .top-clock{grid-column:1/3;grid-row:2;max-width:100%;gap:.25rem}header.top #iy-search-trigger{grid-column:3;grid-row:2;justify-self:end}header.top #top-date-trigger{grid-column:4;grid-row:2;justify-self:end}header.top #notification-toggle{grid-column:5;grid-row:2}}
+#iy-search-modal>.card,#iy-date-reel>.card{max-width:30rem!important;min-width:0;border:1px solid var(--iy-glass-rim);border-radius:26px;background:var(--card);box-shadow:var(--sh),0 16px 50px color-mix(in srgb,var(--ink) 14%,transparent)}
+.iy-glass-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:1rem}.iy-glass-heading h2{margin:0}.iy-glass-heading button{min-width:44px;padding:.4rem}
+.iy-search-field{display:flex;align-items:center;gap:.65rem;border:1px solid var(--ln);border-radius:999px;padding:.2rem .7rem;background:var(--bg)}.iy-search-field input{border:0!important;background:transparent!important;box-shadow:none!important;min-width:0;flex:1;font-size:16px!important}
+.iy-search-categories{display:flex;flex-wrap:wrap;gap:.35rem;margin:.7rem 0}.iy-search-categories button{font-size:.78rem;min-height:36px;padding:.4rem .75rem}.iy-search-categories button[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+.iy-search-results{display:grid;gap:.3rem;max-height:min(44vh,26rem);overflow-y:auto;overscroll-behavior:contain}.iy-search-result{display:grid;text-align:left;justify-items:start;width:100%;padding:.68rem .85rem!important;border-radius:16px!important;box-shadow:none!important;min-width:0;overflow-wrap:anywhere;white-space:normal!important}.iy-search-result small{color:var(--mut);font-size:.71rem}.iy-search-result span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}.iy-search-results .mut{padding:.6rem}
+.iy-reel-grid{display:grid;grid-template-columns:repeat(var(--iy-cols,3),minmax(0,1fr));gap:.15rem;position:relative;margin:.6rem 0 1rem;isolation:isolate}
+.iy-reel-grid::before{content:'';position:absolute;inset:calc(50% - 19px) 0 auto;height:38px;background:color-mix(in srgb,var(--acc) 12%,var(--bg));border:1px solid var(--ln);border-radius:12px;z-index:-1}
+.iy-reel-col{height:190px;display:grid;grid-template-rows:repeat(5,38px);text-align:center;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;overflow:hidden;border-radius:12px;outline-offset:2px}
+.iy-reel-col span{display:grid;place-items:center;font-variant-numeric:tabular-nums;line-height:1;color:var(--ink);font-size:clamp(.78rem,4vw,1.05rem);opacity:.25}.iy-reel-col span:nth-child(2),.iy-reel-col span:nth-child(4){opacity:.53}.iy-reel-col span:nth-child(3){opacity:1;font-weight:750}.iy-reel-col.iy-reel-roll span{animation:iyReelStep .16s var(--iy-glass-ease)}
+@keyframes iyReelStep{from{translate:0 var(--iy-roll,9px);opacity:.4}to{translate:0 0}}
+.iy-reel-quick,.iy-reel-actions{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center}.iy-reel-quick button{min-height:38px;font-size:.78rem;padding:.45rem .75rem}.iy-reel-actions{justify-content:flex-end;margin-top:.8rem}.iy-reel-direct{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.75rem;color:var(--mut);margin:.65rem 0}.iy-reel-direct input{flex:1;min-width:0;max-width:100%;font-size:16px!important}
+.iy-date-value{text-align:center;font-size:.85rem;min-height:1.3rem;overflow-wrap:anywhere}
+.iy-reel-trigger{min-height:34px!important;font-size:.75rem!important;padding:.3rem .7rem!important;margin:.3rem 0;align-self:start}
+.iy-glass-summary{text-align:center;display:grid;gap:.65rem;justify-items:center}.iy-glass-summary h2{justify-self:start;margin:0}.iy-glass-metric{font-size:clamp(2.15rem,8vw,3.7rem);font-weight:760;letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1.15;color:var(--ink);overflow-wrap:anywhere}.iy-glass-metric .iy-metric-digit{display:inline-block;animation:iyMetricDigit .26s var(--iy-glass-ease) both;animation-delay:calc(var(--iy-digit,0)*20ms)}@keyframes iyMetricDigit{from{translate:0 12px;opacity:.25}to{translate:0 0;opacity:1}}.iy-glass-metric small{font-size:.5em;color:var(--mut);font-weight:550;letter-spacing:0}.iy-glass-summary .mut{margin:0}.iy-glass-tabs{isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;width:min(100%,24rem);border:1px solid var(--ln);background:var(--bg);padding:4px;border-radius:999px;gap:0}.iy-glass-tabs::before{content:'';position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);transform:translateX(calc(var(--iy-tab,0)*100%));background:var(--acc);border-radius:999px;z-index:-1;transition:transform .32s var(--iy-glass-ease);box-shadow:inset 0 1px 2px color-mix(in srgb,white 35%,transparent)}
+.iy-glass-tabs{touch-action:pan-y}.iy-glass-tabs button{touch-action:pan-y!important;color:var(--ink)!important;background:transparent!important;border:0!important;box-shadow:none!important;min-width:0;min-height:40px;padding:.35rem .25rem;font-size:clamp(.68rem,3vw,.86rem);white-space:normal;overflow-wrap:anywhere}.iy-glass-tabs button[aria-pressed=true]{color:var(--on-acc)!important;font-weight:750}.iy-glass-metric.iy-metric-roll{animation:iyMetricIn .28s var(--iy-glass-ease)}
+@keyframes iyMetricIn{0%{opacity:.35;translate:0 9px}100%{opacity:1;translate:0 0}}
+.iy-glass-details{width:100%;text-align:start;margin-top:.45rem}.iy-glass-details>summary{cursor:pointer;text-align:center;border:1px solid var(--ln);border-radius:18px;padding:.65rem;list-style:none}.iy-glass-details>summary::-webkit-details-marker{display:none}.iy-glass-details>summary::after{content:" ⌄"}.iy-glass-details[open]>summary::after{content:" ⌃"}.iy-glass-details[open]>div{animation:iyGlassSheet .28s var(--iy-glass-ease)}
+.iyv-subnav{border-radius:22px;background:color-mix(in srgb,var(--card) 85%,var(--bg));box-shadow:inset 0 1px 1px var(--iy-glass-rim)}.iyv-subnav[open] .iyv-subnav-items{animation:iyGlassSheet .32s var(--iy-glass-ease) both;transform-origin:top}.iyv-subnav.iy-subnav-closing .iyv-subnav-items{animation:iyGlassSheet .20s ease-in reverse both}.iyv-subnav[open] .iyv-subnav-items button{animation:iyGlassItem .3s var(--iy-glass-ease) both;animation-delay:calc(var(--iy-index,0)*24ms)}
+@keyframes iyGlassSheet{from{opacity:0;transform:scale(.98,.78) translateY(-7px)}to{opacity:1;transform:none}}@keyframes iyGlassItem{from{opacity:0;translate:0 -5px}to{opacity:1;translate:0 0}}
+@media(min-width:901px){#nav-aside.iyv-glass-nav{transition:box-shadow .3s,border-color .3s}#nav-aside.iyv-glass-nav:hover{box-shadow:inset 0 1px 1px var(--iy-glass-rim),0 7px 24px color-mix(in srgb,var(--ink) 10%,transparent)}}
+@media(max-width:900px) and (hover:hover) and (pointer:fine){.shell .nav-shell:not(.is-collapsed) aside a .nav-label-mobile{max-height:0;opacity:0;translate:0 4px;transition:max-height .25s var(--iy-glass-ease),opacity .25s,translate .25s}.shell .nav-shell:not(.is-collapsed) aside:hover a .nav-label-mobile,.shell .nav-shell:not(.is-collapsed) aside:focus-within a .nav-label-mobile,.shell .nav-shell:not(.is-collapsed) aside a.on .nav-label-mobile{max-height:1.2em;opacity:1;translate:0 0}.shell .nav-shell:not(.is-collapsed) aside:hover{box-shadow:inset 0 1px 1px var(--iy-glass-rim),0 8px 25px color-mix(in srgb,var(--ink) 14%,transparent)}}
+.iy-confirm-stack{position:fixed;z-index:10001;top:calc(.65rem + env(safe-area-inset-top,0px));right:.75rem;width:min(22rem,calc(100vw - 1.5rem));display:grid;gap:.35rem;pointer-events:none}
+.iy-confirm-stack .iy-confirm-toggle{justify-self:end;pointer-events:auto;min-height:34px;font-size:.75rem;padding:.4rem .7rem}.iy-confirm-stack:not(.iy-confirm-expanded) .iy-confirm-card:nth-of-type(n+2){display:none}.iy-confirm-stack:not(.iy-confirm-expanded):has(.iy-confirm-card:nth-of-type(2)) .iy-confirm-card:first-of-type{box-shadow:0 5px 0 color-mix(in srgb,var(--card) 90%,var(--ink)),0 9px 0 color-mix(in srgb,var(--card) 85%,var(--ink)),0 12px 24px color-mix(in srgb,var(--ink) 14%,transparent)}.iy-confirm-stack .iy-confirm-card{display:flex;align-items:center;gap:.5rem;background:var(--card);color:var(--ink);border:1px solid var(--iy-glass-rim);border-radius:20px;padding:.65rem .8rem;box-shadow:inset 0 1px 1px var(--iy-glass-highlight),0 7px 24px color-mix(in srgb,var(--ink) 15%,transparent);animation:iyConfirmDown .32s var(--iy-glass-ease) both;pointer-events:auto;touch-action:pan-y;min-width:0}
+.iy-confirm-card span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.86rem}.iy-confirm-card b{color:var(--acc)}.iy-confirm-card button{min-height:36px;min-width:36px;padding:.25rem;box-shadow:none}.iy-confirm-card.iy-confirm-leave{animation:iyConfirmOut .2s ease-in both}
+@keyframes iyConfirmDown{from{opacity:0;transform:translateY(-22px) scale(.96,.82)}to{opacity:1;transform:none}}@keyframes iyConfirmOut{to{opacity:0;transform:translateY(-12px) scale(.96)}}
+.notification-item{touch-action:pan-y;position:relative;transition:transform .2s,opacity .2s}.notification-item .notification-item-main{touch-action:pan-y!important}.notification-item.iy-notice-tracking{transition:none}.notification-item .iy-notice-delete{min-height:36px;padding:.35rem .6rem;font-size:.75rem;align-self:center;flex:none;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.iy-glass-control,.iy-action::after,#signup-terms,#signup-terms::after,.iy-glass-tabs::before,.iy-reel-col span,.iy-confirm-card,.iy-glass-metric,.iy-metric-digit,.iyv-subnav-items,.iyv-subnav-items button,.iy-glass-details>div,.notification-item,.iy-action.iy-action-done{animation:none!important;transition:none!important;translate:none!important;scale:none!important}}
+
 </style>
 <link rel="stylesheet" href="/account-security.css">
 <meta name="referrer" content="no-referrer">
@@ -3020,9 +3070,13 @@ function welcomeGreetingMarkup(){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+esc(label.slice(greeting.length))+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.3.3';
-const SITE_RELEASE='2026-12-07-welcome-gesture-polish';
+const SITE_VERSION='1.3.4';
+const SITE_RELEASE='2026-12-10-glass-interactions';
 const SITE_CHANGES=[
+ {date:'2026-12-10',trTitle:'Cam arayüz ve arama',enTitle:'Glass controls and search',items:[
+ ['Menüler, tarih seçimleri, işlem kontrolleri ve onay kutuları yeni tema uyumlu hareketler kullanır.','Menus, date reels, action controls and checkboxes use new theme-aware motion.'],
+ ['Günlük, görev, not, proje ve menülerini mevcut hesabında arayabilirsin.','Search journals, tasks, notes, projects and menus in your current account.'],
+ ['Odak ve rapor özetleri dönem seçimiyle gösterilir; bildirimler dokunarak kaydırılabilir.','Focus and report summaries have period selectors; notifications support touch swipes.']]},
  {date:'2026-12-07',trTitle:'Karşılama ve menü hareketleri',enTitle:'Welcome and navigation motion',items:[
  ['Beyaz ve Siyah arasında fareyle veya dokunarak sürükle. Işık hareketi sürüklemeyi izler.','Drag between White and Black with a mouse or touch. The lighting follows the drag.'],
  ['Karşılama yazıları ve çizgiler küçültüldü. Menü geçişi tüm ekranlarda aynı yumuşak solmayı kullanır.','Welcome type and light bands are smaller. Menus share the same gentle fade at every screen size.'],
@@ -3268,7 +3322,7 @@ function addNotification(id,type,data={},announce=true){
  const list=document.getElementById('notification-list');
  if(list){if(notificationList.sweeps?.has(owner))list.insertAdjacentHTML('afterbegin',notificationMarkup(item,false));else list.innerHTML=notificationList()}
   const clearButton=document.getElementById('notification-clear');if(clearButton&&!clearButton.classList.contains('is-emptying'))clearButton.disabled=!owner.notifications.length;
- if(announce)showTopNotification(item);return true;
+ if(typeof iyGlassInboxRows==='function')iyGlassInboxRows();if(announce)showTopNotification(item);return true;
 }
 function ensureReleaseNotification(){addNotification('release:'+SITE_RELEASE,'release',{},true)}
 function notificationMarkup(item,clearing){const copy=notificationCopy(item);return `<article class="notification-item${clearing?' iyv-clearing':''}"><button class="notification-item-main" onclick="openNotification('${item.id}')"><strong>${esc(copy.title)}</strong><span>${esc(copy.body)}</span><time datetime="${esc(item.at)}">${new Date(item.at).toLocaleString(tr()?'tr-TR':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time></button></article>`;}
@@ -3284,6 +3338,7 @@ function openNotifications(){
  const owner=ensureNoticeState();owner.notifications.forEach(item=>item.read=true);save();updateNotificationBadge();
  const prefs=owner.notificationPrefs;
  openModal('notifications-modal',`<div class="notification-heading"><h2>${tr()?'Bildirimler':'Notifications'}</h2>${notificationClearButton()}<button class="g s" onclick="closeModal('notifications-modal')" aria-label="${tr()?'Bildirimleri kapat':'Close notifications'}">×</button></div><div id="notification-list" class="notification-list">${notificationList()}</div>${A?`<details class="notification-preferences"><summary>${tr()?'Hatırlatma tercihleri':'Reminder preferences'}</summary>${[['projects',tr()?'Proje hatırlatmaları':'Project reminders'],['tasks',tr()?'Günlük görevler':'Daily tasks'],['pomo',tr()?'Pomodoro uyarıları':'Pomodoro alerts']].map(([key,label])=>`<label><input type="checkbox" ${prefs[key]===false?'':'checked'} onchange="setNotificationPreference('${key}',this.checked)">${label}</label>`).join('')}<p class="mut">${tr()?'Görev hatırlatmaları: Türkiye saatiyle 09.00, 14.00 ve 19.00. Site açıkken çalışır; geri döndüğünde yalnızca en son zaman dilimi hatırlatılır.':'Task reminders: 09:00, 14:00 and 19:00 Türkiye time. They run while the site is open; on return, only the latest time slot is shown.'}</p></details>`:''}`);
+ if(typeof iyGlassInboxRows==='function')iyGlassInboxRows();
 }
 function clearNotifications(){
  const owner=ensureNoticeState(),button=document.getElementById('notification-clear');
@@ -3316,6 +3371,7 @@ function deleteNotification(id){
  const owner=ensureNoticeState();owner.notifications=owner.notifications.filter(item=>item.id!==id);save();updateNotificationBadge();
  for(const banner of document.querySelectorAll?.('.notification-banner')||[])if(banner.dataset.notificationId===id)dismissTopNotification(banner);
  const list=document.getElementById('notification-list');if(list){list.innerHTML=notificationList();motionReveal(list)}
+ if(typeof iyGlassInboxRows==='function')iyGlassInboxRows();
 }
 function openNotification(id){
  const item=ensureNoticeState().notifications.find(item=>item.id===id);if(!item)return;
@@ -3730,6 +3786,9 @@ function showCapsLock(event){
 document.addEventListener('keydown',showCapsLock);
 document.addEventListener('keyup',showCapsLock);
 function toast(txt,action,routine=false){
+  if(typeof iyGlassConfirmAction==='function'&&arguments[3]==='saved')iyGlassConfirmAction(arguments[4]);
+  if(typeof iyGlassConfirmToast==='function'&&arguments[3]==='glass-confirm'){iyGlassConfirmAction();iyGlassConfirmToast(String(txt||''));return}
+
   let el=document.querySelector('.toast');
   // Routine confirmations must not displace an actionable journal notification.
   if(routine&&el?.classList.contains('on')&&el.querySelector('button'))return;
@@ -4444,7 +4503,7 @@ async function saveProfile(){
   }
   A.nick=nick.slice(0,30);A.bio=bio.slice(0,160);DB.last=A.nick;
   // Treat Supabase's user_data row as the canonical profile record for this app.
-  save();closeModal('profile-modal');shell();toast(t('saved'));
+  const persisted=save();closeModal('profile-modal');shell();if(persisted===true)toast(t('saved'),null,false,'saved','saveProfile');
 }
 /* Return one month of header buttons without rebuilding the page or any draft inputs. */
 function miniCalendarData(dayKey,shownDay=dayKey){
@@ -4638,7 +4697,7 @@ function saveJournalEdit(key){
   if(!A?.journal?.[key])return;
   const value=String(document.getElementById('journal-edit')?.value||'').trim().slice(0,2000);
   if(!value){toast(tr()?'Boş günlüğü silmek için Sil seçeneğini kullan.':'Use Delete to remove an empty journal.');return}
-  A.journal[key]={text:value,updatedAt:Date.now()};recordActivity();closeModal('journal-modal');if(pg==='rep')P.rep();else if(pg==='home')P.home();toast(t('saved'));
+  A.journal[key]={text:value,updatedAt:Date.now()};const persisted=recordActivity();closeModal('journal-modal');if(pg==='rep')P.rep();else if(pg==='home')P.home();if(persisted===true)toast(t('saved'),null,false,'saved');
 }
 function confirmDeleteJournal(key){
   if(!A?.journal?.[key])return;
@@ -4660,7 +4719,7 @@ function addProj(){
  if(!validProgressDate(d)||d<today())invalid.push([dateInput,dateError,!d?(tr()?'Lütfen bir tarih seçin.':'Please select a date.'):(tr()?'Bugün veya sonrası için geçerli bir tarih seçin.':'Choose a valid date for today or later.')]);
  if(invalid.length){showFieldErrors(invalid);return}
  const project={n,d,reminderAt:new Date(d+'T09:00:00+03:00').toISOString(),reminderEnabled:true};
- projectId(project);A.projects.push(project);const persisted=recordActivity();P.home();checkAppReminders();$('#pn')?.focus();if(persisted===true&&typeof toast==='function')toast(tr()?'Proje eklendi.':'Project added.',null,true,'saved');
+ projectId(project);A.projects.push(project);const persisted=recordActivity();P.home();checkAppReminders();$('#pn')?.focus();if(persisted===true&&typeof toast==='function')toast(tr()?'Proje eklendi.':'Project added.',null,true,'glass-confirm');
 }
 
 /* eski/bozuk kayitlar (telefonda eski surumden kalan veri) To-do'yu cokertmesin */
@@ -4869,7 +4928,7 @@ function addT(){
     if(addTomorrowPlan(v))$('#nt')?.focus({preventScroll:true});
     return;
   }
-  A.tasks.push({id:rndHex(16),t:v,s:'',createdAt:Date.now()});recordActivity();P.todo();if(typeof toast==='function')toast(tr()?'Görev eklendi.':'Task added.',null,true);
+  A.tasks.push({id:rndHex(16),t:v,s:'',createdAt:Date.now()});const persisted=recordActivity();P.todo();if(persisted===true&&typeof toast==='function')toast(tr()?'Görev eklendi.':'Task added.',null,true,'saved');
   $('#nt')?.focus({preventScroll:true});
 }
 function mk(i,status){
@@ -4903,7 +4962,7 @@ function addTomorrowPlan(text){
   const field=$('#plan-input'),v=String(text||field?.value||'').trim().slice(0,120);
   if(!v){showInputErrors([field],$('#plan-input-error'),tr()?'Lütfen bir görev yaz.':'Please enter a task.');return false}
   if(!pushTomorrowPlan(v))return false;
-  recordActivity();P.todo();if(typeof toast==='function')toast(tr()?'Yarın için plan eklendi.':'Tomorrow’s plan added.',null,true);
+  const persisted=recordActivity();P.todo();if(persisted===true&&typeof toast==='function')toast(tr()?'Yarın için plan eklendi.':'Tomorrow’s plan added.',null,true,'saved');
   return true;
 }
 function removePlan(i){if(A.day!==today()){shell();return}ensurePlans();const next=addD(today(),1);if(A.plans[next])A.plans[next].splice(i,1);save();P.todo()}
@@ -4965,13 +5024,13 @@ function saveNote(k){
   const v=String(document.getElementById('dn')?.value||'').trim().slice(0,500);
   if(!A.future||typeof A.future!=='object')A.future={};
   if(!A.futureMeta||typeof A.futureMeta!=='object')A.futureMeta={};
-  const previous=String(A.future[k]||''),meta=A.futureMeta[k]||{},now=Date.now();
+  const previous=String(A.future[k]||''),meta=A.futureMeta[k]||{},now=Date.now();let persisted=false;
   if(v){
     A.future[k]=v;
     A.futureMeta[k]={...meta,createdAt:meta.createdAt||now,editedAt:previous&&previous!==v?now:(meta.editedAt||null),...(k>istanbulDayKey()?{expireAfterDay:k}:{})};
-    if(previous!==v)recordActivity();else save();
+    if(previous!==v)persisted=recordActivity();else persisted=save();
   }else if(previous){closeModal('day-modal');delNote(k);return}else{save()}
-  closeModal('day-modal');toast(t('noteSaved'));if(pg==='pc')P.pc();else renderPage();
+  closeModal('day-modal');if(v&&persisted===true)toast(t('noteSaved'),null,true,'glass-confirm');else if(!v)toast(t('noteSaved'));if(pg==='pc')P.pc();else renderPage();
 }
 function futureNoteCountdown(key){
   const remaining=dd(today(),key);
@@ -5203,8 +5262,8 @@ function saveSubmittedReportEdit(){
  if(missing.length){showReportErrors(missing);return false}
  for(const [question,answer] of updates)question.a=answer;
  submittedReportEditor=null;
- save();closeModal('submitted-report-edit');P.rep();
- toast(tr()?'Düzenlemeler kaydedildi.':'Changes saved.');
+ const persisted=save();closeModal('submitted-report-edit');P.rep();
+ if(persisted===true)toast(tr()?'Düzenlemeler kaydedildi.':'Changes saved.',null,false,'saved');
  return true;
 }
 
@@ -5691,6 +5750,7 @@ P.rep=()=>{
  }
  if(reportDetail){M(reportDetailView());return}
  M(reportSummaryCard('week')+reportSummaryCard('month')+reportPlanningOverview()+annualReportCard()+`<section class="card report-archives"><h2>${tr()?'Arşivlerin':'Your archives'}</h2><div class="row"><button class="g" onclick="showReportDetail('summary')">${tr()?'Geçmiş özetler':'Past summaries'}</button><button class="g" onclick="showReportDetail('journals')">${tr()?'Günlükler':'Journals'}</button><button class="g" onclick="showReportDetail('answers')">${tr()?'Yanıt arşivi':'Answer archive'}${annualAnswersOpen()?'':' 🔒'}</button></div></section>`);
+ if(typeof iyGlassReportSummary==='function')iyGlassReportSummary(document.getElementById('mn'));
 };
 
 document.addEventListener('visibilitychange',()=>{
@@ -5937,7 +5997,7 @@ function savePomoInsightNote(kind,key,control){
  const field=$('#pomo-insight-note');if(!field)return false;
  if(!A.pomoInsightNotes||typeof A.pomoInsightNotes!=='object'||Array.isArray(A.pomoInsightNotes))A.pomoInsightNotes={};
  A.pomoInsightNotes[kind+':'+key]={text:String(field.value||'').slice(0,500),updatedAt:Date.now()};
- save();toast(t('saved'));return true;
+ const persisted=save();toast(t('saved'),null,false,persisted===true?'saved':undefined);return true;
 }
 function renderPomoInsight(){
  const now=istanbulDayKey(),data=insightData(A,now),state=pomoInsightView;
@@ -6251,6 +6311,7 @@ P.pomo=()=>{
   <div class="row stopwatch-actions"><button onclick="swStart()" ${A.stopwatch.running?'disabled':''}>${tr()?'Başlat':'Start'}</button><button class="g" onclick="swStop()" ${A.stopwatch.running?'':'disabled'}>${tr()?'Durdur':'Stop'}</button><button class="g" onclick="lap()" ${A.stopwatch.running?'':'disabled'}>Lap</button><button class="g" onclick="swR()">${t('reset')}</button></div><div class="laps">${laps}</div>
   <p class="mut" style="text-align:center">${tr()?'Sağa/sola kaydırarak kronometre ile saat arasında geçebilirsin.':'Swipe horizontally to switch between stopwatch and clock.'}</p></div>`);
   document.getElementById('mn')?.insertAdjacentHTML('beforeend',focusHistoryCard());
+  if(typeof iyGlassFocusSummary==='function')document.querySelectorAll('.focus-history').forEach(iyGlassFocusSummary);
   if(typeof iyvSubnav==='function')iyvSubnav();
   pi();swRender();
 };
@@ -6285,7 +6346,7 @@ function addP(){
   if(!valid(w)||!valid(b)){
    showInputErrors([!valid(w)?work:null,!valid(b)?rest:null],$('#pomo-input-error'),!w||!b?(tr()?'Lütfen bu alanları doldur.':'Please fill in these fields.'):(tr()?'1–600 arasında tam dakika gir.':'Enter whole minutes between 1 and 600.'));return;
   }
-  if(editIdx>=0){A.presets[editIdx]={w,b};editIdx=-1}else A.presets.push({w,b});save();if(!setP(w,b))P.pomo();if(typeof toast==='function')toast(tr()?'Pomodoro süreleri güncellendi.':'Pomodoro durations updated.',null,true)
+  if(editIdx>=0){A.presets[editIdx]={w,b};editIdx=-1}else A.presets.push({w,b});const persisted=save();if(!setP(w,b))P.pomo();if(persisted===true&&typeof toast==='function')toast(tr()?'Pomodoro süreleri güncellendi.':'Pomodoro durations updated.',null,true,'saved')
 }
 function pTick(silent=false){
   if(!A||!pm.run||!pm.end)return;
@@ -6462,7 +6523,7 @@ async function chg(k){
     }
     delete DB.accounts[A.u];A.u=v;DB.accounts[v]=A;
   }else{A.nick=v.slice(0,30)}
-  DB.last=A.nick;DB.lastUser=A.u;save();msg=t('saved');shell();
+  DB.last=A.nick;DB.lastUser=A.u;const persisted=save();msg=t('saved');shell();if(persisted===true&&typeof iyGlassConfirmAction==='function')iyGlassConfirmAction('chg(');
 }
 
 const EMAIL_TRANSACTIONS_ENABLED=true; // Real Supabase Auth requests; delivery errors are shown.
@@ -6505,7 +6566,7 @@ async function requestMyEmailChange(){
     const changed=await sb('/auth/v1/user?redirect_to='+encodeURIComponent('https://badgalnurkan.com/'),{method:'PUT',body:{email}});
     if(changed?.id!==owner||A?.authUid!==owner)return;
     await IYAccount.refresh();
-    feedback(tr()?'Değişiklik istendi. Mevcut ve yeni adresine gelen bağlantıları ayrı ayrı onayla.':'Change requested. Confirm the links sent to both your current and new email addresses.');
+    feedback(tr()?'Değişiklik istendi. Mevcut ve yeni adresine gelen bağlantıları ayrı ayrı onayla.':'Change requested. Confirm the links sent to both your current and new email addresses.');if(typeof iyGlassConfirmAction==='function')iyGlassConfirmAction('requestMyEmailChange');
   }catch(error){
     const limited=error.status===429||error.code==='over_email_send_rate_limit';
     feedback(limited?(tr()?'E-posta istek sınırına ulaşıldı. Bir süre bekledikten sonra tekrar dene.':'Email request limit reached. Wait before trying again.'):
@@ -6531,7 +6592,7 @@ async function completePasswordRecovery(){
     const updated=await sb('/auth/v1/user',{method:'PUT',body:{password:a}});
     if(updated?.id!==A.authUid)throw Error('unverified');
     document.getElementById('recover-pass-a').value='';document.getElementById('recover-pass-b').value='';
-    closeModal('recover-password-modal');toast(tr()?'Şifre başarıyla güncellendi.':'Password updated.');
+    closeModal('recover-password-modal');toast(tr()?'Şifre başarıyla güncellendi.':'Password updated.',null,false,'saved');
   }catch(_){toast(tr()?'Şifre güncellenemedi. Bağlantının süresi dolmuş olabilir.':'Could not update password; the recovery link may have expired.')}
 }
 function showDeactivationRequirements(){if(A?.authUid)return IYAccount.request('deactivate')}
@@ -7505,6 +7566,297 @@ function iyvInstall(){
  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});window.addEventListener('resize',schedule,{passive:true});schedule()
 }
 if(typeof MutationObserver==='function')iyvInstall();
+
+/* v1.3.4 UI isolation: no storage, DB or cloud API calls in this module. */
+const iyGlassText=(trText,enText)=>tr()?trText:enText;
+let iyGlassAction=null,iyGlassSearchOwner=null,iyGlassDateOwner=null;
+const iyGlassActionSelector='button[onclick],button[type="submit"],button[data-security-action]';
+function iyGlassActionKey(button){
+ const handler=button.getAttribute('onclick')||button.form?.getAttribute('onsubmit')||'';
+ if(/(?:save|addProj|addP\(|addT\(|addTomorrowPlan|newNote|submit.*Report|chg\(|requestMyEmailChange|requestMyPasswordReset|completePasswordRecovery|setGoogleAccountPassword|IYAccount\.password|iySaveGoals)/i.test(handler)&&!/(?:delete|remove|resetSys|delAcc|download|export)/i.test(handler))return handler;
+ const label=button.textContent.trim();
+ return /^(?:Kaydet|Ekle|Gönder|Değiştir|Güncelle|Save|Add|Submit|Send|Change|Update)(?:\s|$|\/)/i.test(label)?'label:'+label:'';
+}
+function iyGlassDecorate(root){
+ if(!root?.querySelectorAll)return;
+ for(const button of root.querySelectorAll('.row > button,.project-add button,.future-add-row button,.iyv-subnav button,.top-tools button,.mobile-menu-item,'+iyGlassActionSelector)){
+  if(button.closest('.notification-item,.notification-banner,.iy-reel-col,.iy-glass-tabs')||button.matches('.task-grip,.preset-grip,.brand-logo-trigger,.iy-search-result,.iy-notice-delete'))continue;
+  const modal=button.closest('.modal'),handler=button.getAttribute('onclick')||'';
+  // Identity checks, account closure and deletion were not part of the requested restyle.
+  if(modal&&/^(account-|security-gate|delete-|reset-modal|analysis-reset)/.test(modal.id))continue;
+  if(/IYAccount\.(?:request|finalize|confirm|delete|signOut)|(?:resetSys|delAcc|deleteCloudAccount|confirmLogout)\(/.test(handler))continue;
+  if(button.closest('#mn,.top-tools,.modal,.login-wrap,.mobile-menu'))button.classList.add('iy-glass-control');
+  if(iyGlassActionKey(button)&&button.closest('#mn,.modal'))button.classList.add('iy-action');
+ }
+ root.querySelectorAll('.iyv-subnav-items button').forEach((b,i)=>b.style.setProperty('--iy-index',i));
+ for(const details of root.querySelectorAll('.iyv-subnav')){
+  if(details.dataset.iyGlassClose)continue;details.dataset.iyGlassClose='1';
+  details.querySelector('summary')?.addEventListener('click',e=>{
+   if(!details.open||iyReduced())return;
+   e.preventDefault();
+   if(details.classList.contains('iy-subnav-closing'))return;
+   details.classList.add('iy-subnav-closing');
+   setTimeout(()=>{details.open=false;details.classList.remove('iy-subnav-closing')},200);
+  });
+ }
+ for(const input of root.querySelectorAll('#pd,#fnd,#project-remind-at')){
+  if(input.dataset.iyGlassReel)continue;input.dataset.iyGlassReel='1';
+  const trigger=iyvButton(iyGlassText('Tarih seçici ↕','Date reel ↕'),()=>iyOpenDateReel(input),'g s iy-reel-trigger');
+  trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-label',input.getAttribute('aria-label')||iyGlassText('Tarih seçici','Date reel'));
+  input.insertAdjacentElement('afterend',trigger);
+ }
+}
+function iyGlassTrackAction(event){
+ const button=event.target.closest?.('button.iy-action');
+ if(!button||button.disabled||!A)return;
+ iyGlassAction={owner:A,key:iyGlassActionKey(button),button,at:Date.now()};
+}
+function iyGlassConfirmAction(expected){
+ const action=iyGlassAction;if(expected&&action&&!action.key.includes(expected))return;iyGlassAction=null;
+ if(!action||action.owner!==A||Date.now()-action.at>20000)return;
+ requestAnimationFrame(()=>{
+  if(action.owner!==A)return;
+  const button=action.button.isConnected?action.button:[...document.querySelectorAll('button.iy-action')].find(b=>iyGlassActionKey(b)===action.key);
+  if(!button)return;button.classList.add('iy-action-done');
+  setTimeout(()=>button.classList.remove('iy-action-done'),1250);
+ });
+}
+function iyGlassConfirmToast(txt){
+ const owner=A;if(!owner)return;
+ let stack=document.getElementById('iy-confirm-stack');
+ if(!stack){stack=iyvNode('div','iy-confirm-stack');stack.id='iy-confirm-stack';stack.setAttribute('role','region');stack.setAttribute('aria-label',iyGlassText('İşlem bildirimleri','Action confirmations'));document.body.append(stack)}
+ stack._owner=owner;
+ let toggle=stack.querySelector('.iy-confirm-toggle');
+ const refresh=()=>{const count=stack.querySelectorAll('.iy-confirm-card').length;if(!count){stack.remove();return}toggle.hidden=count<2;toggle.textContent=stack.classList.contains('iy-confirm-expanded')?iyGlassText('Daha az göster','Show less'):iyGlassText('Bildirimler','Notifications')+' ('+count+')';toggle.setAttribute('aria-expanded',String(stack.classList.contains('iy-confirm-expanded')))};
+ if(!toggle){toggle=iyvButton('',()=>{stack.classList.toggle('iy-confirm-expanded');refresh()},'g s iy-confirm-toggle');stack.append(toggle)}
+ const card=iyvNode('div','iy-confirm-card'),mark=iyvNode('b','','✓'),copy=iyvNode('span','',txt);mark.setAttribute('aria-hidden','true');copy.setAttribute('role','status');
+ let timer;const dismiss=()=>{clearTimeout(timer);if(card.classList.contains('iy-confirm-leave'))return;card.classList.add('iy-confirm-leave');setTimeout(()=>{card.remove();refresh()},iyReduced()?0:210)};
+ const close=iyvButton('×',dismiss,'g s');close.setAttribute('aria-label',iyGlassText('Kapat','Dismiss'));card.append(mark,copy,close);stack.prepend(card);
+ while(stack.querySelectorAll('.iy-confirm-card').length>3)[...stack.querySelectorAll('.iy-confirm-card')].pop().remove();refresh();
+ timer=setTimeout(dismiss,5000);
+ let start=null;
+ card.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button'))return;start={x:e.clientX,y:e.clientY,id:e.pointerId}});
+ card.addEventListener('pointermove',e=>{if(!start||start.id!==e.pointerId)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){card.style.transform='translateX('+dx+'px)';try{card.setPointerCapture(e.pointerId)}catch(_){}}});
+ card.addEventListener('pointerup',e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;card.style.transform='';if(notificationSwipeDirection(dx,dy,card.offsetWidth))dismiss()});
+ card.addEventListener('pointercancel',()=>{start=null;card.style.transform=''});
+}
+function iyOpenDateReel(input){
+ if(!A||!input.isConnected||input.disabled)return;
+ const owner=A,time=input.type==='datetime-local',modalId='iy-date-reel',pad=n=>String(n).padStart(2,'0');if(document.getElementById(modalId)&&!document.getElementById(modalId).classList.contains('is-closing'))return;
+ const valid=value=>validProgressDate(String(value).slice(0,10));
+ const min=valid(input.min)?input.min.slice(0,10):'0001-01-01',max=valid(input.max)?input.max.slice(0,10):'9999-12-31';
+ const cap=(n,a,b)=>Math.min(b,Math.max(a,n));
+ const monthDays=(y,m)=>{const d=new Date(0);d.setUTCFullYear(y,m,0);return d.getUTCDate()};
+ let y,m,d,h=9,minute=0;
+ function read(value){const key=valid(value)?String(value).slice(0,10):today();[y,m,d]=key.split('-').map(Number);if(time&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)){h=Number(value.slice(11,13));minute=Number(value.slice(14,16))}}
+ const key=()=>String(y).padStart(4,'0')+'-'+pad(m)+'-'+pad(d);
+ const value=()=>key()+(time?'T'+pad(h)+':'+pad(minute):'');
+ function normalize(){y=cap(y,1,9999);m=cap(m,1,12);d=cap(d,1,monthDays(y,m));const k=key();if(k<min||k>max)[y,m,d]=(k<min?min:max).split('-').map(Number);h=cap(h,0,23);minute=cap(minute,0,59)}
+ read(input.value);normalize();
+ const fields=[['d',iyGlassText('Gün','Day')],['m',iyGlassText('Ay','Month')],['y',iyGlassText('Yıl','Year')],...(time?[['h',iyGlassText('Saat','Hour')],['minute',iyGlassText('Dakika','Minute')]]:[])];
+ openModal(modalId,'<div class="iy-glass-heading"><h2>'+iyGlassText('Tarih seç','Choose date')+'</h2><button type="button" class="g s" data-reel-cancel aria-label="'+iyGlassText('Kapat','Dismiss')+'">×</button></div><p class="mut">'+iyGlassText('Sürükle, kaydır veya ok tuşlarını kullan.','Drag, scroll or use arrow keys.')+'</p><div class="iy-reel-grid"></div><p class="iy-date-value" aria-live="polite"></p><div class="iy-reel-quick"></div><label class="iy-reel-direct">'+iyGlassText('Doğrudan gir','Enter directly')+' <input type="'+input.type+'"></label><div class="iy-reel-actions"></div>');
+ const modal=document.getElementById(modalId);if(!modal)return;iyGlassDateOwner={owner,input,modal};
+ const grid=modal.querySelector('.iy-reel-grid'),display=modal.querySelector('.iy-date-value'),direct=modal.querySelector('.iy-reel-direct input'),quick=modal.querySelector('.iy-reel-quick');
+ direct.min=input.min;direct.max=input.max;direct.step=input.step;grid.style.setProperty('--iy-cols',fields.length);
+ const get=field=>({d,m,y,h,minute})[field];
+ const limits=field=>({d:[1,monthDays(y,m)],m:[1,12],y:[Number(min.slice(0,4)),Number(max.slice(0,4))],h:[0,23],minute:[0,59]})[field];
+ const label=(field,n)=>field==='m'?new Intl.DateTimeFormat(tr()?'tr':'en',{month:'short',timeZone:'UTC'}).format(new Date(Date.UTC(2000,n-1,1))):field==='y'?String(n).padStart(4,'0'):pad(n);
+ const cols=fields.map(([field,name])=>{const col=iyvNode('div','iy-reel-col');col.tabIndex=0;col.setAttribute('role','spinbutton');col.setAttribute('aria-label',name);for(let i=0;i<5;i++){const s=iyvNode('span');s.setAttribute('aria-hidden','true');col.append(s)}grid.append(col);return {field,col}});
+ function render(changed,dir=1){normalize();for(const {field,col} of cols){const [lo,hi]=limits(field),n=get(field);col.setAttribute('aria-valuemin',lo);col.setAttribute('aria-valuemax',hi);col.setAttribute('aria-valuenow',n);col.setAttribute('aria-valuetext',label(field,n));[...col.children].forEach((el,i)=>{const v=n+i-2;el.textContent=v>=lo&&v<=hi?label(field,v):''});if(field===changed&&!iyReduced()){col.style.setProperty('--iy-roll',dir>0?'9px':'-9px');col.classList.remove('iy-reel-roll');void col.offsetWidth;col.classList.add('iy-reel-roll')}}
+  direct.value=value();display.textContent=new Intl.DateTimeFormat(tr()?'tr':'en',{dateStyle:'full',timeZone:'UTC'}).format(new Date(key()+'T12:00:00Z'))+(time?' · '+pad(h)+':'+pad(minute):'');
+ }
+ function step(field,delta){const [lo,hi]=limits(field),n=cap(get(field)+delta,lo,hi);if(field==='d')d=n;else if(field==='m')m=n;else if(field==='y')y=n;else if(field==='h')h=n;else minute=n;render(field,delta)}
+ for(const {field,col} of cols){
+  col.addEventListener('keydown',e=>{const delta={ArrowUp:1,ArrowDown:-1,PageUp:5,PageDown:-5,Home:limits(field)[0]-get(field),End:limits(field)[1]-get(field)}[e.key];if(delta===undefined)return;e.preventDefault();step(field,delta)});
+  let wheelAt=0;col.addEventListener('wheel',e=>{e.preventDefault();if(Date.now()-wheelAt<75)return;wheelAt=Date.now();step(field,Math.sign(e.deltaY))},{passive:false});
+  let gesture=null;col.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();col.focus();gesture={id:e.pointerId,y:e.clientY,start:e.clientY,at:performance.now()};try{col.setPointerCapture(e.pointerId)}catch(_){}});
+  col.addEventListener('pointermove',e=>{if(!gesture||gesture.id!==e.pointerId)return;const diff=gesture.y-e.clientY;const n=Math.trunc(diff/38);if(n){gesture.y-=n*38;step(field,n)}});
+  col.addEventListener('pointerup',e=>{if(!gesture||gesture.id!==e.pointerId)return;const diff=gesture.start-e.clientY,elapsed=performance.now()-gesture.at;gesture=null;if(Math.abs(diff)<8){const r=col.getBoundingClientRect();step(field,Math.round((e.clientY-r.top-r.height/2)/38))}else if(elapsed<280&&Math.abs(diff)>45&&!iyReduced())step(field,Math.sign(diff)*Math.min(4,Math.floor(Math.abs(diff)/50)))});
+  col.addEventListener('pointercancel',()=>{gesture=null});
+ }
+ for(const [name,date] of [[iyGlassText('Bugün','Today'),today()],[iyGlassText('Yarın','Tomorrow'),addD(today(),1)],[iyGlassText('Pazartesi','Monday'),addD(today(),(8-new Date(today()+'T12:00Z').getUTCDay())%7||7)]])quick.append(iyvButton(name,()=>{read(date);if(time){h=9;minute=0}render()},'g s'));
+ if(time)quick.prepend(iyvButton(iyGlassText('Bir saat sonra','In an hour'),()=>{const next=new Date(Date.now()+3600000);read(String(next.getFullYear()).padStart(4,'0')+'-'+pad(next.getMonth()+1)+'-'+pad(next.getDate())+'T'+pad(next.getHours())+':'+pad(next.getMinutes()));render()},'g s'));
+ direct.addEventListener('change',()=>{if(valid(direct.value)){read(direct.value);render()}});
+ const cancel=()=>closeModal(modalId);modal.querySelector('[data-reel-cancel]').onclick=cancel;
+ modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();cancel()}});
+ const actions=modal.querySelector('.iy-reel-actions');actions.append(iyvButton(t('cancel'),cancel,'g'),iyvButton(iyGlassText('Seç','Select'),()=>{if(A!==owner||!input.isConnected||view!=='app'){cancel();return}if(direct.value&&valid(direct.value)){read(direct.value);normalize()}input.value=value();input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));cancel()},''));
+ render();requestAnimationFrame(()=>cols[0].col.focus({preventScroll:true}));
+}
+function iyGlassSearchEntries(owner){
+ if(!owner||owner!==A||view!=='app')return [];
+ const results=[],add=(category,title,body,run)=>{if(body!=null&&String(body).trim())results.push({category,title:String(title),body:String(body),run})};
+ const menu=iyGlassText('Menüler','Menus'),journal=iyGlassText('Günlük','Journal'),task=iyGlassText('Görevler','Tasks'),notes=iyGlassText('Notlar','Notes'),projects=iyGlassText('Projeler','Projects');
+ function nav(key,selector){reportDetail='';goTo('app',key);if(selector){setTimeout(()=>{if(A!==owner||pg!==key)return;document.querySelector(selector)?.scrollIntoView({block:'center',behavior:iyReduced()?'instant':'smooth'})},120)}}
+ for(const [key] of NAV)add(menu,navLabel(key),navLabel(key)+' '+navShortLabel(key),()=>nav(key));
+ const submenus=[['home',iyGlassText('Günlük','Daily journal'),'#journal-input'],['home',iyGlassText('Proje hatırlatmaları','Project reminders'),'#pn'],['pomo',iyGlassText('Pomodoro analizi','Pomodoro analysis'),'.focus-history'],['todo',iyGlassText('Yarın için planla','Plan tomorrow'),'#tomorrow-plans'],['pc',iyGlassText('Geleceğe notlar','Future notes'),'#fn-text'],['pc',iyGlassText('Takvim','Calendar'),'.calendar-panel'],['rep',iyGlassText('Haftalık aylık yıllık rapor','Weekly monthly annual report'),'.iy-report-overview'],['set',iyGlassText('Tema','Theme'),'.settings-theme']];
+ for(const [key,title,selector] of submenus)add(menu,title,title,()=>nav(key,selector));
+ add(menu,iyGlassText('Kronometre','Stopwatch'),'Kronometre Stopwatch',()=>nav('pomo','.stopwatch-card'));
+ add(menu,iyGlassText('Odak hedefleri','Focus goals'),'Odak hedefleri Focus goals',()=>{nav('pomo');setTimeout(()=>{if(A===owner&&pg==='pomo')iyOpenGoals()},120)});
+ for(const [detail,title] of [['journals',iyGlassText('Günlük arşivi','Journal archive')],['summary',iyGlassText('Geçmiş özetler','Past summaries')],['answers',iyGlassText('Yanıt arşivi','Answer archive')]])add(menu,title,title,()=>{if(A!==owner)return;reportDetail=detail;goTo('app','rep')});
+ add(menu,iyGlassText('Hesap ve profil','Account and profile'),'Hesap profil Account profile',()=>openProfile());
+
+ for(const [day,entry] of Object.entries(owner.journal||{}))if(validProgressDate(day))add(journal,iyArchiveDate(day),entry?.text,()=>openJournalEntry(day));
+ for(const entry of [...(Array.isArray(owner.tasks)?owner.tasks:[]),...(Array.isArray(owner.completedBatches?.[today()])?owner.completedBatches[today()]:[])])add(task,iyGlassText('Bugün','Today'),typeof entry==='string'?entry:entry?.t,()=>nav('todo','#nt'));
+ for(const [day,entries] of Object.entries(owner.plans||{}))if(validProgressDate(day)&&Array.isArray(entries))for(const entry of entries)add(task,iyArchiveDate(day),typeof entry==='string'?entry:entry?.t,()=>nav('todo','#tomorrow-plans'));
+ for(const entry of Array.isArray(owner.projects)?owner.projects:[])if(entry&&!entry.archivedAt&&!projectReminderDeleted(entry))add(projects,entry.d||projects,entry.n,()=>nav('home','#pn'));
+ for(const [day,entry] of Object.entries(owner.future||{}))if(validProgressDate(day))add(notes,iyArchiveDate(day),entry,()=>openDay(day,false,true));
+ for(const entry of Array.isArray(owner.backlog)?owner.backlog:[])add(task,iyGlassText('Birikim','Backlog'),typeof entry==='string'?entry:entry?.t,()=>nav('todo'));
+ if(owner.fog)for(const [day,entries] of Object.entries(owner.hist||{}))if(validProgressDate(day)&&Array.isArray(entries))for(const entry of entries)add(task,iyArchiveDate(day),typeof entry==='string'?entry:entry?.t,()=>openDay(day));
+ const report=iyGlassText('Raporlar','Reports'),day=istanbulDayKey();
+ for(const kind of ['week','month']){
+  const period=reportWindow(kind,day).period,editable=canEditSubmittedReport(kind,period.key,day),open=reportQuestionsOpen(kind,day);
+  if(!open&&!editable)continue;
+  const run=()=>{if(A!==owner||istanbulDayKey()!==day)return;if(editable)startSubmittedReportEdit(kind,period.key);else{reportDetail=kind;goTo('app','rep')}};
+  const groups=[owner.qs?.[period.key],owner.planningQs?.[period.key],owner.planningQs?.[period.nk]];
+  for(const entries of groups)if(Array.isArray(entries))for(const entry of entries)add(report,reportQuestionText(entry),entry?.a,run);
+ }
+ // Never expose the year-end archive outside its existing calendar window.
+ if(annualAnswersOpen(day))for(const [key,entries] of Object.entries(owner.qs||{}))if(owner.ql?.[key]&&answerArchiveUnlocked(day,key)&&Array.isArray(entries))for(const entry of entries)add(report,reportQuestionText(entry),entry?.a,()=>{if(A===owner&&annualAnswersOpen()&&answerArchiveUnlocked(istanbulDayKey(),key)){reportDetail='answers';goTo('app','rep')}});
+ return results;
+}
+function iyOpenSearch(){
+ if(!A||view!=='app')return;
+ const owner=A,searchDay=istanbulDayKey(),modalId='iy-search-modal',entries=iyGlassSearchEntries(owner);if(document.getElementById(modalId)&&!document.getElementById(modalId).classList.contains('is-closing'))return;
+ openModal(modalId,'<div class="iy-glass-heading"><h2>'+iyGlassText('Ara','Search')+'</h2><button class="g s" data-search-close aria-label="'+iyGlassText('Kapat','Close')+'">×</button></div><div class="iy-search-field"><span aria-hidden="true">⌕</span><input type="search" aria-label="'+iyGlassText('Uygulamada ara','Search your app')+'" placeholder="'+iyGlassText('Günlük, görev, menü…','Journal, task, menu…')+'" autocomplete="off"></div><div class="iy-search-categories"></div><div class="iy-search-results" aria-live="polite"></div>');
+ const modal=document.getElementById(modalId);if(!modal)return;iyGlassSearchOwner=owner;modal._searchDay=searchDay;
+ const field=modal.querySelector('input'),categoryRow=modal.querySelector('.iy-search-categories'),list=modal.querySelector('.iy-search-results');
+ const all=iyGlassText('Tümü','All'),categories=[all,...new Set(entries.map(e=>e.category))];let selected=all;
+ const fold=s=>String(s).normalize('NFKD').toLocaleLowerCase('tr').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
+ function render(){
+  if(A!==owner||view!=='app'||istanbulDayKey()!==searchDay){modal.remove();return}
+  const q=fold(field.value.trim()),tokens=q.split(/\s+/).filter(Boolean);
+  const matched=entries.filter(e=>(selected===all||e.category===selected)&&(q?tokens.every(token=>fold(e.title+' '+e.body+' '+e.category).includes(token)):selected!==all||e.category===iyGlassText('Menüler','Menus'))).slice(0,60);
+  list.replaceChildren();
+  if(!matched.length){list.append(iyvNode('p','mut',iyGlassText('Sonuç bulunamadı.','No results found.')));return}
+  for(const entry of matched){const result=iyvButton('',()=>{if(A!==owner||view!=='app'||istanbulDayKey()!==searchDay)return;closeModal(modalId);entry.run()},'g iy-search-result');result.append(iyvNode('small','',entry.category+(entry.category===iyGlassText('Menüler','Menus')?'':' · '+entry.title)),iyvNode('span','',entry.category===iyGlassText('Menüler','Menus')?entry.title:entry.body));list.append(result)}
+ }
+ for(const category of categories){const b=iyvButton(category,()=>{selected=category;[...categoryRow.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()},'g s');b.setAttribute('aria-pressed',String(category===all));categoryRow.append(b)}
+ field.addEventListener('input',render);field.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();list.querySelector('button')?.focus()}if(e.key==='Enter'){e.preventDefault();list.querySelector('button')?.click()}});
+ modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeModal(modalId)}else if(['ArrowDown','ArrowUp'].includes(e.key)&&e.target.matches('.iy-search-result')){e.preventDefault();const next=e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling;(next||field).focus()}});
+ modal.querySelector('[data-search-close]').onclick=()=>closeModal(modalId);render();requestAnimationFrame(()=>field.focus({preventScroll:true}));
+}
+function iyGlassPeriodSummary(card,kind){
+ const owner=A,now=istanbulDayKey(),periods=['week','month','year'],starts=[insightWeek(now),now.slice(0,7)+'-01',now.slice(0,4)+'-01'];
+ const labels=[iyGlassText('Haftalık','Weekly'),iyGlassText('Aylık','Monthly'),iyGlassText('Yıllık','Yearly')];
+ const data=kind==='focus'?insightData(owner,now):iyGoalData(owner,now);
+ const goalData=kind==='focus'?iyGoalData(owner,now):data;
+ const section=iyvNode('div','iy-glass-summary'),metric=iyvNode('div','iy-glass-metric'),desc=iyvNode('p','mut'),tabs=iyvNode('div','iy-glass-tabs');let reportDetails=null;
+ metric.setAttribute('aria-live','polite');tabs.setAttribute('role','group');tabs.setAttribute('aria-label',iyGlassText('Dönem','Period'));
+ section.append(metric,desc,tabs);
+ if(kind==='report'){
+  const details=iyvNode('details','iy-glass-details'),label=iyvNode('summary','',iyGlassText('Daha fazla ayrıntı','More details'));reportDetails=iyvNode('div','report-stats');details.append(label,reportDetails);section.append(details);
+ }
+ let oldNumber='',selectedIndex=0;
+ function number(value,suffix,animate){
+  const text=value.toLocaleString(tr()?'tr-TR':'en-US');
+  metric.replaceChildren();
+  [...text].forEach((digit,i)=>{const span=iyvNode('span',animate&&!iyReduced()&&digit!==oldNumber[i]?'iy-metric-digit':'',digit);span.style.setProperty('--iy-digit',i);metric.append(span)});
+  metric.append(iyvNode('small','',suffix));oldNumber=text;
+ }
+ function show(index,animate){
+  if(A!==owner)return;
+  selectedIndex=index;tabs.style.setProperty('--iy-tab',index);[...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  const start=starts[index],total=insightTotals(data,start,now);
+  if(kind==='focus'){
+   const minutes=Math.floor(total.focus/60),goal=index<2?iyGoalValue(owner,periods[index]):null;
+   number(minutes,' '+iyGlassText('dk','min'),animate);
+   desc.textContent=total.sessions+' '+iyGlassText('tamamlanan seans','completed sessions')+(goal?' · '+Math.round(insightTotals(goalData,start,now).focus/(goal*60)*100)+'% '+iyGlassText('hedef','goal'):'');
+  }else{
+   const stats=st(start,now),journals=Object.entries(owner.journal||{}).filter(([day,entry])=>day>=start&&day<=now&&String(entry?.text||'').trim()).length;
+   number(stats.d,' / '+stats.t,animate);
+   desc.textContent=iyGlassText('Tamamlanan görev','Completed tasks')+' · '+journals+' '+iyGlassText('günlük','journals')+' · '+Math.floor(total.focus/60)+' '+iyGlassText('dk odak','min focus');
+   reportDetails.replaceChildren();
+   for(const [title,count] of [[iyGlassText('Tamamlanan','Completed'),stats.d],[iyGlassText('Tamamlanmayan','Unfinished'),stats.t-stats.d],[iyGlassText('Tamamlama oranı','Completion rate'),stats.p+'%'],[iyGlassText('Günlük','Journals'),journals],[iyGlassText('Odak seansları','Focus sessions'),total.sessions],[iyGlassText('Odak (dk)','Focus (min)'),Math.floor(total.focus/60)]]){
+    const item=iyvNode('div');item.append(iyvNode('strong','',count),iyvNode('span','',title));reportDetails.append(item)
+   }
+  }
+  if(animate&&!iyReduced()){metric.classList.remove('iy-metric-roll');void metric.offsetWidth;metric.classList.add('iy-metric-roll')}
+ }
+ labels.forEach((label,i)=>tabs.append(iyvButton(label,()=>show(i,true),'g s')));
+ tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const current=[...tabs.children].indexOf(e.target);if(current<0)return;e.preventDefault();const next=(current+(e.key==='ArrowRight'?1:2))%3;tabs.children[next].focus();show(next,true)});
+ let drag=null,skipClick=false;
+ tabs.addEventListener('pointerdown',e=>{if(e.button===0){drag={id:e.pointerId,x:e.clientX,y:e.clientY};skipClick=false}});
+ tabs.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){drag=null;return}if(Math.abs(dx)>12){skipClick=true;try{tabs.setPointerCapture(e.pointerId)}catch(_){}const r=tabs.getBoundingClientRect();show(Math.max(0,Math.min(2,Math.floor((e.clientX-r.left)/r.width*3))),true)}});
+ tabs.addEventListener('pointerup',()=>{drag=null});tabs.addEventListener('pointercancel',()=>{drag=null;skipClick=false});
+ tabs.addEventListener('click',e=>{if(skipClick){skipClick=false;e.preventDefault();e.stopImmediatePropagation()}},true);
+ show(0,false);return section;
+}
+function iyGlassFocusSummary(card){
+ if(card.dataset.iyGlassSummary||!A)return;card.dataset.iyGlassSummary='1';
+ const heading=card.querySelector('h2');if(!heading)return;
+ const summary=iyGlassPeriodSummary(card,'focus');heading.insertAdjacentElement('afterend',summary);
+ if(!card.querySelector('.focus-history-totals'))return;
+ const details=iyvNode('details','iy-glass-details'),title=iyvNode('summary','',iyGlassText('Daha fazla ayrıntı','More details')),body=iyvNode('div');
+ // Retain all existing detail nodes, including original history expansion and reset.
+ for(const child of [...card.children])if(child!==heading&&child!==summary)body.append(child);
+ details.append(title,body);card.append(details);
+}
+function iyGlassReportSummary(main){
+ if(main.querySelector('.iy-report-overview')||!A||pg!=='rep'||reportDetail)return;
+ const card=iyvNode('section','card iy-report-overview');card.append(iyvNode('h2','',iyGlassText('Dönem özeti','Period overview')),iyGlassPeriodSummary(card,'report'));
+ main.prepend(card);
+}
+function iyGlassInboxRows(){
+ for(const row of document.querySelectorAll('#notification-list .notification-item')){
+  if(row.dataset.iyGlassSwipe||row.classList.contains('iyv-clearing'))continue;
+  const button=row.querySelector('.notification-item-main'),match=button?.getAttribute('onclick')?.match(/^openNotification\('([^']+)'\)$/);if(!match)continue;
+  row.dataset.iyGlassSwipe='1';const owner=A,id=match[1];let gesture=null,blocked=false;
+  const remove=()=>{if(A===owner&&row.isConnected)deleteNotification(id)};
+  const del=iyvButton('×',remove,'g s iy-notice-delete');del.setAttribute('aria-label',iyGlassText('Bildirimi sil','Delete notification'));row.append(del);
+  const reset=()=>{gesture=null;row.classList.remove('iy-notice-tracking');row.style.transform='';row.style.opacity=''};
+  row.addEventListener('pointerdown',e=>{if(e.button!==0||e.target===del)return;blocked=false;gesture={x:e.clientX,y:e.clientY,id:e.pointerId,active:false}});
+  row.addEventListener('pointermove',e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;if(!gesture.active&&Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){reset();return}if(!gesture.active&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.3){gesture.active=true;row.classList.add('iy-notice-tracking');try{row.setPointerCapture(e.pointerId)}catch(_){}}if(gesture.active){row.style.transform='translateX('+dx+'px)';row.style.opacity=String(Math.max(.3,1-Math.abs(dx)/Math.max(1,row.offsetWidth)))}});
+  row.addEventListener('pointerup',e=>{if(!gesture)return;const swipe=gesture.active&&notificationSwipeDirection(e.clientX-gesture.x,e.clientY-gesture.y,row.offsetWidth);blocked=gesture.active;reset();if(swipe>0)remove()});
+  row.addEventListener('pointercancel',reset);row.addEventListener('lostpointercapture',reset);
+  row.addEventListener('click',e=>{if(blocked){blocked=false;e.preventDefault();e.stopImmediatePropagation()}},true);
+ }
+}
+function iyGlassInstall(){
+ let queued=false;
+ const run=()=>{
+  queued=false;
+  try{
+   const search=document.getElementById('iy-search-modal');if(search&&(A!==iyGlassSearchOwner||view!=='app'||search._searchDay!==istanbulDayKey()))search.remove();
+   const date=document.getElementById('iy-date-reel');if(date&&(!iyGlassDateOwner||A!==iyGlassDateOwner.owner||!iyGlassDateOwner.input.isConnected||view!=='app'))date.remove();
+   const stack=document.getElementById('iy-confirm-stack');if(stack&&(stack._owner!==A||view!=='app'))stack.remove();
+   iyGlassDecorate(document);
+   if(A&&view==='app'){
+    const tools=document.querySelector('header.top .top-tools');if(tools&&!document.getElementById('iy-search-trigger')){
+      const b=iyvButton('',iyOpenSearch,'g s iy-glass-control');b.id='iy-search-trigger';b.setAttribute('aria-label',iyGlassText('Ara','Search'));b.setAttribute('aria-haspopup','dialog');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>';tools.insertBefore(b,tools.querySelector('#notification-toggle'));
+    }
+    const main=document.getElementById('mn');if(main){if(pg==='pomo')main.querySelectorAll('.focus-history').forEach(iyGlassFocusSummary);if(pg==='rep')iyGlassReportSummary(main)}
+   }
+   iyGlassInboxRows();
+  }catch(error){console.warn('Glass UI enhancement skipped',error)}
+ };
+ const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(run)}};
+ // Observe only relevant view changes; ignore counters and mutations made by this module.
+ const observer=new MutationObserver(records=>{if(records.some(r=>r.target.id==='app'||r.target.id==='mn'||r.target.id==='notification-list'||[...r.addedNodes].some(n=>n.nodeType===1&&n.matches?.('.modal,.focus-history,.mobile-menu,.notification-item,.shell'))))schedule()});
+ observer.observe(document.body,{childList:true,subtree:true});
+ let pull=null,draggedButton=null;
+ document.addEventListener('pointerdown',e=>{
+  const button=e.target.closest?.('button.iy-glass-control');
+  if(e.pointerType!=='mouse'||e.button!==0||!button||button.disabled||iyReduced())return;
+  draggedButton=null;pull={button,x:e.clientX,y:e.clientY,id:e.pointerId};
+ });
+ document.addEventListener('pointermove',e=>{
+  if(!pull||pull.id!==e.pointerId)return;
+  const dx=e.clientX-pull.x,dy=e.clientY-pull.y;
+  if(Math.hypot(dx,dy)>9)draggedButton=pull.button;
+  if(!draggedButton)return;
+  const limit=n=>Math.max(-7,Math.min(7,n*.15));pull.button.classList.add('iy-glass-pulling');pull.button.style.setProperty('--iy-pull-x',limit(dx)+'px');pull.button.style.setProperty('--iy-pull-y',limit(dy)+'px');
+ });
+ const releasePull=()=>{if(!pull)return;const old=draggedButton;pull.button.classList.remove('iy-glass-pulling');pull.button.style.removeProperty('--iy-pull-x');pull.button.style.removeProperty('--iy-pull-y');pull=null;setTimeout(()=>{if(draggedButton===old)draggedButton=null},400)};
+ document.addEventListener('pointerup',releasePull);document.addEventListener('pointercancel',releasePull);window.addEventListener('blur',releasePull);
+ document.addEventListener('click',e=>{if(draggedButton){const button=draggedButton;draggedButton=null;if(button.contains(e.target)){e.preventDefault();e.stopImmediatePropagation()}}},true);
+ document.addEventListener('click',iyGlassTrackAction,true);
+ document.addEventListener('submit',e=>{if(e.submitter?.classList.contains('iy-action'))iyGlassTrackAction({target:e.submitter})},true);
+ document.addEventListener('click',e=>{const input=e.target.closest?.('#pd,#fnd,#project-remind-at');if(input&&e.detail>0){e.preventDefault();iyOpenDateReel(input)}},true);
+ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&A&&view==='app'){e.preventDefault();iyOpenSearch()}});
+ setInterval(()=>{const search=document.getElementById('iy-search-modal');if(search&&(A!==iyGlassSearchOwner||view!=='app'||search._searchDay!==istanbulDayKey()))search.remove()},1000);
+ schedule();
+}
+if(typeof MutationObserver==='function')iyGlassInstall();
 
 // Start on welcome. Only Continue or an explicit authentication callback enters the app.
 view='welcome';pg='home';A=null;
