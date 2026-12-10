@@ -76,6 +76,13 @@ module.exports=async function verifyWelcomeIdentityChoice(browser){
   await desktop.mouse.move(next.x+300,next.y,{steps:4});await desktop.mouse.up();
   assert.equal(await desktop.evaluate(()=>pg),'rep');
   assert.equal(await nav.evaluate(el=>el.classList.contains('is-lens-dragging')),false);
+  // A mouse release away from an unstarted gesture must not create a later ghost drag.
+  const current=await point('rep');
+  await desktop.mouse.move(current.x,current.y);await desktop.mouse.down();
+  await desktop.mouse.move(current.x+300,current.y);await desktop.mouse.up();
+  await desktop.mouse.move(next.x,next.y,{steps:4});
+  assert.equal(await nav.evaluate(el=>el.classList.contains('is-lens-dragging')),false);
+  assert.equal(await desktop.evaluate(()=>pg),'rep');
   // Keyboard is a non-drag alternative; mobile dock is unaffected.
   await row('rep').focus();await desktop.keyboard.press('ArrowUp');
   await desktop.waitForFunction(()=>pg==='pc');assert.equal(await row('pc').getAttribute('aria-current'),'page');

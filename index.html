@@ -7539,14 +7539,15 @@ function iyvBindNavDrag(nav,lens){
   else{const selected=nav.querySelector('a[data-k].on');if(selected)iyvPositionLens(lens,selected)}
  };
  nav.addEventListener('pointerdown',event=>{
-  suppressClickUntil=0;
+  if(!event.isPrimary)return;
+  drag=null;suppressClickUntil=0;
   if(!canDrag()||!event.isPrimary||event.button!==0||!event.target.closest('a[data-k].on'))return;
   const selected=event.target.closest('a[data-k].on');
   drag={id:event.pointerId,x:event.clientX,y:event.clientY,start:selected.offsetTop,page:pg,selected,active:false};
  });
  nav.addEventListener('pointermove',event=>{
   if(!drag||event.pointerId!==drag.id)return;
-  if(!canDrag()||drag.page!==pg){finish(event,false);return}
+  if((event.pointerType==='mouse'&&!(event.buttons&1))||!canDrag()||drag.page!==pg){finish(event,false);return}
   const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
   if(!drag.active){
    if(Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)){drag=null;return}
