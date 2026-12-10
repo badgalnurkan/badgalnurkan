@@ -23,3 +23,32 @@ test('a profile response crossing the server deadline cannot activate an account
 test('actual restore activates the expected identity only while both server checks allow it',async()=>{const {context,loadActual,counts}=fixture();loadActual();context.serverUser={id:'verified-user',email:'sample@example.invalid',user_metadata:{},app_metadata:{providers:['google']}};assert.equal(await context.restoreCloudOnLoad('verified-user',true),true);assert.equal(context.A.authUid,'verified-user');assert.equal(context.view,'app');assert.equal(counts.rpc,2)});
 test('network errors in the server window fail closed',async()=>{const {context,loadActual}=fixture();loadActual();context.serverUser={id:'verified-user'};context.sb=async()=>{throw Error('offline')};assert.equal(await context.restoreCloudOnLoad('verified-user',true),false);assert.equal(context.A,null)});
 test('a page reload with a saved session stays on welcome without restoring it',async()=>{const {context,counts}=fixture();vm.runInContext(extract('async function bootstrapCloudAuth(){','const sbSession='),context);await context.bootstrapCloudAuth();assert.equal(counts.verifies,0);assert.equal(context.view,'welcome');assert.equal(context.A,null)});
+
+
+test('welcome Yes opens the prefilled login screen without authenticating',()=>{
+ const {context,counts}=fixture();
+ context.rememberedUser=()=> 'sample';context.goTo=(v,p)=>{context.target=[v,p]};
+ vm.runInContext("let skipRem=true;this.choose=welcomeIdentityChoice;this.skipped=()=>skipRem;",context);
+ context.choose({dataset:{user:'sample'}},true);
+ assert.deepEqual(context.target,['login','home']);
+ assert.equal(context.loginDat.u,'sample');assert.equal(context.loginDat.p,'');
+ assert.equal(context.skipped(),false);assert.equal(context.A,null);
+ assert.equal(counts.verifies,0);assert.equal(counts.oauth,0);assert.equal(counts.clears,0);
+});
+test('welcome No removes the suggestion and personalized CTA only, preserving account records',()=>{
+ const {context,counts}=fixture();
+ const before=JSON.stringify(context.DB);const actions={innerHTML:''},hint={textContent:''};
+ let removed=0,focus=0;
+ Object.assign(context,{rememberedUser:()=> 'sample',tr:()=>false,esc:String,t:String,
+   document:{querySelector:selector=>selector==='.welcome-cta'?actions:null,getElementById:id=>id==='welcome-signin-hint'?hint:{focus(){focus++}}},
+   window:{matchMedia:()=>({matches:true})}});
+ vm.runInContext("let skipRem=false;this.choose=welcomeIdentityChoice;this.skipped=()=>skipRem;this.dismissed=()=>welcomeDismissedAccount;",context);
+ const prompt={setAttribute(){},remove(){removed++}};
+ context.choose({dataset:{user:'sample'},closest:()=>prompt},false);
+ assert.equal(context.view,'welcome');assert.equal(context.skipped(),true);
+ assert.equal(context.dismissed(),'sample');assert.equal(context.loginDat.u,'');
+ assert.equal(removed,1);assert.equal(focus,1);assert.equal(prompt.inert,true);
+ assert.match(actions.innerHTML,/continueFromWelcome/);assert.doesNotMatch(actions.innerHTML,/sample@example|continueWithRememberedGoogle|Use another account/);
+ assert.equal(JSON.stringify(context.DB),before);assert.equal(counts.oauth,0);assert.equal(counts.clears,0);
+ context.choose({dataset:{user:'sample'}},true);assert.equal(context.view,'welcome');
+});

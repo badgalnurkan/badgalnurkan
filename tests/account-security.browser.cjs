@@ -56,6 +56,7 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
    await require('./signup-fields.browser.cjs')(browser,engine);
    await verifyGrowingText(browser,engine);
    await require('./report-reminder-entry.browser.cjs')(browser);
+   await require('./welcome-identity-choice.browser.cjs')(browser);
    await require('./productivity-polish.browser.cjs')(browser,engine);
    await require('./welcome-calendar.browser.cjs')(browser,engine);
    await require('./glass-ui.browser.cjs')(browser,engine);

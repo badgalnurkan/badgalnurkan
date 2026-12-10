@@ -1,3 +1,12 @@
+# 10 Aralık 2026 — v1.3.5 karşılama hesap seçimi ve dikey cam menü
+
+- Hatırlanan kimliğin yanına temaya uygun Evet/Hayır düğmeleri eklendi. Evet yalnızca mevcut giriş formunu doldurup açar; kimlik doğrulamayı atlamaz. Hayır öneriyi, kişisel selamlamayı ve kişisel devam düğmesini belge içi görünümden kaldırır; kullanıcı hesabı, oturumu veya profil verisi silinmez. Dil/tema yeniden çiziminde tercih korunur; tam sayfa yenilemede öneri tekrar gösterilebilir.
+- 444/444 kod testi başarılı; statik önizleme oluşturuldu. Yerel Chromium'da 205, 320, 375, 768 ve 1440 px, Türkçe/İngilizce, normal/azaltılmış hareket, Evet form yönlendirmesi, Hayır sonrası genel giriş ve hesap verisi korunumu başarılı. Ek tarayıcı regresyonu CI'a dahil edildi; fiziksel cihaz testleri yapılmadı.
+- Ek video #10: masaüstü seçili cam mercek, dikey sürüklemeyi takip eder; bırakma bir kez gezinir, dışarı bırakma iptal eder. Yukarı/aşağı klavye gezinmesi eklendi; mobil dock değişmedi. Chromium gerçek fare testi, sürüklerken profil ve mevcut sayfanın değişmemesi, bırakma, iptal, klavye ve mobil ayrıştırma başarılı.
+- Üretim Supabase kayıtlarında veya doğrulama kurallarında değişiklik yok. Kullanıcının açık talebiyle yalnızca GitHub dalı/Vercel önizleme; yayın onayı beklenir.
+
+---
+
 # 10 Aralık 2026 — v1.3.4 cam arayüz
 
 - Referanslar: kullanıcının 9 ekran kaydı ve LiquidGlass örnekleri. Mevcut vanilla HTML/CSS/JS uygulamasına bağımlılıksız tema uyumlu hareketler, yerel tarih makaraları, dönem sekmeleri, arama, onay ve bildirim kaydırma eklendi. WebGL/React bileşenleri birebir kopyalanmadı.

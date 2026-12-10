@@ -1591,7 +1591,19 @@ textarea[aria-invalid="true"],input[aria-invalid="true"].shared-validation{outli
 }
 .toast.on:has(button){pointer-events:auto}
 .toast button{margin-inline-start:.55rem}
-.welcome-account-prompt{overflow-wrap:anywhere}
+
+/* Remembered-account choice: a theme-native glass group with a collapsing prompt. */
+.welcome-identity{display:grid;grid-template-rows:1fr;opacity:1;margin:0 0 .85rem;transition:grid-template-rows .28s var(--iy-glass-ease),opacity .22s var(--iy-glass-ease),margin .28s var(--iy-glass-ease),transform .28s var(--iy-glass-ease)}
+.welcome-identity.is-dismissing{grid-template-rows:0fr;opacity:0;margin:0;transform:translateY(-5px) scale(.98);pointer-events:none}
+.welcome-identity-inner{min-height:0;overflow:hidden}
+.welcome-account-prompt{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem .8rem;margin:0;padding:.25rem 0;overflow-wrap:anywhere;min-width:0}
+.welcome-account-copy{min-width:0;max-width:100%;flex:1 1 10rem}
+.welcome-identity-choices{display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.23rem;min-width:0;max-width:100%;padding:.23rem;border:1px solid var(--iy-glass-rim);border-radius:999px;background:color-mix(in srgb,var(--card) 86%,var(--acc));box-shadow:inset 0 1px 1px var(--iy-glass-highlight),0 4px 12px color-mix(in srgb,var(--ink) 10%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#app .welcome-identity-choices button{min-width:44px;min-height:44px;padding:.42rem .85rem;white-space:nowrap;font-size:.86rem;line-height:1.15;border:1px solid transparent}
+#app .welcome-identity-choices .welcome-identity-no{color:var(--ink);background:var(--card);border-color:var(--ln)}
+#app .welcome-identity-choices button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.welcome-identity{transition:none!important}}
+
 :root{--menu-out-ms:100;--menu-in:260ms;--menu-dim:.74}
 main#mn.swap{opacity:var(--menu-dim);transition:opacity calc(var(--menu-out-ms)*1ms) ease-in}
 main#mn.an{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
@@ -2047,6 +2059,17 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 @media(max-height:480px){#pomo-goal-drawer>.card{max-height:94dvh!important;padding:.8rem}}
 .iyv-subnav[open]{box-shadow:0 8px 24px color-mix(in srgb,var(--ink) 12%,transparent);border-color:color-mix(in srgb,var(--acc) 20%,var(--ln))}
 .iyv-nav-lens{background:linear-gradient(155deg,color-mix(in srgb,var(--card) 45%,var(--acc)),color-mix(in srgb,var(--acc) 80%,var(--card)));box-shadow:inset 0 2px 1px #ffffff75,inset 0 -2px 3px #0002,0 6px 12px color-mix(in srgb,var(--ink) 18%,transparent)}
+/* Desktop lens follows an intentional vertical drag; mobile dock remains unchanged. */
+@media(min-width:901px){
+ #nav-aside.iyv-glass-nav>a.on{touch-action:none;cursor:grab}
+ #nav-aside.iyv-glass-nav.is-lens-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
+ #nav-aside.iyv-glass-nav.is-lens-dragging>a{cursor:grabbing}
+ #nav-aside.iyv-glass-nav.is-lens-dragging>.iyv-nav-lens{transition:none;transform:translate(var(--iyv-x,0px),var(--iyv-y,0px)) scaleY(var(--iyv-drag-stretch,1));border-radius:999px}
+ #nav-aside.iyv-glass-nav.is-lens-dragging>a.on:not(.iyv-lens-preview){color:var(--ink)}
+ #nav-aside.iyv-glass-nav.is-lens-dragging>a.iyv-lens-preview{color:var(--on-acc)}
+}
+@media(prefers-reduced-motion:reduce){#nav-aside.iyv-glass-nav.is-lens-dragging>.iyv-nav-lens{transform:translate(var(--iyv-x,0px),var(--iyv-y,0px))}}
+
 @media(prefers-reduced-motion:reduce){.iy-archive-riffle,.iy-archive-riffle .iy-archive-leaves i,.notification-item.iyv-clearing{animation:none!important}}
 /* Welcome lettering, locally lit theme controls, and the Progress calendar. */
 .welcome-eyebrow{font-size:clamp(.95rem,1.45vw,1.28rem);font-weight:600;letter-spacing:0;line-height:1.3}
@@ -3043,7 +3066,7 @@ function navKeydown(event){
   if(event.altKey||event.ctrlKey||event.metaKey)return;
   const links=[...event.currentTarget.querySelectorAll('a[data-k]')],index=links.indexOf(event.target);
   if(index<0)return;
-  const next=event.key==='ArrowRight'?Math.min(index+1,links.length-1):event.key==='ArrowLeft'?Math.max(index-1,0):event.key==='Home'?0:event.key==='End'?links.length-1:-1;
+  const next=['ArrowRight','ArrowDown'].includes(event.key)?Math.min(index+1,links.length-1):['ArrowLeft','ArrowUp'].includes(event.key)?Math.max(index-1,0):event.key==='Home'?0:event.key==='End'?links.length-1:-1;
   if(next<0)return;
   event.preventDefault();links[next].focus({preventScroll:true});
   navGo(links[next],'app',links[next].dataset.k);
@@ -3059,8 +3082,8 @@ function welcomeDisplayName(){
   const greeting=tr()?'Hoş geldin':'Welcome';
   return name?greeting+', '+name:greeting;
 }
-function welcomeGreetingMarkup(){
-  const label=welcomeDisplayName();
+function welcomeGreetingMarkup(showRemembered=true){
+  const label=showRemembered?welcomeDisplayName():(tr()?'Hoş geldin':'Welcome');
   // Animate the greeting itself. Keep the optional display name together with normal wrapping.
   const head=tr()?'Hoş geldin':'Welcome';
   const greeting=label.startsWith(head)?label.slice(0,head.length):label;
@@ -3070,9 +3093,10 @@ function welcomeGreetingMarkup(){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+esc(label.slice(greeting.length))+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.3.4';
-const SITE_RELEASE='2026-12-10-glass-interactions';
+const SITE_VERSION='1.3.5';
+const SITE_RELEASE='2026-12-10-welcome-identity-choice';
 const SITE_CHANGES=[
+ {date:'2026-12-10',trTitle:'Karşılama ekranı: hesap seçimi',enTitle:'Welcome: account choice',items:[['“Bu sen misin?” alanındaki Evet seçeneği giriş ekranını açar; Hayır, hesap verilerini silmeden öneriyi gizler.','Yes on “Is this you?” opens sign-in; No hides the suggestion without deleting account data.'],['Masaüstü menüsünde cam seçimi dikey olarak sürükleyip bırakabilir, ok tuşlarıyla da menüler arasında geçebilirsin.','Drag and release the desktop menu’s glass selection vertically, or navigate with arrow keys.']]},
  {date:'2026-12-10',trTitle:'Cam arayüz ve arama',enTitle:'Glass controls and search',items:[
  ['Menüler, tarih seçimleri, işlem kontrolleri ve onay kutuları yeni tema uyumlu hareketler kullanır.','Menus, date reels, action controls and checkboxes use new theme-aware motion.'],
  ['Günlük, görev, not, proje ve menülerini mevcut hesabında arayabilirsin.','Search journals, tasks, notes, projects and menus in your current account.'],
@@ -3640,13 +3664,50 @@ async function continueWithRememberedGoogle(username=DB.lastUser){
 function manualSignInButton(remembered){
  return remembered?`<button type="button" class="g welcome-manual-signin" onclick="manualSignInFromWelcome()" ${rememberedSignInBusy?'disabled':''}>${t('login')}</button>`:'';
 }
-function welcomeScreen(){
- const name=rememberedUser(),account=DB.accounts[name],remembered=name&&rememberedGoogleAccount(name);
- const email=remembered?.email||remembered?.mail||'';
- const prompt=account?`<p class="welcome-account-prompt"><strong>${tr()?'Bu sen misin?':'Is this you?'}</strong> ${esc(account.nick||name)} · @${esc(name)}</p>`:'';
+// A declined suggestion is only a document-local presentation choice. Never
+// remove the account, remembered credentials, or any persisted profile data.
+let welcomeDismissedAccount='';
+function welcomeIdentityChoice(button,accepted){
+ if(view!=='welcome'||A||welcomeEntryBusy||rememberedSignInBusy)return;
+ const name=button?.dataset.user;
+ if(!name||name!==rememberedUser()||!DB.accounts[name]||name===welcomeDismissedAccount)return;
+ if(accepted){
+  skipRem=false;loginDat={u:name,p:''};
+  goTo('login','home');
+  return;
+ }
+ welcomeDismissedAccount=name;skipRem=true;loginDat={u:'',p:''};
+ const prompt=button.closest('.welcome-identity');
+ const actions=document.querySelector('.welcome-cta'),hint=document.getElementById('welcome-signin-hint'),greeting=document.querySelector('.welcome-eyebrow');
+ if(actions)actions.innerHTML=welcomeEntryActions('',null,null,'');
+ if(hint)hint.textContent=welcomeEntryHint(null);
+ if(greeting)greeting.innerHTML=welcomeGreetingMarkup(false);
+ document.getElementById('welcome-continue')?.focus({preventScroll:true});
+ if(prompt){
+  prompt.inert=true;prompt.setAttribute('aria-hidden','true');
+  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)prompt.remove();
+  else{
+   const done=()=>prompt.remove();
+   prompt.classList.add('is-dismissing');
+   prompt.addEventListener('transitionend',event=>{if(event.target===prompt&&event.propertyName==='grid-template-rows')done()});
+   setTimeout(done,360);
+  }
+ }
+}
+function welcomeEntryHint(remembered){
+ return remembered?(tr()?'Hızlı dönüş, son e-posta doğrulamasından itibaren 1 saat geçerlidir. Sonrasında yeniden e-posta kodu istenir.':'Quick return is available for one hour after email verification. After that, a new email code is required.'):(tr()?'Kendi ritminde, her gün biraz daha.':'At your own pace, a little more each day.');
+}
+function welcomeEntryActions(name,account,remembered,email){
  const entry=remembered?'continueWithRememberedGoogle(this.dataset.user)':account?'useAccount(this.dataset.user)':'continueFromWelcome()';
+ return `<button id="welcome-continue" data-user="${esc(name)}" ${rememberedSignInBusy?'disabled aria-busy="true"':''} aria-describedby="welcome-signin-hint" onclick="${entry}">${remembered?(tr()?esc(email)+' ile devam et':'Continue with '+esc(email)):(tr()?'Devam':'Continue')} <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>${manualSignInButton(remembered)}${account?`<button type="button" class="g" onclick="skipRem=true;loginDat={u:'',p:''};goTo('login','home')">${tr()?'Başka hesapla giriş yap':'Use another account'}</button>`:''}<button type="button" class="g" onclick="goTo('setup','home')">${t('newAccount')}</button><button class="g" onclick="openGuideModal()">${t('howItWorks')}</button>`;
+}
+function welcomeScreen(){
+ const candidate=rememberedUser(),name=candidate===welcomeDismissedAccount?'':candidate;
+ const account=DB.accounts[name],remembered=name&&rememberedGoogleAccount(name);
+ const email=remembered?.email||remembered?.mail||'';
+ const prompt=account?`<div class="welcome-identity"><div class="welcome-identity-inner"><div class="welcome-account-prompt"><span class="welcome-account-copy"><strong id="welcome-identity-question">${tr()?'Bu sen misin?':'Is this you?'}</strong> ${esc(account.nick||name)} · @${esc(name)}</span><div class="welcome-identity-choices" role="group" aria-labelledby="welcome-identity-question"><button type="button" class="iy-glass-control welcome-identity-yes" data-user="${esc(name)}" onclick="welcomeIdentityChoice(this,true)" ${rememberedSignInBusy?'disabled':''}>${tr()?'Evet':'Yes'}</button><button type="button" class="iy-glass-control g welcome-identity-no" data-user="${esc(name)}" onclick="welcomeIdentityChoice(this,false)" ${rememberedSignInBusy?'disabled':''}>${tr()?'Hayır':'No'}</button></div></div></div></div>`:'';
  return `<div class="welcome-screen welcome-refresh"><div class="welcome-top"><div class="brand-badge">badgalnurkan<span>made with a little intention.</span></div><div class="welcome-preferences"><div class="langbar">${langBtns(true)}</div><div id="theme-anchor">${themePick(true,false)}</div>${notificationButton()}</div></div>
- <div class="welcome-hero"><div class="welcome-copy"><p class="welcome-eyebrow">${welcomeGreetingMarkup()}</p><h1>Improvin’<br><em>your day.</em></h1><p class="welcome-lead">${tr()?'Her gün, kendin için küçük bir adım.':'A little step for yourself, every day.'}</p><p class="welcome-description">${tr()?'Gününü planla. Odaklanmak için alan aç. Küçük ilerlemelerinin birikmesini izle.':'Plan your day. Make room to focus. Watch your small steps add up.'}</p>${prompt}<div class="welcome-cta"><button id="welcome-continue" data-user="${esc(name)}" ${rememberedSignInBusy?'disabled aria-busy="true"':''} aria-describedby="welcome-signin-hint" onclick="${entry}">${remembered?(tr()?esc(email)+' ile devam et':'Continue with '+esc(email)):(tr()?'Devam':'Continue')} <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>${manualSignInButton(remembered)}${account?`<button type="button" class="g" onclick="skipRem=true;loginDat={u:'',p:''};goTo('login','home')">${tr()?'Başka hesapla giriş yap':'Use another account'}</button>`:''}<button type="button" class="g" onclick="goTo('setup','home')">${t('newAccount')}</button><button class="g" onclick="openGuideModal()">${t('howItWorks')}</button></div><p id="welcome-signin-hint" class="welcome-footnote">${remembered?(tr()?'Hızlı dönüş, son e-posta doğrulamasından itibaren 1 saat geçerlidir. Sonrasında yeniden e-posta kodu istenir.':'Quick return is available for one hour after email verification. After that, a new email code is required.'):(tr()?'Kendi ritminde, her gün biraz daha.':'At your own pace, a little more each day.')}</p></div>
+ <div class="welcome-hero"><div class="welcome-copy"><p class="welcome-eyebrow">${welcomeGreetingMarkup(candidate!==welcomeDismissedAccount||!candidate)}</p><h1>Improvin’<br><em>your day.</em></h1><p class="welcome-lead">${tr()?'Her gün, kendin için küçük bir adım.':'A little step for yourself, every day.'}</p><p class="welcome-description">${tr()?'Gününü planla. Odaklanmak için alan aç. Küçük ilerlemelerinin birikmesini izle.':'Plan your day. Make room to focus. Watch your small steps add up.'}</p>${prompt}<div class="welcome-cta">${welcomeEntryActions(name,account,remembered,email)}</div><p id="welcome-signin-hint" class="welcome-footnote">${welcomeEntryHint(remembered)}</p></div>
  <div class="welcome-art" aria-hidden="true"><div class="theme-light"><i></i></div><span class="orbit-label orbit-top">${tr()?'KÜÇÜK ADIMLAR':'SMALL STEPS'}</span><div class="day-orbit"><span class="orbit-point"></span><div class="day-disc"><span>${tr()?'bugün':'today'}</span><strong>${tr()?'sana<br>ait.':'is<br>yours.'}</strong><span class="day-spark">✳︎</span></div></div><div class="welcome-ritual"><span>01 ${tr()?'Planla':'Plan'}</span><span>02 ${tr()?'Odaklan':'Focus'}</span><span>03 ${tr()?'İlerle':'Grow'}</span></div><span class="orbit-label orbit-bottom">${tr()?'BİR GÜN, BİR ADIM.':'ONE DAY, ONE STEP.'}</span></div></div>
  <div class="welcome-footer-bar"><div>© 2026 nurkancanbulat</div><a class="welcome-contact" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=nurkancanbulat89%40gmail.com" target="_blank" rel="noopener noreferrer">${t('contact')} ↗</a><div class="social-links"><a href="https://tiktok.com/@badgalnurkan" target="_blank" rel="noopener">TikTok</a><a href="https://instagram.com/badgalnurkann" target="_blank" rel="noopener">Instagram</a><a href="https://x.com/badgalnurk" target="_blank" rel="noopener">X</a></div><small class="welcome-version" aria-label="${tr()?'Sürüm':'Version'} ${SITE_VERSION}">v.${SITE_VERSION}</small></div></div>`;
 }
@@ -7447,11 +7508,73 @@ if(typeof MutationObserver==='function')iyInstallEnhancements();
 /* Video motion refinements: DOM-only; no persistence or authentication changes. */
 function iyvNode(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!=null)el.textContent=text;return el}
 function iyvButton(label,action,cls='g s'){const el=iyvNode('button',cls,label);el.type='button';el.addEventListener('click',action);return el}
+function iyvPositionLens(lens,selected,y=selected.offsetTop){
+ for(const [key,val] of Object.entries({x:selected.offsetLeft,y,w:selected.offsetWidth,h:selected.offsetHeight})){
+  const next=val+'px';if(lens.style.getPropertyValue('--iyv-'+key)!==next)lens.style.setProperty('--iyv-'+key,next);
+ }
+}
+function iyvBindNavDrag(nav,lens){
+ if(nav._iyvDragBound)return;nav._iyvDragBound=true;
+ let drag=null,suppressClickUntil=0;
+ const clearPreview=()=>nav.querySelectorAll('.iyv-lens-preview').forEach(el=>el.classList.remove('iyv-lens-preview'));
+ const canDrag=()=>innerWidth>900&&A&&view==='app'&&nav.isConnected&&!document.querySelector('.modal:not(.is-closing),dialog[open]');
+ const rowAt=y=>{
+  const rows=[...nav.querySelectorAll('a[data-k]')];
+  return rows.reduce((best,row)=>{
+   const center=el=>{const r=el.getBoundingClientRect();return r.top+r.height/2};
+   return !best||Math.abs(center(row)-y)<Math.abs(center(best)-y)?row:best;
+  },null);
+ };
+ const finish=(event,commit)=>{
+  if(!drag||event.pointerId!==drag.id)return;
+  const state=drag;drag=null;
+  if(!state.active)return;
+  suppressClickUntil=Date.now()+400;
+  nav.classList.remove('is-lens-dragging');clearPreview();lens.style.removeProperty('--iyv-drag-stretch');
+  try{if(nav.hasPointerCapture(event.pointerId))nav.releasePointerCapture(event.pointerId)}catch(_){}
+  const r=nav.getBoundingClientRect();
+  const inside=event.clientX>=r.left-24&&event.clientX<=r.right+24&&event.clientY>=r.top-16&&event.clientY<=r.bottom+16;
+  const target=commit&&inside&&canDrag()&&state.page===pg?rowAt(event.clientY):null;
+  if(target&&target.dataset.k!==pg){iyvPositionLens(lens,target);navGo(target,'app',target.dataset.k);target.focus({preventScroll:true})}
+  else{const selected=nav.querySelector('a[data-k].on');if(selected)iyvPositionLens(lens,selected)}
+ };
+ nav.addEventListener('pointerdown',event=>{
+  if(!event.isPrimary)return;
+  drag=null;suppressClickUntil=0;
+  if(!canDrag()||!event.isPrimary||event.button!==0||!event.target.closest('a[data-k].on'))return;
+  const selected=event.target.closest('a[data-k].on');
+  drag={id:event.pointerId,x:event.clientX,y:event.clientY,start:selected.offsetTop,page:pg,selected,active:false};
+ });
+ nav.addEventListener('pointermove',event=>{
+  if(!drag||event.pointerId!==drag.id)return;
+  if((event.pointerType==='mouse'&&!(event.buttons&1))||!canDrag()||drag.page!==pg){finish(event,false);return}
+  const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+  if(!drag.active){
+   if(Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)){drag=null;return}
+   if(Math.abs(dy)<7)return;
+   drag.active=true;nav.classList.add('is-lens-dragging');
+   try{nav.setPointerCapture(event.pointerId)}catch(_){}
+  }
+  if(event.cancelable)event.preventDefault();
+  const rows=[...nav.querySelectorAll('a[data-k]')],first=rows[0],last=rows.at(-1);
+  if(!first||!last)return;
+  const y=Math.max(first.offsetTop,Math.min(last.offsetTop,drag.start+dy));
+  const preview=rowAt(event.clientY);
+  clearPreview();preview?.classList.add('iyv-lens-preview');
+  iyvPositionLens(lens,drag.selected,y);
+  if(!iyReduced())lens.style.setProperty('--iyv-drag-stretch',String(1+Math.min(.10,Math.abs(dy)/650)));
+ });
+ nav.addEventListener('pointerup',event=>finish(event,true));
+ nav.addEventListener('pointercancel',event=>finish(event,false));
+ nav.addEventListener('lostpointercapture',event=>finish(event,false));
+ nav.addEventListener('click',event=>{if(event.detail!==0&&Date.now()<suppressClickUntil){event.preventDefault();event.stopImmediatePropagation();suppressClickUntil=0}},true);
+}
 function iyvLens(){
  const nav=document.getElementById('nav-aside');if(!nav||innerWidth<=900)return;let lens=nav.querySelector('.iyv-nav-lens');
  if(!lens){lens=iyvNode('span','iyv-nav-lens');lens.setAttribute('aria-hidden','true');nav.prepend(lens);nav.classList.add('iyv-glass-nav')}
- const selected=nav.querySelector('a[data-k].on');if(!selected)return;
- for(const [key,val] of Object.entries({x:selected.offsetLeft,y:selected.offsetTop,w:selected.offsetWidth,h:selected.offsetHeight})){const next=val+'px';if(lens.style.getPropertyValue('--iyv-'+key)!==next)lens.style.setProperty('--iyv-'+key,next)}
+ iyvBindNavDrag(nav,lens);
+ if(nav.classList.contains('is-lens-dragging'))return;
+ const selected=nav.querySelector('a[data-k].on');if(selected)iyvPositionLens(lens,selected);
 }
 function iyvSubnav(){
  const main=document.getElementById('mn');if(!main||!A||view!=='app'||main.querySelector(':scope > .iyv-subnav'))return;

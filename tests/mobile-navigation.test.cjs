@@ -129,13 +129,13 @@ test('keyboard arrows, Home and End activate and focus navigation links',()=>{
  const links=navigation.map(([key])=>({dataset:{k:key},focus:()=>focus.push(key)}));
  const context={navGo:(_el,_view,key)=>chosen.push(key)};vm.createContext(context);
  vm.runInContext(section('function navKeydown(event){','/* header\'a dokununca'),context);
- for(const [key,index,expected] of [['ArrowRight',0,'pomo'],['ArrowLeft',2,'pomo'],['End',0,'set'],['Home',4,'home']]){
+ for(const [key,index,expected] of [['ArrowRight',0,'pomo'],['ArrowLeft',2,'pomo'],['ArrowDown',1,'todo'],['ArrowUp',3,'todo'],['End',0,'set'],['Home',4,'home']]){
   let prevented=false;
   context.navKeydown({key,target:links[index],currentTarget:{querySelectorAll:()=>links},preventDefault:()=>{prevented=true}});
   assert.equal(prevented,true);assert.equal(focus.at(-1),expected);assert.equal(chosen.at(-1),expected);
  }
  context.navKeydown({key:'Tab',target:links[0],currentTarget:{querySelectorAll:()=>links},preventDefault:()=>assert.fail('Tab must retain normal keyboard behavior')});
- assert.equal(chosen.length,4);
+ assert.equal(chosen.length,6);
 });
 
 test('menu closing waits for its exit animation and ignores duplicate close requests',()=>{
