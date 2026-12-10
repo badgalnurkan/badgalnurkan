@@ -2,7 +2,7 @@
 
 - Referanslar: kullanıcının 9 ekran kaydı ve LiquidGlass örnekleri. Mevcut vanilla HTML/CSS/JS uygulamasına bağımlılıksız tema uyumlu hareketler, yerel tarih makaraları, dönem sekmeleri, arama, onay ve bildirim kaydırma eklendi. WebGL/React bileşenleri birebir kopyalanmadı.
 - Kullanıcı profili, kayıt biçimi, eşitleme, auth, DB/RLS ve mevcut rapor takvim kuralları değişmedi. Arama yalnızca aktif hesap nesnesini okur; kilitli rapor arşivi görünürlük kurallarını korur ve sorguyu kaydetmez. Tarih makarası sadece mevcut form değerini değiştirir. Onay hareketi kaydetme/istek kabulü sonrası tetiklenir; e-posta isteği onayı yeni e-posta adresinin doğrulandığı anlamına gelmez.
-- Birim/contract: 442/442 başarılı. Statik önizleme oluşturuldu. İlk Chromium özel test turunda 8 ekran boyutu ve proje onayı/mobil bildirim kaydırma başarılı; tam regresyonda başlık merkezi sapması tespit edildi, beş sütunlu mobil başlıkla düzeltildi. Son adayın tam regresyonu GitHub Actions üzerinde doğrulanacak.
+- Birim/contract: 442/442 başarılı. Statik önizleme oluşturuldu. İlk Chromium özel test turunda 8 ekran boyutu ve proje onayı/mobil bildirim kaydırma başarılı; tam regresyonda başlık merkezi sapması tespit edildi, beş sütunlu mobil başlıkla düzeltildi. Son adayda yerel Chromium tam regresyonu ve iki motorun sekiz çözünürlüklü yeni arayüz testleri başarılı. CI'da kritik hesap kapatma onayının konumu sabitlenmediği için koruyucu görsel ayrıştırma yapıldı; tekrar CI doğrulanacak. 17 yeni analiz sekmesi/metrik kontrastı 4.5:1 üstünde.
 - İzole sentetik veriler kullanılır, gerçek üretim Supabase satırlarına erişim veya değişiklik yok. Fiziksel cihazlar test edilmedi.
 
 ---

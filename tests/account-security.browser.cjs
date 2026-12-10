@@ -532,7 +532,10 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
    await page.locator('#account-code button').filter({hasText:'Onayla'}).click();
    await page.locator('#account-deactivate-final').waitFor();
    assert.deepEqual(actions,['request_deactivate'],'entering the code must not deactivate before final confirmation');
-   await page.locator('#account-deactivate-final').getByRole('button',{name:'Evet, hesabımı geçici kapat'}).click();
+   const finalButton=page.locator('#account-deactivate-final').getByRole('button',{name:'Evet, hesabımı geçici kapat'});
+   assert.equal(await finalButton.evaluate(el=>el.classList.contains('iy-glass-control')),false,'destructive account confirmation is excluded from glass gestures');
+   assert.equal(await finalButton.evaluate(el=>getComputedStyle(el.closest('.card')).animationName),'none','destructive final confirmation has a fixed target');
+   await finalButton.click();
    await page.waitForFunction(()=>view==='welcome'&&A===null);
    assert.deepEqual(actions,['request_deactivate','confirm_deactivate']);
    assert.equal(await page.evaluate(()=>Object.values(DB.accounts).some(x=>x.authUid==='fixture-user')),false,'closed identity removed from browser');

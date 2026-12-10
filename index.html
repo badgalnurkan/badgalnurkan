@@ -1776,6 +1776,10 @@ main#mn.an{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
  }
 }
 /* v1.3.4 — theme-native glass controls; functional state remains in the existing app. */
+/* Critical account confirmation controls must always remain a fixed target. */
+:is(#account-deactivate-final,#account-delete-final)>.card{animation:none!important;transform:none!important;opacity:1}
+:is(#account-deactivate-final,#account-delete-final) button{transition:none!important;animation:none!important;transform:none!important;scale:1!important;translate:none!important}
+
 :root{--iy-glass-rim:color-mix(in srgb,var(--ink) 15%,var(--ln));--iy-glass-highlight:color-mix(in srgb,var(--card) 70%,white);--iy-glass-ease:cubic-bezier(.22,.8,.26,1)}
 #app .iy-glass-control,.modal .iy-glass-control{border-radius:999px;box-shadow:inset 0 1px 1px color-mix(in srgb,var(--iy-glass-highlight) 65%,transparent),inset 0 -1px 1px var(--iy-glass-rim),0 3px 9px color-mix(in srgb,var(--ink) 9%,transparent);background-image:linear-gradient(155deg,color-mix(in srgb,white 14%,transparent),transparent 62%);transition:scale .24s var(--iy-glass-ease),box-shadow .24s,background-color .24s}
 #app .iy-glass-control:disabled,.modal .iy-glass-control:disabled{cursor:not-allowed}
@@ -7577,6 +7581,10 @@ function iyGlassDecorate(root){
  if(!root?.querySelectorAll)return;
  for(const button of root.querySelectorAll('.row > button,.project-add button,.future-add-row button,.iyv-subnav button,.top-tools button,.mobile-menu-item,'+iyGlassActionSelector)){
   if(button.closest('.notification-item,.notification-banner,.iy-reel-col,.iy-glass-tabs')||button.matches('.task-grip,.preset-grip,.brand-logo-trigger,.iy-search-result,.iy-notice-delete'))continue;
+  const modal=button.closest('.modal'),handler=button.getAttribute('onclick')||'';
+  // Identity checks, account closure and deletion were not part of the requested restyle.
+  if(modal&&/^(account-|security-gate|delete-|reset-modal|analysis-reset)/.test(modal.id))continue;
+  if(/IYAccount\.(?:request|finalize|confirm|delete|signOut)|(?:resetSys|delAcc|deleteCloudAccount|confirmLogout)\(/.test(handler))continue;
   if(button.closest('#mn,.top-tools,.modal,.login-wrap,.mobile-menu'))button.classList.add('iy-glass-control');
   if(iyGlassActionKey(button)&&button.closest('#mn,.modal'))button.classList.add('iy-action');
  }
