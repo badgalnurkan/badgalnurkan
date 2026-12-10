@@ -46,4 +46,42 @@ module.exports=async function verifyWelcomeIdentityChoice(browser){
   }finally{await page.close()}
  }
  console.log('PASS: welcome Yes/No, five widths, Turkish/English, reduced motion, neutral login and account retention');
+ const desktop=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference',serviceWorkers:'block'});
+ try{
+  await desktop.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+  await desktop.goto('http://127.0.0.1:4173/review-app.html?lang=tr&page=home');
+  const nav=desktop.locator('#nav-aside'),lens=nav.locator('.iyv-nav-lens');
+  await lens.waitFor();
+  await desktop.waitForFunction(()=>!document.querySelector('#nav-aside').classList.contains('intro'));
+  await desktop.evaluate(()=>document.fonts.ready);
+  const row=key=>nav.locator('a[data-k="'+key+'"]');
+  const point=async key=>{const r=await row(key).boundingBox();return {x:r.x+r.width/2,y:r.y+r.height/2}};
+  // An active timer/draft is not changed while the lens is being previewed.
+  const before=await desktop.evaluate(()=>JSON.stringify(A));
+  const from=await point('home'),to=await point('rep');
+  const y0=await lens.evaluate(el=>parseFloat(el.style.getPropertyValue('--iyv-y')));
+  await desktop.mouse.move(from.x,from.y);await desktop.mouse.down();
+  await desktop.mouse.move(to.x,to.y,{steps:12});
+  await nav.locator('.iyv-lens-preview[data-k="rep"]').waitFor();
+  assert.equal(await desktop.evaluate(()=>pg),'home','drag preview does not navigate');
+  assert.equal(await row('home').getAttribute('aria-current'),'page');
+  assert.equal(await desktop.evaluate(()=>JSON.stringify(A)),before,'drag preview does not edit profile');
+  assert.ok(await lens.evaluate(el=>parseFloat(el.style.getPropertyValue('--iyv-y')))>y0);
+  await desktop.mouse.up();
+  await row('rep').waitFor();await desktop.waitForFunction(()=>pg==='rep'&&document.querySelector('a[data-k="rep"]').classList.contains('on'));
+  assert.equal(await row('rep').getAttribute('aria-current'),'page');
+  // Drag off the rail and release: no navigation and lens restores selected item.
+  const end=await point('rep'),next=await point('pc');
+  await desktop.mouse.move(end.x,end.y);await desktop.mouse.down();await desktop.mouse.move(next.x,next.y,{steps:9});
+  await desktop.mouse.move(next.x+300,next.y,{steps:4});await desktop.mouse.up();
+  assert.equal(await desktop.evaluate(()=>pg),'rep');
+  assert.equal(await nav.evaluate(el=>el.classList.contains('is-lens-dragging')),false);
+  // Keyboard is a non-drag alternative; mobile dock is unaffected.
+  await row('rep').focus();await desktop.keyboard.press('ArrowUp');
+  await desktop.waitForFunction(()=>pg==='pc');assert.equal(await row('pc').getAttribute('aria-current'),'page');
+  await desktop.setViewportSize({width:375,height:812});
+  assert.equal(await lens.isVisible(),false);
+ }finally{await desktop.close()}
+ console.log('PASS: desktop glass lens drag preview, release, cancel, keyboard and mobile separation');
+
 };

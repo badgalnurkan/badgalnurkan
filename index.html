@@ -2059,6 +2059,17 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 @media(max-height:480px){#pomo-goal-drawer>.card{max-height:94dvh!important;padding:.8rem}}
 .iyv-subnav[open]{box-shadow:0 8px 24px color-mix(in srgb,var(--ink) 12%,transparent);border-color:color-mix(in srgb,var(--acc) 20%,var(--ln))}
 .iyv-nav-lens{background:linear-gradient(155deg,color-mix(in srgb,var(--card) 45%,var(--acc)),color-mix(in srgb,var(--acc) 80%,var(--card)));box-shadow:inset 0 2px 1px #ffffff75,inset 0 -2px 3px #0002,0 6px 12px color-mix(in srgb,var(--ink) 18%,transparent)}
+/* Desktop lens follows an intentional vertical drag; mobile dock remains unchanged. */
+@media(min-width:901px){
+ #nav-aside.iyv-glass-nav>a.on{touch-action:none;cursor:grab}
+ #nav-aside.iyv-glass-nav.is-lens-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
+ #nav-aside.iyv-glass-nav.is-lens-dragging>a{cursor:grabbing}
+ #nav-aside.iyv-glass-nav.is-lens-dragging>.iyv-nav-lens{transition:none;transform:translate(var(--iyv-x,0px),var(--iyv-y,0px)) scaleY(var(--iyv-drag-stretch,1));border-radius:999px}
+ #nav-aside.iyv-glass-nav.is-lens-dragging>a.on:not(.iyv-lens-preview){color:var(--ink)}
+ #nav-aside.iyv-glass-nav.is-lens-dragging>a.iyv-lens-preview{color:var(--on-acc)}
+}
+@media(prefers-reduced-motion:reduce){#nav-aside.iyv-glass-nav.is-lens-dragging>.iyv-nav-lens{transform:translate(var(--iyv-x,0px),var(--iyv-y,0px))}}
+
 @media(prefers-reduced-motion:reduce){.iy-archive-riffle,.iy-archive-riffle .iy-archive-leaves i,.notification-item.iyv-clearing{animation:none!important}}
 /* Welcome lettering, locally lit theme controls, and the Progress calendar. */
 .welcome-eyebrow{font-size:clamp(.95rem,1.45vw,1.28rem);font-weight:600;letter-spacing:0;line-height:1.3}
@@ -3055,7 +3066,7 @@ function navKeydown(event){
   if(event.altKey||event.ctrlKey||event.metaKey)return;
   const links=[...event.currentTarget.querySelectorAll('a[data-k]')],index=links.indexOf(event.target);
   if(index<0)return;
-  const next=event.key==='ArrowRight'?Math.min(index+1,links.length-1):event.key==='ArrowLeft'?Math.max(index-1,0):event.key==='Home'?0:event.key==='End'?links.length-1:-1;
+  const next=['ArrowRight','ArrowDown'].includes(event.key)?Math.min(index+1,links.length-1):['ArrowLeft','ArrowUp'].includes(event.key)?Math.max(index-1,0):event.key==='Home'?0:event.key==='End'?links.length-1:-1;
   if(next<0)return;
   event.preventDefault();links[next].focus({preventScroll:true});
   navGo(links[next],'app',links[next].dataset.k);
@@ -3085,7 +3096,7 @@ function welcomeGreetingMarkup(showRemembered=true){
 const SITE_VERSION='1.3.5';
 const SITE_RELEASE='2026-12-10-welcome-identity-choice';
 const SITE_CHANGES=[
- {date:'2026-12-10',trTitle:'Karşılama ekranı: hesap seçimi',enTitle:'Welcome: account choice',items:[['“Bu sen misin?” alanındaki Evet seçeneği giriş ekranını açar; Hayır, hesap verilerini silmeden öneriyi gizler.','Yes on “Is this you?” opens sign-in; No hides the suggestion without deleting account data.']]},
+ {date:'2026-12-10',trTitle:'Karşılama ekranı: hesap seçimi',enTitle:'Welcome: account choice',items:[['“Bu sen misin?” alanındaki Evet seçeneği giriş ekranını açar; Hayır, hesap verilerini silmeden öneriyi gizler.','Yes on “Is this you?” opens sign-in; No hides the suggestion without deleting account data.'],['Masaüstü menüsünde cam seçimi dikey olarak sürükleyip bırakabilir, ok tuşlarıyla da menüler arasında geçebilirsin.','Drag and release the desktop menu’s glass selection vertically, or navigate with arrow keys.']]},
  {date:'2026-12-10',trTitle:'Cam arayüz ve arama',enTitle:'Glass controls and search',items:[
  ['Menüler, tarih seçimleri, işlem kontrolleri ve onay kutuları yeni tema uyumlu hareketler kullanır.','Menus, date reels, action controls and checkboxes use new theme-aware motion.'],
  ['Günlük, görev, not, proje ve menülerini mevcut hesabında arayabilirsin.','Search journals, tasks, notes, projects and menus in your current account.'],
@@ -7497,11 +7508,72 @@ if(typeof MutationObserver==='function')iyInstallEnhancements();
 /* Video motion refinements: DOM-only; no persistence or authentication changes. */
 function iyvNode(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!=null)el.textContent=text;return el}
 function iyvButton(label,action,cls='g s'){const el=iyvNode('button',cls,label);el.type='button';el.addEventListener('click',action);return el}
+function iyvPositionLens(lens,selected,y=selected.offsetTop){
+ for(const [key,val] of Object.entries({x:selected.offsetLeft,y,w:selected.offsetWidth,h:selected.offsetHeight})){
+  const next=val+'px';if(lens.style.getPropertyValue('--iyv-'+key)!==next)lens.style.setProperty('--iyv-'+key,next);
+ }
+}
+function iyvBindNavDrag(nav,lens){
+ if(nav._iyvDragBound)return;nav._iyvDragBound=true;
+ let drag=null,suppressClickUntil=0;
+ const clearPreview=()=>nav.querySelectorAll('.iyv-lens-preview').forEach(el=>el.classList.remove('iyv-lens-preview'));
+ const canDrag=()=>innerWidth>900&&A&&view==='app'&&nav.isConnected&&!document.querySelector('.modal:not(.is-closing),dialog[open]');
+ const rowAt=y=>{
+  const rows=[...nav.querySelectorAll('a[data-k]')];
+  return rows.reduce((best,row)=>{
+   const center=el=>{const r=el.getBoundingClientRect();return r.top+r.height/2};
+   return !best||Math.abs(center(row)-y)<Math.abs(center(best)-y)?row:best;
+  },null);
+ };
+ const finish=(event,commit)=>{
+  if(!drag||event.pointerId!==drag.id)return;
+  const state=drag;drag=null;
+  if(!state.active)return;
+  suppressClickUntil=Date.now()+400;
+  nav.classList.remove('is-lens-dragging');clearPreview();lens.style.removeProperty('--iyv-drag-stretch');
+  try{if(nav.hasPointerCapture(event.pointerId))nav.releasePointerCapture(event.pointerId)}catch(_){}
+  const r=nav.getBoundingClientRect();
+  const inside=event.clientX>=r.left-24&&event.clientX<=r.right+24&&event.clientY>=r.top-16&&event.clientY<=r.bottom+16;
+  const target=commit&&inside&&canDrag()&&state.page===pg?rowAt(event.clientY):null;
+  if(target&&target.dataset.k!==pg){iyvPositionLens(lens,target);navGo(target,'app',target.dataset.k);target.focus({preventScroll:true})}
+  else{const selected=nav.querySelector('a[data-k].on');if(selected)iyvPositionLens(lens,selected)}
+ };
+ nav.addEventListener('pointerdown',event=>{
+  suppressClickUntil=0;
+  if(!canDrag()||!event.isPrimary||event.button!==0||!event.target.closest('a[data-k].on'))return;
+  const selected=event.target.closest('a[data-k].on');
+  drag={id:event.pointerId,x:event.clientX,y:event.clientY,start:selected.offsetTop,page:pg,selected,active:false};
+ });
+ nav.addEventListener('pointermove',event=>{
+  if(!drag||event.pointerId!==drag.id)return;
+  if(!canDrag()||drag.page!==pg){finish(event,false);return}
+  const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+  if(!drag.active){
+   if(Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)){drag=null;return}
+   if(Math.abs(dy)<7)return;
+   drag.active=true;nav.classList.add('is-lens-dragging');
+   try{nav.setPointerCapture(event.pointerId)}catch(_){}
+  }
+  if(event.cancelable)event.preventDefault();
+  const rows=[...nav.querySelectorAll('a[data-k]')],first=rows[0],last=rows.at(-1);
+  if(!first||!last)return;
+  const y=Math.max(first.offsetTop,Math.min(last.offsetTop,drag.start+dy));
+  const preview=rowAt(event.clientY);
+  clearPreview();preview?.classList.add('iyv-lens-preview');
+  iyvPositionLens(lens,drag.selected,y);
+  if(!iyReduced())lens.style.setProperty('--iyv-drag-stretch',String(1+Math.min(.10,Math.abs(dy)/650)));
+ });
+ nav.addEventListener('pointerup',event=>finish(event,true));
+ nav.addEventListener('pointercancel',event=>finish(event,false));
+ nav.addEventListener('lostpointercapture',event=>finish(event,false));
+ nav.addEventListener('click',event=>{if(event.detail!==0&&Date.now()<suppressClickUntil){event.preventDefault();event.stopImmediatePropagation();suppressClickUntil=0}},true);
+}
 function iyvLens(){
  const nav=document.getElementById('nav-aside');if(!nav||innerWidth<=900)return;let lens=nav.querySelector('.iyv-nav-lens');
  if(!lens){lens=iyvNode('span','iyv-nav-lens');lens.setAttribute('aria-hidden','true');nav.prepend(lens);nav.classList.add('iyv-glass-nav')}
- const selected=nav.querySelector('a[data-k].on');if(!selected)return;
- for(const [key,val] of Object.entries({x:selected.offsetLeft,y:selected.offsetTop,w:selected.offsetWidth,h:selected.offsetHeight})){const next=val+'px';if(lens.style.getPropertyValue('--iyv-'+key)!==next)lens.style.setProperty('--iyv-'+key,next)}
+ iyvBindNavDrag(nav,lens);
+ if(nav.classList.contains('is-lens-dragging'))return;
+ const selected=nav.querySelector('a[data-k].on');if(selected)iyvPositionLens(lens,selected);
 }
 function iyvSubnav(){
  const main=document.getElementById('mn');if(!main||!A||view!=='app'||main.querySelector(':scope > .iyv-subnav'))return;
