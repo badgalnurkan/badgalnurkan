@@ -25,7 +25,7 @@ module.exports=async function verifyGlassUI(browser,engine){
    await input.fill('unique-note');assert.equal(await search.locator('.iy-search-result').count(),1);
    await input.press('Escape');await search.waitFor({state:'detached'});
    assert.equal(await page.evaluate(()=>JSON.stringify(A)),before,'search does not change account');
-   const date=page.locator('#pd'),source=await date.inputValue();
+   const date=page.locator('#pd');
    await date.click();const reel=page.locator('#iy-date-reel');await reel.waitFor();
    assert.ok(await fits(reel.locator('.card')),engine+' date picker fits '+width);
    await reel.locator('.iy-reel-quick button').nth(1).click();
@@ -57,10 +57,16 @@ module.exports=async function verifyGlassUI(browser,engine){
   await page.locator('#pd').fill('2026-12-11');
   await page.locator('.project-add button[type=submit]').click();
   await page.locator('.iy-confirm-card').filter({hasText:'Project added.'}).waitFor();
+  const count=await page.evaluate(()=>A.projects.filter(p=>p.n==='Test project').length);assert.equal(count,1);
+  await page.evaluate(()=>goTo('app','pc'));await page.locator('#fnd').fill('2026-12-22');await page.locator('#fn-text').fill('Test future note');
+  await page.locator('.future-note-compose button').click();await page.locator('#day-modal').waitFor();
+  await page.locator('#day-modal button[onclick^="saveNote"]').click();
+  await page.locator('.iy-confirm-card').filter({hasText:/note.*saved/i}).waitFor();
+  assert.equal(await page.evaluate(()=>A.future['2026-12-22']),'Test future note');
+
   await page.evaluate(()=>{addNotification('glass-swipe-fixture','tasks',{},false);openNotifications()});
-  const row=page.locator('.notification-item').filter({hasText:'Daily'}).first();
   const target=page.locator('#notification-list .notification-item').filter({has:page.locator('button[onclick="openNotification(\'glass-swipe-fixture\')"]')});
-  await target.waitFor();
+  await target.waitFor();await target.locator('.iy-notice-delete').waitFor();
   await target.evaluate(el=>{el.setPointerCapture=()=>{};for(const [type,x] of [['pointerdown',20],['pointermove',110],['pointerup',160]])el.dispatchEvent(new PointerEvent(type,{pointerId:21,pointerType:'touch',isPrimary:true,bubbles:true,button:0,clientX:x,clientY:20}))});
   assert.equal(await page.evaluate(()=>A.notifications.some(n=>n.id==='glass-swipe-fixture')),false);
   console.log('PASS '+engine+' project confirmation and mobile inbox swipe');

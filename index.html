@@ -1780,7 +1780,7 @@ main#mn.an{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
 #app .iy-glass-control,.modal .iy-glass-control{border-radius:999px;box-shadow:inset 0 1px 1px color-mix(in srgb,var(--iy-glass-highlight) 65%,transparent),inset 0 -1px 1px var(--iy-glass-rim),0 3px 9px color-mix(in srgb,var(--ink) 9%,transparent);background-image:linear-gradient(155deg,color-mix(in srgb,white 14%,transparent),transparent 62%);transition:scale .24s var(--iy-glass-ease),box-shadow .24s,background-color .24s}
 #app .iy-glass-control:disabled,.modal .iy-glass-control:disabled{cursor:not-allowed}
 #app .iy-glass-control:active:not(:disabled),.modal .iy-glass-control:active:not(:disabled){scale:.96}
-.iy-action{position:relative;display:inline-flex;justify-content:center;align-items:center;gap:.4rem;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.iy-glass-control.iy-glass-pulling{translate:var(--iy-pull-x,0px) var(--iy-pull-y,0px);transition:none!important}.iy-action{position:relative;display:inline-flex;justify-content:center;align-items:center;gap:.4rem;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .iy-action::after{content:"→";display:inline-grid;place-items:center;width:1.25em;height:1.25em;flex:none;border-radius:50%;background:color-mix(in srgb,currentColor 14%,transparent);transition:transform .24s var(--iy-glass-ease),background .24s;line-height:1}
 .iy-action:active::after,.iy-action:disabled::after{transform:translateX(-.18em) scale(.84)}
 .iy-action.iy-action-done::after{content:"✓";transform:scale(1.14);background:color-mix(in srgb,currentColor 22%,transparent)}
@@ -1819,7 +1819,7 @@ main#mn.an{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
 .iy-confirm-card span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.86rem}.iy-confirm-card b{color:var(--acc)}.iy-confirm-card button{min-height:36px;min-width:36px;padding:.25rem;box-shadow:none}.iy-confirm-card.iy-confirm-leave{animation:iyConfirmOut .2s ease-in both}
 @keyframes iyConfirmDown{from{opacity:0;transform:translateY(-22px) scale(.96,.82)}to{opacity:1;transform:none}}@keyframes iyConfirmOut{to{opacity:0;transform:translateY(-12px) scale(.96)}}
 .notification-item{touch-action:pan-y;position:relative;transition:transform .2s,opacity .2s}.notification-item .notification-item-main{touch-action:pan-y!important}.notification-item.iy-notice-tracking{transition:none}.notification-item .iy-notice-delete{min-height:36px;padding:.35rem .6rem;font-size:.75rem;align-self:center;flex:none;box-shadow:none}
-@media(prefers-reduced-motion:reduce){.iy-glass-control,.iy-action::after,#signup-terms,#signup-terms::after,.iy-glass-tabs::before,.iy-reel-col span,.iy-confirm-card,.iy-glass-metric,.iyv-subnav-items,.iyv-subnav-items button,.iy-glass-details>div,.notification-item,.iy-action.iy-action-done{animation:none!important;transition:none!important;translate:none!important;scale:none!important}}
+@media(prefers-reduced-motion:reduce){.iy-glass-control,.iy-action::after,#signup-terms,#signup-terms::after,.iy-glass-tabs::before,.iy-reel-col span,.iy-confirm-card,.iy-glass-metric,.iy-metric-digit,.iyv-subnav-items,.iyv-subnav-items button,.iy-glass-details>div,.notification-item,.iy-action.iy-action-done{animation:none!important;transition:none!important;translate:none!important;scale:none!important}}
 
 </style>
 <link rel="stylesheet" href="/account-security.css">
@@ -3318,7 +3318,7 @@ function addNotification(id,type,data={},announce=true){
  const list=document.getElementById('notification-list');
  if(list){if(notificationList.sweeps?.has(owner))list.insertAdjacentHTML('afterbegin',notificationMarkup(item,false));else list.innerHTML=notificationList()}
   const clearButton=document.getElementById('notification-clear');if(clearButton&&!clearButton.classList.contains('is-emptying'))clearButton.disabled=!owner.notifications.length;
- if(announce)showTopNotification(item);return true;
+ if(typeof iyGlassInboxRows==='function')iyGlassInboxRows();if(announce)showTopNotification(item);return true;
 }
 function ensureReleaseNotification(){addNotification('release:'+SITE_RELEASE,'release',{},true)}
 function notificationMarkup(item,clearing){const copy=notificationCopy(item);return `<article class="notification-item${clearing?' iyv-clearing':''}"><button class="notification-item-main" onclick="openNotification('${item.id}')"><strong>${esc(copy.title)}</strong><span>${esc(copy.body)}</span><time datetime="${esc(item.at)}">${new Date(item.at).toLocaleString(tr()?'tr-TR':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time></button></article>`;}
@@ -3334,6 +3334,7 @@ function openNotifications(){
  const owner=ensureNoticeState();owner.notifications.forEach(item=>item.read=true);save();updateNotificationBadge();
  const prefs=owner.notificationPrefs;
  openModal('notifications-modal',`<div class="notification-heading"><h2>${tr()?'Bildirimler':'Notifications'}</h2>${notificationClearButton()}<button class="g s" onclick="closeModal('notifications-modal')" aria-label="${tr()?'Bildirimleri kapat':'Close notifications'}">×</button></div><div id="notification-list" class="notification-list">${notificationList()}</div>${A?`<details class="notification-preferences"><summary>${tr()?'Hatırlatma tercihleri':'Reminder preferences'}</summary>${[['projects',tr()?'Proje hatırlatmaları':'Project reminders'],['tasks',tr()?'Günlük görevler':'Daily tasks'],['pomo',tr()?'Pomodoro uyarıları':'Pomodoro alerts']].map(([key,label])=>`<label><input type="checkbox" ${prefs[key]===false?'':'checked'} onchange="setNotificationPreference('${key}',this.checked)">${label}</label>`).join('')}<p class="mut">${tr()?'Görev hatırlatmaları: Türkiye saatiyle 09.00, 14.00 ve 19.00. Site açıkken çalışır; geri döndüğünde yalnızca en son zaman dilimi hatırlatılır.':'Task reminders: 09:00, 14:00 and 19:00 Türkiye time. They run while the site is open; on return, only the latest time slot is shown.'}</p></details>`:''}`);
+ if(typeof iyGlassInboxRows==='function')iyGlassInboxRows();
 }
 function clearNotifications(){
  const owner=ensureNoticeState(),button=document.getElementById('notification-clear');
@@ -3366,6 +3367,7 @@ function deleteNotification(id){
  const owner=ensureNoticeState();owner.notifications=owner.notifications.filter(item=>item.id!==id);save();updateNotificationBadge();
  for(const banner of document.querySelectorAll?.('.notification-banner')||[])if(banner.dataset.notificationId===id)dismissTopNotification(banner);
  const list=document.getElementById('notification-list');if(list){list.innerHTML=notificationList();motionReveal(list)}
+ if(typeof iyGlassInboxRows==='function')iyGlassInboxRows();
 }
 function openNotification(id){
  const item=ensureNoticeState().notifications.find(item=>item.id===id);if(!item)return;
@@ -3780,7 +3782,7 @@ function showCapsLock(event){
 document.addEventListener('keydown',showCapsLock);
 document.addEventListener('keyup',showCapsLock);
 function toast(txt,action,routine=false){
-  if(typeof iyGlassConfirmAction==='function'&&arguments[3]==='saved')iyGlassConfirmAction();
+  if(typeof iyGlassConfirmAction==='function'&&arguments[3]==='saved')iyGlassConfirmAction(arguments[4]);
   if(typeof iyGlassConfirmToast==='function'&&arguments[3]==='glass-confirm'){iyGlassConfirmAction();iyGlassConfirmToast(String(txt||''));return}
 
   let el=document.querySelector('.toast');
@@ -4497,7 +4499,7 @@ async function saveProfile(){
   }
   A.nick=nick.slice(0,30);A.bio=bio.slice(0,160);DB.last=A.nick;
   // Treat Supabase's user_data row as the canonical profile record for this app.
-  const persisted=save();closeModal('profile-modal');shell();if(persisted===true)toast(t('saved'),null,false,'saved');
+  const persisted=save();closeModal('profile-modal');shell();if(persisted===true)toast(t('saved'),null,false,'saved','saveProfile');
 }
 /* Return one month of header buttons without rebuilding the page or any draft inputs. */
 function miniCalendarData(dayKey,shownDay=dayKey){
@@ -6517,7 +6519,7 @@ async function chg(k){
     }
     delete DB.accounts[A.u];A.u=v;DB.accounts[v]=A;
   }else{A.nick=v.slice(0,30)}
-  DB.last=A.nick;DB.lastUser=A.u;const persisted=save();msg=t('saved');shell();if(persisted===true&&typeof iyGlassConfirmAction==='function')iyGlassConfirmAction();
+  DB.last=A.nick;DB.lastUser=A.u;const persisted=save();msg=t('saved');shell();if(persisted===true&&typeof iyGlassConfirmAction==='function')iyGlassConfirmAction('chg(');
 }
 
 const EMAIL_TRANSACTIONS_ENABLED=true; // Real Supabase Auth requests; delivery errors are shown.
@@ -6560,7 +6562,7 @@ async function requestMyEmailChange(){
     const changed=await sb('/auth/v1/user?redirect_to='+encodeURIComponent('https://badgalnurkan.com/'),{method:'PUT',body:{email}});
     if(changed?.id!==owner||A?.authUid!==owner)return;
     await IYAccount.refresh();
-    feedback(tr()?'Değişiklik istendi. Mevcut ve yeni adresine gelen bağlantıları ayrı ayrı onayla.':'Change requested. Confirm the links sent to both your current and new email addresses.');if(typeof iyGlassConfirmAction==='function')iyGlassConfirmAction();
+    feedback(tr()?'Değişiklik istendi. Mevcut ve yeni adresine gelen bağlantıları ayrı ayrı onayla.':'Change requested. Confirm the links sent to both your current and new email addresses.');if(typeof iyGlassConfirmAction==='function')iyGlassConfirmAction('requestMyEmailChange');
   }catch(error){
     const limited=error.status===429||error.code==='over_email_send_rate_limit';
     feedback(limited?(tr()?'E-posta istek sınırına ulaşıldı. Bir süre bekledikten sonra tekrar dene.':'Email request limit reached. Wait before trying again.'):
@@ -7601,8 +7603,8 @@ function iyGlassTrackAction(event){
  if(!button||button.disabled||!A)return;
  iyGlassAction={owner:A,key:iyGlassActionKey(button),button,at:Date.now()};
 }
-function iyGlassConfirmAction(){
- const action=iyGlassAction;iyGlassAction=null;
+function iyGlassConfirmAction(expected){
+ const action=iyGlassAction;if(expected&&action&&!action.key.includes(expected))return;iyGlassAction=null;
  if(!action||action.owner!==A||Date.now()-action.at>20000)return;
  requestAnimationFrame(()=>{
   if(action.owner!==A)return;
@@ -7632,7 +7634,7 @@ function iyGlassConfirmToast(txt){
 }
 function iyOpenDateReel(input){
  if(!A||!input.isConnected||input.disabled)return;
- const owner=A,time=input.type==='datetime-local',modalId='iy-date-reel',pad=n=>String(n).padStart(2,'0');
+ const owner=A,time=input.type==='datetime-local',modalId='iy-date-reel',pad=n=>String(n).padStart(2,'0');if(document.getElementById(modalId)&&!document.getElementById(modalId).classList.contains('is-closing'))return;
  const valid=value=>validProgressDate(String(value).slice(0,10));
  const min=valid(input.min)?input.min.slice(0,10):'0001-01-01',max=valid(input.max)?input.max.slice(0,10):'9999-12-31';
  const cap=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -7665,6 +7667,7 @@ function iyOpenDateReel(input){
   col.addEventListener('pointercancel',()=>{gesture=null});
  }
  for(const [name,date] of [[iyGlassText('Bugün','Today'),today()],[iyGlassText('Yarın','Tomorrow'),addD(today(),1)],[iyGlassText('Pazartesi','Monday'),addD(today(),(8-new Date(today()+'T12:00Z').getUTCDay())%7||7)]])quick.append(iyvButton(name,()=>{read(date);if(time){h=9;minute=0}render()},'g s'));
+ if(time)quick.prepend(iyvButton(iyGlassText('Bir saat sonra','In an hour'),()=>{const next=new Date(Date.now()+3600000);read(String(next.getFullYear()).padStart(4,'0')+'-'+pad(next.getMonth()+1)+'-'+pad(next.getDate())+'T'+pad(next.getHours())+':'+pad(next.getMinutes()));render()},'g s'));
  direct.addEventListener('change',()=>{if(valid(direct.value)){read(direct.value);render()}});
  const cancel=()=>closeModal(modalId);modal.querySelector('[data-reel-cancel]').onclick=cancel;
  modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();cancel()}});
@@ -7679,6 +7682,11 @@ function iyGlassSearchEntries(owner){
  for(const [key] of NAV)add(menu,navLabel(key),navLabel(key)+' '+navShortLabel(key),()=>nav(key));
  const submenus=[['home',iyGlassText('Günlük','Daily journal'),'#journal-input'],['home',iyGlassText('Proje hatırlatmaları','Project reminders'),'#pn'],['pomo',iyGlassText('Pomodoro analizi','Pomodoro analysis'),'.focus-history'],['todo',iyGlassText('Yarın için planla','Plan tomorrow'),'#tomorrow-plans'],['pc',iyGlassText('Geleceğe notlar','Future notes'),'#fn-text'],['pc',iyGlassText('Takvim','Calendar'),'.calendar-panel'],['rep',iyGlassText('Haftalık aylık yıllık rapor','Weekly monthly annual report'),'.iy-report-overview'],['set',iyGlassText('Tema','Theme'),'.settings-theme']];
  for(const [key,title,selector] of submenus)add(menu,title,title,()=>nav(key,selector));
+ add(menu,iyGlassText('Kronometre','Stopwatch'),'Kronometre Stopwatch',()=>nav('pomo','.stopwatch-card'));
+ add(menu,iyGlassText('Odak hedefleri','Focus goals'),'Odak hedefleri Focus goals',()=>{nav('pomo');setTimeout(()=>{if(A===owner&&pg==='pomo')iyOpenGoals()},120)});
+ for(const [detail,title] of [['journals',iyGlassText('Günlük arşivi','Journal archive')],['summary',iyGlassText('Geçmiş özetler','Past summaries')],['answers',iyGlassText('Yanıt arşivi','Answer archive')]])add(menu,title,title,()=>{if(A!==owner)return;reportDetail=detail;goTo('app','rep')});
+ add(menu,iyGlassText('Hesap ve profil','Account and profile'),'Hesap profil Account profile',()=>openProfile());
+
  for(const [day,entry] of Object.entries(owner.journal||{}))if(validProgressDate(day))add(journal,iyArchiveDate(day),entry?.text,()=>openJournalEntry(day));
  for(const entry of [...(Array.isArray(owner.tasks)?owner.tasks:[]),...(Array.isArray(owner.completedBatches?.[today()])?owner.completedBatches[today()]:[])])add(task,iyGlassText('Bugün','Today'),typeof entry==='string'?entry:entry?.t,()=>nav('todo','#nt'));
  for(const [day,entries] of Object.entries(owner.plans||{}))if(validProgressDate(day)&&Array.isArray(entries))for(const entry of entries)add(task,iyArchiveDate(day),typeof entry==='string'?entry:entry?.t,()=>nav('todo','#tomorrow-plans'));
@@ -7817,6 +7825,22 @@ function iyGlassInstall(){
  // Observe only relevant view changes; ignore counters and mutations made by this module.
  const observer=new MutationObserver(records=>{if(records.some(r=>r.target.id==='app'||r.target.id==='mn'||r.target.id==='notification-list'||[...r.addedNodes].some(n=>n.nodeType===1&&n.matches?.('.modal,.focus-history,.mobile-menu,.notification-item,.shell'))))schedule()});
  observer.observe(document.body,{childList:true,subtree:true});
+ let pull=null,draggedButton=null;
+ document.addEventListener('pointerdown',e=>{
+  const button=e.target.closest?.('button.iy-glass-control');
+  if(e.pointerType!=='mouse'||e.button!==0||!button||button.disabled||iyReduced())return;
+  draggedButton=null;pull={button,x:e.clientX,y:e.clientY,id:e.pointerId};
+ });
+ document.addEventListener('pointermove',e=>{
+  if(!pull||pull.id!==e.pointerId)return;
+  const dx=e.clientX-pull.x,dy=e.clientY-pull.y;
+  if(Math.hypot(dx,dy)>9)draggedButton=pull.button;
+  if(!draggedButton)return;
+  const limit=n=>Math.max(-7,Math.min(7,n*.15));pull.button.classList.add('iy-glass-pulling');pull.button.style.setProperty('--iy-pull-x',limit(dx)+'px');pull.button.style.setProperty('--iy-pull-y',limit(dy)+'px');
+ });
+ const releasePull=()=>{if(!pull)return;const old=draggedButton;pull.button.classList.remove('iy-glass-pulling');pull.button.style.removeProperty('--iy-pull-x');pull.button.style.removeProperty('--iy-pull-y');pull=null;setTimeout(()=>{if(draggedButton===old)draggedButton=null},400)};
+ document.addEventListener('pointerup',releasePull);document.addEventListener('pointercancel',releasePull);window.addEventListener('blur',releasePull);
+ document.addEventListener('click',e=>{if(draggedButton){const button=draggedButton;draggedButton=null;if(button.contains(e.target)){e.preventDefault();e.stopImmediatePropagation()}}},true);
  document.addEventListener('click',iyGlassTrackAction,true);
  document.addEventListener('submit',e=>{if(e.submitter?.classList.contains('iy-action'))iyGlassTrackAction({target:e.submitter})},true);
  document.addEventListener('click',e=>{const input=e.target.closest?.('#pd,#fnd,#project-remind-at');if(input&&e.detail>0){e.preventDefault();iyOpenDateReel(input)}},true);
