@@ -6,7 +6,7 @@
 <title>Improvin' your day</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6eee3">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Fraunces:wght@500;600;700&family=Homemade+Apple&family=Libre+Baskerville:wght@400;700&family=Patrick+Hand&family=Nunito:wght@400;600;700&family=UnifrakturCook:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Fraunces:ital,wght@0,500..750;1,500..750&family=Homemade+Apple&family=Libre+Baskerville:wght@400;700&family=Patrick+Hand&family=Nunito:wght@400;600;700&family=UnifrakturCook:wght@700&display=swap">
 <style>
 .task-compose{min-height:2.9rem;line-height:1.5}.row>.task-compose{flex:1 1 12rem;min-width:0;width:auto}.tomorrow-plan-add>.task-compose{min-width:0}
 :root{--bg:#FFFAFA;--card:#ffffff;--ink:#542A0C;--mut:#835C3B;--acc:#800000;--acc2:#FDD7E4;--ok:#387C44;--no:#C71585;--ln:#ebd8d4;--sh:0 12px 32px #542A0C13;--on-acc:#fff;--okbg:#eaf4ed;--fs:'Fraunces',Georgia,'Times New Roman',serif;--okbg:#e6f1e6}
@@ -2209,7 +2209,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
   color:var(--ok);font-weight:750;text-align:center;pointer-events:none;
   animation:iyOtpSuccess 220ms var(--iyv-ease) both
 }
-@keyframes iyOtpSuccess{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@keyframes iyOtpSuccess{0%,45%{opacity:0;translate:0 5px}100%{opacity:1;translate:0 0}}
 .iyv-quote-copy{position:relative;isolation:isolate}
 .iy-quote-word{position:relative;white-space:normal;overflow-wrap:anywhere}
 .iy-quote-marker{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;border-radius:.28em;
@@ -2217,9 +2217,10 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
   transition:transform 140ms var(--iyv-ease),width 140ms var(--iyv-ease),height 140ms var(--iyv-ease),opacity 130ms}
 .iy-quote-marker.is-reading{opacity:1}
 .iy-headline-word{display:inline-block;white-space:nowrap}
-.iy-headline-letter{display:inline-block;position:relative}
-.iy-headline-emphasis{position:absolute;inset:0;pointer-events:none;font-weight:750;opacity:0;
-  transition:opacity 100ms ease;transform-origin:center}
+.iy-headline-letter{display:inline-block;position:relative;color:transparent}
+.iy-headline-emphasis{position:absolute;inset:0;pointer-events:none;font-weight:500;color:var(--ink);
+  transition:font-weight 100ms ease}
+.welcome-refresh h1 em .iy-headline-emphasis{color:var(--acc)}
 .iy-headline-emphasis::before{content:attr(data-letter)}
 .iy-language-switch{width:fit-content;max-width:100%}
 .iy-language-switch.is-changing::before{animation:iyLanguageSelection 220ms var(--iyv-ease) both}
@@ -7638,13 +7639,13 @@ function iyBindWelcomeHeadline(){
   point={x:event.clientX,y:event.clientY};
   if(!frame)frame=requestAnimationFrame(()=>{
    frame=0;if(!heading.isConnected)return;
-   strengths().forEach((weight,i)=>{letters[i].ink.style.opacity=String(weight)});
+   strengths().forEach((weight,i)=>{letters[i].ink.style.fontWeight=String(Math.round(500+250*weight))});
   });
  },{passive:true});
  heading.addEventListener('pointerleave',event=>{
   if(event.pointerType!=='mouse')return;
   cancelAnimationFrame(frame);frame=0;
-  for(const {ink} of letters)ink.style.removeProperty('opacity');
+  for(const {ink} of letters)ink.style.removeProperty('font-weight');
  });
  heading.addEventListener('pointerdown',event=>{
   if(event.pointerType==='mouse'||iyReduced())return;
@@ -7652,7 +7653,7 @@ function iyBindWelcomeHeadline(){
   strengths().forEach((weight,i)=>{
    const {ink}=letters[i];
    for(const animation of ink.getAnimations?.()||[])animation.cancel();
-   ink.animate?.([{opacity:0},{opacity:.45+.55*weight,offset:.36},{opacity:0}],{
+   ink.animate?.([{fontWeight:500},{fontWeight:Math.round(600+150*weight),offset:.36},{fontWeight:500}],{
     duration:430,delay:Math.round((1-weight)*110+i*3),easing:'ease-out'
    });
   });

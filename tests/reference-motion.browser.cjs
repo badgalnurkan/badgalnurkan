@@ -19,9 +19,9 @@ module.exports=async function verifyReferenceMotion(browser,engine){
   }
   await page.setViewportSize({width:1440,height:900});
   await glyph.hover();
-  await page.waitForFunction(()=>Number(document.querySelector('.iy-headline-emphasis').style.opacity)>.5);
+  await page.waitForFunction(()=>Number(document.querySelector('.iy-headline-emphasis').style.fontWeight)>625);
   await page.mouse.move(0,0);
-  await page.waitForFunction(()=>document.querySelector('.iy-headline-emphasis').style.opacity==='');
+  await page.waitForFunction(()=>document.querySelector('.iy-headline-emphasis').style.fontWeight==='');
   assert.equal(await heading.getAttribute('aria-label'),'Improvin’ your day.');
   for(const [width,height] of sizes){
    await page.setViewportSize({width,height});
