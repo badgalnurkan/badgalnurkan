@@ -28,6 +28,17 @@ module.exports=async function verifyWelcomeIdentityChoice(browser){
    await page.locator('#u').waitFor();
    assert.equal(await page.locator('#u').inputValue(),'fixture');assert.equal(await page.locator('#p').inputValue(),'');
    assert.equal(await page.evaluate(()=>A),null);assert.equal(await page.evaluate(()=>JSON.stringify(DB.accounts)),before);
+   await page.locator('#p').fill('synthetic-unsubmitted-password');
+   const field=await page.locator('#p').elementHandle();
+   const theme=await page.evaluate(()=>curTheme()==='black'?'white':'black');
+   await page.locator('.login-top [data-theme="'+theme+'"]').click();
+   assert.equal(await page.locator('.login-top [data-theme="'+theme+'"]').getAttribute('aria-pressed'),'true');
+   assert.ok(await field.evaluate(el=>el.isConnected),'theme preserves the original form');
+   assert.equal(await page.locator('#p').inputValue(),'synthetic-unsubmitted-password');
+   if(lang==='en')assert.equal(await page.locator('.login-wrap .iy-theme-blinds').count(),1);
+   await page.locator('.login-top .iy-language-switch button').nth(lang==='tr'?0:1).click();
+   assert.equal(await page.locator('.login-top .iy-language-switch').getAttribute('data-language'),lang==='tr'?'en':'tr');
+   assert.equal(await page.locator('#p').inputValue(),'synthetic-unsubmitted-password');
    await setup();
    await prompt.getByRole('button',{name:no,exact:true}).click();
    await prompt.waitFor({state:'detached'});

@@ -9,6 +9,7 @@ function fixture(reduced=false){
  const media=()=>({matches:reduced});
  const context={window:{matchMedia:media},matchMedia:media,tr:()=>true,esc:s=>s,greetingHour:()=>10,A:{},view:'app',
   goTo:(...args)=>navigations.push(args),setTimeout:(fn,delay)=>{timers.set(++nextId,{fn,delay});return nextId},clearTimeout:id=>timers.delete(id),
+  flushNoticeBanners(){},
   document:{getElementById:()=>roots.find(r=>!r.removed)||null,
    createElement:()=>({listeners:{},setAttribute(){},addEventListener(name,fn){this.listeners[name]=fn},remove(){this.removed=true}}),
    body:{appendChild:root=>roots.push(root)}},

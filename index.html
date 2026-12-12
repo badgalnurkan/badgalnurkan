@@ -1604,7 +1604,7 @@ textarea[aria-invalid="true"],input[aria-invalid="true"].shared-validation{outli
 #app .welcome-identity-choices button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.welcome-identity{transition:none!important}}
 
-:root{--menu-out-ms:100;--menu-in:260ms;--menu-dim:.74}
+:root{--menu-out-ms:30;--menu-in:210ms;--menu-dim:.88}
 main#mn.swap{opacity:var(--menu-dim);transition:opacity calc(var(--menu-out-ms)*1ms) ease-in}
 main#mn.an{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
 @keyframes menuFadeIn{from{opacity:var(--menu-dim)}to{opacity:1}}
@@ -2026,6 +2026,12 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 .iy-archive-open[hidden]{display:none}
 .iy-archive-cover{position:relative;isolation:isolate;transform-origin:left center;overflow:clip}
 .iy-archive-cover[data-back-cover]{background:linear-gradient(145deg,var(--acc),color-mix(in srgb,var(--acc) 82%,var(--ink)))}
+#app .iy-archive-cover{
+  background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 10%,var(--card)),var(--card));
+  border:1px solid var(--ln);color:var(--ink);
+  box-shadow:inset 7px 0 0 color-mix(in srgb,var(--acc) 14%,var(--card)),0 5px 0 var(--ln)
+}
+#app .iy-archive-cover[data-back-cover]{background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--acc) 14%,var(--card)))}
 .iy-archive-leaves{position:absolute;inset:0;pointer-events:none;perspective:950px;z-index:-1}
 .iy-archive-leaves i{position:absolute;inset:4px 2px 4px 8px;border-radius:6px 16px 16px 6px;transform-origin:left center;
   background:linear-gradient(90deg,var(--ln),var(--card) 15%,var(--bg));box-shadow:1px 1px 0 var(--ln);opacity:0}
@@ -2132,7 +2138,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
     color-mix(in srgb,var(--card) 55%,transparent) calc(var(--stripe) * .9),transparent var(--stripe));
   transition:transform 650ms var(--iyv-ease)}
 :root:is([data-t=black],[data-t=obsidian],[data-t=midnightblue]) .welcome-refresh{--theme-dusk:1}
-.theme-light>.iy-theme-blinds,.settings-theme>.iy-theme-blinds{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;overflow:hidden;
+.theme-light>.iy-theme-blinds,.settings-theme>.iy-theme-blinds,.login-wrap .box>.iy-theme-blinds{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;overflow:hidden;
   background:radial-gradient(ellipse at 30% 8%,color-mix(in srgb,var(--acc) 29%,transparent),transparent 72%);
   transform-origin:50% 80%;animation:themeDawn 650ms var(--iyv-ease) both}
 .iy-theme-blinds[data-motion=dusk]{animation-name:themeDusk}
@@ -2161,10 +2167,59 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 #mn .calendar-panel .progress-calendar .iy-day-select{animation:calendarSelect 410ms var(--iyv-ease) both}
 @keyframes calendarSelect{0%{scale:.88}55%{scale:1.045}100%{scale:1}}
 #day-modal[data-from-progress]:not(.is-closing)>.card{transform-origin:top center;animation:calendarUnfold 460ms var(--iyv-ease) both!important}
+.login-wrap .box{position:relative;isolation:isolate}
+.login-wrap .box>.iy-theme-blinds{z-index:0;animation-duration:360ms}
+.welcome-identity-choices,.iy-language-switch,.login-top .themebar{
+  --choice-pad:.2rem;--choice-edge:calc(var(--choice-pad) + 1px);
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0!important;
+  position:relative;isolation:isolate;padding:var(--choice-pad);border:1px solid var(--ln);border-radius:999px;
+  background:color-mix(in srgb,var(--card) 90%,var(--acc));
+  box-shadow:inset 0 1px 3px color-mix(in srgb,var(--ink) 12%,transparent)
+}
+.login-top .themebar>.theme-label{display:none}
+:is(.welcome-identity-choices,.iy-language-switch,.login-top .themebar)::before{
+  content:'';position:absolute;z-index:-1;pointer-events:none;
+  inset-block:var(--choice-edge);inset-inline-start:var(--choice-edge);
+  width:calc(50% - var(--choice-edge));border-radius:inherit;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--acc) 69%,var(--card)),var(--acc));
+  box-shadow:inset 0 1px 2px #fff5,inset 0 -1px 2px #0003,0 2px 5px #0002;
+  transform:translateX(var(--choice-shift,0%));transition:transform 220ms var(--iyv-ease)
+}
+:is(.welcome-identity-choices[data-declined],.iy-language-switch[data-language=tr],.login-top .themebar[data-active=black]){--choice-shift:100%}
+#app :is(.welcome-identity-choices,.iy-language-switch,.login-top .themebar)>button{
+  min-width:0;max-width:100%;margin:0;white-space:normal;overflow-wrap:anywhere;border:0;
+  background:none;box-shadow:none!important;color:var(--ink);transform:none;
+  transition:color 150ms ease
+}
+#app :is(.welcome-identity-choices:not([data-declined]) .welcome-identity-yes,.welcome-identity-choices[data-declined] .welcome-identity-no,.iy-language-switch button.on,.login-top .themebar button[aria-pressed=true]){color:var(--on-acc)}
+.iy-language-motion{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
+.iy-language-switch{width:fit-content;max-width:100%}
+.iy-language-switch.is-changing::before{animation:iyLanguageSelection 220ms var(--iyv-ease) both}
+.iy-language-switch[data-language=tr]{--choice-start:0%}
+.iy-language-switch[data-language=en]{--choice-start:100%}
+@keyframes iyLanguageSelection{from{transform:translateX(var(--choice-start))}to{transform:translateX(var(--choice-shift,0%))}}
+#notification-list{grid-template-columns:minmax(0,1fr);overflow-x:clip}
+.notification-item-main :is(strong,span){overflow-wrap:anywhere}
+.notification-heading h2{flex:1;overflow-wrap:anywhere}
+@media(max-width:480px){
+  .notification-heading{gap:.4rem}
+  .shell .nav-shell aside a .nav-label-mobile{padding-inline:.12rem}
+  .mobile-menu-item>span:last-child{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  #mn :is(.card,.row,.iyv-subnav,.iy-glass-tabs){max-width:100%;min-width:0}
+  #mn :is(.row,.iyv-subnav-items)>button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:340px){
+  .mobile-menu{padding:.75rem}
+  .mobile-menu-grid{grid-template-columns:minmax(0,1fr);gap:.4rem}
+  .mobile-menu-item{flex-direction:row;align-items:center;min-height:52px;padding:.55rem .7rem}
+  .mobile-menu-item .nav-icon{flex:none}
+}
 @media(prefers-reduced-motion:reduce){
   .welcome-glyph,.theme-light .iy-theme-blinds,.settings-theme .iy-theme-blinds,.calendar-fold.is-unfolding .calendar-fold-body,
   #mn .calendar-panel .progress-calendar .iy-day-select,#day-modal[data-from-progress]:not(.is-closing)>.card{animation:none!important}
   #theme-anchor .themebar::before,.theme-light,.theme-light>i,.calendar-fold,.calendar-fold-body,.calendar-chevron{transition:none!important}
+  :is(.welcome-identity-choices,.iy-language-switch,.login-top .themebar)::before{transition:none!important}
+  .iy-language-motion,.iy-language-switch.is-changing::before{animation:none!important}
 }
 </style>
 </head>
@@ -2869,8 +2924,8 @@ function setTheme(v){
   setItem('b1.theme',v);applyTheme();
   if(typeof updatePomoPip==='function')updatePomoPip();
   if(A)save();
-  if(view==='welcome'||view==='login'||view==='setup'){
-    const picker=view==='welcome'?$('#theme-anchor .themebar'):null;
+  if(view!=='app'){
+    const picker=$('#theme-anchor .themebar,.login-top .themebar');
     if(picker)refreshThemePicker(picker,v);
     else renderAppOrAuth();
   }else if(pg==='set'&&$('#mn')){
@@ -3093,9 +3148,13 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+esc(label.slice(greeting.length))+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.3.5';
-const SITE_RELEASE='2026-12-10-welcome-identity-choice';
+const SITE_VERSION='1.3.6';
+const SITE_RELEASE='2026-12-12-mobile-inbox-theme-motion';
 const SITE_CHANGES=[
+ {date:'2026-12-12',trTitle:'Mobil menüler, bildirimler ve geçişler',enTitle:'Mobile menus, notifications and transitions',items:[
+ ['Dar ekranlardaki menü ve bildirim yerleşimleri düzenlendi. Bildirim kutusundaki kayıtlar iki yöne kaydırılabilir.','Menus and notifications fit narrow screens. Swipe inbox entries in either direction.'],
+ ['Sekmeye geri dönüldüğünde bekleyen bildirimler gösterilir. Günlük arşivi seçili temanın renklerini kullanır.','Pending banners appear on return to the tab. The journal archive uses the selected theme’s colors.'],
+ ['Menü ve dil geçişleri ile karşılama ve giriş ekranındaki cam düğmelerin hareketi iyileştirildi.','Menu and language transitions and the glass controls on the welcome and sign-in screens have smoother motion.']]},
  {date:'2026-12-10',trTitle:'Karşılama ekranı: hesap seçimi',enTitle:'Welcome: account choice',items:[['“Bu sen misin?” alanındaki Evet seçeneği giriş ekranını açar; Hayır, hesap verilerini silmeden öneriyi gizler.','Yes on “Is this you?” opens sign-in; No hides the suggestion without deleting account data.'],['Masaüstü menüsünde cam seçimi dikey olarak sürükleyip bırakabilir, ok tuşlarıyla da menüler arasında geçebilirsin.','Drag and release the desktop menu’s glass selection vertically, or navigate with arrow keys.']]},
  {date:'2026-12-10',trTitle:'Cam arayüz ve arama',enTitle:'Glass controls and search',items:[
  ['Menüler, tarih seçimleri, işlem kontrolleri ve onay kutuları yeni tema uyumlu hareketler kullanır.','Menus, date reels, action controls and checkboxes use new theme-aware motion.'],
@@ -3328,14 +3387,30 @@ function bindNotificationSwipe(banner){
  arm();
 }
 function showTopNotification(item){
- if(document.visibilityState!=='visible')return;
- if(document.getElementById('login-portal')){const recipient=noticeOwner();setTimeout(()=>{if(noticeOwner()===recipient)showTopNotification(item)},uiMotionTime('--entry-total-ms',620)+200);return}
  let stack=document.getElementById('notification-banners');
  if(!stack){stack=document.createElement('div');stack.id='notification-banners';stack.className='notification-banners';stack.setAttribute('aria-live','polite');stack.setAttribute('aria-relevant','additions');document.body.appendChild(stack)}
  const copy=notificationCopy(item),banner=document.createElement('div');banner.className='notification-banner';banner.dataset.notificationId=item.id;
  banner.innerHTML=`<button class="notification-banner-main" onclick="openNotification('${item.id}')"><small>${tr()?'BİLDİRİM':'NOTIFICATION'}</small><strong>${esc(copy.title)}</strong><span>${esc(copy.body)}</span></button><button class="notification-banner-close" aria-label="${tr()?'Bildirimi gizle':'Dismiss alert'}" onclick="dismissTopNotification(this.parentElement)">×</button>`;
  stack.appendChild(banner);while(stack.children.length>3)removeTopNotification(stack.firstElementChild);
  bindNotificationSwipe(banner);
+}
+const pendingNoticeBanners=new WeakMap();
+function canShowNoticeBanner(){
+ return document.visibilityState==='visible'&&!document.getElementById('login-portal');
+}
+function announceNotification(owner,item){
+ if(canShowNoticeBanner()){showTopNotification(item);return}
+ const pending=pendingNoticeBanners.get(owner)||[];
+ pendingNoticeBanners.set(owner,[...pending.filter(notice=>notice.type!==item.type).slice(-2),item]);
+}
+function flushNoticeBanners(){
+ if(!canShowNoticeBanner())return;
+ const owner=noticeOwner(),pending=pendingNoticeBanners.get(owner);
+ if(!pending)return;
+ pendingNoticeBanners.delete(owner);
+ for(const item of pending){
+  if(owner.notifications?.some(notice=>notice.id===item.id&&!notice.read))showTopNotification(item);
+ }
 }
 function addNotification(id,type,data={},announce=true){
  const owner=ensureNoticeState();if(owner.noticeDelivered[id])return false;
@@ -3346,7 +3421,7 @@ function addNotification(id,type,data={},announce=true){
  const list=document.getElementById('notification-list');
  if(list){if(notificationList.sweeps?.has(owner))list.insertAdjacentHTML('afterbegin',notificationMarkup(item,false));else list.innerHTML=notificationList()}
   const clearButton=document.getElementById('notification-clear');if(clearButton&&!clearButton.classList.contains('is-emptying'))clearButton.disabled=!owner.notifications.length;
- if(typeof iyGlassInboxRows==='function')iyGlassInboxRows();if(announce)showTopNotification(item);return true;
+ if(typeof iyGlassInboxRows==='function')iyGlassInboxRows();if(announce)announceNotification(owner,item);return true;
 }
 function ensureReleaseNotification(){addNotification('release:'+SITE_RELEASE,'release',{},true)}
 function notificationMarkup(item,clearing){const copy=notificationCopy(item);return `<article class="notification-item${clearing?' iyv-clearing':''}"><button class="notification-item-main" onclick="openNotification('${item.id}')"><strong>${esc(copy.title)}</strong><span>${esc(copy.body)}</span><time datetime="${esc(item.at)}">${new Date(item.at).toLocaleString(tr()?'tr-TR':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time></button></article>`;}
@@ -3395,6 +3470,8 @@ function deleteNotification(id){
  const owner=ensureNoticeState();owner.notifications=owner.notifications.filter(item=>item.id!==id);save();updateNotificationBadge();
  for(const banner of document.querySelectorAll?.('.notification-banner')||[])if(banner.dataset.notificationId===id)dismissTopNotification(banner);
  const list=document.getElementById('notification-list');if(list){list.innerHTML=notificationList();motionReveal(list)}
+ const clearButton=document.getElementById('notification-clear');
+ if(clearButton&&!clearButton.classList.contains('is-emptying'))clearButton.disabled=!owner.notifications.length;
  if(typeof iyGlassInboxRows==='function')iyGlassInboxRows();
 }
 function openNotification(id){
@@ -3644,7 +3721,17 @@ function saveProjectReminder(id){
  save();closeModal('project-reminder-settings');if(pg==='home')P.home();checkAppReminders();
 }
 setInterval(checkAppReminders,30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkAppReminders();if(A&&pm.run)pTick(true)}});
+function resumeReminderDelivery(){
+ if(document.visibilityState!=='visible')return;
+ if(A&&view==='app'){
+  checkAppReminders();
+  if(pm.run)pTick(true);
+ }
+ flushNoticeBanners();
+}
+document.addEventListener('visibilitychange',resumeReminderDelivery);
+window.addEventListener?.('pageshow',resumeReminderDelivery);
+window.addEventListener?.('focus',resumeReminderDelivery);
 /* End shared notification inbox. */
 
 function rememberedGoogleAccount(username=DB.lastUser){const account=DB.accounts?.[username];return account?.authUid&&account.loginMethod==='google'&&(account.email||account.mail)?account:null}
@@ -3684,6 +3771,7 @@ function welcomeIdentityChoice(button,accepted){
  if(greeting)greeting.innerHTML=welcomeGreetingMarkup(false);
  document.getElementById('welcome-continue')?.focus({preventScroll:true});
  if(prompt){
+  button.closest('.welcome-identity-choices')?.setAttribute('data-declined','');
   prompt.inert=true;prompt.setAttribute('aria-hidden','true');
   if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)prompt.remove();
   else{
@@ -3706,7 +3794,7 @@ function welcomeScreen(){
  const account=DB.accounts[name],remembered=name&&rememberedGoogleAccount(name);
  const email=remembered?.email||remembered?.mail||'';
  const prompt=account?`<div class="welcome-identity"><div class="welcome-identity-inner"><div class="welcome-account-prompt"><span class="welcome-account-copy"><strong id="welcome-identity-question">${tr()?'Bu sen misin?':'Is this you?'}</strong> ${esc(account.nick||name)} · @${esc(name)}</span><div class="welcome-identity-choices" role="group" aria-labelledby="welcome-identity-question"><button type="button" class="iy-glass-control welcome-identity-yes" data-user="${esc(name)}" onclick="welcomeIdentityChoice(this,true)" ${rememberedSignInBusy?'disabled':''}>${tr()?'Evet':'Yes'}</button><button type="button" class="iy-glass-control g welcome-identity-no" data-user="${esc(name)}" onclick="welcomeIdentityChoice(this,false)" ${rememberedSignInBusy?'disabled':''}>${tr()?'Hayır':'No'}</button></div></div></div></div>`:'';
- return `<div class="welcome-screen welcome-refresh"><div class="welcome-top"><div class="brand-badge">badgalnurkan<span>made with a little intention.</span></div><div class="welcome-preferences"><div class="langbar">${langBtns(true)}</div><div id="theme-anchor">${themePick(true,false)}</div>${notificationButton()}</div></div>
+ return `<div class="welcome-screen welcome-refresh"><div class="welcome-top"><div class="brand-badge">badgalnurkan<span>made with a little intention.</span></div><div class="welcome-preferences">${langBtns(true)}<div id="theme-anchor">${themePick(true,false)}</div>${notificationButton()}</div></div>
  <div class="welcome-hero"><div class="welcome-copy"><p class="welcome-eyebrow">${welcomeGreetingMarkup(candidate!==welcomeDismissedAccount||!candidate)}</p><h1>Improvin’<br><em>your day.</em></h1><p class="welcome-lead">${tr()?'Her gün, kendin için küçük bir adım.':'A little step for yourself, every day.'}</p><p class="welcome-description">${tr()?'Gününü planla. Odaklanmak için alan aç. Küçük ilerlemelerinin birikmesini izle.':'Plan your day. Make room to focus. Watch your small steps add up.'}</p>${prompt}<div class="welcome-cta">${welcomeEntryActions(name,account,remembered,email)}</div><p id="welcome-signin-hint" class="welcome-footnote">${welcomeEntryHint(remembered)}</p></div>
  <div class="welcome-art" aria-hidden="true"><div class="theme-light"><i></i></div><span class="orbit-label orbit-top">${tr()?'KÜÇÜK ADIMLAR':'SMALL STEPS'}</span><div class="day-orbit"><span class="orbit-point"></span><div class="day-disc"><span>${tr()?'bugün':'today'}</span><strong>${tr()?'sana<br>ait.':'is<br>yours.'}</strong><span class="day-spark">✳︎</span></div></div><div class="welcome-ritual"><span>01 ${tr()?'Planla':'Plan'}</span><span>02 ${tr()?'Odaklan':'Focus'}</span><span>03 ${tr()?'İlerle':'Grow'}</span></div><span class="orbit-label orbit-bottom">${tr()?'BİR GÜN, BİR ADIM.':'ONE DAY, ONE STEP.'}</span></div></div>
  <div class="welcome-footer-bar"><div>© 2026 nurkancanbulat</div><a class="welcome-contact" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=nurkancanbulat89%40gmail.com" target="_blank" rel="noopener noreferrer">${t('contact')} ↗</a><div class="social-links"><a href="https://tiktok.com/@badgalnurkan" target="_blank" rel="noopener">TikTok</a><a href="https://instagram.com/badgalnurkann" target="_blank" rel="noopener">Instagram</a><a href="https://x.com/badgalnurk" target="_blank" rel="noopener">X</a></div><small class="welcome-version" aria-label="${tr()?'Sürüm':'Version'} ${SITE_VERSION}">v.${SITE_VERSION}</small></div></div>`;
@@ -3744,9 +3832,9 @@ function renderAppOrAuth(){
       ${googleRemembered?`<button type="button" class="g s remember-manual" data-user="${esc(rem)}" onclick="useAccount(this.dataset.user)">${tr()?'Kullanıcı adı ve şifreyle giriş yap':'Sign in with username and password'}</button>`:``}
     </div>`:``;
     const otherList=others.length?`<div style="margin-top:.9rem"><small class="mut">${t('savedUsers')}</small><div class="saved-list">${others.map(k=>`<button data-user="${esc(k)}" onclick="useAccount(this.dataset.user)">@${esc(k)}</button>`).join('')}</div></div>`:'';
-    h=`<div class="login-wrap ${googleRemembered?'auth-google-remembered':'auth-standard'}"><div class="auth-brand">Improvin' your day.</div>`+`<div class="login-top">${themePick()}<div class="langbar">${langBtns(true)}</div>${notificationButton()}</div>`+boxWide(`<h2 class="auth-signin-title">${t('signInTitle')}</h2>${m()}${remCard}${googleRemembered?`<p class="mut" style="font-size:.85rem;margin:-.25rem 0 .8rem">${tr()?'Google ile kayıtlı olsan da kendi uygulama şifrenle giriş yapabilirsin. Henüz şifren yoksa e-postanı doğrulayarak oluşturabilirsin.':'You can sign in with your own app password, even if you registered with Google. If you have not set one, create one after verifying your email.'}</p>`:''}<label>${tr()?'Kullanıcı adı veya e-posta':'Username or email'}</label><input id="u" autocomplete="username" autocapitalize="none" inputmode="email" value="${esc(loginDat.u)}" oninput="loginDat.u=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#p').focus()}">${rem?`<div class="not-you-wrap" style="text-align:right"><a class="lg-link" role="button" tabindex="0" onclick="otherUser()">${t('notYou')}</a></div>`:''}<label>${t('password')}</label><input id="p" type="password" autocomplete="current-password" onkeyup="showCapsLock(event)" onkeydown="showCapsLock(event);if(event.key==='Enter'){event.preventDefault();login()}" oninput="loginDat.p=''" placeholder="${rem?esc(DB.accounts[rem].nick||rem)+' · '+t('password'):''}">${typeof IYTurnstile!=='undefined'?IYTurnstile.markup('login'):''}<div class="row"><button id="login-submit" onclick="login()">${t('login')}</button><span class="auth-operation-status" id="login-operation-status" role="status"></span><button class="g" onclick="goTo('forgot','home')">${t('forgot')}</button><button class="g" onclick="goTo('setup','home')">${t('newAccount')}</button></div>${otherList}<div class="google-auth-row"><button class="g google-signin" data-user="${esc(rem||'')}" onclick="${googleRemembered?'continueWithRememberedGoogle(this.dataset.user)':'signInWithGoogle()'}">${googleRemembered?(tr()?esc(DB.accounts[rem].email||DB.accounts[rem].mail)+' ile devam et':'Continue with '+esc(DB.accounts[rem].email||DB.accounts[rem].mail)):(tr()?'Google ile devam et':'Continue with Google')}</button></div>${legalLinks()}<div style="margin-top:1rem"><a class="lg-link" role="button" tabindex="0" onclick="goHome()">← ${t('welcome')}</a></div>`)+`</div>`;
+    h=`<div class="login-wrap ${googleRemembered?'auth-google-remembered':'auth-standard'}"><div class="auth-brand">Improvin' your day.</div>`+`<div class="login-top">${themePick()}${langBtns(true)}${notificationButton()}</div>`+boxWide(`<h2 class="auth-signin-title">${t('signInTitle')}</h2>${m()}${remCard}${googleRemembered?`<p class="mut" style="font-size:.85rem;margin:-.25rem 0 .8rem">${tr()?'Google ile kayıtlı olsan da kendi uygulama şifrenle giriş yapabilirsin. Henüz şifren yoksa e-postanı doğrulayarak oluşturabilirsin.':'You can sign in with your own app password, even if you registered with Google. If you have not set one, create one after verifying your email.'}</p>`:''}<label>${tr()?'Kullanıcı adı veya e-posta':'Username or email'}</label><input id="u" autocomplete="username" autocapitalize="none" inputmode="email" value="${esc(loginDat.u)}" oninput="loginDat.u=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#p').focus()}">${rem?`<div class="not-you-wrap" style="text-align:right"><a class="lg-link" role="button" tabindex="0" onclick="otherUser()">${t('notYou')}</a></div>`:''}<label>${t('password')}</label><input id="p" type="password" autocomplete="current-password" onkeyup="showCapsLock(event)" onkeydown="showCapsLock(event);if(event.key==='Enter'){event.preventDefault();login()}" oninput="loginDat.p=''" placeholder="${rem?esc(DB.accounts[rem].nick||rem)+' · '+t('password'):''}">${typeof IYTurnstile!=='undefined'?IYTurnstile.markup('login'):''}<div class="row"><button id="login-submit" onclick="login()">${t('login')}</button><span class="auth-operation-status" id="login-operation-status" role="status"></span><button class="g" onclick="goTo('forgot','home')">${t('forgot')}</button><button class="g" onclick="goTo('setup','home')">${t('newAccount')}</button></div>${otherList}<div class="google-auth-row"><button class="g google-signin" data-user="${esc(rem||'')}" onclick="${googleRemembered?'continueWithRememberedGoogle(this.dataset.user)':'signInWithGoogle()'}">${googleRemembered?(tr()?esc(DB.accounts[rem].email||DB.accounts[rem].mail)+' ile devam et':'Continue with '+esc(DB.accounts[rem].email||DB.accounts[rem].mail)):(tr()?'Google ile devam et':'Continue with Google')}</button></div>${legalLinks()}<div style="margin-top:1rem"><a class="lg-link" role="button" tabindex="0" onclick="goHome()">← ${t('welcome')}</a></div>`)+`</div>`;
   }
-  else if(view==='setup')h=`<div class="login-wrap auth-register"><div class="auth-brand">Improvin' your day.</div><div class="login-top">${themePick()}<div class="langbar">${langBtns(true)}</div>${notificationButton()}</div>`+box(`
+  else if(view==='setup')h=`<div class="login-wrap auth-register"><div class="auth-brand">Improvin' your day.</div><div class="login-top">${themePick()}${langBtns(true)}${notificationButton()}</div>`+box(`
     <h2 class="auth-register-title">${t('newAccountTitle')}</h2>${m()}
     <form id="signup-form" novalidate onsubmit="event.preventDefault();setup()" oninput="updateSignupField(event)">
       <label for="u">${t('username')} (3–20)</label>
@@ -3769,9 +3857,9 @@ function renderAppOrAuth(){
     </form><div style="margin-top:1rem"><a class="lg-link" role="button" tabindex="0" onclick="goTo('login','home')">← ${t('loginBack')}</a></div>`)+'</div>';
   else if(view==='signup-code'){
     if(!pendingSignup){view='setup';renderAppOrAuth();return}
-    h=`<div class="login-wrap auth-register"><div class="auth-brand">Improvin' your day.</div><div class="login-top">${themePick()}<div class="langbar">${langBtns(true)}</div></div>`+box(`<h2>${tr()?'E-posta doğrulama kodu':'Email verification code'}</h2>${m()}<p class="mut">${tr()?'Kod isteğin alındı, ancak e-posta teslimi henüz doğrulanmadı. Bu e-postayla zaten bir hesabın varsa yeni kod gelmeyebilir. Giriş yapmayı veya şifreni sıfırlamayı deneyebilirsin.':'Your request was accepted, but email delivery has not been confirmed. If you already have an account with this email, a new code may not arrive. Try signing in or resetting your password.'}</p><p><strong>${esc(pendingSignup.email)}</strong></p><p id="signup-code-status" role="status" aria-live="polite"></p><label for="signup-code-input">${tr()?'E-postadaki kod':'Code from your email'}</label><input id="signup-code-input" inputmode="numeric" type="text" pattern="[0-9]{6}|[0-9]{8}" autocomplete="one-time-code" maxlength="8" onkeydown="if(event.key==='Enter'){event.preventDefault();verifySignupCode()}">${typeof IYTurnstile!=='undefined'?IYTurnstile.markup('resend'):''}<div class="row"><button type="button" id="signup-code-submit" onclick="verifySignupCode()">${tr()?'Kodu doğrula':'Verify code'}</button><button class="g" type="button" id="signup-code-resend" onclick="resendSignupCode()">${tr()?'Yeni kod iste':'Resend code'}</button></div><button class="g s" type="button" id="signup-code-signin" onclick="signupOtpFinishWithSignIn(pendingSignup.email,tr()?'Mevcut hesabın varsa giriş yapabilir veya şifreni sıfırlayabilirsin.':'If you already have an account, sign in or reset your password.')">${tr()?'Giriş ekranına geç':'Go to sign in'}</button><button class="g s" type="button" onclick="pendingSignup=null;goTo('setup','home')">${tr()?'Geri dön':'Back'}</button>`);
+    h=`<div class="login-wrap auth-register"><div class="auth-brand">Improvin' your day.</div><div class="login-top">${themePick()}${langBtns(true)}</div>`+box(`<h2>${tr()?'E-posta doğrulama kodu':'Email verification code'}</h2>${m()}<p class="mut">${tr()?'Kod isteğin alındı, ancak e-posta teslimi henüz doğrulanmadı. Bu e-postayla zaten bir hesabın varsa yeni kod gelmeyebilir. Giriş yapmayı veya şifreni sıfırlamayı deneyebilirsin.':'Your request was accepted, but email delivery has not been confirmed. If you already have an account with this email, a new code may not arrive. Try signing in or resetting your password.'}</p><p><strong>${esc(pendingSignup.email)}</strong></p><p id="signup-code-status" role="status" aria-live="polite"></p><label for="signup-code-input">${tr()?'E-postadaki kod':'Code from your email'}</label><input id="signup-code-input" inputmode="numeric" type="text" pattern="[0-9]{6}|[0-9]{8}" autocomplete="one-time-code" maxlength="8" onkeydown="if(event.key==='Enter'){event.preventDefault();verifySignupCode()}">${typeof IYTurnstile!=='undefined'?IYTurnstile.markup('resend'):''}<div class="row"><button type="button" id="signup-code-submit" onclick="verifySignupCode()">${tr()?'Kodu doğrula':'Verify code'}</button><button class="g" type="button" id="signup-code-resend" onclick="resendSignupCode()">${tr()?'Yeni kod iste':'Resend code'}</button></div><button class="g s" type="button" id="signup-code-signin" onclick="signupOtpFinishWithSignIn(pendingSignup.email,tr()?'Mevcut hesabın varsa giriş yapabilir veya şifreni sıfırlayabilirsin.':'If you already have an account, sign in or reset your password.')">${tr()?'Giriş ekranına geç':'Go to sign in'}</button><button class="g s" type="button" onclick="pendingSignup=null;goTo('setup','home')">${tr()?'Geri dön':'Back'}</button>`);
   }
-  else if(view==='forgot')h=`<div class="login-wrap auth-standard auth-recovery"><div class="auth-brand">Improvin' your day.</div><div class="login-top">${themePick()}<div class="langbar">${langBtns()}</div></div>`+box(`<h2 class="auth-signin-title">${t('forgot')}</h2>${m()}<label for="u">${t('email')}</label><input id="u" type="email" autocomplete="email">${typeof IYTurnstile!=='undefined'?IYTurnstile.markup('recovery'):''}<div class="row"><button id="forgot-reset-submit" type="button" onclick="fSend('email')">${tr()?'Şifre sıfırlama bağlantısı':'Password reset link'}</button><button class="g" type="button" onclick="IYRecovery.resume(document.getElementById('u').value)">${tr()?'Onay kodunu gir':'Enter confirmation code'}</button></div><p class="mut">${tr()?'Kayıtlı adresine güvenli bir yenileme bağlantısı gönderilir.':'A secure reset link will be sent to your registered email.'}</p><div id="fz"></div><div style="margin-top:.6rem"><a class="lg-link" role="button" tabindex="0" onclick="goTo('login','home')">← ${t('loginBack')}</a></div>`)+'</div>';
+  else if(view==='forgot')h=`<div class="login-wrap auth-standard auth-recovery"><div class="auth-brand">Improvin' your day.</div><div class="login-top">${themePick()}${langBtns()}</div>`+box(`<h2 class="auth-signin-title">${t('forgot')}</h2>${m()}<label for="u">${t('email')}</label><input id="u" type="email" autocomplete="email">${typeof IYTurnstile!=='undefined'?IYTurnstile.markup('recovery'):''}<div class="row"><button id="forgot-reset-submit" type="button" onclick="fSend('email')">${tr()?'Şifre sıfırlama bağlantısı':'Password reset link'}</button><button class="g" type="button" onclick="IYRecovery.resume(document.getElementById('u').value)">${tr()?'Onay kodunu gir':'Enter confirmation code'}</button></div><p class="mut">${tr()?'Kayıtlı adresine güvenli bir yenileme bağlantısı gönderilir.':'A secure reset link will be sent to your registered email.'}</p><div id="fz"></div><div style="margin-top:.6rem"><a class="lg-link" role="button" tabindex="0" onclick="goTo('login','home')">← ${t('loginBack')}</a></div>`)+'</div>';
   $('#app').innerHTML=h;
   if(view==='welcome')bindWelcomeThemeDrag();
   fitTextFields($('#app'));ensureReleaseNotification();
@@ -3903,15 +3991,30 @@ function playWelcomeTransition(cb,codeApproved=false){
   root.innerHTML=`<div class="portal-brand" aria-hidden="true"><span class="portal-title">Improvin' your day.</span><span class="portal-ring"></span></div><p class="portal-greeting">${esc(greetText())}</p>`;
   document.body.appendChild(root);
   let cleaned=false,fallback=0;
-  const cleanup=()=>{if(cleaned)return;cleaned=true;clearTimeout(fallback);root.remove();if(cb)cb()};
+  const cleanup=()=>{if(cleaned)return;cleaned=true;clearTimeout(fallback);root.remove();if(cb)cb();flushNoticeBanners()};
   root.addEventListener('animationend',e=>{if(e.target===root&&e.animationName==='entryPortalOut')cleanup()});
   fallback=setTimeout(cleanup,uiMotionTime('--entry-total-ms',620)+200);
 }
 function goHome(){reportDetail='';stopTimers();if(A?.loginMethod!=='google')sbClear();A=null;A0=null;loginDat={u:'',p:''};msg='';view='welcome';pg='home';try{history.replaceState({v:'welcome',p:'home'},'','')}catch(e){}renderAppOrAuth();window.scrollTo(0,0)}
 function backToLogin(){reportDetail='';stopTimers();sbClear();A=null;A0=null;loginDat={u:'',p:''};msg='';view='login';pg='home';try{history.replaceState({v:'login',p:'home'},'','')}catch(e){}renderAppOrAuth();window.scrollTo(0,0)}
 
-function langBtns(short){return ['en','tr'].map(l=>`<button class="${DB.lang===l?'on':''}" onclick="pickLang('${l}')" title="${LANG_NAMES[l]}" aria-label="${LANG_NAMES[l]}">${short?l.toUpperCase():LANG_NAMES[l]}</button>`).join('')}
-function pickLang(l){setLang(l);renderAppOrAuth()}
+function langBtns(short){
+ return `<div class="langbar iy-language-switch" role="group" aria-label="${tr()?'Dil':'Language'}" data-language="${DB.lang}">${['en','tr'].map(l=>`<button type="button" class="${DB.lang===l?'on':''}" onclick="pickLang('${l}')" title="${LANG_NAMES[l]}" aria-label="${LANG_NAMES[l]}" aria-pressed="${DB.lang===l}">${short?l.toUpperCase():LANG_NAMES[l]}</button>`).join('')}</div>`;
+}
+function pickLang(l){
+ if(l===DB.lang)return;
+ // Keep unsubmitted values in this document, including password manager input.
+ // Never copy credentials or the provider's hidden proof into app storage.
+ const fields=[...document.querySelectorAll('.login-wrap input[id]:not([type=hidden])')]
+  .map(({id,value,checked})=>({id,value,checked}));
+ setLang(l);renderAppOrAuth();
+ for(const field of fields){
+  const input=document.getElementById(field.id);
+  if(input){input.value=field.value;input.checked=field.checked}
+ }
+ $('.iy-language-switch')?.classList.add('is-changing');
+ if(view!=='app')$('.login-wrap .box,.welcome-hero')?.classList.add('iy-language-motion');
+}
 function openModal(id,html){
   const previous=document.getElementById(id);if(previous){if(previous.classList.contains('is-closing'))previous.remove();else return;}
   const d=document.createElement('div');d.id=id;d.className='modal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
@@ -4478,7 +4581,15 @@ function updateIstanbulClock(){
     if(mini.classList.contains('open'))placeMiniCal();
   }
 }
-function switchHeaderLang(){setLang(DB.lang==='tr'?'en':'tr');if(A){shell()}else renderAppOrAuth()}
+function switchHeaderLang(){
+ const next=DB.lang==='tr'?'en':'tr';
+ if(!A){pickLang(next);return}
+ const draft=$('#journal-input')?.value;
+ setLang(next);shell(pg!=='home');
+ const journal=$('#journal-input');
+ if(draft&&journal){journal.value=draft;journal.dispatchEvent(new Event('input',{bubbles:true}))}
+ if(pg!=='home')$('.clock-lang')?.classList.add('iy-language-motion');
+}
 let profileHintTimer=0,profileHintSequence=0;
 async function profileUsernameHint(name,targetId){
   const serial=++profileHintSequence;
@@ -4583,7 +4694,7 @@ function miniCalendarData(dayKey,shownDay=dayKey){
   mc+='<span class="mini-calendar-empty" aria-hidden="true"></span>'.repeat(42-leading-days);
   return {y,mo,mc};
 }
-function shell(){
+function shell(animatePage=true){
   clearTimeout(pageSwapTimer);pageSwapTimer=0;closeNavMenu();
   roll();document.documentElement.className='';
   const headerDay=istanbulDayKey();
@@ -4593,7 +4704,7 @@ function shell(){
   const oldBackdrop=document.getElementById('mini-backdrop');if(oldBackdrop)oldBackdrop.remove();
   $('#app').innerHTML=`<header class="top"><button type="button" class="brand-logo-trigger" onclick="goHome()" title="${tr()?'Karşılama ekranına dön':'Back to welcome'}" aria-label="${tr()?'Karşılama ekranına dön':'Back to welcome'}"><img class="brand-mark" src="${BRAND_LOGO}" alt="Bad Gal Nurkan" decoding="async"></button><div class="header-title-group"><button type="button" class="top-brand" onclick="reportDetail='';goTo('app','home')" title="${tr()?'Ana sayfaya dön':'Go to home'}">Improvin' your day.</button><span class="brand-credit">made by bad gal nurkan.</span></div><div class="top-tools"><span class="top-clock" aria-label="${tr()?'Türkiye saati':'Türkiye time'}"><span id="istanbul-clock">${istanbulTime()}</span><button type="button" class="clock-lang" aria-label="${tr()?'Switch to English':'Türkçe kullan'}" onclick="switchHeaderLang()">${DB.lang==='tr'?'TR':'EN'}</button></span><button id="top-date-trigger" class="g s" data-day="${headerDay}" onclick="toggleMiniCal(event)" aria-expanded="false" aria-controls="mini-cal" title="${t('calendar')}">${fmt(headerDay)}</button>${notificationButton()}<button class="account-chip" onclick="openProfile()" aria-label="${tr()?'Hesabı düzenle':'Edit profile'}"><span class="avatar">${esc((A.u||'?').charAt(0).toLocaleUpperCase('tr-TR'))}</span><span class="account-name">${esc(A.nick||A.u)}<small style="display:block">@${esc(A.u)}</small></span></button></div><div id="mini-cal" class="mini-popup" role="dialog" aria-label="${t('calendar')}" aria-hidden="true"><div class="iy-mini-header"><button class="g s" type="button" onclick="iyMiniStep(-1)" aria-label="${tr()?'Önceki ay':'Previous month'}">‹</button><b class="mini-month-title" aria-live="polite">${monthName(mo)} ${y}</b><button class="g s" type="button" onclick="iyMiniStep(1)" aria-label="${tr()?'Sonraki ay':'Next month'}">›</button></div><div class="mini-cal-grid">${mc}</div></div></header><div class="shell"><div class="nav-shell"><aside id="nav-aside" class="${firstShell?'intro':''}" style="--nav-indicator-x:${Math.max(0,NAV.findIndex(([k])=>k===pg))*100}%" role="navigation" aria-label="${tr()?'Ana menü':'Main navigation'}" onkeydown="navKeydown(event)"><div class="lg" role="button" tabindex="0" onclick="openProfile()"><small>${t('welcomeBack')}</small>${esc(A.nick||A.u)}</div>${NAV.map(([k])=>`<a role="button" tabindex="0" data-k="${k}" class="${pg===k?'on':''}" ${pg===k?'aria-current="page"':''} onclick="navGo(this,'app','${k}')" aria-label="${esc(navLabel(k))}" title="${esc(navLabel(k))}">${navIcon(k)}<span class="nav-label">${navLabel(k)}</span><span class="nav-label-mobile" aria-hidden="true">${navShortLabel(k)}</span></a>`).join('')}</aside><button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" onclick="openNavMenu()" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-menu" aria-hidden="true" aria-label="${tr()?'Tüm sayfaları aç':'Open all pages'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="15" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/></svg><span>${tr()?'Menü':'Menu'}</span></button></div><main id="mn" tabindex="-1" aria-label="${navLabel(pg)}"></main></div><footer><div class="mut" style="font-size:.75rem">© 2026 nurkancanbulat — All rights reserved.</div></footer>`;
   if(pg!=='pomo'||!pm.run)document.title=TITLE;
-  renderPage();setTimeout(checkAppReminders,0);
+  renderPage(animatePage);setTimeout(checkAppReminders,0);
   requestAnimationFrame(()=>{centerNav(true);resetMobileDockForPage()});
   if(firstShell){const as=document.querySelector('aside.intro');if(as)setTimeout(()=>as.classList.remove('intro'),650)}
   const cal=$('#mini-cal');if(cal&&cal.parentElement!==document.body)document.body.appendChild(cal);
@@ -4643,16 +4754,16 @@ document.addEventListener('touchend',ev=>{
 },{passive:true});
 document.addEventListener('touchcancel',()=>{swipeStart=null},{passive:true});
 
-function renderPage(){
+function renderPage(animate=true){
   const mn=$('#mn');
   // Render the complete target, including Pomodoro's appended history, before
   // restarting the same incoming animation used by every menu.
-  if(mn){feedbackAnimations.get(mn)?.cancel();mn.classList.add('an')}
+  if(mn){feedbackAnimations.get(mn)?.cancel();mn.classList.remove('swap','an')}
   try{(P[pg]||P.home)()}catch(err){
     console.error('Render error',err);
     if(mn)mn.innerHTML=`<div class="card"><p>${tr()?'Sayfa yüklenemedi, verilerin silinmedi. Tekrar dene.':'Page failed to load. Your data was not erased.'}</p><button onclick="renderPage()">${tr()?'Yeniden dene':'Retry'}</button></div>`;
   }
-  if(mn){mn.classList.remove('swap','an');void mn.offsetWidth;mn.classList.add('an')}
+  if(mn&&animate)mn.classList.add('an');
 }
 
 let reportRenderedDay='';
@@ -6533,7 +6644,7 @@ P.set=()=>{
   }).join('');
   M(`${m()}<div class="card"><h2>${t('account')}</h2><p class="mut">${tr()?'Üstteki yuvarlak profil düğmesinden de düzenleyebilirsin.':'You can also edit your profile in the top-right account menu.'}</p><label>${t('username')}</label><div class="row"><input id="su" aria-describedby="settings-name-hint su-error" value="${esc(A.u)}" maxlength="20" oninput="clearInputError(this,'su-error');profileUsernameHint(this.value,'settings-name-hint')"><div id="settings-name-hint" aria-live="polite" style="flex-basis:100%"></div><button onclick="chg('u')">${t('change')}</button></div><p id="su-error" class="report-field-error" role="status" aria-live="polite"></p><label>${t('displayName')}</label><div class="row"><textarea id="sn" aria-describedby="sn-error" oninput="clearInputError(this,'sn-error')" rows="1" maxlength="30">${esc(A.nick||'')}</textarea><button onclick="chg('n')">${t('change')}</button></div><p id="sn-error" class="report-field-error" role="status" aria-live="polite"></p><label>${t('bio')}</label><textarea id="sb" maxlength="160" rows="3" onchange="A.bio=this.value.slice(0,160);save()">${esc(A.bio||'')}</textarea><p class="mut">${t('email')}: <b>${A.authUid?IYAccount.emailMarkup():esc(A.email||'')}</b></p>${profilePasswordLink()}</div>
   <div class="card settings-theme"><h2>${t('theme')}</h2>${themePick(false,false)}</div>
-  <div class="card"><h2>${t('lang')}</h2><div class="langbar" style="justify-content:flex-start">${langBtns()}</div></div>
+  <div class="card"><h2>${t('lang')}</h2>${langBtns()}</div>
   ${!A.authUid?`<div class="card"><h2>${t('password')}</h2><label>${t('currentPassword')}</label><input id="op" type="password" autocomplete="current-password"><label>${t('newPassword')}</label><input id="np" type="password" autocomplete="new-password"><button onclick="chPw()">${t('changePassword')}</button></div>`:''}
   <div class="card"><h2>${tr()?'Gizlilik ve veri saklama':'Privacy and storage'}</h2><p class="mut">${tr()?'Uygulama giriş ve tercih verilerini bu tarayıcıda saklar. Bulut hesaplarının görev ve notları Supabase ile eşitlenir. Reddet düğmesiyle kapatılabilecek bir izleme çerezi kullanılmıyor; gerekli depolama çalışmaya devam eder.':'The app stores necessary session and preference data in this browser. Cloud account tasks and notes are synced with Supabase. This notice is not an opt-in for analytics cookies.'}</p><p class="mut">${accountConnection(A)==='cloud'?(tr()?'Bulut profiline bağlı oturum var; sunucu işlemi ayrıca doğrular.':'Cloud session is present; the server separately verifies protected actions.'):accountConnection(A)==='local'?(tr()?'Eski yerel profil: başka cihazlarla eşitlenmez.':'Legacy local profile: no cross-device sync.'):(tr()?'Bu profilin bulut bağlantısı doğrulanamadı.':'Cloud connection for this profile has not been verified.')}</p><p class="legal-intro">${tr()?'Ayrıntılı bilgilendirme ve hakların:':'Full notices and your rights:'}</p>${legalLinks()}</div>
   ${ac?`<div class="card"><h2>${tr()?'Bu cihazdaki diğer profiller':'Other profiles on this device'}</h2>${ac}</div>`:''}
@@ -7406,7 +7517,7 @@ function iyReduced(win=window){return !!win.matchMedia?.('(prefers-reduced-motio
 function iyReplay(el,cls){if(!el?.classList||iyReduced(el.ownerDocument?.defaultView||window))return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 function iyThemeBlinds(previous,next){
   if(iyReduced())return;
-  const surface=document.querySelector(view==='welcome'?'.welcome-art .theme-light':'.settings-theme');
+  const surface=document.querySelector(view==='app'?'.settings-theme':view==='welcome'?'.welcome-art .theme-light':'.login-wrap .box');
   if(!surface)return;
   const dark=theme=>['black','obsidian','midnightblue'].includes(theme);
   surface.querySelector('.iy-theme-blinds')?.remove();
@@ -7923,15 +8034,38 @@ function iyGlassInboxRows(){
  for(const row of document.querySelectorAll('#notification-list .notification-item')){
   if(row.dataset.iyGlassSwipe||row.classList.contains('iyv-clearing'))continue;
   const button=row.querySelector('.notification-item-main'),match=button?.getAttribute('onclick')?.match(/^openNotification\('([^']+)'\)$/);if(!match)continue;
-  row.dataset.iyGlassSwipe='1';const owner=A,id=match[1];let gesture=null,blocked=false;
-  const remove=()=>{if(A===owner&&row.isConnected)deleteNotification(id)};
+  row.dataset.iyGlassSwipe='1';const owner=noticeOwner(),id=match[1];let gesture=null,blocked=false;
+  const remove=()=>{if(noticeOwner()===owner&&row.isConnected)deleteNotification(id)};
   const del=iyvButton('×',remove,'g s iy-notice-delete');del.setAttribute('aria-label',iyGlassText('Bildirimi sil','Delete notification'));row.append(del);
   const reset=()=>{gesture=null;row.classList.remove('iy-notice-tracking');row.style.transform='';row.style.opacity=''};
-  row.addEventListener('pointerdown',e=>{if(e.button!==0||e.target===del)return;blocked=false;gesture={x:e.clientX,y:e.clientY,id:e.pointerId,active:false}});
-  row.addEventListener('pointermove',e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;if(!gesture.active&&Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){reset();return}if(!gesture.active&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.3){gesture.active=true;row.classList.add('iy-notice-tracking');try{row.setPointerCapture(e.pointerId)}catch(_){}}if(gesture.active){row.style.transform='translateX('+dx+'px)';row.style.opacity=String(Math.max(.3,1-Math.abs(dx)/Math.max(1,row.offsetWidth)))}});
-  row.addEventListener('pointerup',e=>{if(!gesture)return;const swipe=gesture.active&&notificationSwipeDirection(e.clientX-gesture.x,e.clientY-gesture.y,row.offsetWidth);blocked=gesture.active;reset();if(swipe>0)remove()});
-  row.addEventListener('pointercancel',reset);row.addEventListener('lostpointercapture',reset);
-  row.addEventListener('click',e=>{if(blocked){blocked=false;e.preventDefault();e.stopImmediatePropagation()}},true);
+  row.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary||e.button!==0||del.contains(e.target))return;
+   blocked=false;gesture={x:e.clientX,y:e.clientY,id:e.pointerId,active:false,width:row.offsetWidth};
+  });
+  row.addEventListener('pointermove',e=>{
+   if(!gesture||gesture.id!==e.pointerId)return;
+   const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+   if(!gesture.active&&Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){reset();return}
+   if(!gesture.active&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){
+    gesture.active=true;row.classList.add('iy-notice-tracking');
+    // Touch devices already capture on the pressed button. Transferring that
+    // capture to the row fires lostpointercapture and interrupts the swipe.
+    if(e.pointerType==='mouse')try{row.setPointerCapture(e.pointerId)}catch(_){}
+   }
+   if(gesture.active&&!iyReduced()){
+    row.style.transform='translateX('+dx+'px)';
+    row.style.opacity=String(Math.max(.3,1-Math.abs(dx)/Math.max(1,gesture.width)));
+   }
+  });
+  row.addEventListener('pointerup',e=>{
+   if(!gesture||gesture.id!==e.pointerId)return;
+   const swipe=gesture.active&&notificationSwipeDirection(e.clientX-gesture.x,e.clientY-gesture.y,gesture.width);
+   blocked=gesture.active;reset();if(swipe)remove();
+  });
+  const cancel=e=>{if(gesture?.id===e.pointerId){blocked=gesture.active;reset()}};
+  row.addEventListener('pointercancel',cancel);
+  row.addEventListener('lostpointercapture',e=>{if(e.target===row)cancel(e)});
+  row.addEventListener('click',e=>{if(blocked&&e.detail){blocked=false;e.preventDefault();e.stopImmediatePropagation()}},true);
  }
 }
 function iyGlassInstall(){

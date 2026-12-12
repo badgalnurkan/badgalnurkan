@@ -146,7 +146,7 @@ module.exports=async function verifyWelcomeCalendar(browser,engine){
     await activate(page.locator('#nav-aside a[data-k="'+key+'"]'));
     await page.waitForFunction(key=>menuFrames.at(-1)?.page===key,key);
     const frame=await page.evaluate(()=>menuFrames.at(-1));
-    assert.equal(frame.duration,'0.26s');
+    assert.equal(frame.duration,'0.21s');
     assert.equal(frame.transform,'none');
     assert.ok(frame.width<=width+1,'menu overflow: '+key+' at '+width+'×'+height);
    }

@@ -1,3 +1,12 @@
+# 12 Aralık 2026 — v1.3.6 mobil menüler, bildirimler ve geçişler
+
+- 288 piksele kadar dar ekranlarda menü kartları ve bildirim metinleri genişliğe uyum sağlar. Cam menü göstergesi yerinde kayar, sayfa içeriği 210 ms'de görünür. Açık temada günlük arşivi kapağı kart ve metin renklerini kullanır.
+- Bildirim satırı sağa ve sola kaydırılabilir. Chromium testi dokunmayı tarayıcıya doğrudan iletir. WebKit testi satır düğmesinde işaretçi olaylarını simüle eder. Sekme arka plandayken bekleyen uyarılar, sahibi olan hesap görünür olduğunda bir kez gösterilir. Bu doğrulama açık sekmedeki uygulama içi bildirimleri kapsar.
+- Evet giriş formunu açar. Hayır öneriyi gizler. Girişte tema ve dil seçimi, yazılmış form değerlerini aynı belge içinde korur. Hareketi azaltma tercihi ve dar ekran yerleşimi tarayıcı testlerine dahil edildi.
+- 445 kod testi başarılı ve statik örnek derlemesi tamamlandı. Kontroller sentetik hesaplarla yürütüldü. Fiziksel telefon testi yapılmadı.
+
+---
+
 # 10 Aralık 2026 — v1.3.5 karşılama hesap seçimi ve dikey cam menü
 
 - Hatırlanan kimliğin yanına temaya uygun Evet/Hayır düğmeleri eklendi. Evet yalnızca mevcut giriş formunu doldurup açar; kimlik doğrulamayı atlamaz. Hayır öneriyi, kişisel selamlamayı ve kişisel devam düğmesini belge içi görünümden kaldırır; kullanıcı hesabı, oturumu veya profil verisi silinmez. Dil/tema yeniden çiziminde tercih korunur; tam sayfa yenilemede öneri tekrar gösterilebilir.
