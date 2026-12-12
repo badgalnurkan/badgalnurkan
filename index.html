@@ -1605,6 +1605,7 @@ textarea[aria-invalid="true"],input[aria-invalid="true"].shared-validation{outli
 @media(prefers-reduced-motion:reduce){.welcome-identity{transition:none!important}}
 
 :root{--menu-out-ms:30;--menu-in:210ms;--menu-dim:.88}
+main#mn{animation:none}
 main#mn.swap{opacity:var(--menu-dim);transition:opacity calc(var(--menu-out-ms)*1ms) ease-in}
 main#mn.an{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
 @keyframes menuFadeIn{from{opacity:var(--menu-dim)}to{opacity:1}}

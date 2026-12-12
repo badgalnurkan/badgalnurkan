@@ -150,6 +150,10 @@ module.exports=async function verifyWelcomeCalendar(browser,engine){
     assert.equal(frame.transform,'none');
     assert.ok(frame.width<=width+1,'menu overflow: '+key+' at '+width+'×'+height);
    }
+   await page.locator('#journal-input').fill('Unsubmitted journal draft');
+   await page.locator('.clock-lang').evaluate(button=>button.click());
+   assert.equal(await page.locator('#journal-input').inputValue(),'Unsubmitted journal draft');
+   assert.equal(await page.locator('#mn').evaluate(el=>getComputedStyle(el).animationName),'none');
    assert.deepEqual(errors,[]);
   }finally{await page.close()}
  }
