@@ -4,20 +4,28 @@ const origin='http://127.0.0.1:4173';
 const sizes=[[320,568],[375,812],[430,932],[844,390],[768,1024],[1440,900],[1920,1080],[3840,2160]];
 
 module.exports=async function verifyReferenceMotion(browser,engine){
- const page=await browser.newPage({viewport:{width:320,height:568},hasTouch:engine!=='firefox',reducedMotion:'no-preference',serviceWorkers:'block'});
  const errors=[];
- page.on('pageerror',error=>errors.push(error.message));
- await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
- await page.addInitScript(()=>localStorage.setItem('iydu.storage-notice.v1','test'));
+ async function openPage(viewport,hasTouch=false){
+  const page=await browser.newPage({viewport,hasTouch,reducedMotion:'no-preference',serviceWorkers:'block'});
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+  await page.addInitScript(()=>localStorage.setItem('iydu.storage-notice.v1','test'));
+  return page;
+ }
+ if(engine!=='firefox'){
+  const phone=await openPage({width:320,height:568},true);
+  try{
+   await phone.goto(origin+'/review-app.html?page=welcome&lang=en');
+   await phone.locator('.welcome-refresh h1 .iy-headline-letter').first().tap();
+   await phone.waitForFunction(()=>[...document.querySelectorAll('.iy-headline-emphasis')].some(node=>node.getAnimations().length));
+   await phone.waitForFunction(()=>[...document.querySelectorAll('.iy-headline-emphasis')].every(node=>!node.getAnimations().length));
+  }finally{await phone.close()}
+ }
+ const page=await openPage({width:1440,height:900});
  try{
   await page.goto(origin+'/review-app.html?page=welcome&lang=en');
   const heading=page.locator('.welcome-refresh h1'),glyph=heading.locator('.iy-headline-letter').first();
-  if(engine!=='firefox'){
-   await glyph.tap();
-   await page.waitForFunction(()=>[...document.querySelectorAll('.iy-headline-emphasis')].some(node=>node.getAnimations().length));
-   await page.waitForFunction(()=>[...document.querySelectorAll('.iy-headline-emphasis')].every(node=>!node.getAnimations().length));
-  }
-  await page.setViewportSize({width:1440,height:900});
+  await page.mouse.move(0,0);
   await glyph.hover();
   await page.waitForFunction(()=>Number(document.querySelector('.iy-headline-emphasis').style.fontWeight)>625);
   await page.mouse.move(0,0);
