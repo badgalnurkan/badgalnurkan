@@ -25,7 +25,7 @@ function gestureFixture(){
   navGo:(_el,_view,key)=>{changes.push(key);context.pg=key},
  };
  vm.createContext(context);
- vm.runInContext(section('let swipeStart=null;','function renderPage()')+'\nthis.direction=pageSwipeDirection;',context);
+ vm.runInContext(section('let swipeStart=null;','function renderPage(')+'\nthis.direction=pageSwipeDirection;',context);
  const target={closest:selector=>selector==='main'?{}:null};
  const point=(x,y)=>({clientX:x,clientY:y});
  return {context,changes,direction:context.direction,

@@ -30,6 +30,15 @@ test('a swipe blocks the following synthetic click, while an ordinary tap stays 
 test('a held alert pauses expiry and a cancelled gesture restores its timer',()=>{
  const f=fixture();assert.equal(f.timers.size,1);f.down();assert.equal(f.timers.size,0);f.move(200);f.handlers.pointercancel();assert.equal(f.classes.has('is-dragging'),false);assert.equal(f.banner.style.transform,'');assert.equal(f.timers.size,1);
 });
+test('touch swipes leave implicit capture on the banner button',()=>{
+ const f=fixture(),button={},pointer={pointerId:1,pointerType:'touch',button:0,isPrimary:true,clientY:20};
+ f.handlers.pointerdown({...pointer,clientX:180});
+ f.handlers.pointermove({...pointer,clientX:120});
+ assert.equal(f.banner.captured,undefined);
+ f.handlers.lostpointercapture({target:button});
+ f.handlers.pointerup({...pointer,clientX:80});
+ assert.ok(f.classes.has('is-swiped'));
+});
 test('a second pointer cancels the gesture rather than dismissing',()=>{
  const f=fixture();f.down();f.move(220);f.handlers.pointerdown({isPrimary:false});f.up(300);assert.equal(f.classes.has('is-leaving'),false);assert.equal(f.banner.style.transform,'');
 });

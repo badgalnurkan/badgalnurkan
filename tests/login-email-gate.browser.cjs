@@ -56,11 +56,16 @@ module.exports=async(browser,engine,origin)=>{
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'login gate fits '+width);
    await page.locator('#browser-verify-code').fill('654321');await page.locator('#browser-verify-code').press('Enter');
    await page.locator('#browser-verify-message').filter({hasText:'incorrect'}).waitFor();assert.equal(loads,0);
+   assert.equal(await page.locator('#browser-verify-code').getAttribute('aria-invalid'),'true');
+   assert.equal(await modal.locator('.iy-otp-success').count(),0);
    await modal.getByRole('button',{name:'Request another code',exact:true}).click();
    await page.locator('#browser-verify-message').filter({hasText:'60 seconds'}).waitFor();
    await page.locator('#browser-verify-code').fill('123456');await page.locator('#browser-verify-code').press('Enter');
    await page.locator('#browser-verify-message').filter({hasText:'Verifying'}).waitFor();assert.equal(loads,0);
-   allowCode();await page.locator('#browser-verify-message').filter({hasText:'Sign-in confirmed'}).waitFor();
+   assert.equal(await modal.locator('.iy-otp-success').count(),0,'full code waits for the server');
+   const confirmation=modal.locator('.iy-otp[data-verified]');
+   allowCode();await confirmation.getByText('✓ Verified',{exact:true}).waitFor();
+   await page.locator('#browser-verify-message').filter({hasText:'Sign-in confirmed'}).waitFor();
    allowLoad();await page.locator('.shell').waitFor();assert.ok(loads>=1);assert.deepEqual(errors,[]);
    if(engine==='chromium'&&width===320){
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);

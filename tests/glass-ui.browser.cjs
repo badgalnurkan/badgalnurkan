@@ -2,9 +2,9 @@
 const assert=require('node:assert/strict');
 module.exports=async function verifyGlassUI(browser,engine){
  const root='http://127.0.0.1:4173';
- const sizes=[[320,568],[375,812],[430,932],[844,390],[768,1024],[1440,900],[1920,1080],[3840,2160]];
+ const sizes=[[288,640],[320,568],[375,812],[430,932],[844,390],[768,1024],[1440,900],[1920,1080],[3840,2160]];
  for(const [i,[width,height]] of sizes.entries()){
-  const page=await browser.newPage({viewport:{width,height},hasTouch:i<5,reducedMotion:'reduce'});
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width<=900,reducedMotion:'reduce'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const fits=locator=>locator.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.left>=-1&&r.right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth+1});
   try{
@@ -44,6 +44,18 @@ module.exports=async function verifyGlassUI(browser,engine){
    await focus.locator('.iy-glass-details > summary').click();assert.equal(await focus.locator('.focus-day:visible').count(),3);
    assert.ok(await fits(focus),engine+' focus fits '+width);
    await page.evaluate(()=>goTo('app','rep'));const summary=page.locator('.iy-report-overview');await summary.waitFor();await summary.locator('.iy-glass-tabs button').last().click();assert.ok(await fits(summary),engine+' report summary fits '+width);
+   if(width===288){
+    await page.evaluate(()=>showReportDetail('journals'));
+    const cover=page.locator('.iy-archive-cover');
+    assert.ok(await fits(cover));
+    assert.equal(await cover.evaluate(el=>getComputedStyle(el).color), 'rgb(32, 33, 36)');
+    await cover.click();assert.equal(await page.locator('.iy-archive-page:visible').count(),1);
+    await page.evaluate(()=>openNavMenu());
+    const menu=page.locator('#mobile-menu');
+    assert.ok(await fits(menu),engine+' compact mobile menu fits');
+    assert.ok(await menu.locator('.mobile-menu-item').evaluateAll(items=>items.every(el=>el.scrollWidth<=el.clientWidth+1)));
+    await menu.locator('.mobile-menu-close').click();
+   }
    await page.evaluate(()=>goTo('app','pc'));await page.locator('#fnd').waitFor();await page.locator('#fnd').click();await reel.waitFor();assert.ok(await fits(reel.locator('.card')));await reel.locator('[data-reel-cancel]').click();await reel.waitFor({state:'detached'});
    assert.deepEqual(errors,[],engine+' page errors '+width);
    console.log('PASS '+engine+' glass UI '+width+'×'+height+' search isolation, date cancel/select, focus totals, report and layout');
@@ -64,11 +76,30 @@ module.exports=async function verifyGlassUI(browser,engine){
   await page.locator('.iy-confirm-card').filter({hasText:/note.*saved/i}).waitFor();
   assert.equal(await page.evaluate(()=>A.future['2026-12-22']),'Test future note');
 
-  await page.evaluate(()=>{addNotification('glass-swipe-fixture','tasks',{},false);openNotifications()});
-  const target=page.locator('#notification-list .notification-item').filter({has:page.locator('button[onclick="openNotification(\'glass-swipe-fixture\')"]')});
-  await target.waitFor();await target.locator('.iy-notice-delete').waitFor();
-  await target.evaluate(el=>{el.setPointerCapture=()=>{};for(const [type,x] of [['pointerdown',20],['pointermove',110],['pointerup',160]])el.dispatchEvent(new PointerEvent(type,{pointerId:21,pointerType:'touch',isPrimary:true,bubbles:true,button:0,clientX:x,clientY:20}))});
-  assert.equal(await page.evaluate(()=>A.notifications.some(n=>n.id==='glass-swipe-fixture')),false);
+  await page.evaluate(()=>openNotifications());
+  const cdp=engine==='chromium'?await page.context().newCDPSession(page):null;
+  for(const direction of [-1,1]){
+   const id='glass-swipe-'+direction;
+   await page.evaluate(id=>addNotification(id,'tasks',{count:1,items:['Test task']},false),id);
+   const target=page.locator('#notification-list .notification-item-main[onclick="openNotification(\''+id+'\')"]');
+   await target.waitFor();
+   if(cdp){
+    const {x,y,width,height}=await target.boundingBox();
+    const start=x+width*(direction<0?.8:.2),mid=y+height*.5;
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:start,y:mid}]});
+    for(const dx of [20,45,75,105])await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:start+direction*dx,y:mid}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   }else{
+    await target.evaluate((el,dir)=>{
+     for(const [type,x] of [['pointerdown',160],['pointermove',160+dir*90],['pointerup',160+dir*140]]){
+      el.dispatchEvent(new PointerEvent(type,{pointerId:21,pointerType:'touch',isPrimary:true,bubbles:true,button:0,clientX:x,clientY:20}));
+     }
+    },direction);
+   }
+   await target.waitFor({state:'detached',timeout:3000});
+   assert.equal(await page.evaluate(id=>A.notifications.some(n=>n.id===id),id),false);
+   assert.equal(await page.locator('#notifications-modal').count(),1,'swipe does not activate the row');
+  }
   console.log('PASS '+engine+' project confirmation and mobile inbox swipe');
  }finally{await page.close()}
 };

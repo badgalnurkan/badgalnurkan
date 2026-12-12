@@ -18,6 +18,22 @@ test('arrivals in an open inbox appear immediately and are already read',()=>{co
 test('project dates fire once; future dates and disabled reminders do not',()=>{const {context,f}=fixture();context.A.notificationPrefs={tasks:false};context.A.projects=[{id:'due',n:'Due',d:'2026-11-15'},{id:'future',n:'Future',d:'2026-11-16'},{id:'off',n:'Off',d:'2026-11-14',reminderEnabled:false}];const now=Date.parse('2026-11-15T09:00:00+03:00');f.checkAppReminders(now);f.checkAppReminders(now+60000);const events=context.A.notifications.filter(n=>n.type==='project');assert.equal(events.length,1);assert.equal(events[0].data.name,'Due')});
 test('daily reminders include pending names and only the latest elapsed time slot',()=>{const {context,f}=fixture();context.A.tasks=[{t:'Read',s:''},{t:'Walk',s:'done'},{t:'Skip',s:'miss'}];f.checkAppReminders(Date.parse('2026-11-15T16:00:00+03:00'));f.checkAppReminders(Date.parse('2026-11-15T16:30:00+03:00'));const e=context.A.notifications.filter(n=>n.type==='tasks');assert.equal(e.length,1);assert.equal(e[0].data.count,1);assert.deepEqual(Array.from(e[0].data.items),['Read']);assert.match(e[0].id,/:14$/);f.checkAppReminders(Date.parse('2026-11-15T19:00:00+03:00'));assert.equal(context.A.notifications.filter(n=>n.type==='tasks').length,2)});
 test('hidden tabs defer reminders and preferences can disable them',()=>{const {context,f}=fixture();context.A.tasks=[{t:'Read',s:''}];context.document.visibilityState='hidden';f.checkAppReminders(Date.parse('2026-11-15T16:00:00+03:00'));assert.equal(context.A.notifications,undefined);context.document.visibilityState='visible';context.A.notificationPrefs={tasks:false,projects:false};f.checkAppReminders(Date.parse('2026-11-15T16:00:00+03:00'));assert.equal(context.A.notifications.filter(n=>n.type==='tasks').length,0)});
+test('pending banners appear once on return to the owning account and skip deleted or read notices',()=>{
+ const {context,f,announcements}=fixture(),owner=context.A;
+ context.document.visibilityState='hidden';
+ f.addNotification('hidden:break','pomo-break');
+ f.addNotification('hidden:focus','pomo-focus');
+ f.addNotification('hidden:five','pomo-five');
+ f.deleteNotification('hidden:focus');
+ owner.notifications.find(n=>n.id==='hidden:five').read=true;
+ assert.equal(announcements.length,0);
+ context.document.visibilityState='visible';context.A={};
+ vm.runInContext('flushNoticeBanners()',context);
+ assert.equal(announcements.length,0);
+ context.A=owner;
+ vm.runInContext('flushNoticeBanners();flushNoticeBanners()',context);
+ assert.deepEqual(announcements.map(n=>n.id),['hidden:break']);
+});
 test('inboxes are account scoped and user content is escaped',()=>{const {context,f}=fixture();f.addNotification('x:1','project',{name:'<img src=x onerror=alert(1)>'});assert.ok(f.notificationList().includes('&lt;img'));assert.equal(f.notificationList().includes('<img'),false);context.A={tasks:[],projects:[]};f.ensureReleaseNotification();assert.equal(context.A.notifications.length,1);assert.equal(context.A.notifications[0].type,'release')});
 test('a focus session gives a single five-minute warning, even after pause',()=>{const {context,f}=fixture();context.pm={run:1,end:Date.now()+299000,left:299,w:25,b:5,ph:'w',n:0,noticeFive:false};f.pTick(true);f.pTick(true);assert.equal(context.A.notifications.filter(n=>n.type==='pomo-five').length,1);assert.equal(context.pm.noticeFive,true);context.pm.end=Date.now()+298000;f.pTick(true);assert.equal(context.A.notifications.filter(n=>n.type==='pomo-five').length,1)});
 test('the fifth focus session keeps its long break and emits a break notice',()=>{const {context,f}=fixture();context.A.presets=[{w:25,b:5},{w:50,b:15}];context.pm={run:1,end:Date.now()-1000,w:25,b:5,ph:'w',n:4,noticeFive:true};f.pTick(true);assert.equal(context.pm.ph,'b');assert.equal(context.pm.lg,1);assert.ok(context.pm.left>890);assert.equal(context.A.notifications[0].type,'pomo-break')});
