@@ -126,14 +126,27 @@ window.IYBrowserGate=(()=>{
  async function confirm(){
   const at=pending;if(busy||!at)return false;
   const code=String(document.getElementById('browser-verify-code')?.value||'').trim();
-  if(!/^\d{6}$/.test(code)){status(text('Giriş için “Yeni tarayıcı giriş kodun” başlıklı e-postadaki 6 haneyi gir. Kodun farklı uzunluktaysa bu ekrandan yeni giriş kodu iste.','Use the six digits in the “New browser sign-in code” email. If your code has a different length, request a new sign-in code here.'));return false}
+  if(!/^\d{6}$/.test(code)){
+   if(typeof iyOtpInvalid==='function')iyOtpInvalid('browser-verify-code');
+   status(text('Giriş için “Yeni tarayıcı giriş kodun” başlıklı e-postadaki 6 haneyi gir. Kodun farklı uzunluktaysa bu ekrandan yeni giriş kodu iste.','Use the six digits in the “New browser sign-in code” email. If your code has a different length, request a new sign-in code here.'));return false
+  }
   if(!challenge){status(text('Önce yeni kod iste.','Request a code first.'));return false}
   lock(true);status(text('Onaylanıyor…','Verifying…'));
   try{
    const result=await api(at,'confirm',{id:challenge,code});
    if(result.verified!==true)throw Error('SERVER_UNAVAILABLE');
+   if(typeof iyOtpVerified==='function'){
+    status(text('Giriş kodu doğrulandı.','Sign-in code verified.'));
+    await iyOtpVerified('browser-verify-code');
+   }
    return await enter(at);
-  }catch(error){if(current(at))status(message(error.code||error.message));return false}
+  }catch(error){
+   if(current(at)){
+    if(error.code==='INVALID_CHALLENGE'&&typeof iyOtpInvalid==='function')iyOtpInvalid('browser-verify-code');
+    status(message(error.code||error.message));
+   }
+   return false;
+  }
   finally{if(pending===at||!pending)lock(false)}
  }
  function signOut(){

@@ -2194,6 +2194,33 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 }
 #app :is(.welcome-identity-choices:not([data-declined]) .welcome-identity-yes,.welcome-identity-choices[data-declined] .welcome-identity-no,.iy-language-switch button.on,.login-top .themebar button[aria-pressed=true]){color:var(--on-acc)}
 .iy-language-motion{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
+.iy-otp{transition:gap 200ms var(--iyv-ease)}
+.iy-otp[data-verified]{gap:0}
+.iy-otp[data-verified] .iy-otp-cell{
+  background:color-mix(in srgb,var(--ok) 15%,var(--card));border-color:transparent;
+  outline:0;box-shadow:none;border-radius:0
+}
+.iy-otp[data-verified] .iy-otp-cell:first-child{border-radius:14px 0 0 14px}
+.iy-otp[data-verified] .iy-otp-cell:has(+input){border-radius:0 14px 14px 0}
+.iy-otp[data-verified] .iy-otp-cell::after{display:none}
+.iy-otp[data-verified] .iy-otp-cell>span{opacity:0;transition:opacity 90ms ease-out}
+.iy-otp-success{
+  position:absolute;inset:0;z-index:3;display:grid;place-content:center;
+  color:var(--ok);font-weight:750;text-align:center;pointer-events:none;
+  animation:iyOtpSuccess 220ms var(--iyv-ease) both
+}
+@keyframes iyOtpSuccess{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+.iyv-quote-copy{position:relative;isolation:isolate}
+.iy-quote-word{position:relative;white-space:normal;overflow-wrap:anywhere}
+.iy-quote-marker{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;border-radius:.28em;
+  background:color-mix(in srgb,var(--acc) 20%,var(--card));opacity:0;
+  transition:transform 140ms var(--iyv-ease),width 140ms var(--iyv-ease),height 140ms var(--iyv-ease),opacity 130ms}
+.iy-quote-marker.is-reading{opacity:1}
+.iy-headline-word{display:inline-block;white-space:nowrap}
+.iy-headline-letter{display:inline-block;position:relative}
+.iy-headline-emphasis{position:absolute;inset:0;pointer-events:none;font-weight:750;opacity:0;
+  transition:opacity 100ms ease;transform-origin:center}
+.iy-headline-emphasis::before{content:attr(data-letter)}
 .iy-language-switch{width:fit-content;max-width:100%}
 .iy-language-switch.is-changing::before{animation:iyLanguageSelection 220ms var(--iyv-ease) both}
 .iy-language-switch[data-language=tr]{--choice-start:0%}
@@ -2221,6 +2248,8 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
   #theme-anchor .themebar::before,.theme-light,.theme-light>i,.calendar-fold,.calendar-fold-body,.calendar-chevron{transition:none!important}
   :is(.welcome-identity-choices,.iy-language-switch,.login-top .themebar)::before{transition:none!important}
   .iy-language-motion,.iy-language-switch.is-changing::before{animation:none!important}
+  .iy-otp,.iy-otp[data-verified] .iy-otp-cell>span,.iy-quote-marker,.iy-headline-emphasis{transition:none!important}
+  .iy-otp-success{animation:none!important}
 }
 </style>
 </head>
@@ -3149,9 +3178,12 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+esc(label.slice(greeting.length))+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.3.6';
-const SITE_RELEASE='2026-12-12-mobile-inbox-theme-motion';
+const SITE_VERSION='1.3.7';
+const SITE_RELEASE='2026-12-12-verification-and-reading-motion';
 const SITE_CHANGES=[
+ {date:'2026-12-12',trTitle:'Kod onayı ve yazı geçişleri',enTitle:'Code confirmation and text motion',items:[
+ ['Giriş ve kayıt kodu kutuları, doğrulama kabul edilince tek onay kartında birleşir.','Sign-in and registration code cells merge into one confirmation after verification succeeds.'],
+ ['Günlük alıntıya dokununca vurgu kelimeler boyunca ilerler. Karşılama başlığı fareye ve dokunmaya tepki verir.','Selecting a daily quote moves a highlight through its words. The welcome title responds to mouse movement and touch.']]},
  {date:'2026-12-12',trTitle:'Mobil menüler, bildirimler ve geçişler',enTitle:'Mobile menus, notifications and transitions',items:[
  ['Dar ekranlardaki menü ve bildirim yerleşimleri düzenlendi. Bildirim kutusundaki kayıtlar iki yöne kaydırılabilir.','Menus and notifications fit narrow screens. Swipe inbox entries in either direction.'],
  ['Sekmeye geri dönüldüğünde bekleyen bildirimler gösterilir. Günlük arşivi seçili temanın renklerini kullanır.','Pending banners appear on return to the tab. The journal archive uses the selected theme’s colors.'],
@@ -3865,7 +3897,7 @@ function renderAppOrAuth(){
   }
   else if(view==='forgot')h=`<div class="login-wrap auth-standard auth-recovery"><div class="auth-brand">Improvin' your day.</div><div class="login-top">${themePick()}${langBtns()}</div>`+box(`<h2 class="auth-signin-title">${t('forgot')}</h2>${m()}<label for="u">${t('email')}</label><input id="u" type="email" autocomplete="email">${typeof IYTurnstile!=='undefined'?IYTurnstile.markup('recovery'):''}<div class="row"><button id="forgot-reset-submit" type="button" onclick="fSend('email')">${tr()?'Şifre sıfırlama bağlantısı':'Password reset link'}</button><button class="g" type="button" onclick="IYRecovery.resume(document.getElementById('u').value)">${tr()?'Onay kodunu gir':'Enter confirmation code'}</button></div><p class="mut">${tr()?'Kayıtlı adresine güvenli bir yenileme bağlantısı gönderilir.':'A secure reset link will be sent to your registered email.'}</p><div id="fz"></div><div style="margin-top:.6rem"><a class="lg-link" role="button" tabindex="0" onclick="goTo('login','home')">← ${t('loginBack')}</a></div>`)+'</div>';
   $('#app').innerHTML=h;
-  if(view==='welcome')bindWelcomeThemeDrag();
+  if(view==='welcome'){bindWelcomeThemeDrag();iyBindWelcomeHeadline()}
   fitTextFields($('#app'));ensureReleaseNotification();
   if(typeof IYTurnstile!=='undefined')IYTurnstile.mount();
   if(view==='login'){const pe=$('#p'),ue=$('#u');if(pe&&loginDat.u){pe.focus()}else if(ue){ue.focus()}}
@@ -4259,6 +4291,7 @@ async function verifySignupCode(){
   const code=String(document.getElementById('signup-code-input')?.value||'').trim();
   // Previously issued eight-digit codes still need to reach Supabase intact.
   if(!/^(?:\d{6}|\d{8})$/.test(code)){
+    if(typeof iyOtpInvalid==='function')iyOtpInvalid('signup-code-input');
     signupOtpMessage(tr()?'E-postadaki 6 veya 8 haneli kodun tamamını gir.':'Enter the full six-digit or eight-digit code from your email.');return;
   }
   signupOtpBusy=true;
@@ -4272,6 +4305,7 @@ async function verifySignupCode(){
     result=await sb('/auth/v1/verify',{method:'POST',body:{email:request.email,token:code,type:'email'}});
   }catch(error){
     // Only a rejected /verify request should be described as an OTP problem.
+    if(error?.code==='otp_expired'&&typeof iyOtpInvalid==='function')iyOtpInvalid('signup-code-input');
     signupOtpMessage(signupOtpFeedback(error));
     signupOtpBusy=false;
     if(submit?.isConnected)submit.disabled=false;
@@ -4299,6 +4333,10 @@ async function verifySignupCode(){
     pendingSignup=null;
     formDat={u:'',n:'',b:'',e:'',t:'',p:'',p2:''};
     try{
+      if(typeof iyOtpVerified==='function'){
+        await iyOtpVerified('signup-code-input');
+        if(view!=='signup-code'||pendingSignup)return;
+      }
       const account=await activateCloudUser(result,request.username,'password',{greet:true,codeApproved:true});
       if(!account){
         // A separate browser gate or account recovery UI may take over.
@@ -4354,7 +4392,7 @@ async function resendSignupCode(){
     request.nextResendAt=Date.now()+60000;
     request.requestedAt=Date.now();
     const oldCode=document.getElementById('signup-code-input');
-    if(oldCode)oldCode.value='';
+    if(oldCode){oldCode.value='';oldCode.dispatchEvent?.(new Event('input',{bubbles:true}))}
     signupOtpMessage(tr()
       ?'Yeni kod isteği kabul edildi; e-posta teslimi henüz doğrulanmadı. Önceki kod çalışmayabilir. Kod gelmezse mevcut hesabınla giriş yapmayı dene.'
       :'Your new code request was accepted, but email delivery is not confirmed. Older codes may no longer work. If no code arrives, try signing in.');
@@ -7546,9 +7584,80 @@ function iyDecorateOtp(input){
  const eight=input.id==='signup-code-input',wrap=document.createElement('div');wrap.className='iy-otp';input.dataset.iyOtp='true';input.classList.add('iy-otp-native');input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);const cells=[];let count=0;
  function paint(){const value=input.value,needed=eight&&value.length>6?8:6;if(count!==needed){cells.splice(0).forEach(cell=>cell.remove());count=needed;wrap.style.setProperty('--iy-otp-count',String(count));for(let i=0;i<count;i++){const cell=document.createElement('span');cell.className='iy-otp-cell';cell.setAttribute('aria-hidden','true');cell.appendChild(document.createElement('span'));wrap.insertBefore(cell,input);cells.push(cell)}}const active=document.activeElement===input,at=Math.min(count-1,input.selectionStart??value.length);for(let i=0;i<cells.length;i++){const cell=cells[i],digit=cell.firstElementChild,next=value[i]||'';if(digit.textContent!==next){digit.textContent=next;if(next&&!iyReduced()&&digit.animate)digit.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'})}cell.classList.toggle('iy-otp-active',active&&i===at);cell.classList.toggle('iy-otp-invalid',input.getAttribute('aria-invalid')==='true')}}
  for(const event of ['input','change','focus','blur','click','keyup','select'])input.addEventListener(event,paint);const observer=new MutationObserver(paint);observer.observe(input,{attributes:true,attributeFilter:['aria-invalid']});paint();
+ input.addEventListener('input',()=>input.removeAttribute('aria-invalid'));
+}
+function iyOtpInvalid(id){
+ document.getElementById(id)?.setAttribute('aria-invalid','true');
+}
+async function iyOtpVerified(id){
+ const input=document.getElementById(id),wrap=input?.closest('.iy-otp');
+ if(!wrap||wrap.hasAttribute('data-verified'))return;
+ input.removeAttribute('aria-invalid');input.readOnly=true;
+ wrap.dataset.verified='';
+ const badge=document.createElement('span');
+ badge.className='iy-otp-success';badge.setAttribute('aria-hidden','true');
+ badge.textContent=tr()?'✓ Doğrulandı':'✓ Verified';
+ wrap.append(badge);
+ if(document.visibilityState==='visible'&&!iyReduced())await new Promise(resolve=>setTimeout(resolve,220));
 }
 function iyEnhance(root){if(!root?.querySelectorAll)return;const selector='#browser-verify-code,#signup-code-input,#account-code-input';if(root.matches?.(selector))iyDecorateOtp(root);root.querySelectorAll(selector).forEach(iyDecorateOtp)}
 function iyInstallEnhancements(){iyEnhance(document);const observer=new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)iyEnhance(node)});observer.observe(document.body,{childList:true,subtree:true})}
+
+function iyBindWelcomeHeadline(){
+ const heading=document.querySelector('.welcome-refresh h1');
+ if(!heading)return;
+ heading.setAttribute('aria-label',[...heading.childNodes].map(node=>node.textContent).join(' ').replace(/\s+/g,' ').trim());
+ const letters=[];
+ for(const line of [heading,heading.querySelector('em')]){
+  if(!line)continue;
+  for(const node of [...line.childNodes]){
+   if(node.nodeType!==Node.TEXT_NODE||!node.textContent.trim())continue;
+   const parts=document.createDocumentFragment();
+   for(const part of node.textContent.split(/(\s+)/)){
+    if(!part||/^\s+$/.test(part)){parts.append(part);continue}
+    const word=iyvNode('span','iy-headline-word');word.setAttribute('aria-hidden','true');
+    for(const char of part){
+     const glyph=iyvNode('span','iy-headline-letter',char),ink=iyvNode('span','iy-headline-emphasis');
+     ink.dataset.letter=char;glyph.append(ink);word.append(glyph);letters.push({glyph,ink});
+    }
+    parts.append(word);
+   }
+   node.replaceWith(parts);
+  }
+ }
+ let frame=0,point;
+ const strengths=()=>{
+  const radius=Math.min(96,Math.max(35,heading.getBoundingClientRect().height*.46));
+  return letters.map(({glyph})=>{
+   const r=glyph.getBoundingClientRect();
+   return Math.max(0,1-Math.hypot(point.x-r.left-r.width/2,point.y-r.top-r.height/2)/radius);
+  });
+ };
+ heading.addEventListener('pointermove',event=>{
+  if(event.pointerType!=='mouse'||iyReduced())return;
+  point={x:event.clientX,y:event.clientY};
+  if(!frame)frame=requestAnimationFrame(()=>{
+   frame=0;if(!heading.isConnected)return;
+   strengths().forEach((weight,i)=>{letters[i].ink.style.opacity=String(weight)});
+  });
+ },{passive:true});
+ heading.addEventListener('pointerleave',event=>{
+  if(event.pointerType!=='mouse')return;
+  cancelAnimationFrame(frame);frame=0;
+  for(const {ink} of letters)ink.style.removeProperty('opacity');
+ });
+ heading.addEventListener('pointerdown',event=>{
+  if(event.pointerType==='mouse'||iyReduced())return;
+  point={x:event.clientX,y:event.clientY};
+  strengths().forEach((weight,i)=>{
+   const {ink}=letters[i];
+   for(const animation of ink.getAnimations?.()||[])animation.cancel();
+   ink.animate?.([{opacity:0},{opacity:.45+.55*weight,offset:.36},{opacity:0}],{
+    duration:430,delay:Math.round((1-weight)*110+i*3),easing:'ease-out'
+   });
+  });
+ },{passive:true});
+}
 /* BEGIN SAVED FOCUS GOALS */
 const IY_GOAL_LIMITS=Object.freeze({day:1440,week:10080,month:44640});
 function iyGoalValue(account,key){
@@ -7702,8 +7811,33 @@ function iyvSubnav(){
 function iyvGuestbook(card){
  if(card.dataset.iyv)return;const heading=card.querySelector('h2');if(!heading)return;card.dataset.iyv='1';card.classList.add('iyv-guestbook');
  const pool=quoteFor(DB.lang),daily=getDailyQuote(),at=pool.indexOf(daily),quotes=[daily];for(let i=1;i<pool.length&&quotes.length<4;i++){const q=pool[(Math.max(0,at)+i*7)%pool.length];if(!quotes.includes(q))quotes.push(q)}
- const track=iyvNode('div','iyv-quote-track'),buttons=[];function choose(index){buttons.forEach((el,i)=>el.setAttribute('aria-expanded',String(i===index)))}
- quotes.forEach((q,i)=>{const title=i===0?(tr()?'Bugün':'Today'):(tr()?'Alıntı ':'Quote ')+(i+1),btn=iyvButton('',()=>choose(i),'iyv-quote-tab');btn.setAttribute('aria-label',title+' — '+q);btn.append(iyvNode('span','iyv-quote-copy','“'+q+'”'),iyvNode('span','iyv-quote-label',title));buttons.push(btn);track.append(btn)});
+ const track=iyvNode('div','iyv-quote-track'),buttons=[];
+ const marker=iyvNode('span','iy-quote-marker');marker.setAttribute('aria-hidden','true');
+ let timer=0;
+ function choose(index,read=false){
+  clearTimeout(timer);marker.remove();marker.classList.remove('is-reading');
+  buttons.forEach((el,i)=>el.setAttribute('aria-expanded',String(i===index)));
+  if(!read||iyReduced())return;
+  const copy=buttons[index].querySelector('.iyv-quote-copy'),words=copy.querySelectorAll('.iy-quote-word');
+  copy.prepend(marker);
+  let at=0;
+  const advance=()=>{
+   if(!card.isConnected||document.hidden||iyReduced()||at>=words.length){marker.remove();marker.classList.remove('is-reading');return}
+   const word=words[at++],base=copy.getBoundingClientRect(),box=word.getBoundingClientRect();
+   marker.style.width=box.width+4+'px';marker.style.height=box.height+'px';
+   marker.style.transform=`translate(${box.left-base.left-2}px,${box.top-base.top}px)`;
+   marker.classList.add('is-reading');
+   timer=setTimeout(advance,Math.min(360,155+word.textContent.length*18));
+  };
+  timer=setTimeout(advance,90);
+ }
+ quotes.forEach((q,i)=>{
+  const title=i===0?(tr()?'Bugün':'Today'):(tr()?'Alıntı ':'Quote ')+(i+1),btn=iyvButton('',()=>choose(i,true),'iyv-quote-tab');
+  const copy=iyvNode('span','iyv-quote-copy');
+  for(const part of ('“'+q+'”').split(/(\s+)/))copy.append(/\S/.test(part)?iyvNode('span','iy-quote-word',part):part);
+  btn.setAttribute('aria-label',title+' — '+q);
+  btn.append(copy,iyvNode('span','iyv-quote-label',title));buttons.push(btn);track.append(btn);
+ });
  heading.classList.add('iyv-original-quote');heading.hidden=true;card.append(track);choose(0);
 }
 function iyvBook(card){
