@@ -3,7 +3,7 @@
 - 288 piksele kadar dar ekranlarda menü kartları ve bildirim metinleri genişliğe uyum sağlar. Cam menü göstergesi yerinde kayar, sayfa içeriği 210 ms'de görünür. Açık temada günlük arşivi kapağı kart ve metin renklerini kullanır.
 - Bildirim satırı sağa ve sola kaydırılabilir. Chromium testi dokunmayı tarayıcıya doğrudan iletir. WebKit testi satır düğmesinde işaretçi olaylarını simüle eder. Sekme arka plandayken bekleyen uyarılar, sahibi olan hesap görünür olduğunda bir kez gösterilir. Bu doğrulama açık sekmedeki uygulama içi bildirimleri kapsar.
 - Evet giriş formunu açar. Hayır öneriyi gizler. Girişte tema ve dil seçimi, yazılmış form değerlerini aynı belge içinde korur. Hareketi azaltma tercihi ve dar ekran yerleşimi tarayıcı testlerine dahil edildi.
-- 445 kod testi başarılı ve statik örnek derlemesi tamamlandı. Kontroller sentetik hesaplarla yürütüldü. Fiziksel telefon testi yapılmadı.
+- 446 kod testi başarılı ve statik örnek derlemesi tamamlandı. Kontroller sentetik hesaplarla yürütüldü. Fiziksel telefon testi yapılmadı.
 
 ---
 
