@@ -142,7 +142,7 @@ const IYProfileMerge=(()=>{
       if(!item)return ABSENT;
       if(!deleted.has(id))return item;
       const kept={...item,reminderDeleted:true,reminderEnabled:false};
-      for(const field of ['reminderAt','reminderLabel','archivedAt','reminderArchivedAt'])delete kept[field];
+      for(const field of ['reminderAt','reminderLabel','archivedAt','reminderArchivedAt','reviewDueAt','clearReminderAt','completedReminder'])delete kept[field];
       return kept;
     };
     const keepDevice=typeof preferLocal==='function'?preferLocal('projects'):preferLocal;

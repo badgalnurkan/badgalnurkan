@@ -4,14 +4,22 @@ module.exports=async function slides(browser,engine){
  const page=await browser.newPage({viewport:{width:375,height:812},serviceWorkers:'block'});
  const errors=[];page.setDefaultTimeout(8000);
  await page.addInitScript(()=>localStorage.setItem('iydu.storage-notice.v1','test'));
- page.on('pageerror',e=>errors.push(e.message));
+ page.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});
  await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
  const visit=key=>page.goto('http://127.0.0.1:4173/review-app.html?lang=en&page='+key);
+ const touch=engine==='chromium'?await page.context().newCDPSession(page):null;
+ if(touch)await touch.send('Emulation.setTouchEmulationEnabled',{enabled:true});
+ const point=(type,x,y)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
  const slide=async(selector,from,to,mid)=>{
-  const items=page.locator(selector);
-  await items.nth(from).scrollIntoViewIfNeeded();await page.waitForTimeout(360);
+  const items=page.locator(selector);console.log("Sliding",engine,selector,from,to);
+  await items.nth(from).click({trial:true,timeout:12000});await page.waitForTimeout(360);
   const a=await items.nth(from).boundingBox(),b=await items.nth(to).boundingBox();
   const x=a.x+a.width/2,y=a.y+a.height/2,end=b.x+b.width/2;
+  if(touch){
+   await point('touchStart',x,y);await point('touchMove',(x+end)/2,y);
+   await page.waitForTimeout(80);if(mid)await mid();
+   await point('touchMove',end,y);await point('touchEnd');return;
+  }
   await page.mouse.move(x,y);await page.mouse.down();
   await page.mouse.move((x+end)/2,y,{steps:4});
   if(mid)await mid();
@@ -34,6 +42,10 @@ module.exports=async function slides(browser,engine){
   await page.waitForTimeout(400);
   await slide('.login-top .theme-choice',0,1);
   await page.waitForFunction(()=>curTheme()==='black');
+  await slide('.login-top .iy-language-switch button',0,1);
+  await page.waitForFunction(()=>DB.lang==='tr');
+  await slide('.login-top .iy-language-switch button',1,0);
+  await page.waitForFunction(()=>DB.lang==='en');
   await page.locator('#p').fill('');await page.locator('#login-submit').click();
   await page.locator('#p[aria-invalid=true]').waitFor();
   await visit('home');

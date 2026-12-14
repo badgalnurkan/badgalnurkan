@@ -2264,6 +2264,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 }
 #app .glass-sliding::before{transition:none!important;animation:none!important;backdrop-filter:blur(12px) saturate(150%);background:linear-gradient(145deg,color-mix(in srgb,var(--acc) 55%,transparent),var(--acc));box-shadow:inset 0 1px 2px #fff9,0 3px 12px #0002}
 .welcome-account-copy,.welcome-name{opacity:var(--identity-opacity,1)}
+body:has(.welcome-refresh,.login-wrap) .notification-banners{top:auto;bottom:max(.8rem,env(safe-area-inset-bottom,0px))}
 .language-ghost{position:fixed;box-sizing:border-box;pointer-events:none;z-index:2000;overflow-wrap:anywhere;opacity:0}
 body:has(.login-wrap .themebar.glass-sliding){
  --bg:color-mix(in srgb,#101114 var(--night),#fff);
@@ -3730,6 +3731,7 @@ function deleteTimedArchiveProject(index){
  }
  project.reminderDeleted=true;project.reminderEnabled=false;
  delete project.archivedAt;delete project.reminderArchivedAt;delete project.reminderAt;delete project.reminderLabel;
+ delete project.clearReminderAt;delete project.completedReminder;delete project.reviewDueAt;
  save();closeTimedArchiveEditor('timed-project-delete');
  refreshTimedArchive('projects',{closeIfEmpty:true,focusClose:true});
  return true;
@@ -3817,7 +3819,7 @@ function saveProjectReminder(id){
  }
  const due=Number.isFinite(time)?time:projectReminderTime({...project,reminderEnabled:true});
  if(Number.isFinite(due))project.reminderAt=new Date(due).toISOString();
- if(name&&name!==(project.reminderLabel||project.n))project.reminderLabel=name;
+ if(name&&name!==(project.reminderLabel||project.n)){project.n=name;delete project.reminderLabel}
  if(enabled)delete project.reviewDueAt;
  project.reminderEnabled=enabled;projectReminderEditor=null;
  save();closeModal('project-reminder-settings');if(pg==='home')P.home();checkAppReminders();
@@ -5410,6 +5412,7 @@ function applyArchiveRequest(completed){
  if(!req||!A||req.owner!==A)return false;
  const now=Date.now();
  if(req.kind==='project'){
+  if(typeof completed!=='boolean')return false;
   const item=A.projects?.[req.index];if(item!==req.item||item.archivedAt||projectReminderDeleted(item))return false;
   const due=item.reviewDueAt||projectReminderTime(item);delete item.reviewDueAt;
   item.completedReminder=completed===true;item.archivedAt=now;if(Number.isFinite(due))item.reminderArchivedAt=due;item.reminderEnabled=false;delete item.reminderAt;
@@ -6359,7 +6362,7 @@ function persistPomodoroState(){
   A.pomo={
     w:pm.w,b:pm.b,ph:pm.ph,
     left:pm.run?Math.max(0,Math.ceil((pm.end-Date.now())/1000)):pm.left,
-    run:!!pm.run,end:pm.run?pm.end:0,n:pm.n,lg:pm.lg,noticeFive:!!pm.noticeFive,segmentStart:pm.segmentStart||0,focusParts:pm.focusParts||[],updatedAt:Date.now()
+    paused:!!pm.paused,run:!!pm.run,end:pm.run?pm.end:0,n:pm.n,lg:pm.lg,noticeFive:!!pm.noticeFive,segmentStart:pm.segmentStart||0,focusParts:pm.focusParts||[],updatedAt:Date.now()
   };
   save();
 }
@@ -6373,7 +6376,7 @@ function restorePomodoroState(){
   const defaultB=Number(first.b)>0&&Number(first.b)<=600?Number(first.b):5;
   if(!saved||typeof saved!=='object'){
     if(A?.stopwatch?.running){clearInterval(pm.swI);pm.swI=setInterval(swRender,40)}
-    pm={...pm,w:defaultW,b:defaultB,ph:'w',left:defaultW*60,run:0,end:0,n:0,lg:0,focusParts:[],segmentStart:0,noticeFive:false,iv:0};
+    pm={...pm,paused:false,w:defaultW,b:defaultB,ph:'w',left:defaultW*60,run:0,end:0,n:0,lg:0,focusParts:[],segmentStart:0,noticeFive:false,iv:0};
     return;
   }
   const w=Number(saved.w),b=Number(saved.b),left=Number(saved.left),end=Number(saved.end);
@@ -6382,7 +6385,7 @@ function restorePomodoroState(){
     b:Number.isFinite(b)&&b>0&&b<=600?b:defaultB,
     ph:saved.ph==='b'?'b':'w',
     left:Number.isFinite(left)&&left>=0?left:defaultW*60,
-    run:saved.run?1:0,
+    paused:!saved.run&&saved.paused===true,run:saved.run?1:0,
     end:Number.isFinite(end)&&end>0?end:0,
     n:Number.isFinite(Number(saved.n))?Math.max(0,Math.floor(Number(saved.n))):0,
     lg:saved.lg?1:0,noticeFive:!!saved.noticeFive,segmentStart:Number(saved.segmentStart)||0,focusParts:Array.isArray(saved.focusParts)?saved.focusParts:[],iv:0
@@ -6496,7 +6499,7 @@ function updatePomoPip(){
   if(phase)phase.textContent=pomoPhaseLabel();
   const ring=doc.querySelector?.('.ring');if(ring&&typeof iyRemain==='function'){ring.style.setProperty('--iy-remaining',iyRemain()+'%');if(typeof iyvPipRing==='function')iyvPipRing(doc,ring)}
   const reset=doc.getElementById('pip-reset');if(reset)reset.textContent=t('reset');
-  if(toggle)toggle.textContent=focusAction();
+  if(toggle&&toggle.textContent!==focusAction())toggle.textContent=focusAction();
   // Schedule in PiP so updates do not depend on the background tab's timers.
   if(pm.run&&!pomoPipInterval){
     pomoPipInterval=win.setInterval(()=>{if(pomoPipWindow===win&&pomoPipOwner===A)pTick()},500);
@@ -6625,7 +6628,7 @@ P.pomo=()=>{
 
 function focusAction(){return pm.run?(tr()?'Duraklat':'Pause'):pm.paused||pomoInProgress()?(tr()?'Devam et':'Resume'):(tr()?'Başlat':'Start')}
 function pi(){
-  const toggle=$('#focus-toggle');if(toggle)toggle.textContent=focusAction();
+  const toggle=$('#focus-toggle');if(toggle&&toggle.textContent!==focusAction())toggle.textContent=focusAction();
   const e=$('#pi'),l=$('#pl');
   if(e&&l){
     l.textContent=pm.ph==='w'?`${t('session')} ${pm.n%5+1}/5 · ${fmtDuration(pm.w)}`:(pm.lg?t('longBreak'):t('break'));
@@ -6633,7 +6636,7 @@ function pi(){
   }
   updatePomoOverlay();
 }
-function pomoInProgress(){return !!(pm.run||pm.ph==='b'||pm.n||pm.left!==pm.w*60||pm.focusParts?.length)}
+function pomoInProgress(){return !!(pm.run||pm.paused||pm.ph==='b'||pm.n||pm.left!==pm.w*60||pm.focusParts?.length)}
 function movePreset(from,to){
  if(!A||!Array.isArray(A.presets)||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=A.presets.length||to>=A.presets.length||from===to)return false;
  const edited=A.presets[editIdx];
@@ -6815,7 +6818,7 @@ function confirmForgetKnownProfile(name){
 }
 
 /* oturum kapaninca sayac ve kronometre durur, sonraki kullaniciya gecmez */
-function stopTimers(){closePomoPip();try{clearInterval(pm.iv);clearInterval(pm.swI);pm={...pm,run:0,end:0,iv:0,sw:0,swI:0,swT:0,ph:'w',left:pm.w*60,n:0,lg:0,noticeFive:false,segmentStart:0,focusParts:[]};persistPomodoroState();document.title=TITLE}catch(e){}}
+function stopTimers(){closePomoPip();try{clearInterval(pm.iv);clearInterval(pm.swI);pm={...pm,paused:false,run:0,end:0,iv:0,sw:0,swI:0,swT:0,ph:'w',left:pm.w*60,n:0,lg:0,noticeFive:false,segmentStart:0,focusParts:[]};persistPomodoroState();document.title=TITLE}catch(e){}}
 function goLogin(){window.IYQuickSession?.forget(sbSession()?.user?.id);pendingDeleteUid=null;stopTimers();sbClear();A=null;loginDat={u:'',p:''};goTo('login','home')}
 async function chg(k){
   if(!A||!['u','n'].includes(k))return;
@@ -6985,7 +6988,7 @@ function confirmReset(){
   if(!A.progressPolicy)delete fresh.progressPolicy;else fresh.progressPolicy=A.progressPolicy;
   fresh.authUid=safe.authUid;fresh.accountOrigin=safe.accountOrigin;fresh.loginMethod=safe.loginMethod;fresh.googleConnected=safe.googleConnected;fresh.mail=safe.email;fresh.theme=safe.theme;fresh.pctFrom=today();
   DB.accounts[safe.u]=fresh;A=fresh;
-  pm={...pm,w:25,b:5,ph:'w',left:1500,run:0,end:0,n:0,lg:0,noticeFive:false,focusParts:[],segmentStart:0,iv:0,sw:0,swT:0,swI:0,swMs:0};
+  pm={...pm,paused:false,w:25,b:5,ph:'w',left:1500,run:0,end:0,n:0,lg:0,noticeFive:false,focusParts:[],segmentStart:0,iv:0,sw:0,swT:0,swI:0,swMs:0};
   closeModal('reset-modal');save();msg=t('systemReset');shell();
 }
 // V10: export only the current signed-in app snapshot, never credentials or other accounts.
@@ -7708,7 +7711,7 @@ async function iyOtpVerified(id){
  badge.className='iy-otp-success';badge.setAttribute('role','status');
  badge.textContent=tr()?'✓ Doğrulandı':'✓ Verified';
  wrap.append(badge);
- if(document.visibilityState==='visible'&&!iyReduced())await new Promise(resolve=>setTimeout(resolve,220));
+ if(document.visibilityState==='visible'&&!iyReduced())await new Promise(resolve=>setTimeout(resolve,450));
 }
 function iyEnhance(root){if(!root?.querySelectorAll)return;const selector='#browser-verify-code,#signup-code-input,#account-code-input';if(root.matches?.(selector))iyDecorateOtp(root);root.querySelectorAll(selector).forEach(iyDecorateOtp)}
 function iyInstallEnhancements(){iyEnhance(document);const observer=new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)iyEnhance(node)});observer.observe(document.body,{childList:true,subtree:true})}
