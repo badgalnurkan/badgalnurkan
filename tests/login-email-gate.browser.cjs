@@ -117,13 +117,13 @@ module.exports=async(browser,engine,origin)=>{
     await page.locator('.project-add button[type=submit]').click();
     const project=page.locator('.project-task').filter({hasText:'Reminder regression fixture'});
     assert.match(await project.innerText(),/4 days/);
-    await project.getByRole('button',{name:'Reminder',exact:true}).click();
+    await project.getByRole('button',{name:'Edit',exact:true}).click();
     const settings=page.locator('#project-reminder-settings');
     await settings.locator('#project-remind-at').fill(dates.reminder);
     await settings.getByRole('button',{name:'Save',exact:true}).click();
     await settings.waitFor({state:'detached'});
     assert.match(await project.innerText(),/4 days/);
-    await project.getByRole('button',{name:'Delete',exact:true}).click();
+    await project.getByRole('button',{name:'Archive',exact:true}).click();
     await page.locator('#archive-confirm').getByRole('button',{name:'Yes',exact:true}).click();
     await project.waitFor({state:'detached'});
     await page.waitForFunction(()=>!cloudDraftEntries(A.authUid).length);

@@ -27,7 +27,7 @@ test('remembered Google entry offers a separate manual Sign in route',()=>{
  assert.deepEqual(flow.target,['login','home']);
 });
 test('greeting starts at valid manual auth submissions, without bypassing validation',async()=>{
- const signIn=extract('async function login(){','async function setup(){');
+ const signIn=extract('function markLoginError(...ids){','async function setup(){');
  const signUp=extract('async function setup(){','/* gercek sifre sifirlama');
  assert.ok(signIn.includes("activateCloudUser(j,raw,'password',{greet:true})"));
  assert.ok(signUp.includes("activateCloudUser(j,u,'password',{greet:true})"));
@@ -38,7 +38,7 @@ test('greeting starts at valid manual auth submissions, without bypassing valida
  const context={authBusy:false,loginDat:{u:'',p:''},DB:{accounts:{}},tr:()=>true,findUser:()=>null,
   $:id=>({value:id==='#u'?'person@example.com':'wrong-password'}),playWelcomeTransition:()=>{context.entries++},entries:0,
   loginBusy:()=>{},sbSignIn:async()=>{throw Error('invalid login credentials')},authErrorMessage:()=> 'credentials',
-  renderAppOrAuth:()=>{context.renders++},renders:0,goTo:()=>{context.navigations++},navigations:0};
+  document:{getElementById:()=>null},renderAppOrAuth:()=>{context.renders++},renders:0,goTo:()=>{context.navigations++},navigations:0};
  vm.createContext(context);
  vm.runInContext("function captchaErrorText(err){\n  if(!/captcha/i.test(String(err?.code||'')+' '+String(err?.message||'')))return '';\n  return tr()?'Robot doğrulaması tamamlanamadı. Kutucuğu kontrol edip yeniden dene.':'Security verification failed. Check the verification box and try again.';\n}\n",context);
  vm.runInContext(signIn+'this.run=login;',context);

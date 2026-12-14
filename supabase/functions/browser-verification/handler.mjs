@@ -113,8 +113,8 @@ export function createHandler({env,fetchImpl=fetch,webCrypto=crypto,clock=()=>Da
       return reply({code:'SERVER_UNAVAILABLE'},503);
     const en=body.lang==='en';
     const message=en
-     ?'A sign-in to Improvin’ Your Day needs verification. Enter this 6-digit code in the browser where you are signing in. It expires in 10 minutes. Never share it with anyone.'
-     :'Improvin’ Your Day hesabına giriş yapabilmek için bu 6 haneli kodu giriş yaptığın tarayıcıya yaz. Kod 10 dakika geçerlidir. Kimseyle paylaşma.';
+     ?'A sign-in to Improvin’ Your Day needs verification. Enter this 6-digit code in the browser where you are signing in. It expires in 70 seconds. Never share it with anyone.'
+     :'Improvin’ Your Day hesabına giriş yapabilmek için bu 6 haneli kodu giriş yaptığın tarayıcıya yaz. Kod 70 saniye geçerlidir. Kimseyle paylaşma.';
     let sent=false;
     try{
      const email=await fetchImpl('https://api.resend.com/emails',{
@@ -148,7 +148,7 @@ export function createHandler({env,fetchImpl=fetch,webCrypto=crypto,clock=()=>Da
      }catch{}
     }
     if(!activated)return reply({code:'SERVER_UNAVAILABLE'},503);
-    return reply({ok:true,id,expiresIn:600});
+    return reply({ok:true,id,expiresIn:70});
    }
    if(!uidRe.test(body.id||'')||!codeRe.test(body.code||''))
     return reply({code:'INVALID_CHALLENGE'},400);

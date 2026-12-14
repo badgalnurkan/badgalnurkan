@@ -14,13 +14,13 @@ function fixture(){
  vm.runInContext(html.slice(start,end),c);
  return c;
 }
-test('expired project reminder archives without losing project or tasks',()=>{
+test('expired project reminder awaits review without losing project or tasks',()=>{
  const c=fixture(),now=Date.parse('2026-11-23T09:00:00+03:00');
  c.A.projects=[{id:'one',n:'Keep project',d:'2026-11-23',tasks:[{t:'Keep task'}]}];
  assert.equal(c.expireTimedRecords(now),true);
  assert.equal(c.A.projects.length,1);
  assert.equal(c.A.projects[0].reminderEnabled,false);
- assert.equal(c.A.projects[0].archivedAt,now);
+ assert.equal(c.A.projects[0].archivedAt,undefined);assert.ok(c.A.projects[0].reviewDueAt);
  assert.equal(c.A.projects[0].tasks.length,1);
  assert.equal(c.projectReminderTime(c.A.projects[0]),NaN);
  assert.equal(c.expireTimedRecords(now),false);
@@ -107,4 +107,17 @@ test('confirming a stale deletion cannot affect another account’s active archi
  assert.equal(c.deleteTimedArchiveProject(0),false);
  assert.equal(c.closed,'timed-project-delete');assert.equal(c.saves,0);
  assert.equal(first.archivedAt,1);assert.equal(second.archivedAt,1);
+});
+test('eleventh reminder schedules a full grace period and leaves later reminders and tasks intact',()=>{
+ const c=fixture(),now=Date.now(),day=86400000;
+ const add=()=>c.A.projects.push({n:'Retain',archivedAt:now,tasks:[{t:'Keep'}]});
+ for(let i=0;i<10;i++)add();
+ assert.equal(c.reviewReminderBatches(now),false);
+ add();assert.equal(c.reviewReminderBatches(now),true);
+ add();assert.equal(c.reviewReminderBatches(now+15*day-1),false);
+ assert.equal(c.timedArchiveCount('projects'),12);
+ assert.equal(c.reviewReminderBatches(now+15*day),true);
+ assert.equal(c.timedArchiveCount('projects'),1);
+ assert.equal(c.A.projects[11].reminderDeleted,undefined);
+ assert.ok(c.A.projects.every(p=>p.n==='Retain'&&p.tasks[0].t==='Keep'));
 });

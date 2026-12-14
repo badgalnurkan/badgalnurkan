@@ -30,7 +30,7 @@ function archiveFixture(){
  vm.runInContext(extract('function projectReminderDeleted(', 'function checkAppReminders('),c);
  return c;
 }
-test('expired notes and projects archive without erasing unrelated records',()=>{
+test('expired notes archive and projects await review without erasing unrelated records',()=>{
  const c=archiveFixture();
  c.A.future['2026-11-23']='Remember this';
  c.A.futureMeta['2026-11-23']={expireAfterDay:'2026-11-23',createdAt:123};
@@ -42,11 +42,11 @@ test('expired notes and projects archive without erasing unrelated records',()=>
  assert.equal(c.A.timedArchive.notes[0].text,'Remember this');
  assert.equal(c.A.timedArchive.notes[0].meta.createdAt,123);
  assert.equal(c.A.projects[0].n,'Retain project');
- assert.equal(c.A.projects[0].archivedAt,now);
+ assert.equal(c.A.projects[0].archivedAt,undefined);
  assert.equal(c.A.projects[0].tasks[0].t,'Subtask');
  assert.equal(c.A.journal['2026-11-20'].text,'Retain journal');
  assert.equal(c.A.tasks[0].t,'Retain task');
- assert.equal(c.timedArchiveCount('projects'),1);
+ assert.equal(c.timedArchiveCount('projects'),0);
  assert.equal(c.timedArchiveCount('notes'),1);
  assert.equal(c.expireTimedRecords(now),false);
  assert.equal(c.A.timedArchive.notes.length,1);
