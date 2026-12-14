@@ -110,6 +110,10 @@ module.exports=async function verifyReportsAndReminders(browser){
    A.projects=[{id:'restore-check',n:'Tarihi koru',d:addD(istanbulDayKey(),-4)}];P.home();P.home();checkAppReminders();
   });
   assert.equal(await page.evaluate(()=>A.notifications.filter(n=>n.type==='project'&&n.data.name==='Tarihi koru').length),1);
+  assert.equal(await page.evaluate(()=>timedArchiveCount('projects')),0);
+  await page.locator('.project-task button[onclick^="confirmArchiveProject"]').click();
+  await page.locator('#archive-confirm input[type=checkbox]').last().click();
+  assert.equal(await page.evaluate(()=>A.projects[0].completedReminder),false);
   await page.locator('#timed-archive-projects-trigger').click();
   await page.locator('#timed-archive-modal button[onclick^="restoreTimedArchiveProject"]').click();
   await page.locator('#timed-project-date').fill(await page.evaluate(()=>addD(istanbulDayKey(),3)));

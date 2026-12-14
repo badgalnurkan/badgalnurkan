@@ -31,7 +31,8 @@ window.IYBrowserGate=(()=>{
  function remembered(at){
   try{
    const item=JSON.parse(sessionStorage.getItem(key(at))||'null');
-   return /^[a-f0-9-]{36}$/i.test(item?.id||'')&&Date.now()-item.at<600000?item.id:'';
+   at.issued=item?.at;
+   return /^[a-f0-9-]{36}$/i.test(item?.id||'')&&Date.now()-item.at<70000?item.id:'';
   }catch{return ''}
  }
  function forget(at){try{sessionStorage.removeItem(key(at))}catch{}}
@@ -70,7 +71,7 @@ window.IYBrowserGate=(()=>{
   if(!current(at))return false;
   const session=sbSession();
   forget(at);challenge='';
-  status(text('Giriş onaylandı. Hesabın açılıyor…','Sign-in confirmed. Opening your account…'));
+  status('');
   try{
    if(at.onVerified){
     // Refresh the quick-switch deadline from the server while the verified profile loads.
@@ -101,8 +102,9 @@ window.IYBrowserGate=(()=>{
    const result=await api(at,'request');
    if(result.alreadyVerified===true)return await enter(at);
    if(!/^[a-f0-9-]{36}$/i.test(result.id||''))throw Error('SERVER_UNAVAILABLE');
-   challenge=result.id;
-   try{sessionStorage.setItem(key(at),JSON.stringify({id:challenge,at:Date.now()}))}catch{}
+   challenge=result.id;at.issued=Date.now();
+   if(typeof codeTimer==='function')codeTimer('browser-verify-code',at.issued);
+   try{sessionStorage.setItem(key(at),JSON.stringify({id:challenge,at:at.issued}))}catch{}
    status(text('E-posta servisi kod isteğini kabul etti. Gelen kutunu ve spam klasörünü kontrol et.','The email service accepted the code request. Check your inbox and spam folder.'));
    document.getElementById('browser-verify-code')?.focus();return true;
   }catch(error){if(current(at))status(message(error.code||error.message));return false}
@@ -118,6 +120,7 @@ window.IYBrowserGate=(()=>{
   if(!current(at))return false;
   if(verified){forget(at);pending=null;return true}
   challenge=remembered(at);display(user);
+  if(challenge&&typeof codeTimer==='function')codeTimer('browser-verify-code',at.issued);
   if(failed)status(message('SERVER_UNAVAILABLE'));
   else if(challenge)status(text('En son gelen giriş kodunu yaz.','Enter the latest sign-in code.'));
   else await request();
@@ -130,13 +133,14 @@ window.IYBrowserGate=(()=>{
    if(typeof iyOtpInvalid==='function')iyOtpInvalid('browser-verify-code');
    status(text('Giriş için “Yeni tarayıcı giriş kodun” başlıklı e-postadaki 6 haneyi gir. Kodun farklı uzunluktaysa bu ekrandan yeni giriş kodu iste.','Use the six digits in the “New browser sign-in code” email. If your code has a different length, request a new sign-in code here.'));return false
   }
+  if(challenge&&Date.now()-at.issued>=70000){status(text('Süre doldu. Yeni kod iste.','Time expired. Request a new code.'));return false}
   if(!challenge){status(text('Önce yeni kod iste.','Request a code first.'));return false}
   lock(true);status(text('Onaylanıyor…','Verifying…'));
   try{
    const result=await api(at,'confirm',{id:challenge,code});
    if(result.verified!==true)throw Error('SERVER_UNAVAILABLE');
    if(typeof iyOtpVerified==='function'){
-    status(text('Giriş kodu doğrulandı.','Sign-in code verified.'));
+    status('');
     await iyOtpVerified('browser-verify-code');
    }
    return await enter(at);

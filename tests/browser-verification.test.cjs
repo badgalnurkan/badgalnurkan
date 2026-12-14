@@ -92,7 +92,7 @@ test('unverified browser gets a code; one verified session can enter',async()=>{
  const sent=await handler(request('request'));
  assert.equal(sent.status,200);
  const body=await sent.json();
- assert.deepEqual(body,{ok:true,id:CID,expiresIn:600});
+ assert.deepEqual(body,{ok:true,id:CID,expiresIn:70});
  assert.equal(JSON.stringify(body).includes('owner@example.invalid'),false);
  const wrong=await handler(request('confirm',jwt(),{id:CID,code:'654321'}));
  assert.equal(wrong.status,400);

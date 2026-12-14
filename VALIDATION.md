@@ -478,3 +478,8 @@ The production starting commit af360f5 failed to parse its inline application sc
 - White/Black now responds to a horizontal mouse or touch drag, including live lighting preview, reverse direction, vertical scroll cancellation and release-to-select. The explicit White choice sets a white welcome surface even with Beige look enabled and declares a light browser color scheme.
 - The same opacity-only menu transition runs on narrow, short landscape, tablet and wide screens. The former global pointer outline is gone while scale feedback and keyboard focus remain. Journal display dates use DD.MM.YY. Journal motion and ISO date keys stay in place.
 - Chromium/WebKit exercise the eight requested viewports. Chromium sends native emulated touch drags. WebKit sends native taps and synthetic touch pointer sequences for travel and cancellation. These tests run on emulated viewports.
+
+### v1.3.8
+- Isolated build and 448 Node checks cover reminder review, grace periods and OTP expiry.
+- The Playwright suite runs the slider, folder, report, timer and responsive settings scenarios on synthetic profiles. Run with the pinned browsers in CI. Viewports emulate devices, not physical phones.
+- Browser sign-in uses the 70-second migration and matching delivery function. Registration enforces a 70-second window in this UI. The shared Supabase Auth expiry configuration remains unchanged.

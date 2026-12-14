@@ -242,3 +242,9 @@ test('cloud reads reject an identity belonging to a different account',async()=>
  vm.runInContext("function captchaErrorText(err){\n  if(!/captcha/i.test(String(err?.code||'')+' '+String(err?.message||'')))return '';\n  return tr()?'Robot doğrulaması tamamlanamadı. Kutucuğu kontrol edip yeniden dene.':'Security verification failed. Check the verification box and try again.';\n}\n",context);vm.runInContext(source,context);
  await assert.rejects(context.sbPull(),/CLOUD_PROFILE_IDENTITY_MISMATCH/);
 });
+test('expired registration code stops before Auth is contacted',async()=>{
+ const x=fixture();
+ vm.runInContext('pendingSignup.requestedAt=Date.now()-70000',x.context);
+ await x.context.verifySignupCode();
+ assert.equal(x.calls.auth.length,0);assert.match(x.status.textContent,/expired/i);
+});

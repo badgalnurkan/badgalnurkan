@@ -9,7 +9,7 @@ const slice=(start,end)=>{
  return script.slice(a,b);
 };
 const authErrorSource=slice('function authErrorMessage(err){','function goExistingEmail(email){');
-const loginSource=slice('async function login(){','let pendingSignup=null,signupOtpBusy=false;');
+const loginSource=slice('function markLoginError(...ids){','let pendingSignup=null,signupOtpBusy=false;');
 const recoverySource=slice('let recoveryMailBusy=false','const NAV=NAV_KEYS;');
 
 test('frontend inline JS parses and recovery entry is accessible',()=>{
@@ -48,7 +48,8 @@ test('interrupted signup recovers with verified email OTP, never assumes a link'
  await x.context.login();
  assert.equal(x.calls(),1);
  assert.equal(x.context.view,'signup-code');
- assert.deepEqual(JSON.parse(JSON.stringify(x.pending())),{email:'owner@example.invalid',username:''});
+ assert.deepEqual(JSON.parse(JSON.stringify(x.pending())),{email:'owner@example.invalid',username:'',requestedAt:x.pending().requestedAt});
+ assert.ok(Number.isFinite(x.pending().requestedAt));
  assert.match(x.status(),/full code from your email/);
  assert.equal(x.renders(),1);
 });

@@ -45,6 +45,17 @@ if ! node tests/integration/real-auth-sync.mjs; then
   docker logs "$auth_container" 2>&1 | grep -c 'templatemailer_template_body_http_error' || true
   exit 1
 fi
+# Check issued lifetimes in the disposable database without printing identifiers.
+psql "$DB_URL" -v ON_ERROR_STOP=1 --quiet <<'SQL'
+DO $check$
+BEGIN
+ IF NOT EXISTS (SELECT FROM iydu_private.browser_session_challenges)
+ OR EXISTS (SELECT FROM iydu_private.browser_session_challenges
+            WHERE abs(extract(epoch from expires_at-created_at)-70)>1)
+ THEN RAISE EXCEPTION 'Incorrect challenge lifetime'; END IF;
+END $check$;
+SQL
+echo 'PASS: browser challenge lifetime is 70 seconds.'
 container=$(docker ps --format '{{.Names}}' --filter 'name=supabase_db_' | head -1)
 test -n "$container"
 # Both source and recovery target are disposable CI PostgreSQL instances.

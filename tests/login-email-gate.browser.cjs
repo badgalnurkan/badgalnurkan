@@ -65,7 +65,8 @@ module.exports=async(browser,engine,origin)=>{
    assert.equal(await modal.locator('.iy-otp-success').count(),0,'full code waits for the server');
    const confirmation=modal.locator('.iy-otp[data-verified]');
    allowCode();await confirmation.getByText('✓ Verified',{exact:true}).waitFor();
-   await page.locator('#browser-verify-message').filter({hasText:'Sign-in confirmed'}).waitFor();
+   assert.equal(await page.locator('#browser-verify-message').textContent(),'');
+   assert.equal(await modal.locator('.iy-otp-success').count(),1);
    allowLoad();await page.locator('.shell').waitFor();assert.ok(loads>=1);assert.deepEqual(errors,[]);
    if(engine==='chromium'&&width===320){
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
@@ -117,14 +118,14 @@ module.exports=async(browser,engine,origin)=>{
     await page.locator('.project-add button[type=submit]').click();
     const project=page.locator('.project-task').filter({hasText:'Reminder regression fixture'});
     assert.match(await project.innerText(),/4 days/);
-    await project.getByRole('button',{name:'Reminder',exact:true}).click();
+    await project.getByRole('button',{name:'Edit',exact:true}).click();
     const settings=page.locator('#project-reminder-settings');
     await settings.locator('#project-remind-at').fill(dates.reminder);
     await settings.getByRole('button',{name:'Save',exact:true}).click();
     await settings.waitFor({state:'detached'});
     assert.match(await project.innerText(),/4 days/);
-    await project.getByRole('button',{name:'Delete',exact:true}).click();
-    await page.locator('#archive-confirm').getByRole('button',{name:'Yes',exact:true}).click();
+    await project.getByRole('button',{name:'Archive',exact:true}).click();
+    await page.locator('#archive-confirm').getByRole('checkbox',{name:'Yes',exact:true}).click();
     await project.waitFor({state:'detached'});
     await page.waitForFunction(()=>!cloudDraftEntries(A.authUid).length);
     assert.ok(profile.projects.find(item=>item.n==='Reminder regression fixture')?.archivedAt);
