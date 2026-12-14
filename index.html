@@ -2265,7 +2265,19 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 #app .glass-sliding::before{transition:none!important;animation:none!important;backdrop-filter:blur(12px) saturate(150%);background:linear-gradient(145deg,color-mix(in srgb,var(--acc) 55%,transparent),var(--acc));box-shadow:inset 0 1px 2px #fff9,0 3px 12px #0002}
 .welcome-account-copy,.welcome-name{opacity:var(--identity-opacity,1)}
 .language-ghost{position:fixed;box-sizing:border-box;pointer-events:none;z-index:2000;overflow-wrap:anywhere;opacity:0}
-.login-wrap:has(.themebar.glass-sliding)::after{content:'';position:fixed;inset:0;pointer-events:none;background:linear-gradient(115deg,#fff5,#13131b66);opacity:var(--night)}
+body:has(.login-wrap .themebar.glass-sliding){
+ --bg:color-mix(in srgb,#101114 var(--night),#fff);
+ --card:color-mix(in srgb,#1a1b1e var(--night),#fff);
+ --ink:color-mix(in srgb,#f4f4f5 var(--night),#202124);
+ --mut:color-mix(in srgb,#c0c3c9 var(--night),#51545c);
+ --acc:color-mix(in srgb,#e5e6e9 var(--night),#404247);
+ --on-acc:color-mix(in srgb,#121316 var(--night),#fff);
+ transition:none
+}
+#mn .row:has(#su,#sn){flex-wrap:wrap}
+#mn :is(#su,#sn){min-width:0;width:100%;max-width:100%}
+#archive-confirm .review-choice{display:flex;align-items:center;gap:.5rem;cursor:pointer;border:1px solid var(--ln);border-radius:2rem;padding:.55rem .9rem}
+#archive-confirm .review-choice input{margin:0;width:1.15rem;height:1.15rem;accent-color:var(--acc)}
 .code-time,.reminder-deadline{display:block;margin:.45rem 0;font-size:.8rem;font-variant-numeric:tabular-nums}
 .login-wrap input[aria-invalid=true],#project-remind-name[aria-invalid=true]{border-color:#e04750!important;box-shadow:0 0 0 3px #e047502b}
 #mn .iy-folder summary{display:flex;align-items:center;gap:.7rem;cursor:pointer;list-style:none;padding:.85rem;color:var(--ink);background:color-mix(in srgb,var(--acc) 9%,var(--card));border:1px solid var(--ln);border-radius:16px;transition:background .2s,transform .2s var(--iyv-ease)}
@@ -5385,7 +5397,7 @@ let archiveRequest=null;
 function confirmArchiveProject(index){
  const item=A?.projects?.[index];if(!item||item.archivedAt||projectReminderDeleted(item))return;
  archiveRequest={owner:A,item,index,kind:'project'};
- openModal('archive-confirm',`<h2>${tr()?'Projeyi tamamladın mı?':'Did you complete the project?'}</h2><p>${esc(item.reminderLabel||item.n)}</p><p class="mut">${tr()?'Her iki yanıt da hatırlatmayı arşivler.':'Either answer archives this reminder.'}</p><div class="row"><button onclick="applyArchiveRequest(true)"><span aria-hidden="true">☐ </span>${t('yes')}</button><button class="g" onclick="applyArchiveRequest(false)"><span aria-hidden="true">☐ </span>${t('no')}</button><button class="g" onclick="cancelArchiveRequest()">${tr()?'Vazgeç':'Cancel'}</button></div>`);
+ openModal('archive-confirm',`<h2>${tr()?'Projeyi tamamladın mı?':'Did you complete the project?'}</h2><p>${esc(item.reminderLabel||item.n)}</p><p class="mut">${tr()?'Her iki yanıt da hatırlatmayı arşivler.':'Either answer archives this reminder.'}</p><div class="row"><label class="review-choice"><input type="checkbox" onchange="if(this.checked)applyArchiveRequest(true)">${t('yes')}</label><label class="review-choice"><input type="checkbox" onchange="if(this.checked)applyArchiveRequest(false)">${t('no')}</label><button class="g" onclick="cancelArchiveRequest()">${tr()?'Vazgeç':'Cancel'}</button></div>`);
 }
 function delNote(k){
  const value=A?.future?.[k];if(!value)return;
@@ -8330,7 +8342,7 @@ function iyGlassInstall(){
  let pull=null,draggedButton=null;
  document.addEventListener('pointerdown',e=>{
   const button=e.target.closest?.('button.iy-glass-control');
-  if(e.pointerType!=='mouse'||e.button!==0||!button||button.closest(".welcome-identity-choices")||button.disabled||iyReduced())return;
+  if(e.pointerType!=='mouse'||e.button!==0||!button||button.closest(".welcome-identity-choices,.iy-language-switch,.themebar")||button.disabled||iyReduced())return;
   draggedButton=null;pull={button,x:e.clientX,y:e.clientY,id:e.pointerId};
  });
  document.addEventListener('pointermove',e=>{
@@ -8407,7 +8419,7 @@ function bindGlassSlides(){
   if(d.nav)d.items.forEach((el,i)=>el.classList.toggle('glass-target',i===d.index));
   if(iyReduced())return;
   if(d.track.matches('.welcome-identity-choices'))document.querySelector('.welcome-refresh')?.style.setProperty('--identity-opacity',1-value);
-  if(d.track.matches('.themebar'))document.querySelector('.login-wrap')?.style.setProperty('--night',value);
+  if(d.track.matches('.themebar'))document.body.style.setProperty('--night',100*value+'%');
   const fraction=DB.lang==='tr'?1-value:value;
   for(const [el,copy] of d.pairs){el.style.opacity=1-fraction;copy.style.opacity=fraction}
  },true);
@@ -8422,7 +8434,7 @@ function bindGlassSlides(){
   items.forEach(el=>el.classList.remove('glass-target'));
   for(const [el,copy,old] of d.pairs){el.style.opacity=old;copy.remove()}
   track.closest('.welcome-refresh')?.style.removeProperty('--identity-opacity');
-  track.closest('.login-wrap')?.style.removeProperty('--night');
+  document.body.style.removeProperty('--night');
   const r=track.getBoundingClientRect();
   if(e.type!=='pointerup'||!track.isConnected||e.clientY<r.top-30||e.clientY>r.bottom+30)return;
   const target=items[d.index];

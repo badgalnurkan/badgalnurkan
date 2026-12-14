@@ -2,13 +2,14 @@
 const assert=require('node:assert/strict');
 module.exports=async function slides(browser,engine){
  const page=await browser.newPage({viewport:{width:375,height:812},serviceWorkers:'block'});
- const errors=[];
+ const errors=[];page.setDefaultTimeout(8000);
+ await page.addInitScript(()=>localStorage.setItem('iydu.storage-notice.v1','test'));
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
  const visit=key=>page.goto('http://127.0.0.1:4173/review-app.html?lang=en&page='+key);
  const slide=async(selector,from,to,mid)=>{
   const items=page.locator(selector);
-  await items.nth(from).scrollIntoViewIfNeeded();
+  await items.nth(from).scrollIntoViewIfNeeded();await page.waitForTimeout(360);
   const a=await items.nth(from).boundingBox(),b=await items.nth(to).boundingBox();
   const x=a.x+a.width/2,y=a.y+a.height/2,end=b.x+b.width/2;
   await page.mouse.move(x,y);await page.mouse.down();
@@ -48,7 +49,7 @@ module.exports=async function slides(browser,engine){
   await page.locator('.iyv-subnav + .iy-report-overview').waitFor();
   await page.evaluate(()=>{pg='todo';A.backlog=Array(11).fill('Later');P.todo()});
   assert.equal(await page.locator('.backlog-archive .iy-folder .task').count(),1);
-  await page.evaluate(()=>{A.nick='X'.repeat(40);pg='set';P.set()});
+  await page.evaluate(()=>{A.u='a'.repeat(20);A.nick='X'.repeat(40);pg='set';P.set()});
   await slide('#mn .iy-language-switch button',0,1);
   await page.waitForFunction(()=>DB.lang==='tr');
   for(const [width,height] of [[320,568],[375,812],[430,932],[844,390],[768,1024],[1440,900],[1920,1080],[3840,2160]]){
