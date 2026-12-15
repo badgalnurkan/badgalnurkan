@@ -50,3 +50,33 @@ test('a failed script is replaced once, and manual retry recovers without losing
  button.onclick();await new Promise(resolve=>setImmediate(resolve));
  assert.equal(api.ready(),false);cb('test-proof');assert.equal(api.ready(),true);
 });
+
+test('welcome and two fast form mounts share one script, time only the active challenge',async()=>{
+ let now=0,script,count=0,renders=0,options;
+ const status={};
+ const node=()=>({isConnected:true,dataset:{iyduTurnstile:'login'},parentElement:{querySelector:()=>status},getBoundingClientRect:()=>({width:360})});
+ const ctx={window:{performance:{now:()=>now}},document:{querySelector:()=>({content:'public-test-key'}),createElement:()=>({remove(){}}),head:{appendChild(el){script=el;count++}}},setTimeout,clearTimeout};
+ vm.runInNewContext(source,ctx);
+ const api=ctx.window.IYTurnstile;
+ api.warmup();api.warmup();
+ assert.equal(count,1);assert.equal(renders,0);
+ now=600;
+ const old=node(),current=node();
+ const first=api.mount(old);old.isConnected=false;
+ const second=api.mount(current);
+ assert.equal(count,1);assert.equal(api.ready(),false);
+ now=800;
+ ctx.window.turnstile={render(target,opts){assert.equal(target,current);options=opts;renders++;return 'widget'}};
+ script.onload();
+ await Promise.all([first,second]);
+ assert.equal(renders,1);
+ now=1170;options.callback('temporary-test-proof');
+ assert.deepEqual({...api.timings()},{scriptMs:800,waitMs:200,verificationMs:370});
+ assert.equal(api.ready(),true);
+});
+
+test('preloading respects an unconfigured environment and never starts verification',()=>{
+ const x=fixture({enabled:false});
+ x.api.warmup();assert.deepEqual(x.events,[]);
+ assert.equal(x.api.timings().scriptMs,null);
+});

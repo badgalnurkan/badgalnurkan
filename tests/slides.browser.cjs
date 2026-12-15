@@ -58,7 +58,18 @@ module.exports=async function slides(browser,engine){
   await slide('.welcome-identity-choices button',1,0);
   await page.locator('#login-submit').waitFor();
   await page.waitForTimeout(400);
-  await slide('.login-top .theme-choice',0,1);
+  const preview=async()=>page.evaluate(()=>{
+   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+   function color(el){
+    ctx.fillStyle=getComputedStyle(el).backgroundColor;
+    ctx.fillRect(0,0,1,1);
+    return ctx.getImageData(0,0,1,1).data[0];
+   }
+   return [color(document.body),color(document.querySelector('.welcome-refresh')||document.body)];
+  });
+  let loginMid;
+  await slide('.login-top .theme-choice',0,1,async()=>{loginMid=await preview()});
+  assert.ok(loginMid[0]>80&&loginMid[0]<190,'login has an intermediate canvas');
   await page.waitForFunction(()=>curTheme()==='black');
   await slide('.login-top .iy-language-switch button',0,1);
   await page.waitForFunction(()=>DB.lang==='tr');
@@ -75,6 +86,17 @@ module.exports=async function slides(browser,engine){
   assert.equal(await page.locator('#p').getAttribute('type'),'text');
   await page.locator('#login-submit').click();
   assert.match(await page.locator('#error-p').innerText(),/8 characters/);
+  await visit('welcome');
+  await page.evaluate(()=>setTheme('white'));
+  for(const [from,to] of [[0,1],[1,0]]){
+   await slide('#theme-anchor .theme-choice',from,to,async()=>{
+    const current=await preview();
+    assert.ok(current.every(v=>Math.abs(loginMid[0]-v)<20),'both welcome surfaces match login halfway '+JSON.stringify([loginMid,current]));
+    assert.equal(await page.evaluate(()=>curTheme()),from?'black':'white');
+   });
+   assert.equal(await page.evaluate(()=>curTheme()),to?'black':'white');
+   assert.equal(await page.locator('body.theme-preview').count(),0);
+  }
   await visit('home');
   await page.evaluate(()=>{A.projects[0].archivedAt=Date.now();A.projects[0].reminderEnabled=false;showTimedArchive('projects')});
   for(const done of [true,false]){
@@ -112,6 +134,6 @@ module.exports=async function slides(browser,engine){
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),engine+' settings overflow '+width);
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS',engine,'v1.3.8 sliders, pause/resume, folders, reports and 8 settings viewports');
+  console.log('PASS',engine,'v1.3.9 sliders, pause/resume, folders, reports and 8 settings viewports');
  }finally{await page.close()}
 };
