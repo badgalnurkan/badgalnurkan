@@ -103,15 +103,33 @@ test('error, expiry and timeouts can be retried once by the visitor',async()=>{
  }
 });
 
-test('a stalled challenge offers a retry while allowing the current check to complete',async()=>{
+test('a stalled challenge is restarted once, then removed with a manual retry',async()=>{
  const x=fixture();
  await x.api.mount();
+ const old=x.options();
  x.wait();
- assert.match(x.status.textContent,/longer than expected/);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(x.events,['render','remove','render']);
+ old.callback('stale');
+ assert.equal(x.api.ready(),false);
+ x.wait();
+ assert.match(x.status.textContent,/Cloudflare did not respond/);
  assert.equal(x.retry().textContent,'Retry');
  assert.equal(x.api.ready(),false);
- assert.deepEqual(x.events,['render']);
+ assert.deepEqual(x.events,['render','remove','render','remove']);
+ await x.retry().onclick();
  x.solve();
  assert.equal(x.api.ready(),true);
- assert.equal(x.status.textContent,'Verification complete.');
+});
+
+test('an interactive check is left visible while waiting for the visitor',async()=>{
+ const x=fixture();
+ await x.api.mount();
+ x.options()['before-interactive-callback']();
+ x.wait();
+ assert.deepEqual(x.events,['render']);
+ x.options()['after-interactive-callback']();
+ assert.equal(x.api.ready(),false);
+ x.solve();
+ assert.equal(x.api.ready(),true);
 });

@@ -10,14 +10,20 @@ module.exports=async(browser,engine)=>{
   return route.fulfill({status:422,json:{code:'user_already_exists',message:'User already registered'},headers:{'access-control-allow-origin':'*'}});
  });
  try{
-  for(const width of [320,768,1440]){
-   await page.setViewportSize({width,height:840});await page.goto('http://127.0.0.1:4173/');
+  for(const [width,height] of [[320,568],[375,812],[430,932],[844,390],[768,1024],[1440,900],[1920,1080],[3840,2160]]){
+   await page.setViewportSize({width,height});await page.goto('http://127.0.0.1:4173/');
    assert.equal(await page.locator('.welcome-screen [data-iydu-turnstile]').count(),0);
    await page.evaluate(()=>{DB.lang='tr';view='forgot';renderAppOrAuth()});
    const bounds=await page.locator('.auth-recovery .box').boundingBox();
    assert.ok(bounds&&bounds.width<=480&&bounds.x>=0&&bounds.x+bounds.width<=width+1);
    assert.ok(Math.abs(bounds.x+bounds.width/2-width/2)<4,engine+' reset form centered at '+width);
+   await page.evaluate(()=>{view='login';renderAppOrAuth()});
+   await page.waitForFunction(()=>IYTurnstile.ready());
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),engine+' login overflow '+width+'×'+height);
+   const widget=await page.locator('.auth-turnstile').boundingBox();
+   assert.ok(widget&&widget.x>=0&&widget.x+widget.width<=width+1,engine+' verification overflow '+width+'×'+height);
   }
+  await page.evaluate(()=>{view='welcome';renderAppOrAuth()});
   const retry=page.getByRole('button',{name:'Tekrar dene',exact:true});
   await page.evaluate(()=>{
    const render=window.turnstile.render;

@@ -1,3 +1,8 @@
+# 15 Aralık 2026 — v1.3.12
+
+- Turnstile, etkileşim istemeden 12 saniye boyunca yanıt vermezse aynı formda bir kez yeniden başlatılır. İkinci deneme de yanıt vermezse takılan kutu kaldırılır ve yeniden deneme düğmesi gösterilir. Etkileşimli kontrol kullanıcıya açık kalır. Sağlayıcının sayısal hata kodu yerel olarak görünür.
+- 456 yerel test geçti. Giriş ve şifre sıfırlama testleri sekiz ekran boyutunu kapsar. Ayrı Chrome, Edge ve Opera testleri, yalnızca yerel test sunucusunda Cloudflare test anahtarı ve üretim CSP başlıklarıyla çalışır. Kullanıcının tarayıcı profili ve üretim Cloudflare risk değerlendirmesi bu testlerin dışındadır.
+
 # 15 Aralık 2026 — v1.3.11
 
 - Karşılama yalnızca Turnstile dosyasını yükler. Doğrulama ilgili formda başlar. Hata, süre dolması veya zaman aşımı sonrasında yeniden doğrulama kullanıcı isteğiyle başlatılır.
