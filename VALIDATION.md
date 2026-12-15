@@ -1,3 +1,9 @@
+# 15 Aralık 2026 — v1.3.13
+
+- v1.3.12'de uygulamanın 12 saniye sonunda kutuyu kaldırdığı ve etkileşimli akışta yeniden deneme seçeneğinin sağlayıcı sonucuna bağlı kaldığı testle tekrar üretildi.
+- Yavaş kontrol aynı kutuda devam eder. 12 saniye sonra kullanıcı tekrar deneyebilir. Geçerli yanıt aynı kontrol için kabul edilir. Yeniden denemeden önceki kutudan gelen yanıtlar reddedilir. Sunucu doğrulaması ve tek kullanımlık kanıt koşulu korunur.
+- 456 yerel test ve önizleme derlemesi geçti. Windows üzerindeki kullanıcı oturumuna erişim yoktur. CI canlı Cloudflare bileşenini resmî test anahtarıyla çalıştırır.
+
 # 15 Aralık 2026 — v1.3.12
 
 - Turnstile, etkileşim istemeden 12 saniye boyunca yanıt vermezse aynı formda bir kez yeniden başlatılır. İkinci deneme de yanıt vermezse takılan kutu kaldırılır ve yeniden deneme düğmesi gösterilir. Etkileşimli kontrol kullanıcıya açık kalır. Sağlayıcının sayısal hata kodu yerel olarak görünür.

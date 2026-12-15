@@ -103,33 +103,34 @@ test('error, expiry and timeouts can be retried once by the visitor',async()=>{
  }
 });
 
-test('a stalled challenge is restarted once, then removed with a manual retry',async()=>{
+test('a late proof from the original widget is accepted after the waiting notice',async()=>{
  const x=fixture();
  await x.api.mount();
- const old=x.options();
+ x.advance(12500);
  x.wait();
- await new Promise(resolve=>setImmediate(resolve));
- assert.deepEqual(x.events,['render','remove','render']);
- old.callback('stale');
- assert.equal(x.api.ready(),false);
- x.wait();
- assert.match(x.status.textContent,/Cloudflare did not respond/);
+ assert.match(x.status.textContent,/taking longer than expected/);
  assert.equal(x.retry().textContent,'Retry');
- assert.equal(x.api.ready(),false);
- assert.deepEqual(x.events,['render','remove','render','remove']);
- await x.retry().onclick();
- x.solve();
+ assert.deepEqual(x.events,['render']);
+ x.solve('late-valid-proof');
  assert.equal(x.api.ready(),true);
+ assert.equal(x.status.textContent,'Verification complete.');
+ const body=await x.api.protect('/auth/v1/token?grant_type=password','POST',{});
+ assert.equal(body.gotrue_meta_security.captcha_token,'late-valid-proof');
+ await assert.rejects(x.api.protect('/auth/v1/token?grant_type=password','POST',{}),{code:'CAPTCHA_REQUIRED'});
 });
 
-test('an interactive check is left visible while waiting for the visitor',async()=>{
+test('a visitor can retry a stalled interactive check, and old callbacks are ignored',async()=>{
  const x=fixture();
  await x.api.mount();
- x.options()['before-interactive-callback']();
+ const original=x.options();
+ original['before-interactive-callback']();
  x.wait();
+ assert.equal(x.retry().textContent,'Retry');
  assert.deepEqual(x.events,['render']);
- x.options()['after-interactive-callback']();
+ await x.retry().onclick();
+ original.callback('stale-proof');
  assert.equal(x.api.ready(),false);
+ assert.deepEqual(x.events,['render','remove','render']);
  x.solve();
  assert.equal(x.api.ready(),true);
 });

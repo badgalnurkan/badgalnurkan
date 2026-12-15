@@ -4,7 +4,7 @@ window.IYTurnstile=(()=>{
  const scriptUrl='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
  let loading=null,active=null,widget=null,token='',solvedAt=0,revision=0,prompt=null;
  let waitTimer=0;
- const maxWaitMs=12000;
+ const slowCheckMs=12000;
  const maxProofAgeMs=240000;
  const sitekey=()=>String(document.querySelector('meta[name="iydu-turnstile-site-key"]')?.content||'').trim();
  const enabled=()=>!!sitekey();
@@ -110,16 +110,15 @@ window.IYTurnstile=(()=>{
   });
   return loading;
  }
- function mount(container){return mountAttempt(container,false)}
- async function mountAttempt(container,recovering){
+ async function mount(container){
   const next=container||document.querySelector('[data-iydu-turnstile]');
-  if(next===active&&!recovering)return;
+  if(next===active)return;
   if(prompt&&active&&!active.isConnected)cancel();
   clear();
   if(!enabled()||!next)return;
   active=next;const at=revision,requested=clock();
   timings.waitMs=timings.verificationMs=null;
-  status(recovering?text('Robot kontrolü yeniden başlatılıyor…','Restarting verification…'):text('Robot kontrolü yükleniyor…','Loading verification…'));
+  status(text('Robot kontrolü yükleniyor…','Loading verification…'));
   try{
    let provider;
    try{provider=await load()}catch{
@@ -132,16 +131,15 @@ window.IYTurnstile=(()=>{
    measure('waitMs',requested);
    started=clock();
    status(text('Robot kontrolü yapılıyor…','Verifying…'));
-   const watch=()=>{
+   const showRetryWhenSlow=(message)=>{
     stopWaiting();
+    // A slow check can still return a valid proof. Only a visitor retry replaces it.
     waitTimer=setTimeout(()=>{
-     if(!stillCurrent()||valid())return;
-     if(!recovering){void mountAttempt(next,true);return}
-     finishWithRetry(text('Cloudflare yanıt vermedi.','Cloudflare did not respond.'));
-     removeWidget();
-    },maxWaitMs);
+     if(stillCurrent()&&!valid())retryOption(message);
+    },slowCheckMs);
    };
-   watch();
+   const slowMessage=text('Robot kontrolü beklenenden uzun sürüyor.','Verification is taking longer than expected.');
+   showRetryWhenSlow(slowMessage);
    widget=provider.render(next,{
     sitekey:sitekey(),action:next.dataset.iyduTurnstile||'account',
     appearance:'always',retry:'never','refresh-expired':'never','refresh-timeout':'never',theme:typeof DB!=='undefined'&&DB.themeChoice==='black'?'dark':'light',
@@ -155,10 +153,11 @@ window.IYTurnstile=(()=>{
     },
     'before-interactive-callback':()=>{
      if(!stillCurrent())return;
-     stopWaiting();
-     status(required().message);
+     const message=required().message;
+     status(message);
+     showRetryWhenSlow(message);
     },
-    'after-interactive-callback':()=>{if(stillCurrent()&&!valid())watch()},
+    'after-interactive-callback':()=>{if(stillCurrent()&&!valid())showRetryWhenSlow(slowMessage)},
     'unsupported-callback':()=>{
      if(stillCurrent())finishWithRetry(text('Cloudflare bu tarayıcıda doğrulama başlatamadı.','Cloudflare could not verify this browser.'));
     },
