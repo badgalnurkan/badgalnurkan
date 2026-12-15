@@ -194,3 +194,21 @@ test('full archive date formatting is display only and includes the four-digit y
  const c={};vm.createContext(c);vm.runInContext(section('function fmtFullDate(s){','const dd='),c);
  assert.equal(c.fmtFullDate('2026-12-07'),'07.12.2026');assert.equal(c.fmtFullDate('2028-02-29'),'29.02.2028');
 });
+
+test('daily notes append without losing old entries, language or time',()=>{
+ const {f,fields,c,output}=fixture();
+ c.A.focusHistory=[{at:iso('2027-01-02T12:00Z'),completed:true,seconds:300}];
+ f.openPomoInsight('day','2027-01-02');
+ for(const value of ['<old>','new']){fields.set('#pomo-insight-note',{value});assert.ok(f.savePomoInsightNote('day','2027-01-02',{isConnected:true}))}
+ f.renderPomoInsight();
+ assert.match(output(),/&lt;old&gt;/);assert.match(output(),/new/);assert.equal(output().split('iy-stamp').length,3);
+ assert.doesNotMatch(output(),/Hedef skoru/);
+});
+test('individual recorded breaks can be removed across midnight without affecting other records',()=>{
+ const m=require('../profile-merge.js'),t=iso('2026-12-31T21:01Z');
+ const events=m.appendInsightEvent(m.appendInsightEvent({},'break',t,120),'missed',t+200000,10);
+ const kept=m.removeEvents(events,[m.eventList(events).find(v=>v.kind==='break').id]);
+ assert.equal(m.eventList(kept).length,1);assert.equal(m.eventList(events).length,2);
+ assert.equal(m.insightEventDays(kept,'2027-01-01')['2027-01-01'].missed,10);
+ assert.throws(()=>m.removeEvents(kept,['unknown']));
+});

@@ -1,0 +1,34 @@
+'use strict';
+const {exercise,sizes}=require('./release.browser.cjs');
+const {spawn}=require('node:child_process');
+const assert=require('node:assert/strict');
+async function run(){
+ const driver=spawn('/usr/bin/safaridriver',['-p','4444'],{stdio:'inherit'});
+ const server=spawn('python3',['-m','http.server','4173','--bind','127.0.0.1','--directory','dist']);
+ let path='';
+ async function request(route,body){
+  const r=await fetch('http://127.0.0.1:4444'+path+route,{method:body?'POST':route?'GET':'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const {value}=await r.json();if(!r.ok||value?.error)throw Error(value?.message||r.statusText);return value;
+ }
+ try{
+  for(let n=0;n<60;n++){
+   try{await request('/status');await fetch('http://127.0.0.1:4173/');break}catch{await new Promise(r=>setTimeout(r,500))}
+  }
+  const session=await request('/session',{capabilities:{alwaysMatch:{browserName:'safari'}}});
+  path='/session/'+session.sessionId;
+  console.log(session.capabilities.browserName,session.capabilities.browserVersion);
+  await request('/url',{url:'http://127.0.0.1:4173/review-app.html?lang=en&page=pomo&date=2026-12-20'});
+  const js=script=>request('/execute/sync',{script,args:[]});
+  assert.equal(await js('return ('+exercise.toString()+')()'),true);
+  console.log('PASS Safari release interactions');
+  for(const [width,height] of sizes){
+   const result=await request('/execute/async',{script:`
+    const done=arguments[arguments.length-1],frame=document.createElement('iframe');
+    frame.style.cssText='border:0;width:${width}px;height:${height}px';
+    frame.onload=()=>{const doc=frame.contentDocument;const ok=!!doc.querySelector('#mn')&&doc.documentElement.scrollWidth<=${width}+1;frame.remove();done(ok)};
+    frame.src='/review-app.html?lang=en&page=pomo';document.body.append(frame);`,args:[]});
+   assert.ok(result,'Safari viewport '+width);console.log('PASS Safari',width,height);
+  }
+ }finally{if(path)await request('').catch(()=>{});driver.kill();server.kill()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1});

@@ -65,15 +65,30 @@ window.IYAccount=(()=>{
   return '<div class="security-form">'+(hasPassword?'<label for="'+prefix+'old">'+txt('Mevcut şifre','Current password')+'</label><input id="'+prefix+'old" type="password" autocomplete="current-password">':'')+
    '<label for="'+prefix+'new">'+txt('Yeni uygulama şifresi','New app password')+'</label><input id="'+prefix+'new" type="password" minlength="8" autocomplete="new-password"><label for="'+prefix+'confirm">'+txt('Yeni şifre tekrar','Confirm new password')+'</label><input id="'+prefix+'confirm" type="password" minlength="8" autocomplete="new-password"><button data-security-action onclick="IYAccount.password(\''+prefix+'\','+hasPassword+')">'+txt('Şifreyi kaydet','Save password')+'</button></div>';
  }
+ function remainingDays(s){
+  if(!s?.has_password||s.password_required)return 0;
+  const ms=Date.parse(s.password_due_at)-Date.parse(s.server_time);
+  return Number.isFinite(ms)?Math.max(0,Math.ceil(ms/86400000)):0;
+ }
+ function waitLabel(n){return txt(n+' gün sonra tekrar dene. E-posta ile şimdi yenileyebilirsin.','Try again in '+n+' days. You can reset by email now.')}
  function renderDetails(){
   document.querySelectorAll('[data-account-email]').forEach(el=>el.textContent=state?.email||'—');
   const target=document.getElementById('security-content');if(!target||stateUid!==A?.authUid)return;
   const form=document.getElementById('account-password-form');
   if(form){
    const owner=state.has_password===true?stateUid:'';
-   if((form.dataset.owner||'')!==owner){
+   const days=remainingDays(state);
+   if((form.dataset.owner||'')!==owner||form.dataset.days!==String(days)){
     form.innerHTML=owner?passwordForm():'';
     form.dataset.owner=owner;
+    form.dataset.days=String(days);
+    form.classList.toggle('iy-wait',days>0);
+    if(days){
+     const label=waitLabel(days);
+     form.querySelector('.security-form').inert=true;
+     form.insertAdjacentHTML('beforeend','<button type="button" class="iy-wait-hit" title="'+esc(label)+'" aria-label="'+esc(label)+'"></button><small hidden>'+esc(label)+'</small>');
+     form.querySelector('button.iy-wait-hit').onclick=()=>{form.querySelector('small').hidden=false;toast(label)};
+    }
    }
   }
   const pending=state.pending_email?'<p class="note">'+txt('Onay bekleyen adres: ','Awaiting confirmation: ')+esc(state.pending_email)+'</p>':'';
@@ -225,6 +240,7 @@ window.IYAccount=(()=>{
  function signOut(){state=null;stateUid='';document.querySelectorAll('.modal').forEach(x=>x.remove());goLogin()}
  async function password(prefix='security-',hasPassword=true){return run(async()=>{
   const uid=sbSession()?.user?.id,s=await status();
+  if(prefix!=='gate-'&&hasPassword&&remainingDays(s))return toast(waitLabel(remainingDays(s)));
   const password=field(prefix+'new'),confirm=field(prefix+'confirm');
   const problem=pwOk(password,A?.u||'');if(problem)return toast(problem);
   if(password.length<8)return toast(txt('Şifre en az 8 karakter olmalı.','Use at least 8 characters.'));

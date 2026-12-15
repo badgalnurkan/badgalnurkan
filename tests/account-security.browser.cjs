@@ -54,6 +54,7 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
    };
    try{await verifyLoginEmail(browser,engine,origin)}finally{browser.newPage=createPage}
    await require('./signup-fields.browser.cjs')(browser,engine);
+   await require('./release.browser.cjs').verify(browser,engine,'http://127.0.0.1:4173');
    await verifyGrowingText(browser,engine);
    await require('./report-reminder-entry.browser.cjs')(browser);
    await require('./welcome-identity-choice.browser.cjs')(browser);

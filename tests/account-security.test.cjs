@@ -421,3 +421,12 @@ test('renewed session still obeys server account-state gate',async()=>{
  assert.equal(requests,2);assert.equal(ctx.A,null);assert.equal(ctx.session.access_token,'fresh');
  assert.ok(events.some(e=>e.id==='security-gate'));assert.ok(!events.includes('clear-local'));
 });
+
+test('settings renewal window uses server time, rounds up and never delays recovery',()=>{
+ const src=fs.readFileSync('account-security.js','utf8');
+ const days=vm.runInNewContext(src.slice(src.indexOf('function remainingDays'),src.indexOf('function waitLabel'))+';remainingDays');
+ const record={has_password:true,server_time:'2026-01-01T00:00Z',password_due_at:'2026-04-01T00:00Z'};
+ assert.equal(days(record),90);assert.equal(days({...record,server_time:'2026-03-31T23:59Z'}),1);assert.equal(days({...record,server_time:record.password_due_at}),0);
+ assert.equal(days({...record,password_required:true}),0);
+ assert.equal(days({...record,has_password:false}),0);
+});

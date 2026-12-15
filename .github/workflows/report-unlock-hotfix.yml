@@ -243,3 +243,18 @@ jobs:
         env:
           IYDU_BRANDED_BROWSER: ${{ matrix.browser }}
         run: node tests/turnstile-branded.browser.cjs
+
+  safari-release:
+    name: Safari release checks
+    if: github.event_name == 'pull_request'
+    needs: [browser-e2e, firefox-recovery]
+    runs-on: macos-15
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: python3 scripts/build-preview.py
+      - run: sudo /usr/bin/safaridriver --enable
+      - run: node tests/safari-release.cjs

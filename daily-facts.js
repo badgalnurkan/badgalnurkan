@@ -63,6 +63,47 @@ const IYFacts=(()=>{
    const index=((n%topics.length)+topics.length)%topics.length,topic=topics[index];
    return {topic,fact:topic.facts[Math.abs(Math.floor(n/topics.length))%topic.facts.length]};
  }
+ const quizBank=[
+  ['Hangi gezegene Kızıl Gezegen denir?','Which planet is called the Red Planet?','Mars|Venüs|Satürn|Merkür','Mars|Venus|Saturn|Mercury'],
+  ['Bir saatin çeyreği kaç dakikadır?','How many minutes are in a quarter of an hour?','15|10|20|25'],
+  ['Türkiye’nin başkenti neresidir?','What is the capital of Türkiye?','Ankara|İzmir|İstanbul|Bursa'],
+  ['Hangi aletle sıcaklık ölçülür?','Which instrument measures temperature?','Termometre|Pusula|Saat|Cetvel','Thermometer|Compass|Clock|Ruler'],
+  ['Bir oktavda kaç yarım ses vardır?','How many semitones are in an octave?','12|8|6|10'],
+  ['Dünyanın en büyük okyanusu hangisidir?','Which ocean is the largest?','Pasifik|Atlas|Hint|Arktik','Pacific|Atlantic|Indian|Arctic'],
+  ['Hangisi bir memelidir?','Which is a mammal?','Yunus|Alabalık|Penguen|Sazan','Dolphin|Trout|Penguin|Carp'],
+  ['Mona Lisa’yı kim resmetti?','Who painted the Mona Lisa?','Leonardo da Vinci|Van Gogh|Picasso|Monet'],
+  ['Bir üçgenin iç açıları düzlemde kaç derecedir?','How many degrees are in the interior angles of a flat triangle?','180|90|270|360'],
+  ['Hangi spor raketle oynanır?','Which sport uses a racket?','Tenis|Futbol|Basketbol|Hentbol','Tennis|Football|Basketball|Handball'],
+  ['Bitkiler fotosentez için havadan hangi gazı alır?','Which gas do plants take from the air for photosynthesis?','Karbondioksit|Oksijen|Helyum|Hidrojen','Carbon dioxide|Oxygen|Helium|Hydrogen'],
+  ['Hangisi bir dans türüdür?','Which is a dance style?','Tango|Piyano|Keman|Flüt','Tango|Piano|Violin|Flute'],
+  ['Küçük Prens’in yazarı kimdir?','Who wrote The Little Prince?','Antoine de Saint-Exupéry|Jules Verne|Victor Hugo|Charles Dickens'],
+  ['Satrançta hangi taş L şeklinde ilerler?','Which chess piece moves in an L shape?','At|Kale|Fil|Piyon','Knight|Rook|Bishop|Pawn'],
+  ['Bir bayt kaç bittir?','How many bits make one byte?','8|2|4|16'],
+  ['Ay hangi gezegenin doğal uydusudur?','The Moon is a natural satellite of which planet?','Dünya|Mars|Neptün|Satürn','Earth|Mars|Neptune|Saturn']
+ ];
+ function quiz(slot,day,tr){
+  if(!slot.append||slot.querySelector('.iy-quiz'))return;
+  const n=Math.floor(Date.parse(day+'T00:00Z')/86400000),q=quizBank[n%quizBank.length];
+  const options=(tr?q[2]:q[3]||q[2]).split('|'),answer=options[0];
+  const box=document.createElement('span');box.className='iy-quiz';
+  const title=document.createElement('strong');title.textContent=(tr?'Günün sorusu · ':'Daily quiz · ')+q[tr?0:1];box.append(title);
+  const feedback=document.createElement('span');feedback.setAttribute('role','status');
+  const buttons=[];
+  for(let i=0;i<4;i++){
+   const value=options[(i+n+Math.floor(n/16))%4],button=document.createElement('button');
+   button.type='button';button.className='g s';button.textContent=value;
+   button.onclick=()=>{
+    for(const b of buttons){
+     b.disabled=true;
+     if(b.textContent===answer){b.textContent='✓ '+answer;b.classList.add('iy-right')}
+     else if(b===button){b.textContent='✕ '+value;b.classList.add('iy-miss')}
+    }
+    feedback.textContent=value===answer?(tr?'Doğru!':'Correct!'):(tr?'Doğru cevap · ':'Correct answer · ')+answer;
+   };
+   buttons.push(button);box.append(button);
+  }
+  box.append(feedback);slot.append(box);
+ }
  const requests=new Map();
  function card(day,turkish){
    const {topic,fact}=select(day),index=turkish?0:1;
@@ -80,7 +121,7 @@ const IYFacts=(()=>{
    if(slot._iyNewsEntry===entry)return;
    slot._iyNewsEntry=entry;entry.promise.then(data=>{
      if(!slot.isConnected||slot._iyNewsEntry!==entry||slot.closest('#daily-fact')?.dataset.day!==day||slot.closest('#daily-fact')?.dataset.lang!==lang)return;
-     const unavailable=()=>{slot.textContent=turkish?'Bugüne ait doğrulanmış haber henüz bulunamadı.':'No verified news for today yet.';slot.hidden=false};
+     const unavailable=()=>{if(slot.querySelector?.('.iy-quiz'))return;slot.textContent=turkish?'Bugüne ait doğrulanmış haber henüz bulunamadı.':'No verified news for today yet.';quiz(slot,day,turkish);slot.hidden=false};
      const date=new Date(data?.published),valid=data?.day===day&&data?.lang===lang&&data.title&&data.link&&Number.isFinite(date.getTime())&&date.getTime()<=Date.now()&&dayKey(date)===day;
      if(!valid){unavailable();return;}
      let url;try{url=new URL(data.link)}catch{unavailable();return}

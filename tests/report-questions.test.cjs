@@ -160,7 +160,7 @@ test('period suggestions have distinct wording and exhaust without duplicates af
   assert.ok(bank.tr.every(text=>text.startsWith(kind==='week'?'Bu hafta':'Bu ay')));
   context.DB.lang='tr';
   for(let i=0;i<=bank.tr.length;i++)f.addRandQ(key);
-  const rows=context.A.qs[key];assert.equal(rows.length,bank.tr.length);
+  const rows=context.A.qs[key];assert.equal(rows.length,bank.tr.length+2);assert.match(rows[1].qid,/^ahead\./);assert.match(rows[2].qid,/^previous\./);
   assert.equal(new Set(rows.map(q=>q.qid)).size,rows.length);
  }
 });

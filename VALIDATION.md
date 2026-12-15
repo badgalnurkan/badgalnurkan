@@ -1,3 +1,9 @@
+# 16 Aralık 2026 — v1.3.15
+
+469 yerel test ve önizleme derlemesi geçti. Yeni tarayıcı kontrolleri izole örnek hesapta seans ve not geçmişini, seçili silmeyi, beşinci molayı, toplu taşımayı ve haber yokken bilgi yarışmasını kapsar. Ekran boyutları simüle edilir. Kimlik ve tarih denetimlerinde üretim hesapları değiştirilmez.
+
+İlk etkinlik günü yeni hesaplarda %1 sayılır. Yedi gün geçince sayaç %1 olur. Şifre ekranı sunucunun yenileme tarihini kullanır. E-postayla kurtarma ayrı kalır.
+
 # 15 Aralık 2026 — v1.3.14
 
 - Geciken bildirimde aktif kutunun geçerli yanıtı kontrol edilir. Kontrol takılırsa aynı kökenden açılan ayrı pencerede yalnızca Turnstile çalışır. Kimlik bilgileri giriş formunda kalır. Sunucuda Supabase doğrulaması korunur.
