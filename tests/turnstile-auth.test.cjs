@@ -10,7 +10,7 @@ function fixture({enabled=true,width=320}={}){
  current=node();
  const ctx={window:{turnstile:{render(el,opts){callbacks=opts;events.push('render');return 'widget'},reset(){events.push('reset')},remove(){events.push('remove')}}},document:{querySelector:q=>q.startsWith('meta')?(enabled?{content:'public-test-key'}:null):current,createElement:()=>({isConnected:true})},Date:class extends Date{static now(){return now}},URL,Promise,Error,setTimeout:fn=>{watchdog=fn;return 1},clearTimeout:()=>{watchdog=null},tr:()=>false};
  vm.createContext(ctx);vm.runInContext(source,ctx);
- return {api:ctx.window.IYTurnstile,events,status,options:()=>callbacks,solve:(token='one-use-proof')=>callbacks.callback(token),advance:ms=>now+=ms,wait:()=>watchdog?.(),retry:()=>retry,replace(){current.isConnected=false;current=node();return current}};
+ return {ctx,provider:ctx.window.turnstile,api:ctx.window.IYTurnstile,events,status,options:()=>callbacks,solve:(token='one-use-proof')=>callbacks.callback(token),advance:ms=>now+=ms,wait:()=>watchdog?.(),retry:()=>retry,replace(){current.isConnected=false;current=node();return current}};
 }
 test('only supported Supabase auth operations consume a CAPTCHA',()=>{
  const {api}=fixture();
@@ -133,4 +133,61 @@ test('a visitor can retry a stalled interactive check, and old callbacks are ign
  assert.deepEqual(x.events,['render','remove','render']);
  x.solve();
  assert.equal(x.api.ready(),true);
+});
+
+test('a proof is recovered from the current widget when its callback is delayed',async()=>{
+ const x=fixture();
+ await x.api.mount();
+ x.provider.getResponse=id=>id==='widget'?'provider-proof':'';
+ x.wait();
+ assert.equal(x.api.ready(),true);
+ assert.equal(x.retry(),undefined);
+ const path='/auth/v1/token?grant_type=password';
+ const payload=await x.api.protect(path,'POST',{});
+ assert.equal(payload.gotrue_meta_security.captcha_token,'provider-proof');
+ x.options().callback('late-proof');
+ assert.equal(x.api.ready(),false);
+ await assert.rejects(x.api.protect(path,'POST',{}),{code:'CAPTCHA_REQUIRED'});
+});
+
+test('expired or failed widgets cannot be revived by a stale response',async()=>{
+ const x=fixture();
+ await x.api.mount();
+ x.provider.isExpired=()=>true;
+ x.provider.getResponse=()=>'expired-proof';
+ assert.equal(x.api.ready(),false);
+ x.options()['error-callback']('200500');
+ x.provider.isExpired=()=>false;
+ assert.equal(x.api.ready(),false);
+});
+
+test('separate verification accepts only the current window, origin and action, once',async()=>{
+ const x=fixture();
+ const origin='https://app.example.invalid';
+ const popup={closed:false,close(){this.closed=true}};
+ let handler;
+ Object.assign(x.ctx,{location:{origin},setInterval:()=>1,clearInterval:()=>{}});
+ Object.assign(x.ctx.window,{
+  open(url){assert.equal(url,origin+'/verification.html?action=login&lang=en');return popup},
+  addEventListener(name,fn){if(name==='message')handler=fn},
+  removeEventListener(name,fn){if(name==='message'&&handler===fn)handler=null}
+ });
+ await x.api.mount();
+ x.wait();
+ x.retry().onclick();
+ const data={type:'iydu-verification',action:'login',proof:'popup-proof'};
+ const event={source:popup,origin,data};
+ handler({...event,origin:'https://other.example.invalid'});
+ handler({...event,source:{}});
+ handler({...event,data:{...data,action:'signup'}});
+ handler({...event,data:{...data,proof:''}});
+ assert.equal(x.api.ready(),false);
+ handler(event);
+ assert.equal(handler,null);
+ assert.equal(popup.closed,true);
+ x.solve('late-inline-proof');
+ const path='/auth/v1/token?grant_type=password';
+ const body=await x.api.protect(path,'POST',{});
+ assert.equal(body.gotrue_meta_security.captcha_token,'popup-proof');
+ await assert.rejects(x.api.protect(path,'POST',{}),{code:'CAPTCHA_REQUIRED'});
 });

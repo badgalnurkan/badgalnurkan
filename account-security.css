@@ -15,3 +15,6 @@
 @media(prefers-reduced-motion:reduce){.security-details{scroll-behavior:auto}}
 
 .auth-turnstile{margin:1rem 0;max-width:100%}.auth-turnstile [data-turnstile-status]{font-size:.8rem;min-height:1.2em;margin:.4rem 0;overflow-wrap:anywhere}
+
+.auth-turnstile [data-turnstile-status] button{max-width:100%;white-space:normal;min-height:44px;margin-top:.5rem}
+.auth-turnstile .verification-alternative{display:block;margin:.65rem 0;line-height:1.45}

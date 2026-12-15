@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'index.html'
+      - 'verification.html'
       - 'package.json'
       - 'account-security.*'
       - '*.js'
@@ -19,6 +20,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'verification.html'
       - 'package.json'
       - 'account-security.*'
       - '*.js'
@@ -103,7 +105,7 @@ jobs:
           node - <<'NODE'
           const fs=require('node:fs'),crypto=require('node:crypto');
           const digest=buffer=>crypto.createHash('sha256').update(buffer).digest('hex');
-          const files=[['index.html','/'],['recovery-browser.js','/recovery-browser.js'],['browser-verification.js','/browser-verification.js'],['turnstile-auth.js','/turnstile-auth.js'],['quick-session.js','/quick-session.js'],['account-security.js','/account-security.js'],['account-security.css','/account-security.css'],['cookies.html','/cookies.html'],['account-close.html','/account-close.html'],['account-close.js','/account-close.js']];
+          const files=[['index.html','/'],['verification.html','/verification.html'],['recovery-browser.js','/recovery-browser.js'],['browser-verification.js','/browser-verification.js'],['turnstile-auth.js','/turnstile-auth.js'],['quick-session.js','/quick-session.js'],['account-security.js','/account-security.js'],['account-security.css','/account-security.css'],['cookies.html','/cookies.html'],['account-close.html','/account-close.html'],['account-close.js','/account-close.js']];
           for(const name of ['cloud-reconcile.js','profile-merge.js','sw.js','offline-pad.js','offline.html','daily-facts.js','growing-text.js'])files.push([name,'/'+name]);
           const expected=files.map(([filename,path])=>({filename,path,hash:digest(fs.readFileSync(filename))}));
           const base='https://badgalnurkan.com';
@@ -210,7 +212,7 @@ jobs:
           sudo apt-get update
           sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y opera-stable gsettings-desktop-schemas xvfb xauth
       - run: python3 scripts/build-preview.py
-      - name: Check official Turnstile widget and eight viewport sizes
+      - name: Check official Turnstile widget and nine viewport sizes
         env:
           IYDU_BRANDED_BROWSER: ${{ matrix.browser }}
         run: |
@@ -219,3 +221,25 @@ jobs:
           else
             node tests/turnstile-branded.browser.cjs
           fi
+
+  windows-turnstile:
+    name: Windows Turnstile (${{ matrix.browser }})
+    if: github.event_name == 'pull_request'
+    needs: [browser-e2e, firefox-recovery]
+    runs-on: windows-2025
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, msedge]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.56.1
+      - run: python scripts/build-preview.py
+      - name: Check installed browsers at 125 percent device scale
+        env:
+          IYDU_BRANDED_BROWSER: ${{ matrix.browser }}
+        run: node tests/turnstile-branded.browser.cjs
