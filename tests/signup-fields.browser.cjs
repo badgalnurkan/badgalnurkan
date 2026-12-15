@@ -10,7 +10,7 @@ module.exports=async(browser,engine)=>{
   return route.fulfill({status:422,json:{code:'user_already_exists',message:'User already registered'},headers:{'access-control-allow-origin':'*'}});
  });
  try{
-  for(const [width,height] of [[320,568],[375,812],[430,932],[844,390],[768,1024],[1440,900],[1920,1080],[3840,2160]]){
+  for(const [width,height] of [[320,568],[375,812],[430,932],[844,390],[768,1024],[1440,900],[1920,1080],[3840,2160],[1482,734]]){
    await page.setViewportSize({width,height});await page.goto('http://127.0.0.1:4173/');
    assert.equal(await page.locator('.welcome-screen [data-iydu-turnstile]').count(),0);
    await page.evaluate(()=>{DB.lang='tr';view='forgot';renderAppOrAuth()});
@@ -26,9 +26,10 @@ module.exports=async(browser,engine)=>{
   await page.evaluate(()=>{view='welcome';renderAppOrAuth()});
   const retry=page.getByRole('button',{name:'Tekrar dene',exact:true});
   await page.evaluate(()=>{
+   let failures=2;
    const render=window.turnstile.render;
    window.turnstile.render=(el,options)=>{
-    window.turnstile.render=render;
+    if(--failures===0)window.turnstile.render=render;
     return render(el,{...options,callback:()=>options['timeout-callback']()});
    };
    view='login';renderAppOrAuth();
@@ -41,6 +42,11 @@ module.exports=async(browser,engine)=>{
   await retry.waitFor();
   assert.match(await page.locator('[data-turnstile-status]').innerText(),/zaman aşımına uğradı/);
   assert.equal(await page.evaluate(()=>IYTurnstile.ready()),false);
+  for(const [width,height] of [[320,568],[375,812],[430,932],[844,390],[768,1024],[1440,900],[1920,1080],[3840,2160],[1482,734]]){
+   await page.setViewportSize({width,height});
+   const alternate=await page.getByRole('button',{name:'Ayrı pencerede doğrula'}).boundingBox();
+   assert.ok(alternate&&alternate.x>=0&&alternate.x+alternate.width<=width+1,engine+' alternate verification overflow '+width);
+  }
   await retry.click();
   await page.waitForFunction(()=>IYTurnstile.ready());
   assert.equal(await page.locator('#u').inputValue(),'person@example.invalid');

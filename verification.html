@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="iydu-turnstile-site-key" content="0x4AAAAAAGNcaOmeD1FdPn72">
+<title>badgalnurkan · Doğrulama</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif}
+body{margin:0 auto;max-width:24rem;padding:clamp(12px,5vw,24px)}
+h1{font:600 1.8rem Georgia,serif;margin:1.5rem 0 .6rem}
+p{margin:.75rem 0 1.25rem}
+button,a{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid;border-radius:2rem;padding:.5rem 1.1rem;background:transparent;cursor:pointer}
+a[hidden]{display:none}a{display:block;margin:1rem 0}
+</style>
+</head>
+<body>
+<main>
+<header>badgalnurkan</header>
+<h1 id="title">Güvenlik kontrolü</h1>
+<p id="hint">Kontrol tamamlandığında bu pencere kapanır. İşleme önceki pencerede devam edebilirsin.</p>
+<div id="check"></div>
+<p id="status" role="status">Cloudflare yükleniyor…</p>
+<button id="retry" hidden>Tekrar dene</button>
+<a id="diagnostics" href="https://debug.challenges.cloudflare.com/" target="_blank" rel="noopener noreferrer" hidden>Tarayıcı uyumluluğunu kontrol et</a>
+</main>
+<script>
+'use strict';
+const params=new URLSearchParams(location.search);
+const lang=params.get('lang')==='en'?'en':'tr';
+const localize=(tr,en)=>lang==='tr'?tr:en;
+const action=params.get('action');
+const container=document.getElementById('check');
+const message=document.getElementById('status');
+const retry=document.getElementById('retry');
+const diagnostics=document.getElementById('diagnostics');
+document.documentElement.lang=lang;
+if(lang==='en'){
+ document.title='badgalnurkan · Verification';
+ document.getElementById('title').textContent='Security check';
+ document.getElementById('hint').textContent='This window closes after verification. Continue in the original window.';
+ message.textContent='Loading Cloudflare…';
+ retry.textContent='Retry';
+ diagnostics.textContent='Check browser compatibility';
+}
+function help(reason){
+ clearTimeout(timer);
+ message.textContent=reason;
+ retry.hidden=false;
+ diagnostics.hidden=false;
+}
+const timer=setTimeout(()=>help(localize('Kontrol sürüyor. Bekleyebilir veya tekrar deneyebilirsin.','Still checking. Wait or try again.')),12000);
+retry.onclick=()=>location.reload();
+function failed(code){
+ const ref=/^\d{6}$/.test(String(code))?' ('+code+')':'';
+ help(localize('Doğrulama tamamlanamadı.','Verification could not finish.')+ref);
+ return true;
+}
+function render(){
+ try{
+  window.turnstile.render(container,{
+   sitekey:document.querySelector('meta[name="iydu-turnstile-site-key"]').content,
+   action,language:lang,theme:'auto',size:container.clientWidth<300?'compact':'normal',
+   retry:'never','refresh-expired':'never','refresh-timeout':'never','response-field':false,
+   callback:proof=>{
+    if(!window.opener||window.opener.closed)return failed();
+    clearTimeout(timer);
+    message.textContent=localize('Doğrulama tamamlandı.','Verification complete.');
+    window.opener.postMessage({type:'iydu-verification',action,proof},location.origin);
+   },
+   'error-callback':failed,'timeout-callback':failed,'unsupported-callback':failed,'expired-callback':failed
+  });
+  message.textContent=localize('Robot kontrolü yapılıyor…','Verifying…');
+ }catch{failed()}
+}
+if(!window.opener||!['login','signup','recovery','resend','account'].includes(action)){
+ clearTimeout(timer);
+ document.getElementById('hint').textContent=localize('Bu pencereyi giriş formundan aç.','Open this window from the sign-in form.');
+ message.textContent='';
+}else{
+ const script=document.createElement('script');
+ script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+ script.onload=render;
+ script.onerror=()=>failed();
+ document.head.append(script);
+}
+</script>
+</body>
+</html>

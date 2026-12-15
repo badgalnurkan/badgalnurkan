@@ -4,7 +4,74 @@ window.IYTurnstile=(()=>{
  const scriptUrl='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
  let loading=null,active=null,widget=null,token='',solvedAt=0,revision=0,prompt=null;
  let waitTimer=0;
- const slowCheckMs=12000;
+ let pendingResponse=null;
+ let separateWindow=null;
+
+ function closeSeparateWindow(){
+  if(!separateWindow)return;
+  const {popup,receive,monitor}=separateWindow;
+  separateWindow=null;
+  clearInterval(monitor);
+  window.removeEventListener('message',receive);
+  if(!popup.closed)popup.close();
+ }
+ function openSeparateWindow(target){
+  if(target!==active||!target.isConnected||valid())return;
+  if(separateWindow&&!separateWindow.popup.closed){
+   separateWindow.popup.focus();
+   return;
+  }
+  closeSeparateWindow();
+  const action=target.dataset.iyduTurnstile;
+  const url=new URL('/verification.html',location.origin);
+  url.searchParams.set('action',action);
+  url.searchParams.set('lang',text('tr','en'));
+  const popup=window.open(url.href,'_blank','popup,width=460,height=540');
+  if(!popup){
+   retryOption(text('Doğrulama penceresi açılamadı.','Could not open the verification window.'));
+   return;
+  }
+  const receive=event=>{
+   if(event.origin!==location.origin||event.source!==popup||target!==active||!target.isConnected)return;
+   const data=event.data;
+   if(data?.type!=='iydu-verification'||data.action!==action||!isProof(data.proof))return;
+   // Only the explicitly opened window may finish this attempt. Invalidate inline callbacks.
+   revision++;
+   removeWidget();
+   complete(data.proof);
+  };
+  const monitor=setInterval(()=>{if(popup.closed||!target.isConnected)closeSeparateWindow()},700);
+  separateWindow={popup,receive,monitor};
+  window.addEventListener('message',receive);
+ }
+ function isProof(value){
+  return typeof value==='string'&&value.length>0&&value.length<=2048;
+ }
+ function complete(value){
+  if(!isProof(value)||token)return;
+  stopWaiting();
+  pendingResponse=null;
+  closeSeparateWindow();
+  measure('verificationMs',started);
+  token=value;
+  solvedAt=Date.now();
+  status(text('Robot kontrolü tamamlandı.','Verification complete.'));
+  if(prompt){
+   const p=prompt;
+   prompt=null;
+   p.observer?.disconnect();
+   clearTimeout(p.timer);
+   p.resolve();
+  }
+ }
+ function readResponse(){
+  if(!pendingResponse||widget===null||!active?.isConnected)return;
+  try{
+   if(window.turnstile.isExpired?.(widget))return;
+   pendingResponse(window.turnstile.getResponse?.(widget));
+  }catch{/* The provider may still be initializing. */}
+ }
+ const slowCheckMs=6000;
  const maxProofAgeMs=240000;
  const sitekey=()=>String(document.querySelector('meta[name="iydu-turnstile-site-key"]')?.content||'').trim();
  const enabled=()=>!!sitekey();
@@ -36,9 +103,23 @@ window.IYTurnstile=(()=>{
    clear();target.replaceChildren();return mount(target);
   };
   el.append(' ',button);
+  if(!window.open)return;
+  const separate=document.createElement('button');
+  separate.type='button';
+  separate.className='g s';
+  separate.textContent=text('Ayrı pencerede doğrula','Verify in a separate window');
+  separate.onclick=()=>openSeparateWindow(target);
+  el.append(' ',separate);
+  if(target.dataset.iyduTurnstile==='login'&&target.closest?.('.login-wrap')?.querySelector('.google-signin')){
+   const hint=document.createElement('span');
+   hint.className='verification-alternative';
+   hint.textContent=text('Hesabın Google’a bağlıysa aşağıdan Google ile de giriş yapabilirsin.','If your account is linked to Google, you can also sign in with Google below.');
+   el.append(hint);
+  }
  }
  function stopWaiting(){clearTimeout(waitTimer);waitTimer=0}
  function finishWithRetry(message){
+  pendingResponse=null;
   stopWaiting();
   revision++;
   token='';solvedAt=0;
@@ -47,6 +128,7 @@ window.IYTurnstile=(()=>{
  const refreshMessage=()=>text('Devam etmek için robot kontrolünü yenile.','Refresh the security check to continue.');
  function valid(){return !!token&&solvedAt>0&&Date.now()-solvedAt<maxProofAgeMs&&active?.isConnected===true}
  function cancel(){
+  if(prompt)clear();
   if(prompt){const p=prompt;prompt=null;p.observer?.disconnect();clearTimeout(p.timer);p.reject(error('CAPTCHA_CANCELLED','Verification cancelled'));}
   if(typeof closeModal==='function')closeModal('turnstile-check');
  }
@@ -55,6 +137,8 @@ window.IYTurnstile=(()=>{
   widget=null;
  }
  function clear(){
+  pendingResponse=null;
+  closeSeparateWindow();
   stopWaiting();
   revision++;token='';solvedAt=0;
   removeWidget();
@@ -110,7 +194,7 @@ window.IYTurnstile=(()=>{
   });
   return loading;
  }
- async function mount(container){
+ async function mount(container,canRetry=true){
   const next=container||document.querySelector('[data-iydu-turnstile]');
   if(next===active)return;
   if(prompt&&active&&!active.isConnected)cancel();
@@ -131,11 +215,33 @@ window.IYTurnstile=(()=>{
    measure('waitMs',requested);
    started=clock();
    status(text('Robot kontrolü yapılıyor…','Verifying…'));
+   pendingResponse=value=>{if(stillCurrent())complete(value)};
+   function retryTransient(message){
+    if(!stillCurrent())return;
+    if(!canRetry||separateWindow||token||document.hidden){
+     finishWithRetry(message);
+     return;
+    }
+    // The provider ended this attempt. Never replace a pending or interactive check on a timer.
+    pendingResponse=null;
+    stopWaiting();
+    const retryRevision=++revision;
+    status(text('Kontrol tamamlanamadı. Bir kez daha deneniyor…','Verification interrupted. Trying once more…'));
+    waitTimer=setTimeout(()=>{
+     if(revision!==retryRevision||active!==next||!next.isConnected)return;
+     if(document.hidden){finishWithRetry(message);return}
+     clear();
+     next.replaceChildren();
+     mount(next,false);
+    },1000);
+   }
    const showRetryWhenSlow=(message)=>{
     stopWaiting();
     // A slow check can still return a valid proof. Only a visitor retry replaces it.
     waitTimer=setTimeout(()=>{
-     if(stillCurrent()&&!valid())retryOption(message);
+     if(!stillCurrent())return;
+     readResponse();
+     if(!valid())retryOption(message);
     },slowCheckMs);
    };
    const slowMessage=text('Robot kontrolü beklenenden uzun sürüyor.','Verification is taking longer than expected.');
@@ -146,11 +252,7 @@ window.IYTurnstile=(()=>{
     language:typeof tr==='function'&&tr()?'tr':'en',
     size:next.getBoundingClientRect().width<300?'compact':'flexible',
     'response-field':false,
-    callback:value=>{
-     if(!stillCurrent()||typeof value!=='string'||!value||value.length>2048)return;
-     stopWaiting();measure('verificationMs',started);token=value;solvedAt=Date.now();status(text('Robot kontrolü tamamlandı.','Verification complete.'));
-     if(prompt){const p=prompt;prompt=null;p.observer?.disconnect();clearTimeout(p.timer);p.resolve();}
-    },
+    callback:pendingResponse,
     'before-interactive-callback':()=>{
      if(!stillCurrent())return;
      const message=required().message;
@@ -162,20 +264,23 @@ window.IYTurnstile=(()=>{
      if(stillCurrent())finishWithRetry(text('Cloudflare bu tarayıcıda doğrulama başlatamadı.','Cloudflare could not verify this browser.'));
     },
     'expired-callback':()=>{if(stillCurrent())finishWithRetry(refreshMessage())},
-    'timeout-callback':()=>{if(stillCurrent())finishWithRetry(text('Robot kontrolü zaman aşımına uğradı.','Verification timed out.'))},
+    'timeout-callback':()=>retryTransient(text('Robot kontrolü zaman aşımına uğradı.','Verification timed out.')),
     'error-callback':code=>{
      if(!stillCurrent())return true;
      const ref=String(code??'');
      const message=ref==='200500'
       ?text('Cloudflare doğrulama kutusu yüklenemedi.','The Cloudflare verification frame could not load.')
       :unavailable().message;
-     finishWithRetry(/^\d{6}$/.test(ref)?message+' ('+ref+')':message);
+     const detail=/^\d{6}$/.test(ref)?message+' ('+ref+')':message;
+     if(['110600','110620','200500'].includes(ref))retryTransient(detail);
+     else finishWithRetry(detail);
      return true;
     }
    });
   }catch(e){if(at===revision)finishWithRetry(unavailable().message)}
  }
  function ready(){
+  readResponse();
   if(!enabled()||valid())return true;
   if(token)finishWithRetry(refreshMessage());
   active?.scrollIntoView?.({block:'center',behavior:'smooth'});return false;
@@ -206,6 +311,7 @@ window.IYTurnstile=(()=>{
  async function protect(path,method,body){
   if(!enabled()||!protects(path,method))return body;
   let opened=false;
+  readResponse();
   if(!valid()){
    if(active?.isConnected)throw required();
    opened=true;await modal();

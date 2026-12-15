@@ -1,3 +1,10 @@
+# 15 Aralık 2026 — v1.3.14
+
+- Geciken bildirimde aktif kutunun geçerli yanıtı kontrol edilir. Kontrol takılırsa aynı kökenden açılan ayrı pencerede yalnızca Turnstile çalışır. Kimlik bilgileri giriş formunda kalır. Sunucuda Supabase doğrulaması korunur.
+- Cloudflare zaman aşımı veya çerçeve yükleme hatası bildirirse ön plandaki kontrol yalnızca bir kez otomatik tekrarlanır. Altı saniye sonunda sonuç bekleyen kutu korunur ve elle tekrar deneme seçeneği gösterilir.
+- 462 yerel test ve önizleme derlemesi geçti. Testler eski yanıtları, yanlış pencere, köken ve işlem türünü ve tek kullanımlık yanıtı kapsar.
+- Tarayıcı iş akışı her ölçüde yeni bir doğrulama açar. Sekiz standart boyuta 1482 × 734 eklendi. Chrome, Edge ve Opera senaryoları %125 piksel oranı ve Cloudflare test anahtarı kullanır. Takılma senaryosunda ilk kutu kontrollü şekilde bekletilir. Üretimdeki risk değerlendirmesi ve kişisel tarayıcı profili bu testlerle doğrulanamaz.
+
 # 15 Aralık 2026 — v1.3.13
 
 - v1.3.12'de uygulamanın 12 saniye sonunda kutuyu kaldırdığı ve etkileşimli akışta yeniden deneme seçeneğinin sağlayıcı sonucuna bağlı kaldığı testle tekrar üretildi.
