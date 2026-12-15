@@ -208,9 +208,14 @@ jobs:
           sudo install -m 644 "$RUNNER_TEMP/opera.asc" /usr/share/keyrings/opera.asc
           echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/opera.asc] https://deb.opera.com/opera-stable/ stable non-free' | sudo tee /etc/apt/sources.list.d/opera.list
           sudo apt-get update
-          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y opera-stable
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y opera-stable gsettings-desktop-schemas xvfb xauth
       - run: python3 scripts/build-preview.py
       - name: Check official Turnstile widget and eight viewport sizes
         env:
           IYDU_BRANDED_BROWSER: ${{ matrix.browser }}
-        run: node tests/turnstile-branded.browser.cjs
+        run: |
+          if [ "$IYDU_BRANDED_BROWSER" = opera ]; then
+            xvfb-run -a node tests/turnstile-branded.browser.cjs
+          else
+            node tests/turnstile-branded.browser.cjs
+          fi

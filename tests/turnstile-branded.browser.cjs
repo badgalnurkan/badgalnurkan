@@ -27,7 +27,7 @@ async function main(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  let browser;
  try{
-  const launch=browserName==='opera'?{executablePath:'/usr/bin/opera'}:{channel:browserName};
+  const launch=browserName==='opera'?{executablePath:'/usr/bin/opera',headless:false}:{channel:browserName};
   browser=await chromium.launch(launch);
   const page=await browser.newPage({viewport:{width:320,height:568},serviceWorkers:'block'});
   await page.addInitScript(()=>localStorage.setItem('iydu.storage-notice.v1','test'));
