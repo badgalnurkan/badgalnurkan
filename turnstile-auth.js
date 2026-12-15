@@ -71,7 +71,7 @@ window.IYTurnstile=(()=>{
    pendingResponse(window.turnstile.getResponse?.(widget));
   }catch{/* The provider may still be initializing. */}
  }
- const slowCheckMs=12000;
+ const slowCheckMs=6000;
  const maxProofAgeMs=240000;
  const sitekey=()=>String(document.querySelector('meta[name="iydu-turnstile-site-key"]')?.content||'').trim();
  const enabled=()=>!!sitekey();
@@ -194,7 +194,7 @@ window.IYTurnstile=(()=>{
   });
   return loading;
  }
- async function mount(container){
+ async function mount(container,canRetry=true){
   const next=container||document.querySelector('[data-iydu-turnstile]');
   if(next===active)return;
   if(prompt&&active&&!active.isConnected)cancel();
@@ -216,6 +216,25 @@ window.IYTurnstile=(()=>{
    started=clock();
    status(text('Robot kontrolü yapılıyor…','Verifying…'));
    pendingResponse=value=>{if(stillCurrent())complete(value)};
+   function retryTransient(message){
+    if(!stillCurrent())return;
+    if(!canRetry||separateWindow||token||document.hidden){
+     finishWithRetry(message);
+     return;
+    }
+    // The provider ended this attempt. Never replace a pending or interactive check on a timer.
+    pendingResponse=null;
+    stopWaiting();
+    const retryRevision=++revision;
+    status(text('Kontrol tamamlanamadı. Bir kez daha deneniyor…','Verification interrupted. Trying once more…'));
+    waitTimer=setTimeout(()=>{
+     if(revision!==retryRevision||active!==next||!next.isConnected)return;
+     if(document.hidden){finishWithRetry(message);return}
+     clear();
+     next.replaceChildren();
+     mount(next,false);
+    },1000);
+   }
    const showRetryWhenSlow=(message)=>{
     stopWaiting();
     // A slow check can still return a valid proof. Only a visitor retry replaces it.
@@ -245,14 +264,16 @@ window.IYTurnstile=(()=>{
      if(stillCurrent())finishWithRetry(text('Cloudflare bu tarayıcıda doğrulama başlatamadı.','Cloudflare could not verify this browser.'));
     },
     'expired-callback':()=>{if(stillCurrent())finishWithRetry(refreshMessage())},
-    'timeout-callback':()=>{if(stillCurrent())finishWithRetry(text('Robot kontrolü zaman aşımına uğradı.','Verification timed out.'))},
+    'timeout-callback':()=>retryTransient(text('Robot kontrolü zaman aşımına uğradı.','Verification timed out.')),
     'error-callback':code=>{
      if(!stillCurrent())return true;
      const ref=String(code??'');
      const message=ref==='200500'
       ?text('Cloudflare doğrulama kutusu yüklenemedi.','The Cloudflare verification frame could not load.')
       :unavailable().message;
-     finishWithRetry(/^\d{6}$/.test(ref)?message+' ('+ref+')':message);
+     const detail=/^\d{6}$/.test(ref)?message+' ('+ref+')':message;
+     if(['110600','110620','200500'].includes(ref))retryTransient(detail);
+     else finishWithRetry(detail);
      return true;
     }
    });

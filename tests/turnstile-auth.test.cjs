@@ -83,8 +83,8 @@ test('preloading respects an unconfigured environment and never starts verificat
  assert.equal(x.api.timings().scriptMs,null);
 });
 
-test('error, expiry and timeouts can be retried once by the visitor',async()=>{
- for(const name of ['error-callback','timeout-callback','expired-callback']){
+test('error and expiry can be retried by the visitor',async()=>{
+ for(const name of ['error-callback','expired-callback']){
   const x=fixture();
   await x.api.mount();
   const failed=x.options();
@@ -190,4 +190,39 @@ test('separate verification accepts only the current window, origin and action, 
  const body=await x.api.protect(path,'POST',{});
  assert.equal(body.gotrue_meta_security.captcha_token,'popup-proof');
  await assert.rejects(x.api.protect(path,'POST',{}),{code:'CAPTCHA_REQUIRED'});
+});
+
+test('confirmed timeout and iframe errors retry once and then leave the visitor in control',async()=>{
+ for(const code of ['110600','110620','200500',null]){
+  const x=fixture();
+  const fail=opts=>code?opts['error-callback'](code):opts['timeout-callback']();
+  await x.api.mount();
+  const original=x.options();
+  fail(original);
+  original.callback('stale');
+  assert.equal(x.api.ready(),false);
+  assert.match(x.status.textContent,/Trying once more/);
+  x.wait();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(x.events,['render','remove','render']);
+  fail(x.options());
+  x.wait();
+  assert.deepEqual(x.events,['render','remove','render']);
+  assert.equal(x.retry().textContent,'Retry');
+  await x.retry().onclick();
+  x.solve();
+  assert.equal(x.api.ready(),true);
+ }
+});
+
+test('replacing a form cancels its delayed retry and configuration errors do not auto-retry',async()=>{
+ const x=fixture();
+ await x.api.mount();
+ x.options()['timeout-callback']();
+ await x.api.mount(x.replace());
+ x.options()['error-callback']('110200');
+ x.wait();
+ assert.match(x.status.textContent,/110200/);
+ assert.deepEqual(x.events,['render','remove','render']);
+ assert.equal(x.api.ready(),false);
 });

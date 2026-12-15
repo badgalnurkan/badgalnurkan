@@ -26,9 +26,10 @@ module.exports=async(browser,engine)=>{
   await page.evaluate(()=>{view='welcome';renderAppOrAuth()});
   const retry=page.getByRole('button',{name:'Tekrar dene',exact:true});
   await page.evaluate(()=>{
+   let failures=2;
    const render=window.turnstile.render;
    window.turnstile.render=(el,options)=>{
-    window.turnstile.render=render;
+    if(--failures===0)window.turnstile.render=render;
     return render(el,{...options,callback:()=>options['timeout-callback']()});
    };
    view='login';renderAppOrAuth();
