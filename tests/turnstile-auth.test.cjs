@@ -80,3 +80,13 @@ test('preloading respects an unconfigured environment and never starts verificat
  x.api.warmup();assert.deepEqual(x.events,[]);
  assert.equal(x.api.timings().scriptMs,null);
 });
+
+test('early login requires desktop input, a configured key and state-preserving moves',()=>{
+ for(const [fine,move,key] of [[false,true,true],[true,false,true],[true,true,false],[true,true,true]]){
+  const ctx={window:{matchMedia:q=>({matches:fine&&q.includes('pointer: fine')&&q.includes('901px')})},document:{documentElement:{moveBefore:move?()=>{}:undefined},querySelector:()=>({content:key?'public':''})}};
+  vm.runInNewContext(source,ctx);
+  const html=ctx.window.IYTurnstile.welcomeLogin();
+  if(fine&&move&&key)assert.match(html,/data-login-preview.*data-iydu-turnstile="login"/);
+  else assert.equal(html,'');
+ }
+});
