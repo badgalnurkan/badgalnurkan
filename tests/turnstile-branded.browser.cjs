@@ -33,15 +33,26 @@ async function main(){
  try{
   const launch=browserName==='opera'?{executablePath:'/usr/bin/opera',headless:false}:{channel:browserName};
   browser=await chromium.launch(launch);
-  const page=await browser.newPage({viewport:{width:320,height:568},deviceScaleFactor:1.25,serviceWorkers:'block'});
-  await page.addInitScript(()=>localStorage.setItem('iydu.storage-notice.v1','test'));
-  await page.route('https://*.supabase.co/**',route=>route.abort());
   const appUrl='http://127.0.0.1:'+server.address().port+'/';
-  const status=page.locator('[data-turnstile-status]');
-  for(const [width,height] of viewports){
-   await page.setViewportSize({width,height});
+  async function openWelcome(width,height){
+   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1.25,serviceWorkers:'block'});
+   await page.addInitScript(()=>localStorage.setItem('iydu.storage-notice.v1','test'));
+   await page.route('https://*.supabase.co/**',route=>route.abort());
    await page.goto(appUrl,{waitUntil:'domcontentloaded'});
-   await page.locator('#welcome-continue').click();
+   return page;
+  }
+  async function enterLogin(page){
+   const button=page.locator('#welcome-continue');
+   await button.waitFor();
+   await page.evaluate(()=>document.fonts.ready.then(()=>true));
+   await button.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   await button.click();
+   await page.locator('[data-turnstile-status]').waitFor({state:'attached',timeout:8000});
+  }
+  for(const [width,height] of viewports){
+   const page=await openWelcome(width,height);
+   await enterLogin(page);
+   const status=page.locator('[data-turnstile-status]');
    await page.getByText('Verification complete.',{exact:true}).waitFor({timeout:38000}).catch(async error=>{
     throw new Error(browserName+' '+width+'×'+height+' verification status: '+await status.innerText(),{cause:error});
    });
@@ -50,9 +61,10 @@ async function main(){
    assert.ok(frame&&frame.x>=0&&frame.x+frame.width<=width+1,browserName+' verification exceeds '+width+'×'+height);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),browserName+' form exceeds '+width+'×'+height);
    console.log('PASS',browserName,browser.version(),width+'×'+height);
+   await page.close();
   }
   // A confirmed first timeout should recover with a fresh widget on the same form.
-  await page.goto(appUrl,{waitUntil:'domcontentloaded'});
+  const page=await openWelcome(1482,734);
   await page.waitForFunction(()=>typeof window.turnstile?.render==='function');
   await page.evaluate(()=>{
    const provider=window.turnstile;
@@ -64,7 +76,7 @@ async function main(){
     }
    };
   });
-  await page.locator('#welcome-continue').click();
+  await enterLogin(page);
   await page.getByText('Verification interrupted. Trying once more…',{exact:true}).waitFor({timeout:5000});
   await page.getByText('Verification complete.',{exact:true}).waitFor({timeout:38000});
   console.log('PASS',browserName,'timeout recovered once on the original form');
@@ -72,9 +84,8 @@ async function main(){
   await page.addInitScript(()=>{
    window.turnstile={render(){return 'pending'},remove(){}};
   });
-  await page.setViewportSize({width:1482,height:734});
   await page.goto(appUrl,{waitUntil:'domcontentloaded'});
-  await page.locator('#welcome-continue').click();
+  await enterLogin(page);
   assert.equal(await page.evaluate(()=>devicePixelRatio),1.25);
   await page.locator('#u').fill('tester@example.invalid');
   await page.locator('#p').fill('test-placeholder-only');
