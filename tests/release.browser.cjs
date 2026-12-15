@@ -43,6 +43,15 @@ async function verify(browser,name,root){
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' day overflow '+width);
   }
   await page.setViewportSize({width:320,height:568});
+  await visit('rep');
+  await page.evaluate(()=>M(iyArchiveMarkup([['2026-12-20',{text:'A'}],['2026-12-19',{text:'B'}]])));
+  await page.locator('.iy-archive-cover').click();
+  const panel=page.locator('.iy-archive-spread');
+  const width=(await panel.boundingBox()).width;
+  for(const [x,expected] of [[width-12,'1'],[12,'0']]){
+   await panel.click({position:{x,y:12}});
+   assert.equal(await page.locator('.iy-archive-book').getAttribute('data-index'),expected);
+  }
   await visit('todo');
   await page.evaluate(()=>{A.backlogArchive=['a','b','a'];P.todo()});
   await page.locator('.backlog-archive summary').click();

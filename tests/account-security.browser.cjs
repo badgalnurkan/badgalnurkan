@@ -469,7 +469,7 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
    const session={user:{id:'fixture-user',email:record.email},access_token:'fixture.'+Buffer.from(JSON.stringify({sub:'fixture-user',session_id:'ab100000-0000-4000-8000-000000000001'})).toString('base64url')+'.signature',refresh_token:'fixture-refresh-token'};
    const db={accounts:{[record.u]:record},lastUser:record.u,last:record.nick,lang:'tr',beige:false};
    await page.addInitScript(({db,session})=>{localStorage.setItem('b1',JSON.stringify(db));localStorage.setItem('b1sb',JSON.stringify(session));localStorage.setItem('iydu.storage-notice.v1','test')},{db,session});
-   const actions=[],requests=[];let closed=false,hasPassword=false;
+   const actions=[],requests=[];let closed=false,hasPassword=false,dueDate=null;
    await page.route('https://flcfqwndqfmbritaywfb.supabase.co/**',async route=>{
     const url=route.request().url();requests.push(url);
     let data=null;
@@ -487,7 +487,7 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
     }
     else if(url.endsWith('/functions/v1/browser-verification'))data={ok:true,verified:true};
     else if(url.endsWith('/rpc/iydu_quick_resume_status'))data={allowed:true};
-    else if(url.endsWith('/rpc/iydu_account_status'))data={user_id:'fixture-user',email:record.email,email_verified:true,state:closed?'deactivated':'active',has_password:hasPassword,password_required:false,server_time:'2026-11-17T00:00:00Z'};
+    else if(url.endsWith('/rpc/iydu_account_status'))data={user_id:'fixture-user',email:record.email,email_verified:true,state:closed?'deactivated':'active',has_password:hasPassword,password_due_at:dueDate,password_required:false,server_time:'2026-11-17T00:00:00Z'};
     else if(url.endsWith('/functions/v1/browser-verification'))data={ok:true,verified:true,expiresAt:new Date(Date.now()+3600000).toISOString()};
     else if(url.endsWith('/rpc/iydu_load'))data=[{data:record}];
     else if(url.endsWith('/rpc/iydu_progress_policy'))data='daily';
@@ -527,6 +527,13 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
    await page.getByRole('button',{name:'Şifreyi kaydet'}).click();assert.equal((await saved).status(),200);
    await page.waitForFunction(()=>document.getElementById('security-new')?.value==='');
    assert.equal(await page.locator('#mn .profile-change-password').count(),1);
+   dueDate='2027-02-15T00:00:00Z';await page.evaluate(()=>IYAccount.refresh());
+   const shield=page.locator('#account-password-form .iy-wait-hit');
+   assert.match(await shield.getAttribute('title'),/90 gün/);
+   assert.equal(await shield.evaluate(el=>getComputedStyle(el).cursor),'not-allowed');
+   await shield.click();
+   assert.equal(await page.locator('#account-password-form small').isVisible(),true);
+   assert.equal(await page.getByRole('button',{name:'Şifre yenileme bağlantısı gönder'}).isEnabled(),true);
 
    await page.locator('.security-summary').waitFor();
    assert.ok((await page.locator('#security-content').innerText()).includes(record.email),'settings shows the verified server email');
