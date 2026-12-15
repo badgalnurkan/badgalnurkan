@@ -34,3 +34,19 @@ test('small forms use compact rendering and provider errors block submission',as
 test('unconfigured environments preserve auth bodies and do not load the provider',async()=>{
  const x=fixture({enabled:false}),body={email:'test@example.invalid'};await x.api.mount();assert.equal(x.api.markup('login'),'');assert.equal(x.api.ready(),true);assert.equal(await x.api.protect('/auth/v1/signup','POST',body),body);assert.deepEqual(x.events,[]);
 });
+
+test('a failed script is replaced once, and manual retry recovers without losing the form',async()=>{
+ let count=0,button,cb;
+ const status={append(_,btn){button=btn}};
+ const node={isConnected:true,dataset:{iyduTurnstile:'login'},replaceChildren(){},parentElement:{querySelector:s=>s.endsWith('button')?button:status},getBoundingClientRect:()=>({width:330})};
+ const ctx={window:{},document:{querySelector:s=>s.startsWith('meta')?{content:'test'}:node,createElement:()=>({remove(){}}),head:{appendChild(el){
+  count++;queueMicrotask(()=>el.onerror());
+ }}},clearTimeout,setTimeout:(fn,ms)=>ms===900?setTimeout(fn,0):setTimeout(fn,ms)};
+ vm.runInNewContext(source,ctx);
+ const api=ctx.window.IYTurnstile;
+ await api.mount(node);
+ assert.equal(count,2);assert.equal(api.ready(),false);
+ ctx.window.turnstile={render(container,options){cb=options.callback;return 'test'}};
+ button.onclick();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(api.ready(),false);cb('test-proof');assert.equal(api.ready(),true);
+});

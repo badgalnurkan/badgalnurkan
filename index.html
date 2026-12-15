@@ -1843,8 +1843,8 @@ main#mn.an{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
 .login-wrap textarea[aria-invalid=true]{border-color:#e04750!important;box-shadow:0 0 0 3px #e047502b}
 .password-guide{font-size:.86rem;margin:.6rem 0;line-height:1.5}
 .password-guide summary{cursor:pointer}
-.welcome-copy{position:relative;isolation:isolate}
-.welcome-copy>.iy-theme-blinds{position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:1.4rem;animation:themeDawn 360ms var(--iyv-ease) both}
+.welcome-hero{position:relative;isolation:isolate}
+.welcome-hero>.iy-theme-blinds{position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:1.4rem;animation:themeDawn 360ms var(--iyv-ease) both}
 #timed-archive-modal button[data-archived][aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
 .iy-folder .folder-label{overflow-wrap:anywhere;min-width:0}
 .iy-folder form{margin-block:.65rem;flex-wrap:wrap}
@@ -2155,7 +2155,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
     color-mix(in srgb,var(--card) 55%,transparent) calc(var(--stripe) * .9),transparent var(--stripe));
   transition:transform 650ms var(--iyv-ease)}
 :root:is([data-t=black],[data-t=obsidian],[data-t=midnightblue]) .welcome-refresh{--theme-dusk:1}
-.welcome-copy>.iy-theme-blinds,.theme-light>.iy-theme-blinds,.settings-theme>.iy-theme-blinds,.login-wrap .box>.iy-theme-blinds{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;overflow:hidden;
+.welcome-hero>.iy-theme-blinds,.theme-light>.iy-theme-blinds,.settings-theme>.iy-theme-blinds,.login-wrap .box>.iy-theme-blinds{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;overflow:hidden;
   background:radial-gradient(ellipse at 30% 8%,color-mix(in srgb,var(--acc) 29%,transparent),transparent 72%);
   transform-origin:50% 80%;animation:themeDawn 650ms var(--iyv-ease) both}
 .iy-theme-blinds[data-motion=dusk]{animation-name:themeDusk}
@@ -2185,7 +2185,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 @keyframes calendarSelect{0%{scale:.88}55%{scale:1.045}100%{scale:1}}
 #day-modal[data-from-progress]:not(.is-closing)>.card{transform-origin:top center;animation:calendarUnfold 460ms var(--iyv-ease) both!important}
 .login-wrap .box{position:relative;isolation:isolate}
-.welcome-copy>.iy-theme-blinds,.login-wrap .box>.iy-theme-blinds{z-index:0;animation-duration:360ms}
+.welcome-hero>.iy-theme-blinds,.login-wrap .box>.iy-theme-blinds{z-index:0;animation-duration:360ms}
 .welcome-identity-choices,.iy-language-switch,.login-top .themebar{
   --choice-pad:.2rem;--choice-edge:calc(var(--choice-pad) + 1px);
   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0!important;
@@ -4301,7 +4301,11 @@ function clearLoginError(event){
  const el=event.currentTarget;
  el.removeAttribute('aria-invalid');
  const slot=document.getElementById('error-'+el.id);
- if(slot)slot.textContent='';
+ if(slot){slot.textContent='';delete slot.dataset.paired}
+ if(el.id==='u'){
+  const paired=document.getElementById('error-p');
+  if(paired?.dataset.paired){paired.textContent='';delete paired.dataset.paired;document.getElementById('p')?.removeAttribute('aria-invalid')}
+ }
 }
 function loginFeedback(errors){
  const ids=Object.keys(errors);
@@ -4331,14 +4335,27 @@ function incorrectLogin(google=false){
  msg=tr()?'Kullanıcı adı veya şifre yanlış. Bu sekmede kalan deneme sayısı '+left+'.':'Sign-in failed. Incorrect username or password. Attempts left in this tab: '+left+'.';
  if(google)msg+=tr()?' Google ile giriş yapabilir veya “Şifremi unuttum” ile uygulama şifresi oluşturabilirsin.':'Use Google sign-in or set an app password via “Forgot password”.';
  if(!left)msg+=tr()?' 60 saniye sonra tekrar dene.':'Try again in 60 seconds.';
- renderAppOrAuth();markLoginError('u','p');
+ const input=document.getElementById('p');
+ if(input?.autocomplete==='current-password'){
+  input.value='';
+  if(input.type==='text')document.querySelector('.password-toggle[aria-controls="p"]')?.click();
+  const slot=document.getElementById('error-p');
+  if(slot){slot.textContent=msg;slot.dataset.paired='1'}
+  markLoginError('u','p');
+  msg='';
+ }else renderAppOrAuth();
 }
 async function login(){
   if(authBusy)return;
   const raw=String($('#u')?.value??loginDat.u??'').trim();
-  const password=String($('#p')?.value||loginDat.p||'');
+  const password=String($('#p')?.value??'');
   const errors={};
+  for(const id of ['u','p']){
+   const input=document.getElementById(id);
+   if(input)clearLoginError({currentTarget:input});
+  }
   if(!raw)errors.u=tr()?'Kullanıcı adı veya e-posta boş bırakılamaz.':'Username or email cannot be empty.';
+  else if(raw.includes('@')&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw))errors.u=tr()?'Geçerli bir e-posta adresi gir.':'Enter a valid email address.';
   if(!password.trim())errors.p=tr()?'Şifre boş bırakılamaz.':'Password cannot be empty.';
   if(Object.keys(errors).length)return loginFeedback(errors);
   if(!loginAttempts())return loginFeedback({p:tr()?'Bu sekmede deneme sınırına ulaştın. 60 saniye sonra tekrar dene.':'Tab limit reached. Try again in 60 seconds.'});
@@ -4396,8 +4413,7 @@ async function login(){
       toast(tr()?'Bu yalnızca yerel eski hesap. Diğer cihazlarda e-posta ile bulut hesabına giriş yapmalısın.':'Legacy local account only.');return;
     }
     if(localAcc&&!accountCloudHints(localAcc))return incorrectLogin();
-    msg=tr()?'Giriş için hesabının e-posta adresini ve şifreni kullanabilirsin.':'Enter your account email and password.';
-    renderAppOrAuth();markLoginError('u','p');
+    loginFeedback({u:tr()?'Bu tarayıcıda kullanıcı adını eşleştiremedik. Hesabının güncel e-posta adresini gir.':'Username not recognized in this browser. Enter the current account email.'});
   }finally{loginBusy(false)}
 }
 let pendingSignup=null,signupOtpBusy=false;
@@ -7750,7 +7766,7 @@ function iyReduced(win=window){return !!win.matchMedia?.('(prefers-reduced-motio
 function iyReplay(el,cls){if(!el?.classList||iyReduced(el.ownerDocument?.defaultView||window))return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 function iyThemeBlinds(previous,next){
   if(iyReduced())return;
-  const surface=document.querySelector(view==='app'?'.settings-theme':view==='welcome'?'.welcome-art .theme-light':'.login-wrap .box');
+  const surface=document.querySelector(view==='app'?'.settings-theme':view==='welcome'?'.welcome-hero':'.login-wrap .box');
   if(!surface)return;
   const dark=theme=>['black','obsidian','midnightblue'].includes(theme);
   surface.querySelector('.iy-theme-blinds')?.remove();
@@ -7758,13 +7774,6 @@ function iyThemeBlinds(previous,next){
   wash.className='iy-theme-blinds';
   wash.dataset.motion=dark(previous)===dark(next)?'palette':dark(next)?'dusk':'dawn';
   wash.setAttribute('aria-hidden','true');
-  if(view==='welcome'){
-   const copy=document.querySelector('.welcome-copy');
-   if(copy){
-    copy.querySelector('.iy-theme-blinds')?.remove();
-    const layer=wash.cloneNode();copy.prepend(layer);setTimeout(()=>layer.remove(),700);
-   }
-  }
   surface.prepend(wash);
   setTimeout(()=>wash.remove(),700);
 }

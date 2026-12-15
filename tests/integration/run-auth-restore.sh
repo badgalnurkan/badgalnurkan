@@ -26,6 +26,7 @@ set +a
 cd "$root"
 psql "$DB_URL" -v ON_ERROR_STOP=1 --quiet -f tests/integration/local-foundation.sql
 for f in supabase/migrations/*.sql; do psql "$DB_URL" -v ON_ERROR_STOP=1 --quiet -f "$f"; done
+psql "$DB_URL" -v ON_ERROR_STOP=1 --quiet -f database/iydu_two_hour_verified_resume.sql
 psql "$DB_URL" -v ON_ERROR_STOP=1 --quiet -f database/account_retention_30_60_staging.sql
 psql "$DB_URL" -v ON_ERROR_STOP=1 -qc "update iydu_private.browser_verification_config set enabled=true; notify pgrst,'reload schema';"
 # GoTrue may cache a fallback email template during initial Kong startup.

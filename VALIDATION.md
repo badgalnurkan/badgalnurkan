@@ -1,3 +1,10 @@
+# 15 Aralık 2026 — v1.3.8 giriş ve arşiv düzeltmeleri
+
+- Yerel olarak 451 test ve önizleme derlemesi geçti. İlk tarayıcı turunda karşılama ekranında iki ayrı geçiş katmanı bulundu. Tek katmana indirildi. Son tarayıcı ve entegrasyon sonuçları PR 86 içindeki Actions çalışmasında izlenebilir.
+- Deneme sayısı sekmeye özeldir. 60 saniyede beş reddedilen girişten sonra son hatadan itibaren 60 saniye beklenir. Sunucunun bağımsız istek sınırı ve doğrulama zorunluluğu korunur.
+- Veritabanı değişikliği yalnızca doğrulanmış oturumun hızlı dönüş süresini etkiler. Yerel Auth testi geçici veritabanında iki saatlik süreyi ve yeni şifrenin ikinci bir istemcide geçerliliğini denetler.
+- Tarayıcı testinde Cloudflare yerine test sağlayıcısı kullanılır. Kare süreleri sanal tarayıcılara aittir. Fiziksel telefon ve kişisel hesap üzerinde şifre denemesi yapılmaz.
+
 # 12 Aralık 2026 — v1.3.7 kod onayı, alıntı okuma ve başlık hareketi
 
 - Giriş ve kayıt kodu onay kutuları, sunucu doğrulamayı kabul ettiğinde birleşir. Kodun yazılması tek başına onay animasyonunu başlatmaz. Altı ve sekiz haneli kayıt kodları, başarısız yanıt, hesap kimliği ve önceden doğrulanmış oturum denetimleri test edildi.

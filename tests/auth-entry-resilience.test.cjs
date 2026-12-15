@@ -145,3 +145,43 @@ test('journal appends up to 2000 characters and preserves a full or legacy entry
  c.saveJournal();assert.equal(owner.journal.day.text.length,2000);
  const before=JSON.stringify(owner);input.value='extra';c.saveJournal();assert.equal(JSON.stringify(owner),before);assert.equal(input.value,'extra');
 });
+
+test('only rejected credentials count and the cooldown ends one minute after the last failure',async()=>{
+ const x=loginFixture(Object.assign(Error('Invalid login credentials'),{code:'invalid_credentials',status:400}));
+ let clock=100000;
+ x.context.Date={now:()=>clock};
+ for(let left=4;left>=0;left--){
+  await x.context.login();
+  assert.match(x.context.msg,new RegExp('in this tab: '+left+'[.]'));
+  clock+=1000;
+ }
+ assert.equal(x.calls(),5);
+ clock+=58999;
+ await x.context.login();
+ assert.equal(x.calls(),5);
+ clock++;
+ await x.context.login();
+ assert.equal(x.calls(),6);
+ assert.match(x.context.msg,/in this tab: 4/);
+ for(const status of [429,503]){
+  const y=loginFixture(Object.assign(Error('Unavailable'),{status}));
+  await y.context.login();
+  assert.equal(y.context.loginAttempts(),5);
+ }
+});
+
+test('a changed password goes to Auth unmodified despite stale browser hints',async()=>{
+ const x=loginFixture(Error('unexpected'));
+ const password='  New-TeSt.82!  ';
+ x.context.DB.accounts.owner={authUid:'owner-id',email:'owner@example.invalid'};
+ x.context.findUser=()=> 'owner';
+ x.context.$=s=>({value:s==='#u'?'owner':password});
+ let request,activated;
+ x.context.sbSignIn=async(...args)=>{request=args;return {user:{id:'owner-id'}}};
+ x.context.activateCloudUser=async j=>{activated=j.user.id};
+ x.context.loginAttempts(false,true);
+ await x.context.login();
+ assert.deepEqual(request,['owner',password,'owner@example.invalid']);
+ assert.equal(activated,'owner-id');
+ assert.equal(x.context.loginAttempts(),5);
+});

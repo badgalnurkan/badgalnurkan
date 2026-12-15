@@ -27,6 +27,15 @@ module.exports=async function slides(browser,engine){
  };
  try{
   await visit('welcome-google');
+  await page.evaluate(()=>{
+   window.frameGaps=[];
+   let last=performance.now();
+   requestAnimationFrame(function sample(now){
+    if(now>last)window.frameGaps.push(now-last);
+    last=now;
+    if(window.frameGaps.length<120)requestAnimationFrame(sample);
+   });
+  });
   await slide('.iy-language-switch button',0,1,async()=>{
    const widths=await page.locator('.language-ghost').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().width));
    assert.ok(widths.length&&widths.every(w=>w>=5));
@@ -39,6 +48,12 @@ module.exports=async function slides(browser,engine){
    assert.ok(opacity>0&&opacity<1);
   });
   await page.locator('.welcome-account-prompt').waitFor({state:'detached'});
+  const timings=await page.evaluate(()=>{
+   const frames=window.frameGaps.slice().sort((a,b)=>a-b);
+   return {samples:frames.length,median:frames[Math.floor(frames.length*.5)],p95:frames[Math.floor(frames.length*.95)],over50:frames.filter(ms=>ms>50).length};
+  });
+  assert.ok(timings.samples>0);
+  console.log('Welcome frame intervals (ms)',engine,JSON.stringify(timings));
   await visit('welcome-google');
   await slide('.welcome-identity-choices button',1,0);
   await page.locator('#login-submit').waitFor();
