@@ -12,12 +12,35 @@ module.exports=async(browser,engine)=>{
  try{
   for(const width of [320,768,1440]){
    await page.setViewportSize({width,height:840});await page.goto('http://127.0.0.1:4173/');
+   if(width<901)assert.equal(await page.locator('[data-login-preview]').count(),0);
    await page.evaluate(()=>{DB.lang='tr';view='forgot';renderAppOrAuth()});
    const bounds=await page.locator('.auth-recovery .box').boundingBox();
    assert.ok(bounds&&bounds.width<=480&&bounds.x>=0&&bounds.x+bounds.width<=width+1);
    assert.ok(Math.abs(bounds.x+bounds.width/2-width/2)<4,engine+' reset form centered at '+width);
   }
-  await page.evaluate(()=>{view='login';renderAppOrAuth()});
+  const result=await page.evaluate(async()=>{
+   const desktop=!!document.documentElement.moveBefore&&matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)').matches;
+   const render=window.turnstile.render;
+   let calls=0,finish;
+   window.turnstile.render=(el,options)=>{
+    calls++;
+    const id=render(el,{...options,callback:proof=>{finish=()=>options.callback(proof)}});
+    return id;
+   };
+   view='welcome';renderAppOrAuth();await Promise.resolve();await Promise.resolve();
+   const early=document.querySelector('[data-login-preview] [data-iydu-turnstile]');
+   const before=calls;
+   view='login';renderAppOrAuth();await Promise.resolve();await Promise.resolve();
+   const current=document.querySelector('[data-iydu-turnstile]');
+   const pending=!IYTurnstile.ready();
+   finish();
+   window.turnstile.render=render;
+   return {desktop,before,calls,pending,same:early===current,ready:IYTurnstile.ready()};
+  });
+  assert.equal(result.before,Number(result.desktop));
+  assert.equal(result.same,result.desktop);
+  assert.equal(result.calls,1);assert.ok(result.pending&&result.ready);
+  console.log('PASS',engine,'early desktop verification',result);
   await page.waitForFunction(()=>IYTurnstile.ready());
   const mounted=await page.locator('[data-iydu-turnstile]').elementHandle();
   const canMove=await page.evaluate(()=>typeof Element.prototype.moveBefore==='function');

@@ -1,3 +1,8 @@
+# 15 Aralık 2026 — v1.3.10
+
+- Geniş ekran, hassas işaretçi, üzerine gelme ve moveBefore desteği varsa giriş doğrulaması karşılama ekranında başlar. Gereken etkileşim kullanıcıya gösterilir. Diğer cihazlarda form açılışında başlar.
+- Devam eden aynı işlem yeni forma taşınır. Kayıt ve şifre sıfırlama ayrı kontrol gerektirir. Yerel 454 test ve önizleme derlemesi geçti. Tarayıcı senaryosu kontrollü sağlayıcıyla tek başlatmayı denetler. Gerçek cihaz hızı ölçülmedi.
+
 # 15 Aralık 2026 — v1.3.9
 
 - Karşılama ve giriş ekranlarındaki tema sürgüleri aynı hareket kodunu kullanıyor. Tarayıcı testi sürükleme ortasında iki ekranın arka plan renklerini karşılaştırıyor. İptal ve dikey kaydırmada tema korunmalı.
