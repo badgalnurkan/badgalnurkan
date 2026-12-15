@@ -12,36 +12,33 @@ module.exports=async(browser,engine)=>{
  try{
   for(const width of [320,768,1440]){
    await page.setViewportSize({width,height:840});await page.goto('http://127.0.0.1:4173/');
-   if(width<901)assert.equal(await page.locator('[data-login-preview]').count(),0);
+   assert.equal(await page.locator('.welcome-screen [data-iydu-turnstile]').count(),0);
    await page.evaluate(()=>{DB.lang='tr';view='forgot';renderAppOrAuth()});
    const bounds=await page.locator('.auth-recovery .box').boundingBox();
    assert.ok(bounds&&bounds.width<=480&&bounds.x>=0&&bounds.x+bounds.width<=width+1);
    assert.ok(Math.abs(bounds.x+bounds.width/2-width/2)<4,engine+' reset form centered at '+width);
   }
-  const result=await page.evaluate(async()=>{
-   const desktop=!!document.documentElement.moveBefore&&matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)').matches;
+  const retry=page.getByRole('button',{name:'Tekrar dene',exact:true});
+  await page.evaluate(()=>{
    const render=window.turnstile.render;
-   let calls=0,finish;
    window.turnstile.render=(el,options)=>{
-    calls++;
-    const id=render(el,{...options,callback:proof=>{finish=()=>options.callback(proof)}});
-    return id;
+    window.turnstile.render=render;
+    return render(el,{...options,callback:()=>options['timeout-callback']()});
    };
-   view='welcome';renderAppOrAuth();await Promise.resolve();await Promise.resolve();
-   const early=document.querySelector('[data-login-preview] [data-iydu-turnstile]');
-   const before=calls;
-   view='login';renderAppOrAuth();await Promise.resolve();await Promise.resolve();
-   const current=document.querySelector('[data-iydu-turnstile]');
-   const pending=!IYTurnstile.ready();
-   finish();
-   window.turnstile.render=render;
-   return {desktop,before,calls,pending,same:early===current,ready:IYTurnstile.ready()};
+   view='login';renderAppOrAuth();
   });
-  assert.equal(result.before,Number(result.desktop));
-  assert.equal(result.same,result.desktop);
-  assert.equal(result.calls,1);assert.ok(result.pending&&result.ready);
-  console.log('PASS',engine,'early desktop verification',result);
+  const loginRules=page.locator('.login-wrap .password-guide');
+  await loginRules.locator('summary').click();
+  assert.equal(await loginRules.locator('p').innerText(),'En az 8 karakter. Tekrar, basit diziler ve kişisel bilgilerden kaçın.');
+  await page.locator('#u').fill('person@example.invalid');
+  await page.locator('#p').fill('Example-p8');
+  await retry.waitFor();
+  assert.match(await page.locator('[data-turnstile-status]').innerText(),/zaman aşımına uğradı/);
+  assert.equal(await page.evaluate(()=>IYTurnstile.ready()),false);
+  await retry.click();
   await page.waitForFunction(()=>IYTurnstile.ready());
+  assert.equal(await page.locator('#u').inputValue(),'person@example.invalid');
+  assert.equal(await page.locator('#p').inputValue(),'Example-p8');
   const mounted=await page.locator('[data-iydu-turnstile]').elementHandle();
   const canMove=await page.evaluate(()=>typeof Element.prototype.moveBefore==='function');
   await page.evaluate(()=>pickLang('en'));
