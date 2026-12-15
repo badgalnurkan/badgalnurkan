@@ -15,6 +15,3 @@
 @media(prefers-reduced-motion:reduce){.security-details{scroll-behavior:auto}}
 
 .auth-turnstile{margin:1rem 0;max-width:100%}.auth-turnstile [data-turnstile-status]{font-size:.8rem;min-height:1.2em;margin:.4rem 0;overflow-wrap:anywhere}
-
-.welcome-screen .auth-turnstile[data-login-preview]{margin:0}
-.welcome-screen [data-login-preview] [data-turnstile-status]{display:none}

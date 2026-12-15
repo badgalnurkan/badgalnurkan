@@ -3,12 +3,15 @@ window.IYTurnstile=(()=>{
  'use strict';
  const scriptUrl='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
  let loading=null,active=null,widget=null,token='',solvedAt=0,revision=0,prompt=null;
+ let waitTimer=0;
+ const maxWaitMs=20000;
+ const maxProofAgeMs=240000;
  const sitekey=()=>String(document.querySelector('meta[name="iydu-turnstile-site-key"]')?.content||'').trim();
  const enabled=()=>!!sitekey();
  const text=(a,b)=>typeof tr==='function'&&tr()?a:b;
  const error=(code,message)=>Object.assign(new Error(message),{code});
  const required=()=>error('CAPTCHA_REQUIRED',text('Lütfen Cloudflare robot kontrolünü tamamla.','Please complete the Cloudflare verification.'));
- const unavailable=()=>error('CAPTCHA_UNAVAILABLE',text('Robot kontrolü yüklenemedi. Tekrar dene.','Verification could not load. Try again.'));
+ const unavailable=()=>error('CAPTCHA_UNAVAILABLE',text('Robot kontrolü yüklenemedi.','Verification could not load.'));
  function protects(path,method='GET'){
   if(method.toUpperCase()!=='POST')return false;
   const url=new URL(path,'https://auth.invalid');
@@ -20,36 +23,42 @@ window.IYTurnstile=(()=>{
   const safe=['login','signup','recovery','resend','account'].includes(action)?action:'account';
   return '<div class="auth-turnstile"><div data-iydu-turnstile="'+safe+'"></div><p data-turnstile-status role="status" aria-live="polite"></p></div>';
  }
- // Only start early when the browser can move a live frame without reloading it.
- function welcomeLogin(){
-  if(!document.documentElement?.moveBefore||!window.matchMedia?.('(min-width: 901px) and (hover: hover) and (pointer: fine)').matches)return '';
-  return markup('login').replace('class="auth-turnstile"','class="auth-turnstile" data-login-preview');
- }
  function status(value){const el=active?.parentElement?.querySelector('[data-turnstile-status]');if(el)el.textContent=value}
- function failed(){
-  active?.parentElement?.removeAttribute?.('data-login-preview');
-  status(unavailable().message);
-  pending=false;
+ function retryOption(message){
+  status(message);
   const target=active,el=target?.parentElement?.querySelector('[data-turnstile-status]');
   if(!el?.append)return;
   const button=document.createElement('button');
   button.type='button';button.className='g s';
   button.textContent=text('Tekrar dene','Retry');
   button.onclick=()=>{
-   if(target!==active||!target.isConnected)return;
-   clear();target.replaceChildren();mount(target);
+   if(target!==active||!target.isConnected||!button.isConnected)return;
+   clear();target.replaceChildren();return mount(target);
   };
   el.append(' ',button);
  }
- function valid(){return !!token&&solvedAt>0&&Date.now()-solvedAt<240000&&active?.isConnected===true}
+ function stopWaiting(){clearTimeout(waitTimer);waitTimer=0}
+ function finishWithRetry(message){
+  stopWaiting();
+  revision++;
+  token='';solvedAt=0;
+  retryOption(message);
+ }
+ const refreshMessage=()=>text('Devam etmek için robot kontrolünü yenile.','Refresh the security check to continue.');
+ function valid(){return !!token&&solvedAt>0&&Date.now()-solvedAt<maxProofAgeMs&&active?.isConnected===true}
  function cancel(){
   if(prompt){const p=prompt;prompt=null;p.observer?.disconnect();clearTimeout(p.timer);p.reject(error('CAPTCHA_CANCELLED','Verification cancelled'));}
   if(typeof closeModal==='function')closeModal('turnstile-check');
  }
- function clear(){
-  revision++;pending=false;token='';solvedAt=0;
+ function removeWidget(){
   if(widget!==null&&window.turnstile)try{window.turnstile.remove(widget)}catch{}
-  widget=null;active=null;
+  widget=null;
+ }
+ function clear(){
+  stopWaiting();
+  revision++;token='';solvedAt=0;
+  removeWidget();
+  active=null;
  }
  // Short-lived, local diagnostics only. No identity, proof or form contents.
  const timings={scriptMs:null,waitMs:null,verificationMs:null};
@@ -67,11 +76,9 @@ window.IYTurnstile=(()=>{
  function warmup(){
   if(enabled()&&!window.turnstile&&!loading)load().catch(()=>{});
  }
- // An in-flight check may move to its matching form, never to another action.
- let pending=false;
- // Moving via appendChild would reload the iframe. Older browsers remount safely.
+ // Keep the control on redraws of the same form. moveBefore preserves the iframe.
  function preserveForm(app,html){
-  if(!active?.isConnected||!app.contains(active)||!app.moveBefore||(!pending&&!valid())||prompt)return false;
+  if(!active?.isConnected||!app.contains(active)||!app.moveBefore||prompt)return false;
   const previous=active.closest('.auth-turnstile');
   if(!previous)return false;
   const staging=document.createElement('div');
@@ -80,17 +87,13 @@ window.IYTurnstile=(()=>{
   if(!target||target.dataset.iyduTurnstile!==active.dataset.iyduTurnstile)return false;
   const placeholder=target.closest('.auth-turnstile');
   if(!placeholder)return false;
-  const preview=placeholder.hasAttribute('data-login-preview');
-  if(preview&&!previous.hasAttribute('data-login-preview'))return false;
   const old=Array.from(app.childNodes);
   try{
    app.append(...staging.childNodes);
    placeholder.parentNode.moveBefore(previous,placeholder);
    placeholder.remove();
    old.forEach(node=>node.remove());
-   if(!preview)previous.removeAttribute('data-login-preview');
    if(valid())status(text('Robot kontrolü tamamlandı.','Verification complete.'));
-   else status(widget===null?text('Robot kontrolü yükleniyor…','Loading verification…'):text('Robot kontrolü yapılıyor…','Verifying…'));
    return true;
   }catch{return false}
  }
@@ -113,7 +116,7 @@ window.IYTurnstile=(()=>{
   if(prompt&&active&&!active.isConnected)cancel();
   clear();
   if(!enabled()||!next)return;
-  active=next;pending=true;const at=revision,requested=clock();
+  active=next;const at=revision,requested=clock();
   timings.waitMs=timings.verificationMs=null;
   status(text('Robot kontrolü yükleniyor…','Loading verification…'));
   try{
@@ -128,31 +131,39 @@ window.IYTurnstile=(()=>{
    measure('waitMs',requested);
    started=clock();
    status(text('Robot kontrolü yapılıyor…','Verifying…'));
+   waitTimer=setTimeout(()=>{
+    if(stillCurrent())retryOption(text('Robot kontrolü beklenenden uzun sürüyor.','Verification is taking longer than expected.'));
+   },maxWaitMs);
    widget=provider.render(next,{
     sitekey:sitekey(),action:next.dataset.iyduTurnstile||'account',
-    appearance:next.parentElement?.hasAttribute?.('data-login-preview')?'interaction-only':'always',retry:'auto','retry-interval':4000,theme:typeof DB!=='undefined'&&DB.themeChoice==='black'?'dark':'light',
+    appearance:'always',retry:'never','refresh-expired':'never','refresh-timeout':'never',theme:typeof DB!=='undefined'&&DB.themeChoice==='black'?'dark':'light',
     language:typeof tr==='function'&&tr()?'tr':'en',
     size:next.getBoundingClientRect().width<300?'compact':'flexible',
     'response-field':false,
     callback:value=>{
      if(!stillCurrent()||typeof value!=='string'||!value||value.length>2048)return;
-     pending=false;measure('verificationMs',started);token=value;solvedAt=Date.now();status(text('Robot kontrolü tamamlandı.','Verification complete.'));
+     stopWaiting();measure('verificationMs',started);token=value;solvedAt=Date.now();status(text('Robot kontrolü tamamlandı.','Verification complete.'));
      if(prompt){const p=prompt;prompt=null;p.observer?.disconnect();clearTimeout(p.timer);p.resolve();}
     },
-    'expired-callback':()=>{if(stillCurrent()){pending=false;token='';solvedAt=0;status(required().message)}},
-    'error-callback':()=>{if(stillCurrent()){pending=false;token='';solvedAt=0;failed()}}
+    'expired-callback':()=>{if(stillCurrent())finishWithRetry(refreshMessage())},
+    'timeout-callback':()=>{if(stillCurrent())finishWithRetry(text('Robot kontrolü zaman aşımına uğradı.','Verification timed out.'))},
+    'error-callback':()=>{
+     if(stillCurrent())finishWithRetry(unavailable().message);
+     return true;
+    }
    });
-  }catch(e){if(at===revision)failed()}
+  }catch(e){if(at===revision)finishWithRetry(unavailable().message)}
  }
  function ready(){
   if(!enabled()||valid())return true;
-  if(!active?.parentElement?.querySelector('[data-turnstile-status] button')?.onclick)status(required().message);
+  if(token)finishWithRetry(refreshMessage());
   active?.scrollIntoView?.({block:'center',behavior:'smooth'});return false;
  }
  function take(){
   if(!valid())throw required();
-  const value=token;token='';solvedAt=0;started=clock();timings.verificationMs=null;
-  if(widget!==null&&window.turnstile)try{window.turnstile.reset(widget)}catch{}
+  const value=token;
+  finishWithRetry(refreshMessage());
+  removeWidget();
   return value;
  }
  function modal(){
@@ -174,7 +185,6 @@ window.IYTurnstile=(()=>{
  async function protect(path,method,body){
   if(!enabled()||!protects(path,method))return body;
   let opened=false;
-  if(active?.closest?.('.welcome-screen'))throw required();
   if(!valid()){
    if(active?.isConnected)throw required();
    opened=true;await modal();
@@ -182,5 +192,5 @@ window.IYTurnstile=(()=>{
   try{return {...body,gotrue_meta_security:{...body?.gotrue_meta_security,captcha_token:take()}}}
   finally{if(opened){if(typeof closeModal==='function')closeModal('turnstile-check');clear()}}
  }
- return {enabled,protects,markup,welcomeLogin,mount,ready,protect,cancel,warmup,preserveForm,timings:()=>({...timings})};
+ return {enabled,protects,markup,mount,ready,protect,cancel,warmup,preserveForm,timings:()=>({...timings})};
 })();

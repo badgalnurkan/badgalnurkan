@@ -1,3 +1,9 @@
+# 15 Aralık 2026 — v1.3.11
+
+- Karşılama yalnızca Turnstile dosyasını yükler. Doğrulama ilgili formda başlar. Hata, süre dolması veya zaman aşımı sonrasında yeniden doğrulama kullanıcı isteğiyle başlatılır.
+- Widget yanıtı 20 saniyeyi aşarsa mevcut kontrol devam eder ve form içinde yeniden deneme seçeneği görünür. Başarılı doğrulama bir kez kullanılır. Supabase sunucu doğrulaması korunur.
+- 455 yerel test ve önizleme derlemesi geçti. Tarayıcı senaryosu kontrollü sağlayıcıyla zaman aşımı, yeniden deneme ve form alanlarının korunmasını denetler.
+
 # 15 Aralık 2026 — v1.3.10
 
 - Geniş ekran, hassas işaretçi, üzerine gelme ve moveBefore desteği varsa giriş doğrulaması karşılama ekranında başlar. Gereken etkileşim kullanıcıya gösterilir. Diğer cihazlarda form açılışında başlar.

@@ -3,12 +3,14 @@ const test=require('node:test'),assert=require('node:assert/strict'),vm=require(
 const source=fs.readFileSync('turnstile-auth.js','utf8');
 function fixture({enabled=true,width=320}={}){
  let now=1000000,current,callbacks;const events=[];
- const status={textContent:''};
- const node=()=>({isConnected:true,dataset:{iyduTurnstile:'login'},parentElement:{querySelector:()=>status},getBoundingClientRect:()=>({width}),scrollIntoView(){}});
+ let retry,watchdog;
+ const status={textContent:'',append(_,button){retry=button}};
+
+ const node=()=>({isConnected:true,dataset:{iyduTurnstile:'login'},parentElement:{querySelector:()=>status},getBoundingClientRect:()=>({width}),scrollIntoView(){},replaceChildren(){}});
  current=node();
- const ctx={window:{turnstile:{render(el,opts){callbacks=opts;events.push('render');return 'widget'},reset(){events.push('reset')},remove(){events.push('remove')}}},document:{querySelector:q=>q.startsWith('meta')?(enabled?{content:'public-test-key'}:null):current},Date:class extends Date{static now(){return now}},URL,Promise,Error,setTimeout,clearTimeout,tr:()=>false};
+ const ctx={window:{turnstile:{render(el,opts){callbacks=opts;events.push('render');return 'widget'},reset(){events.push('reset')},remove(){events.push('remove')}}},document:{querySelector:q=>q.startsWith('meta')?(enabled?{content:'public-test-key'}:null):current,createElement:()=>({isConnected:true})},Date:class extends Date{static now(){return now}},URL,Promise,Error,setTimeout:fn=>{watchdog=fn;return 1},clearTimeout:()=>{watchdog=null},tr:()=>false};
  vm.createContext(ctx);vm.runInContext(source,ctx);
- return {api:ctx.window.IYTurnstile,events,status,options:()=>callbacks,solve:(token='one-use-proof')=>callbacks.callback(token),advance:ms=>now+=ms,replace(){current.isConnected=false;current=node();return current}};
+ return {api:ctx.window.IYTurnstile,events,status,options:()=>callbacks,solve:(token='one-use-proof')=>callbacks.callback(token),advance:ms=>now+=ms,wait:()=>watchdog?.(),retry:()=>retry,replace(){current.isConnected=false;current=node();return current}};
 }
 test('only supported Supabase auth operations consume a CAPTCHA',()=>{
  const {api}=fixture();
@@ -21,7 +23,7 @@ test('a solved token is attached once to the REST payload and never reused',asyn
  const body={email:'person@example.invalid',gotrue_meta_security:{other:'preserved'}};
  const result=await x.api.protect('/auth/v1/signup','POST',body);
  assert.equal(result.gotrue_meta_security.captcha_token,'one-use-proof');assert.equal(result.gotrue_meta_security.other,'preserved');assert.equal(body.gotrue_meta_security.captcha_token,undefined);
- await assert.rejects(x.api.protect('/auth/v1/signup','POST',body),{code:'CAPTCHA_REQUIRED'});assert.deepEqual(x.events,['render','reset']);
+ await assert.rejects(x.api.protect('/auth/v1/signup','POST',body),{code:'CAPTCHA_REQUIRED'});assert.deepEqual(x.events,['render','remove']);
 });
 test('expired proofs and callbacks from a replaced form cannot authorize requests',async()=>{
  const x=fixture();await x.api.mount();const old=x.options();x.solve();x.advance(240001);assert.equal(x.api.ready(),false);
@@ -29,7 +31,7 @@ test('expired proofs and callbacks from a replaced form cannot authorize request
  x.solve('fresh-proof');x.options()['expired-callback']();assert.equal(x.api.ready(),false);
 });
 test('small forms use compact rendering and provider errors block submission',async()=>{
- const x=fixture({width:260});await x.api.mount();assert.equal(x.options().size,'compact');assert.equal(x.options().appearance,'always');x.solve();x.options()['error-callback']();assert.equal(x.api.ready(),false);assert.match(x.status.textContent,/complete the Cloudflare/);
+ const x=fixture({width:260});await x.api.mount();assert.equal(x.options().size,'compact');assert.equal(x.options().appearance,'always');x.solve();x.options()['error-callback']();assert.equal(x.api.ready(),false);assert.match(x.status.textContent,/could not load/);
 });
 test('unconfigured environments preserve auth bodies and do not load the provider',async()=>{
  const x=fixture({enabled:false}),body={email:'test@example.invalid'};await x.api.mount();assert.equal(x.api.markup('login'),'');assert.equal(x.api.ready(),true);assert.equal(await x.api.protect('/auth/v1/signup','POST',body),body);assert.deepEqual(x.events,[]);
@@ -39,7 +41,7 @@ test('a failed script is replaced once, and manual retry recovers without losing
  let count=0,button,cb;
  const status={append(_,btn){button=btn}};
  const node={isConnected:true,dataset:{iyduTurnstile:'login'},replaceChildren(){},parentElement:{querySelector:s=>s.endsWith('button')?button:status},getBoundingClientRect:()=>({width:330})};
- const ctx={window:{},document:{querySelector:s=>s.startsWith('meta')?{content:'test'}:node,createElement:()=>({remove(){}}),head:{appendChild(el){
+ const ctx={window:{},document:{querySelector:s=>s.startsWith('meta')?{content:'test'}:node,createElement:()=>({isConnected:true,remove(){}}),head:{appendChild(el){
   count++;queueMicrotask(()=>el.onerror());
  }}},clearTimeout,setTimeout:(fn,ms)=>ms===900?setTimeout(fn,0):setTimeout(fn,ms)};
  vm.runInNewContext(source,ctx);
@@ -81,12 +83,35 @@ test('preloading respects an unconfigured environment and never starts verificat
  assert.equal(x.api.timings().scriptMs,null);
 });
 
-test('early login requires desktop input, a configured key and state-preserving moves',()=>{
- for(const [fine,move,key] of [[false,true,true],[true,false,true],[true,true,false],[true,true,true]]){
-  const ctx={window:{matchMedia:q=>({matches:fine&&q.includes('pointer: fine')&&q.includes('901px')})},document:{documentElement:{moveBefore:move?()=>{}:undefined},querySelector:()=>({content:key?'public':''})}};
-  vm.runInNewContext(source,ctx);
-  const html=ctx.window.IYTurnstile.welcomeLogin();
-  if(fine&&move&&key)assert.match(html,/data-login-preview.*data-iydu-turnstile="login"/);
-  else assert.equal(html,'');
+test('error, expiry and timeouts can be retried once by the visitor',async()=>{
+ for(const name of ['error-callback','timeout-callback','expired-callback']){
+  const x=fixture();
+  await x.api.mount();
+  const failed=x.options();
+  assert.equal(failed.retry,'never');
+  assert.equal(failed['refresh-expired'],'never');
+  assert.equal(failed['refresh-timeout'],'never');
+  if(name==='expired-callback')x.solve();
+  failed[name]();
+  failed.callback('late-proof');
+  assert.equal(x.api.ready(),false);
+  assert.deepEqual(x.events,['render']);
+  await x.retry().onclick();
+  assert.deepEqual(x.events,['render','remove','render']);
+  x.solve('fresh-proof');
+  assert.equal(x.api.ready(),true);
  }
+});
+
+test('a stalled challenge offers a retry while allowing the current check to complete',async()=>{
+ const x=fixture();
+ await x.api.mount();
+ x.wait();
+ assert.match(x.status.textContent,/longer than expected/);
+ assert.equal(x.retry().textContent,'Retry');
+ assert.equal(x.api.ready(),false);
+ assert.deepEqual(x.events,['render']);
+ x.solve();
+ assert.equal(x.api.ready(),true);
+ assert.equal(x.status.textContent,'Verification complete.');
 });
