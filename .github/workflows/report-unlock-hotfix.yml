@@ -135,7 +135,11 @@ jobs:
           NODE
 
   browser-e2e:
-    name: Chromium and WebKit UI
+    name: UI (${{ matrix.engine }})
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -152,7 +156,7 @@ jobs:
         run: python3 scripts/build-preview.py
       - name: Check mobile UI and cross-browser account recovery
         env:
-          IYD_BROWSER_SUITE: ui
+          IYD_BROWSER_SUITE: ${{ matrix.engine }}
         run: node tests/account-security.browser.cjs
 
   firefox-recovery:

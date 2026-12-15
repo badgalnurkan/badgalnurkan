@@ -8482,7 +8482,7 @@ if(typeof MutationObserver==='function')iyGlassInstall();
 
 // Keep previews local to one gesture. Only a released choice runs its existing action.
 function previewLanguage(){
- const next=tr()?'en':'tr',pairs=[];
+ const next=tr()?'en':'tr',pairs=[],ghosts=document.createDocumentFragment();
  function pair(el,translated){
   if(!el||!translated||translated===el.textContent)return;
   const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
@@ -8490,7 +8490,7 @@ function previewLanguage(){
   const copy=document.createElement('span');
   copy.className='language-ghost';copy.setAttribute('aria-hidden','true');copy.textContent=translated;
   Object.assign(copy.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',font:style.font,lineHeight:style.lineHeight,color:style.color,textAlign:style.textAlign,letterSpacing:style.letterSpacing,padding:style.padding});
-  document.body.append(copy);pairs.push([el,copy,el.style.opacity]);
+  ghosts.append(copy);pairs.push([el,copy,el.style.opacity]);
  }
  if(view==='welcome'){
   const fragment=document.createElement('template'),before=DB.lang;
@@ -8504,6 +8504,7 @@ function previewLanguage(){
   dict.set(tr()?'Kullanıcı adı veya e-posta':'Username or email',tr()?'Username or email':'Kullanıcı adı veya e-posta');
   for(const el of document.querySelectorAll('.login-wrap :is(h2,label,button,a):not(.login-top *)'))pair(el,dict.get(el.textContent.trim()));
  }
+ document.body.append(ghosts);
  return pairs;
 }
 function bindGlassSlides(){
