@@ -9,7 +9,7 @@ for name in ('index.html', 'verification.html', 'privacy.html', 'kvkk.html', 'te
 
 # This isolated sample has no cloud requests or persistent browser storage.
 # It is never used as the application's real entrypoint.
-html = (ROOT / 'index.html').read_text()
+html = (ROOT / 'index.html').read_text(encoding='utf-8')
 boot = "view='welcome';pg='home';A=null;\napplyTheme();renderAppOrAuth();\nbootstrapCloudAuth();"
 fixture = """
 const previewParams=new URLSearchParams(location.search);
@@ -41,6 +41,6 @@ html = html.replace('const today=()=>D(new Date()),fmt=', "const today=()=>{cons
 html = html.replace('function istanbulDayKey(at=new Date()){', "function istanbulDayKey(at=new Date()){const chosen=new URLSearchParams(location.search).get('date');if(!arguments.length && validProgressDate(chosen))return chosen;", 1)
 html = html.replace('<head>', '<head>\n<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'">', 1)
 html = html.replace('</style>', '\n/* Phone-like overlay scrollbars in the review frame. */\nhtml{scrollbar-width:none}html::-webkit-scrollbar{display:none}\n</style>', 1)
-(DIST / 'review-app.html').write_text(html)
+(DIST / 'review-app.html').write_text(html, encoding='utf-8')
 shutil.copy2(ROOT / 'tests' / 'review.html', DIST / 'review.html')
 print('Static app and isolated responsive review built.')
