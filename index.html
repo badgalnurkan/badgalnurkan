@@ -2286,7 +2286,12 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 .welcome-account-copy,.welcome-name{opacity:var(--identity-opacity,1)}
 body:has(.welcome-refresh,.login-wrap) .notification-banners{top:auto;bottom:max(.8rem,env(safe-area-inset-bottom,0px))}
 .language-ghost{position:fixed;box-sizing:border-box;pointer-events:none;z-index:2000;overflow-wrap:anywhere;opacity:0}
-body:has(.login-wrap .themebar.glass-sliding){
+/* Both entry screens use the same palette and the same pointer position.
+   Override the fixed white canvas during the gesture, including its margins. */
+:root body.theme-preview{
+ background:var(--bg)!important;
+ --acc2:color-mix(in srgb,#34373e var(--night),#e2e4e7);
+ --ln:color-mix(in srgb,#41444b var(--night),#d8dade);
  --bg:color-mix(in srgb,#101114 var(--night),#fff);
  --card:color-mix(in srgb,#1a1b1e var(--night),#fff);
  --ink:color-mix(in srgb,#f4f4f5 var(--night),#202124);
@@ -2295,6 +2300,15 @@ body:has(.login-wrap .themebar.glass-sliding){
  --on-acc:color-mix(in srgb,#121316 var(--night),#fff);
  transition:none
 }
+body.theme-preview .welcome-refresh{
+ background:radial-gradient(ellipse at 80% 35%,color-mix(in srgb,var(--acc2) calc(var(--night) / 4),transparent),transparent 55%),var(--bg)!important;
+ transition:none!important
+}
+body.theme-preview .welcome-art .day-disc{
+ background:linear-gradient(145deg,color-mix(in srgb,#e5e6e9 var(--night),white),color-mix(in srgb,#e5e6e9 var(--night),#f2f3f4))!important;
+ color:color-mix(in srgb,#121316 var(--night),#202124)!important
+}
+body.theme-preview :is(.welcome-copy,.welcome-copy h1,.welcome-lead,.welcome-description,.welcome-cta button,.theme-choice,.day-disc){transition:none!important}
 #mn .row:has(#su,#sn){flex-wrap:wrap}
 #mn :is(#su,#sn){min-width:0;width:100%;max-width:100%}
 #archive-confirm .review-choice{display:flex;align-items:center;gap:.5rem;cursor:pointer;border:1px solid var(--ln);border-radius:2rem;padding:.55rem .9rem}
@@ -3234,9 +3248,13 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.3.8';
-const SITE_RELEASE='2026-12-15-entry-and-archive';
+const SITE_VERSION='1.3.9';
+const SITE_RELEASE='2026-12-15-v139-theme-verification';
 const SITE_CHANGES=[
+ {date:'2026-12-15',trTitle:'Tema geçişi ve giriş',enTitle:'Theme preview and sign-in',items:[
+ ['Karşılamada Beyaz ile Siyah arasında sürüklerken sayfanın tamamı tonu izler. Seçimin bıraktığında kaydedilir.','Drag between White and Black to preview the entire welcome screen. Release to save your choice.'],
+ ['Giriş doğrulaması için gereken dosya karşılama ekranında yüklenmeye başlar.','The verification script starts loading on the welcome screen.']
+ ]},
  {date:'2026-12-15',trTitle:'Giriş ve arşiv düzenlemeleri',enTitle:'Sign-in and archive updates',items:[
  ['Giriş ve kayıt uyarıları alanların altında. Şifreni gösterebilir ve doğrulamayı yeniden deneyebilirsin.','View inline sign-in and registration feedback, reveal your password or retry verification.'],
  ['Hızlı giriş süresi iki saat. Arşivde proje sonucunu, odak geçmişinde klasör adını değiştirebilirsin.','Quick sign-in lasts two hours. Edit archived project outcomes and rename focus folders.']
@@ -3995,67 +4013,15 @@ function renderAppOrAuth(){
     h=`<div class="login-wrap auth-register"><div class="auth-brand">Improvin' your day.</div><div class="login-top">${themePick()}${langBtns(true)}</div>`+box(`<h2>${tr()?'E-posta doğrulama kodu':'Email verification code'}</h2>${m()}<p class="mut">${tr()?'Kod isteğin alındı, ancak e-posta teslimi henüz doğrulanmadı. Bu e-postayla zaten bir hesabın varsa yeni kod gelmeyebilir. Giriş yapmayı veya şifreni sıfırlamayı deneyebilirsin.':'Your request was accepted, but email delivery has not been confirmed. If you already have an account with this email, a new code may not arrive. Try signing in or resetting your password.'}</p><p><strong>${esc(pendingSignup.email)}</strong></p><p id="signup-code-status" role="status" aria-live="polite"></p><label for="signup-code-input">${tr()?'E-postadaki kod':'Code from your email'}</label><input id="signup-code-input" inputmode="numeric" type="text" pattern="[0-9]{6}|[0-9]{8}" autocomplete="one-time-code" maxlength="8" onkeydown="if(event.key==='Enter'){event.preventDefault();verifySignupCode()}">${typeof IYTurnstile!=='undefined'?IYTurnstile.markup('resend'):''}<div class="row"><button type="button" id="signup-code-submit" onclick="verifySignupCode()">${tr()?'Kodu doğrula':'Verify code'}</button><button class="g" type="button" id="signup-code-resend" onclick="resendSignupCode()">${tr()?'Yeni kod iste':'Resend code'}</button></div><button class="g s" type="button" id="signup-code-signin" onclick="signupOtpFinishWithSignIn(pendingSignup.email,tr()?'Mevcut hesabın varsa giriş yapabilir veya şifreni sıfırlayabilirsin.':'If you already have an account, sign in or reset your password.')">${tr()?'Giriş ekranına geç':'Go to sign in'}</button><button class="g s" type="button" onclick="pendingSignup=null;goTo('setup','home')">${tr()?'Geri dön':'Back'}</button>`);
   }
   else if(view==='forgot')h=`<div class="login-wrap auth-standard auth-recovery"><div class="auth-brand">Improvin' your day.</div><div class="login-top">${themePick()}${langBtns()}</div>`+box(`<h2 class="auth-signin-title">${t('forgot')}</h2>${m()}<label for="u">${t('email')}</label><input id="u" type="email" autocomplete="email">${typeof IYTurnstile!=='undefined'?IYTurnstile.markup('recovery'):''}<div class="row"><button id="forgot-reset-submit" type="button" onclick="fSend('email')">${tr()?'Şifre sıfırlama bağlantısı':'Password reset link'}</button><button class="g" type="button" onclick="IYRecovery.resume(document.getElementById('u').value)">${tr()?'Onay kodunu gir':'Enter confirmation code'}</button></div><p class="mut">${tr()?'Kayıtlı adresine güvenli bir yenileme bağlantısı gönderilir.':'A secure reset link will be sent to your registered email.'}</p><div id="fz"></div><div style="margin-top:.6rem"><a class="lg-link" role="button" tabindex="0" onclick="goTo('login','home')">← ${t('loginBack')}</a></div>`)+'</div>';
-  $('#app').innerHTML=h;
-  if(view==='welcome'){bindWelcomeThemeDrag();iyBindWelcomeHeadline()}
+  const app=$('#app');
+  if(!window.IYTurnstile?.preserveForm?.(app,h))app.innerHTML=h;
+  if(view==='welcome'){iyBindWelcomeHeadline();window.IYTurnstile?.warmup?.()}
   fitTextFields($('#app'));ensureReleaseNotification();
   if(typeof IYTurnstile!=='undefined')IYTurnstile.mount();
   if(view==='login'){const pe=$('#p'),ue=$('#u');if(pe&&loginDat.u){pe.focus()}else if(ue){ue.focus()}}
 }
 
 
-function bindWelcomeThemeDrag(){
- const track=$('#theme-anchor .themebar'),welcome=track?.closest('.welcome-refresh');
- if(!welcome)return;
- let gesture=null,frame=0,suppressClick=false;
- track.addEventListener('pointerdown',event=>{
-   if(!event.isPrimary||event.button!==0||gesture)return;
-   suppressClick=false;
-   const button=event.target.closest('.theme-choice');
-   if(!button)return;
-   button.setPointerCapture(event.pointerId);
-   gesture={id:event.pointerId,x:event.clientX,y:event.clientY,span:track.clientWidth/2,
-     start:button.dataset.theme==='black'?1:0,progress:0,dragging:false};
- });
- track.addEventListener('pointermove',event=>{
-   if(!gesture||gesture.id!==event.pointerId)return;
-   const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
-   if(!gesture.dragging){
-     if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){gesture=null;return}
-     if(Math.abs(dx)<7)return;
-     gesture.dragging=true;
-     suppressClick=true;
-     track.classList.add('is-dragging');
-     welcome.classList.add('is-theme-dragging');
-   }
-   gesture.progress=Math.min(1,Math.max(0,gesture.start+dx/gesture.span));
-   if(!frame)frame=requestAnimationFrame(()=>{
-     frame=0;
-     if(gesture?.dragging&&!iyReduced())welcome.style.setProperty('--theme-dusk',gesture.progress);
-   });
- });
- function finish(event,commit){
-   if(!gesture||event.pointerId!==gesture.id)return;
-   const drag=gesture;gesture=null;
-   cancelAnimationFrame(frame);frame=0;
-   if(!drag.dragging)return;
-   track.classList.remove('is-dragging');
-   welcome.classList.remove('is-theme-dragging');
-   welcome.style.removeProperty('--theme-dusk');
-   if(commit){
-     const progress=drag.start+(event.clientX-drag.x)/drag.span;
-     const target=progress>=.5?'black':'white';
-     if(target!==curTheme())setTheme(target);
-   }
- }
- track.addEventListener('pointerup',event=>finish(event,true));
- track.addEventListener('pointercancel',event=>finish(event,false));
- track.addEventListener('lostpointercapture',event=>finish(event,false));
- track.addEventListener('click',event=>{
-   if(suppressClick&&event.detail!==0){
-     event.preventDefault();event.stopImmediatePropagation();suppressClick=false;
-   }
- },true);
-}
 function showCapsLock(event){
   const field=event?.target;
   if(!field?.matches?.('input[type="password"]')||typeof event?.getModifierState!=='function')return;
@@ -8508,7 +8474,7 @@ function previewLanguage(){
  return pairs;
 }
 function bindGlassSlides(){
- const selector='.welcome-identity-choices,.iy-language-switch,.login-top .themebar,#nav-aside';
+ const selector='.welcome-identity-choices,.iy-language-switch,.login-top .themebar,#theme-anchor .themebar,#nav-aside';
  let drag=null,blocked=null;
  document.addEventListener('pointerdown',e=>{
   blocked=null;
@@ -8538,7 +8504,16 @@ function bindGlassSlides(){
   if(d.nav)d.items.forEach((el,i)=>el.classList.toggle('glass-target',i===d.index));
   if(iyReduced())return;
   if(d.track.matches('.welcome-identity-choices'))document.querySelector('.welcome-refresh')?.style.setProperty('--identity-opacity',1-value);
-  if(d.track.matches('.themebar'))document.body.style.setProperty('--night',100*value+'%');
+  if(d.track.matches('.themebar')){
+   document.body.style.setProperty('--night',100*value+'%');
+   document.body.classList.add('theme-preview');
+   const welcome=d.track.closest('.welcome-refresh');
+   if(welcome){
+    d.track.classList.add('is-dragging');
+    welcome.classList.add('is-theme-dragging');
+    welcome.style.setProperty('--theme-dusk',value);
+   }
+  }
   const fraction=DB.lang==='tr'?1-value:value;
   for(const [el,copy] of d.pairs){el.style.opacity=1-fraction;copy.style.opacity=fraction}
  },true);
@@ -8553,7 +8528,14 @@ function bindGlassSlides(){
   items.forEach(el=>el.classList.remove('glass-target'));
   for(const [el,copy,old] of d.pairs){el.style.opacity=old;copy.remove()}
   track.closest('.welcome-refresh')?.style.removeProperty('--identity-opacity');
-  document.body.style.removeProperty('--night');
+  if(track.matches('.themebar')){
+   document.body.classList.remove('theme-preview');
+   document.body.style.removeProperty('--night');
+   track.classList.remove('is-dragging');
+   const welcome=track.closest('.welcome-refresh');
+   welcome?.classList.remove('is-theme-dragging');
+   welcome?.style.removeProperty('--theme-dusk');
+  }
   const r=track.getBoundingClientRect();
   if(e.type!=='pointerup'||!track.isConnected||e.clientY<r.top-30||e.clientY>r.bottom+30)return;
   const target=items[d.index];
@@ -8562,6 +8544,8 @@ function bindGlassSlides(){
  }
  for(const type of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,finish,true);
  window.addEventListener('blur',finish);
+ window.addEventListener('pagehide',finish);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)finish({type:'cancel'})});
  document.addEventListener('click',e=>{if(e.detail&&blocked?.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();blocked=null}},true);
 }
 bindGlassSlides();

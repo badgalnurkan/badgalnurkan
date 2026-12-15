@@ -44,12 +44,50 @@ window.IYTurnstile=(()=>{
   if(widget!==null&&window.turnstile)try{window.turnstile.remove(widget)}catch{}
   widget=null;active=null;
  }
+ // Short-lived, local diagnostics only. No identity, proof or form contents.
+ const timings={scriptMs:null,waitMs:null,verificationMs:null};
+ const clock=()=>window.performance?.now?.()??Date.now();
+ let started=0;
+ function measure(name,from){
+  const end=clock();
+  timings[name]=Math.max(0,Math.round(end-from));
+  try{
+   const perf=window.performance;
+   const label='iydu.turnstile.'+name;
+   perf.clearMeasures(label);perf.measure(label,{start:from,end});
+  }catch{}
+ }
+ function warmup(){
+  if(enabled()&&!window.turnstile&&!loading)load().catch(()=>{});
+ }
+ // Keep a mounted iframe only on an in-place redraw of the same action.
+ // Moving via appendChild would reload the iframe. Older browsers remount safely.
+ function preserveForm(app,html){
+  if(!active?.isConnected||!app.contains(active)||!app.moveBefore||!valid()||prompt)return false;
+  const previous=active.closest('.auth-turnstile');
+  if(!previous)return false;
+  const staging=document.createElement('div');
+  staging.innerHTML=html;
+  const target=staging.querySelector('[data-iydu-turnstile]');
+  if(!target||target.dataset.iyduTurnstile!==active.dataset.iyduTurnstile)return false;
+  const placeholder=target.closest('.auth-turnstile');
+  if(!placeholder)return false;
+  const old=Array.from(app.childNodes);
+  try{
+   app.append(...staging.childNodes);
+   placeholder.parentNode.moveBefore(previous,placeholder);
+   placeholder.remove();
+   old.forEach(node=>node.remove());
+   status(text('Robot kontrolü tamamlandı.','Verification complete.'));
+   return true;
+  }catch{return false}
+ }
  function load(){
   if(window.turnstile)return Promise.resolve(window.turnstile);
   if(loading)return loading;
   loading=new Promise((resolve,reject)=>{
-   const el=document.createElement('script');let timer;
-   const finish=err=>{clearTimeout(timer);el.onload=null;el.onerror=null;if(err){el.remove();loading=null;reject(err)}else resolve(window.turnstile)};
+   const before=clock(),el=document.createElement('script');let timer;
+   const finish=err=>{clearTimeout(timer);el.onload=null;el.onerror=null;if(err){el.remove();loading=null;reject(err)}else{measure('scriptMs',before);resolve(window.turnstile)}};
    el.src=scriptUrl;el.async=true;el.defer=true;
    el.onload=()=>finish(window.turnstile?null:unavailable());
    el.onerror=()=>finish(unavailable());timer=setTimeout(()=>finish(unavailable()),12000);
@@ -63,7 +101,8 @@ window.IYTurnstile=(()=>{
   if(prompt&&active&&!active.isConnected)cancel();
   clear();
   if(!enabled()||!next)return;
-  active=next;const at=revision;
+  active=next;const at=revision,requested=clock();
+  timings.waitMs=timings.verificationMs=null;
   status(text('Robot kontrolü yükleniyor…','Loading verification…'));
   try{
    let provider;
@@ -74,6 +113,9 @@ window.IYTurnstile=(()=>{
    }
    if(at!==revision||!next.isConnected)return;
    const stillCurrent=()=>at===revision&&active===next&&next.isConnected;
+   measure('waitMs',requested);
+   started=clock();
+   status(text('Robot kontrolü yapılıyor…','Verifying…'));
    widget=provider.render(next,{
     sitekey:sitekey(),action:next.dataset.iyduTurnstile||'account',
     appearance:'always',retry:'auto','retry-interval':4000,theme:typeof DB!=='undefined'&&DB.themeChoice==='black'?'dark':'light',
@@ -82,7 +124,7 @@ window.IYTurnstile=(()=>{
     'response-field':false,
     callback:value=>{
      if(!stillCurrent()||typeof value!=='string'||!value||value.length>2048)return;
-     token=value;solvedAt=Date.now();status(text('Robot kontrolü tamamlandı.','Verification complete.'));
+     measure('verificationMs',started);token=value;solvedAt=Date.now();status(text('Robot kontrolü tamamlandı.','Verification complete.'));
      if(prompt){const p=prompt;prompt=null;p.observer?.disconnect();clearTimeout(p.timer);p.resolve();}
     },
     'expired-callback':()=>{if(stillCurrent()){token='';solvedAt=0;status(required().message)}},
@@ -97,7 +139,7 @@ window.IYTurnstile=(()=>{
  }
  function take(){
   if(!valid())throw required();
-  const value=token;token='';solvedAt=0;
+  const value=token;token='';solvedAt=0;started=clock();timings.verificationMs=null;
   if(widget!==null&&window.turnstile)try{window.turnstile.reset(widget)}catch{}
   return value;
  }
@@ -127,5 +169,5 @@ window.IYTurnstile=(()=>{
   try{return {...body,gotrue_meta_security:{...body?.gotrue_meta_security,captcha_token:take()}}}
   finally{if(opened){if(typeof closeModal==='function')closeModal('turnstile-check');clear()}}
  }
- return {enabled,protects,markup,mount,ready,protect,cancel};
+ return {enabled,protects,markup,mount,ready,protect,cancel,warmup,preserveForm,timings:()=>({...timings})};
 })();

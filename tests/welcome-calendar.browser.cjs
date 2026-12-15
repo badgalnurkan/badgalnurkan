@@ -38,6 +38,12 @@ async function dragWelcomeTheme(page,engine,touch,source,destination,status='com
   return amount>.2&&amount<.8;
  });
  assert.equal(await page.evaluate(()=>curTheme()),start,'drag preview does not save a theme');
+ assert.ok(await page.evaluate(()=>{
+  const stage=document.querySelector('.welcome-refresh');
+  const pct=parseFloat(document.body.style.getPropertyValue('--night'));
+  return pct>20&&pct<80&&getComputedStyle(stage).backgroundColor===getComputedStyle(document.body).backgroundColor;
+ }),'the whole welcome canvas follows the pointer');
+
  await move(end);
  await release();
  assert.equal(await page.locator('.is-theme-dragging').count(),0);

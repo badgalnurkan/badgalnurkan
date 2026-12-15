@@ -17,8 +17,17 @@ module.exports=async(browser,engine)=>{
    assert.ok(bounds&&bounds.width<=480&&bounds.x>=0&&bounds.x+bounds.width<=width+1);
    assert.ok(Math.abs(bounds.x+bounds.width/2-width/2)<4,engine+' reset form centered at '+width);
   }
+  await page.evaluate(()=>{view='login';renderAppOrAuth()});
+  await page.waitForFunction(()=>IYTurnstile.ready());
+  const mounted=await page.locator('[data-iydu-turnstile]').elementHandle();
+  const canMove=await page.evaluate(()=>typeof Element.prototype.moveBefore==='function');
+  await page.evaluate(()=>pickLang('en'));
+  await page.waitForFunction(()=>IYTurnstile.ready());
+  if(canMove)assert.equal(await mounted.evaluate(el=>el.isConnected),true,'preserve verified login on language redraw');
+  await page.evaluate(()=>pickLang('tr'));
   await page.evaluate(()=>goTo('setup','home'));
   await page.locator('#register-submit').click();
+  assert.equal(await mounted.evaluate(el=>el.isConnected),false,'a separate signup requires its own proof');
   assert.equal(await page.locator('#signup-form [aria-invalid="true"]').count(),6);
   assert.ok(await page.locator('#u').evaluate(el=>document.activeElement===el));
   assert.equal(await page.locator('#b').getAttribute('aria-invalid'),null);

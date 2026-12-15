@@ -1,3 +1,10 @@
+# 15 Aralık 2026 — v1.3.9
+
+- Karşılama ve giriş ekranlarındaki tema sürgüleri aynı hareket kodunu kullanıyor. Tarayıcı testi sürükleme ortasında iki ekranın arka plan renklerini karşılaştırıyor. İptal ve dikey kaydırmada tema korunmalı.
+- Turnstile dosyası karşılama ekranında yüklenmeye başlar. Doğrulama ilgili form açılınca başlar. Aynı işlem için geçerli doğrulama, iframe durumunu koruyabilen tarayıcılarda form yeniden çizilirken korunur.
+- Yerel ölçümler performans panelinde iydu.turnstile.scriptMs (son başarılı dosya yüklemesi), waitMs (formun dosyayı beklediği süre) ve verificationMs (widget oluşturma veya sıfırlamadan doğrulama yanıtına kadar) adlarıyla görülebilir. Bunlar kimlik veya doğrulama kodu içermez. Süreler sunucuya gönderilmez.
+- 453 yerel test ve önizleme derlemesi geçti. Tarayıcı testleri kontrollü sağlayıcıyla çalışır. Canlı bağlantı süresi ve fiziksel cihaz performansı kişiye göre değişir.
+
 # 15 Aralık 2026 — v1.3.8 giriş ve arşiv düzeltmeleri
 
 - Yerel olarak 451 test ve önizleme derlemesi geçti. İlk tarayıcı turunda karşılama ekranında iki ayrı geçiş katmanı bulundu. Tek katmana indirildi. Son tarayıcı ve entegrasyon sonuçları PR 86 içindeki Actions çalışmasında izlenebilir.
