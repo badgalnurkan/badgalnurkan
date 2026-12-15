@@ -8,7 +8,7 @@ window.IYTurnstile=(()=>{
  const text=(a,b)=>typeof tr==='function'&&tr()?a:b;
  const error=(code,message)=>Object.assign(new Error(message),{code});
  const required=()=>error('CAPTCHA_REQUIRED',text('Lütfen Cloudflare robot kontrolünü tamamla.','Please complete the Cloudflare verification.'));
- const unavailable=()=>error('CAPTCHA_UNAVAILABLE',text('Robot kontrolü yüklenemedi. Sayfayı yenileyerek tekrar dene.','Verification could not load. Refresh the page and try again.'));
+ const unavailable=()=>error('CAPTCHA_UNAVAILABLE',text('Robot kontrolü yüklenemedi. Tekrar dene.','Verification could not load. Try again.'));
  function protects(path,method='GET'){
   if(method.toUpperCase()!=='POST')return false;
   const url=new URL(path,'https://auth.invalid');
@@ -21,6 +21,19 @@ window.IYTurnstile=(()=>{
   return '<div class="auth-turnstile"><div data-iydu-turnstile="'+safe+'"></div><p data-turnstile-status role="status" aria-live="polite"></p></div>';
  }
  function status(value){const el=active?.parentElement?.querySelector('[data-turnstile-status]');if(el)el.textContent=value}
+ function failed(){
+  status(unavailable().message);
+  const target=active,el=target?.parentElement?.querySelector('[data-turnstile-status]');
+  if(!el?.append)return;
+  const button=document.createElement('button');
+  button.type='button';button.className='g s';
+  button.textContent=text('Tekrar dene','Retry');
+  button.onclick=()=>{
+   if(target!==active||!target.isConnected)return;
+   clear();target.replaceChildren();mount(target);
+  };
+  el.append(' ',button);
+ }
  function valid(){return !!token&&solvedAt>0&&Date.now()-solvedAt<240000&&active?.isConnected===true}
  function cancel(){
   if(prompt){const p=prompt;prompt=null;p.observer?.disconnect();clearTimeout(p.timer);p.reject(error('CAPTCHA_CANCELLED','Verification cancelled'));}
@@ -53,12 +66,17 @@ window.IYTurnstile=(()=>{
   active=next;const at=revision;
   status(text('Robot kontrolü yükleniyor…','Loading verification…'));
   try{
-   const provider=await load();
+   let provider;
+   try{provider=await load()}catch{
+    await new Promise(resolve=>setTimeout(resolve,900));
+    if(at!==revision||!next.isConnected)return;
+    provider=await load();
+   }
    if(at!==revision||!next.isConnected)return;
    const stillCurrent=()=>at===revision&&active===next&&next.isConnected;
    widget=provider.render(next,{
     sitekey:sitekey(),action:next.dataset.iyduTurnstile||'account',
-    appearance:'always',theme:typeof DB!=='undefined'&&DB.themeChoice==='black'?'dark':'light',
+    appearance:'always',retry:'auto','retry-interval':4000,theme:typeof DB!=='undefined'&&DB.themeChoice==='black'?'dark':'light',
     language:typeof tr==='function'&&tr()?'tr':'en',
     size:next.getBoundingClientRect().width<300?'compact':'flexible',
     'response-field':false,
@@ -68,13 +86,14 @@ window.IYTurnstile=(()=>{
      if(prompt){const p=prompt;prompt=null;p.observer?.disconnect();clearTimeout(p.timer);p.resolve();}
     },
     'expired-callback':()=>{if(stillCurrent()){token='';solvedAt=0;status(required().message)}},
-    'error-callback':()=>{if(stillCurrent()){token='';solvedAt=0;status(unavailable().message)}}
+    'error-callback':()=>{if(stillCurrent()){token='';solvedAt=0;failed()}}
    });
-  }catch(e){if(at===revision)status(e.message)}
+  }catch(e){if(at===revision)failed()}
  }
  function ready(){
   if(!enabled()||valid())return true;
-  status(required().message);active?.scrollIntoView?.({block:'center',behavior:'smooth'});return false;
+  if(!active?.parentElement?.querySelector('[data-turnstile-status] button')?.onclick)status(required().message);
+  active?.scrollIntoView?.({block:'center',behavior:'smooth'});return false;
  }
  function take(){
   if(!valid())throw required();

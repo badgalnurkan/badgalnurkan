@@ -27,7 +27,10 @@ module.exports=async function slides(browser,engine){
  };
  try{
   await visit('welcome-google');
-  await slide('.iy-language-switch button',0,1,async()=>assert.ok(await page.locator('.language-ghost').count()));
+  await slide('.iy-language-switch button',0,1,async()=>{
+   const widths=await page.locator('.language-ghost').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().width));
+   assert.ok(widths.length&&widths.every(w=>w>=5));
+  });
   await page.waitForFunction(()=>DB.lang==='tr');
   await slide('.iy-language-switch button',1,0);
   await page.waitForFunction(()=>DB.lang==='en');
@@ -48,7 +51,23 @@ module.exports=async function slides(browser,engine){
   await page.waitForFunction(()=>DB.lang==='en');
   await page.locator('#p').fill('');await page.locator('#login-submit').click();
   await page.locator('#p[aria-invalid=true]').waitFor();
+  await page.locator('#u').fill('');
+  await page.locator('#login-submit').click();
+  for(const id of ['u','p'])assert.match(await page.locator('#error-'+id).innerText(),/cannot be empty/);
+  await page.locator('#u').fill('test@example.invalid');
+  await page.locator('#p').fill('short');
+  await page.locator('.password-toggle').click();
+  assert.equal(await page.locator('#p').getAttribute('type'),'text');
+  await page.locator('#login-submit').click();
+  assert.match(await page.locator('#error-p').innerText(),/8 characters/);
   await visit('home');
+  await page.evaluate(()=>{A.projects[0].archivedAt=Date.now();A.projects[0].reminderEnabled=false;showTimedArchive('projects')});
+  for(const done of [true,false]){
+   await page.locator('[data-archived]').nth(done?0:1).click();
+   assert.equal(await page.evaluate(()=>A.projects[0].completedReminder),done);
+  }
+  await page.evaluate(()=>closeModal('timed-archive-modal'));
+  await page.waitForSelector('#timed-archive-modal',{state:'detached'});
   await slide('#nav-aside a[data-k]',0,1);
   await page.locator('#focus-toggle').waitFor();
   for(const label of ['Pause','Resume','Pause']){
@@ -57,6 +76,14 @@ module.exports=async function slides(browser,engine){
   }
   await page.evaluate(()=>{pR();A.focusHistory=Array.from({length:11},(_,i)=>({at:Date.now()-86400000*i,seconds:1200,completed:true}));P.pomo()});
   assert.equal(await page.locator('.focus-history .iy-folder .focus-day').count(),11);
+  await page.evaluate(()=>{
+   const folder=document.querySelector('.focus-history .iy-folder');
+   folder.open=true;
+   folder.querySelector('input').value='My <folder>';
+   folder.querySelector('form').requestSubmit();
+   P.pomo();
+  });
+  assert.equal(await page.locator('.focus-history .folder-label').first().textContent(),'My <folder>');
   await page.evaluate(()=>{pg='rep';P.rep()});
   await page.locator('.iyv-subnav + .iy-report-overview').waitFor();
   await page.evaluate(()=>{pg='todo';A.backlog=Array(11).fill('Later');P.todo()});

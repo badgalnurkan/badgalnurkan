@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://challenges.cloudflare.com">
 <meta name="iydu-turnstile-site-key" content="0x4AAAAAAGNcaOmeD1FdPn72">
 <title>Improvin' your day</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1838,6 +1839,21 @@ main#mn.an{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
 .notification-item{touch-action:pan-y;position:relative;transition:transform .2s,opacity .2s}.notification-item .notification-item-main{touch-action:pan-y!important}.notification-item.iy-notice-tracking{transition:none}.notification-item .iy-notice-delete{min-height:36px;padding:.35rem .6rem;font-size:.75rem;align-self:center;flex:none;box-shadow:none}
 @media(prefers-reduced-motion:reduce){.iy-glass-control,.iy-action::after,#signup-terms,#signup-terms::after,.iy-glass-tabs::before,.iy-reel-col span,.iy-confirm-card,.iy-glass-metric,.iy-metric-digit,.iyv-subnav-items,.iyv-subnav-items button,.iy-glass-details>div,.notification-item,.iy-action.iy-action-done{animation:none!important;transition:none!important;translate:none!important;scale:none!important}}
 
+ .login-wrap .signup-field-error:not(:empty){display:block!important;color:var(--no);font-weight:750;font-size:.9rem;line-height:1.45;margin:.35rem 0 .7rem}
+.login-wrap textarea[aria-invalid=true]{border-color:#e04750!important;box-shadow:0 0 0 3px #e047502b}
+.password-guide{font-size:.86rem;margin:.6rem 0;line-height:1.5}
+.password-guide summary{cursor:pointer}
+.welcome-copy{position:relative;isolation:isolate}
+.welcome-copy>.iy-theme-blinds{position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:1.4rem;animation:themeDawn 360ms var(--iyv-ease) both}
+#timed-archive-modal button[data-archived][aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+.iy-folder .folder-label{overflow-wrap:anywhere;min-width:0}
+.iy-folder form{margin-block:.65rem;flex-wrap:wrap}
+.iy-folder input{min-width:0;flex:1 1 10rem}
+@media(max-width:900px){
+ #mn .row:has(#su,#sn){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:.6rem}
+ #mn .row:has(#su,#sn)>*{width:100%!important;min-width:0;grid-column:1}
+ #app .welcome-identity-choices{min-width:min(100%,7.6rem)}
+}
 </style>
 <link rel="stylesheet" href="/account-security.css">
 <meta name="referrer" content="no-referrer">
@@ -2139,7 +2155,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
     color-mix(in srgb,var(--card) 55%,transparent) calc(var(--stripe) * .9),transparent var(--stripe));
   transition:transform 650ms var(--iyv-ease)}
 :root:is([data-t=black],[data-t=obsidian],[data-t=midnightblue]) .welcome-refresh{--theme-dusk:1}
-.theme-light>.iy-theme-blinds,.settings-theme>.iy-theme-blinds,.login-wrap .box>.iy-theme-blinds{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;overflow:hidden;
+.welcome-copy>.iy-theme-blinds,.theme-light>.iy-theme-blinds,.settings-theme>.iy-theme-blinds,.login-wrap .box>.iy-theme-blinds{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;overflow:hidden;
   background:radial-gradient(ellipse at 30% 8%,color-mix(in srgb,var(--acc) 29%,transparent),transparent 72%);
   transform-origin:50% 80%;animation:themeDawn 650ms var(--iyv-ease) both}
 .iy-theme-blinds[data-motion=dusk]{animation-name:themeDusk}
@@ -2169,7 +2185,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 @keyframes calendarSelect{0%{scale:.88}55%{scale:1.045}100%{scale:1}}
 #day-modal[data-from-progress]:not(.is-closing)>.card{transform-origin:top center;animation:calendarUnfold 460ms var(--iyv-ease) both!important}
 .login-wrap .box{position:relative;isolation:isolate}
-.login-wrap .box>.iy-theme-blinds{z-index:0;animation-duration:360ms}
+.welcome-copy>.iy-theme-blinds,.login-wrap .box>.iy-theme-blinds{z-index:0;animation-duration:360ms}
 .welcome-identity-choices,.iy-language-switch,.login-top .themebar{
   --choice-pad:.2rem;--choice-edge:calc(var(--choice-pad) + 1px);
   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0!important;
@@ -3215,8 +3231,12 @@ function welcomeGreetingMarkup(showRemembered=true){
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
 const SITE_VERSION='1.3.8';
-const SITE_RELEASE='2026-12-15-glass-and-reminder-review';
+const SITE_RELEASE='2026-12-15-entry-and-archive';
 const SITE_CHANGES=[
+ {date:'2026-12-15',trTitle:'Giriş ve arşiv düzenlemeleri',enTitle:'Sign-in and archive updates',items:[
+ ['Giriş ve kayıt uyarıları alanların altında. Şifreni gösterebilir ve doğrulamayı yeniden deneyebilirsin.','View inline sign-in and registration feedback, reveal your password or retry verification.'],
+ ['Hızlı giriş süresi iki saat. Arşivde proje sonucunu, odak geçmişinde klasör adını değiştirebilirsin.','Quick sign-in lasts two hours. Edit archived project outcomes and rename focus folders.']
+ ]},
  {date:'2026-12-15',trTitle:'Kaydırma ve arşivler',enTitle:'Swipe controls and archives',items:[
  ['Menüleri ve giriş tercihlerini kaydır. Kod ekranında 70 saniyelik süreyi takip et.','Slide between tabs and sign-in preferences. Track 70 seconds on the code screen.'],
  ['Hatırlatmaları düzenle ve tamamlanma durumuyla arşivle. 10 kaydı aşan arşiv grupları 15 gün sonra temizlenir.','Edit reminders and archive with a completion status. Archive groups over 10 are cleared after 15 days.'],
@@ -3584,6 +3604,12 @@ function timedArchiveCount(kind){
 }
 function timedArchiveButtonText(kind){return (tr()?'Arşiv':'Archive')+' ('+timedArchiveCount(kind)+')'}
 let timedArchiveEditorOwner=null,timedArchiveEditorItem=null;
+function reviewArchivedProject(button,index,done){
+ const item=A?.projects?.[index];
+ if(!item||!item.archivedAt||projectReminderDeleted(item)||String(item.archivedAt)!==button.dataset.archived)return;
+ item.completedReminder=done;
+ save();refreshTimedArchive('projects');
+}
 function timedArchiveRecords(kind){
  const records=kind==='notes'?ensureTimedArchive().notes.map((item,index)=>
   '<article class="note-tile"><b>'+esc(item.key)+'</b><p>'+esc(item.text)+'</p><div class="row">'
@@ -3592,6 +3618,7 @@ function timedArchiveRecords(kind){
   +'<button type="button" class="g s" onclick="confirmDeleteTimedArchiveNote('+index+')">'+t('delete')+'</button></div></article>'):
   archivedProjectReminders().map(({project,index})=>
   '<article class="note-tile"><b>'+esc(project.reminderLabel||project.n)+'</b><p>'+esc(project.d)+(typeof project.completedReminder==='boolean'?(project.completedReminder?(tr()?' · Tamamlandı':' · Completed'):(tr()?' · Tamamlanmadı':' · Not completed')):'')+'</p><div class="row">'
+  +[true,false].map(done=>`<button type="button" class="g s" data-archived="${esc(String(project.archivedAt))}" aria-pressed="${project.completedReminder===done}" onclick="reviewArchivedProject(this,${index},${done})">${done?(tr()?'Yapıldı':'Done'):(tr()?'Yapılmadı':'Not done')}</button>`).join('')
   +'<button type="button" class="g s" onclick="restoreTimedArchiveProject('+index+')">'+(tr()?'Düzenle / geri yükle':'Edit / restore')+'</button>'
   +'<button type="button" class="g s" onclick="confirmDeleteTimedArchiveProject('+index+')">'+t('delete')+'</button></div></article>');
  return records.join('')||'<p class="mut">'+t('noRecords')+'</p>';
@@ -3887,7 +3914,7 @@ function welcomeIdentityChoice(button,accepted){
  }
 }
 function welcomeEntryHint(remembered){
- return remembered?(tr()?'Hızlı dönüş, son e-posta doğrulamasından itibaren 1 saat geçerlidir. Sonrasında yeniden e-posta kodu istenir.':'Quick return is available for one hour after email verification. After that, a new email code is required.'):(tr()?'Kendi ritminde, her gün biraz daha.':'At your own pace, a little more each day.');
+ return remembered?(tr()?'Hızlı dönüş, son e-posta doğrulamasından itibaren 2 saat geçerlidir. Sonrasında yeniden e-posta kodu istenir.':'Quick return is available for two hours after email verification. After that, a new email code is required.'):(tr()?'Kendi ritminde, her gün biraz daha.':'At your own pace, a little more each day.');
 }
 function welcomeEntryActions(name,account,remembered,email){
  const entry=remembered?'continueWithRememberedGoogle(this.dataset.user)':account?'useAccount(this.dataset.user)':'continueFromWelcome()';
@@ -3936,7 +3963,7 @@ function renderAppOrAuth(){
       ${googleRemembered?`<button type="button" class="g s remember-manual" data-user="${esc(rem)}" onclick="useAccount(this.dataset.user)">${tr()?'Kullanıcı adı ve şifreyle giriş yap':'Sign in with username and password'}</button>`:``}
     </div>`:``;
     const otherList=others.length?`<div style="margin-top:.9rem"><small class="mut">${t('savedUsers')}</small><div class="saved-list">${others.map(k=>`<button data-user="${esc(k)}" onclick="useAccount(this.dataset.user)">@${esc(k)}</button>`).join('')}</div></div>`:'';
-    h=`<div class="login-wrap ${googleRemembered?'auth-google-remembered':'auth-standard'}"><div class="auth-brand">Improvin' your day.</div>`+`<div class="login-top">${themePick()}${langBtns(true)}${notificationButton()}</div>`+boxWide(`<h2 class="auth-signin-title">${t('signInTitle')}</h2>${m()}${remCard}${googleRemembered?`<p class="mut" style="font-size:.85rem;margin:-.25rem 0 .8rem">${tr()?'Google ile kayıtlı olsan da kendi uygulama şifrenle giriş yapabilirsin. Henüz şifren yoksa e-postanı doğrulayarak oluşturabilirsin.':'You can sign in with your own app password, even if you registered with Google. If you have not set one, create one after verifying your email.'}</p>`:''}<label>${tr()?'Kullanıcı adı veya e-posta':'Username or email'}</label><input id="u" autocomplete="username" autocapitalize="none" inputmode="email" value="${esc(loginDat.u)}" oninput="loginDat.u=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#p').focus()}">${rem?`<div class="not-you-wrap" style="text-align:right"><a class="lg-link" role="button" tabindex="0" onclick="otherUser()">${t('notYou')}</a></div>`:''}<label>${t('password')}</label><input id="p" type="password" autocomplete="current-password" onkeyup="showCapsLock(event)" onkeydown="showCapsLock(event);if(event.key==='Enter'){event.preventDefault();login()}" oninput="loginDat.p=''" placeholder="${rem?esc(DB.accounts[rem].nick||rem)+' · '+t('password'):''}">${typeof IYTurnstile!=='undefined'?IYTurnstile.markup('login'):''}<div class="row"><button id="login-submit" onclick="login()">${t('login')}</button><span class="auth-operation-status" id="login-operation-status" role="status"></span><button class="g" onclick="goTo('forgot','home')">${t('forgot')}</button><button class="g" onclick="goTo('setup','home')">${t('newAccount')}</button></div>${otherList}<div class="google-auth-row"><button class="g google-signin" data-user="${esc(rem||'')}" onclick="${googleRemembered?'continueWithRememberedGoogle(this.dataset.user)':'signInWithGoogle()'}">${googleRemembered?(tr()?esc(DB.accounts[rem].email||DB.accounts[rem].mail)+' ile devam et':'Continue with '+esc(DB.accounts[rem].email||DB.accounts[rem].mail)):(tr()?'Google ile devam et':'Continue with Google')}</button></div>${legalLinks()}<div style="margin-top:1rem"><a class="lg-link" role="button" tabindex="0" onclick="goHome()">← ${t('welcome')}</a></div>`)+`</div>`;
+    h=`<div class="login-wrap ${googleRemembered?'auth-google-remembered':'auth-standard'}"><div class="auth-brand">Improvin' your day.</div>`+`<div class="login-top">${themePick()}${langBtns(true)}${notificationButton()}</div>`+boxWide(`<h2 class="auth-signin-title">${t('signInTitle')}</h2>${m()}${remCard}${googleRemembered?`<p class="mut" style="font-size:.85rem;margin:-.25rem 0 .8rem">${tr()?'Google ile kayıtlı olsan da kendi uygulama şifrenle giriş yapabilirsin. Henüz şifren yoksa e-postanı doğrulayarak oluşturabilirsin.':'You can sign in with your own app password, even if you registered with Google. If you have not set one, create one after verifying your email.'}</p>`:''}<label>${tr()?'Kullanıcı adı veya e-posta':'Username or email'}</label><input id="u" aria-describedby="error-u" autocomplete="username" autocapitalize="none" inputmode="email" value="${esc(loginDat.u)}" oninput="loginDat.u=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#p').focus()}">${signupErrorSlot('u')}${rem?`<div class="not-you-wrap" style="text-align:right"><a class="lg-link" role="button" tabindex="0" onclick="otherUser()">${t('notYou')}</a></div>`:''}<label>${t('password')}</label><input id="p" aria-describedby="error-p" type="password" autocomplete="current-password" onkeyup="showCapsLock(event)" onkeydown="showCapsLock(event);if(event.key==='Enter'){event.preventDefault();login()}" oninput="loginDat.p=''" placeholder="${rem?esc(DB.accounts[rem].nick||rem)+' · '+t('password'):''}">${signupErrorSlot('p')}${passwordVisibility('p')}${passwordGuide()}${typeof IYTurnstile!=='undefined'?IYTurnstile.markup('login'):''}<div class="row"><button id="login-submit" onclick="login()">${t('login')}</button><span class="auth-operation-status" id="login-operation-status" role="status"></span><button class="g" onclick="goTo('forgot','home')">${t('forgot')}</button><button class="g" onclick="goTo('setup','home')">${t('newAccount')}</button></div>${otherList}<div class="google-auth-row"><button class="g google-signin" data-user="${esc(rem||'')}" onclick="${googleRemembered?'continueWithRememberedGoogle(this.dataset.user)':'signInWithGoogle()'}">${googleRemembered?(tr()?esc(DB.accounts[rem].email||DB.accounts[rem].mail)+' ile devam et':'Continue with '+esc(DB.accounts[rem].email||DB.accounts[rem].mail)):(tr()?'Google ile devam et':'Continue with Google')}</button></div>${legalLinks()}<div style="margin-top:1rem"><a class="lg-link" role="button" tabindex="0" onclick="goHome()">← ${t('welcome')}</a></div>`)+`</div>`;
   }
   else if(view==='setup')h=`<div class="login-wrap auth-register"><div class="auth-brand">Improvin' your day.</div><div class="login-top">${themePick()}${langBtns(true)}${notificationButton()}</div>`+box(`
     <h2 class="auth-register-title">${t('newAccountTitle')}</h2>${m()}
@@ -3951,9 +3978,9 @@ function renderAppOrAuth(){
       ${signupErrorSlot('e')}<div id="email-hint" aria-live="polite"></div>
       <label for="p">${t('password')} (min 8)</label>
       <input id="p" type="password" required minlength="8" autocomplete="new-password" aria-describedby="error-p" onkeyup="showCapsLock(event)" onkeydown="showCapsLock(event)">
-      ${signupErrorSlot('p')}<label for="p2">${tr()?'Şifreyi doğrula':'Confirm password'}</label>
+      ${signupErrorSlot('p')}${passwordVisibility('p')}${passwordGuide()}<label for="p2">${tr()?'Şifreyi doğrula':'Confirm password'}</label>
       <input id="p2" type="password" required minlength="8" autocomplete="new-password" aria-describedby="error-p2" onkeyup="showCapsLock(event)" onkeydown="showCapsLock(event)">
-      ${signupErrorSlot('p2')}
+      ${signupErrorSlot('p2')}${passwordVisibility('p2')}
       <div class="signup-terms"><input id="signup-terms" type="checkbox" required aria-describedby="error-signup-terms" ${formDat.ack?'checked':''} onchange="formDat.ack=this.checked">
       <label for="signup-terms">${tr()?'KVKK aydınlatma metnini ve gizlilik politikasını okudum. Kullanım koşullarını kabul ediyorum.':'I have read the KVKK notice and privacy policy and accept the terms of use.'}</label></div>
       <p class="legal-inline signup-docs"><a href="kvkk.html" target="_blank" rel="noopener">KVKK</a> · <a href="privacy.html" target="_blank" rel="noopener">${tr()?'Gizlilik':'Privacy'}</a> · <a href="terms.html" target="_blank" rel="noopener">${tr()?'Koşullar':'Terms'}</a></p>${signupErrorSlot('signup-terms')}
@@ -4218,7 +4245,7 @@ function authErrorMessage(err){
   if(err&&(/already registered|already exists|user_already_exists/i.test(err.message||'')||err.code==='user_already_exists'))return 'already-email';
   if(err&&(/duplicate key|unique|iydu_usernames|username/i.test(err.message||'')))return 'username';
   if(err&&(err.code==='email_not_confirmed'||/email(?: address)? not confirmed/i.test(err.message||'')))return 'email-unconfirmed';
-  if(err&&(/invalid login credentials/i.test(err.message||'')))return 'credentials';
+  if(err&&(err.code==='invalid_credentials'||/invalid login credentials/i.test(err.message||'')))return 'credentials';
   return 'unknown';
 }
 function goExistingEmail(email){
@@ -4266,28 +4293,68 @@ function markLoginError(...ids){
  for(const id of ids){
   const field=document.getElementById(id);if(!field)continue;
   field.setAttribute('aria-invalid','true');iyReplay(field,'iy-shake');
-  field.addEventListener('input',()=>field.removeAttribute('aria-invalid'),{once:true});
+  field.addEventListener('input',clearLoginError,{once:true});
  }
  document.getElementById(ids[0])?.focus();
 }
+function clearLoginError(event){
+ const el=event.currentTarget;
+ el.removeAttribute('aria-invalid');
+ const slot=document.getElementById('error-'+el.id);
+ if(slot)slot.textContent='';
+}
+function loginFeedback(errors){
+ const ids=Object.keys(errors);
+ for(const id of ['u','p']){
+  const slot=document.getElementById('error-'+id);
+  if(slot)slot.textContent=errors[id]||'';
+ }
+ markLoginError(...ids);
+}
+// UI cooldown for this tab only. Supabase still enforces its own rate limits.
+const tabLimit=5,attemptKey='iydu.tabFailures.v1';
+let tabFailures=[];
+function loginAttempts(reset=false,failed=false){
+ const now=Date.now();
+ try{tabFailures=JSON.parse(sessionStorage.getItem(attemptKey)||'[]')}catch{}
+ if(reset||!Array.isArray(tabFailures))tabFailures=[];
+ else if(tabFailures.length>=tabLimit){
+  const last=tabFailures[tabFailures.length-1];
+  if(!Number.isFinite(last)||last>now||now-last>=60000)tabFailures=[];
+ }else tabFailures=tabFailures.filter(at=>Number.isFinite(at)&&at<=now&&now-at<60000);
+ if(failed)tabFailures.push(now);
+ try{sessionStorage.setItem(attemptKey,JSON.stringify(tabFailures))}catch{}
+ return Math.max(0,tabLimit-tabFailures.length);
+}
+function incorrectLogin(google=false){
+ const left=loginAttempts(false,true);
+ msg=tr()?'Kullanıcı adı veya şifre yanlış. Bu sekmede kalan deneme sayısı '+left+'.':'Sign-in failed. Incorrect username or password. Attempts left in this tab: '+left+'.';
+ if(google)msg+=tr()?' Google ile giriş yapabilir veya “Şifremi unuttum” ile uygulama şifresi oluşturabilirsin.':'Use Google sign-in or set an app password via “Forgot password”.';
+ if(!left)msg+=tr()?' 60 saniye sonra tekrar dene.':'Try again in 60 seconds.';
+ renderAppOrAuth();markLoginError('u','p');
+}
 async function login(){
   if(authBusy)return;
-  const raw=String($('#u')?.value||loginDat.u||'').trim();
+  const raw=String($('#u')?.value??loginDat.u??'').trim();
   const password=String($('#p')?.value||loginDat.p||'');
-  if(!raw){msg=tr()?'E-posta veya kullanıcı adını gir.':'Enter email or username.';renderAppOrAuth();return markLoginError('u')}
-  if(!password){msg=tr()?'Şifreni gir.':'Enter your password.';renderAppOrAuth();return markLoginError('p')}
-  if(typeof IYTurnstile!=='undefined'&&!IYTurnstile.ready())return;
+  const errors={};
+  if(!raw)errors.u=tr()?'Kullanıcı adı veya e-posta boş bırakılamaz.':'Username or email cannot be empty.';
+  if(!password.trim())errors.p=tr()?'Şifre boş bırakılamaz.':'Password cannot be empty.';
+  if(Object.keys(errors).length)return loginFeedback(errors);
+  if(!loginAttempts())return loginFeedback({p:tr()?'Bu sekmede deneme sınırına ulaştın. 60 saniye sonra tekrar dene.':'Tab limit reached. Try again in 60 seconds.'});
   const localKey=findUser(raw);
   const matchingMail=Object.values(DB.accounts).find(a=>String(a.email||a.mail||'').toLowerCase()===raw.toLowerCase());
   const localAcc=localKey?DB.accounts[localKey]:matchingMail;
   const email=raw.includes('@')?raw.toLowerCase():localAcc&&String(localAcc.email||localAcc.mail||'').toLowerCase();
+  if(password.length<8&&(!localAcc||accountCloudHints(localAcc)))return loginFeedback({p:tr()?'Şifre en az 8 karakter olmalı.':'Password must be at least 8 characters.'});
+  if(typeof IYTurnstile!=='undefined'&&!IYTurnstile.ready())return;
   loginBusy(true);
   try{
     if(email){
       let serverAccepted=false;
       try{
         const j=await sbSignIn(raw,password,email);
-        serverAccepted=true;
+        serverAccepted=true;loginAttempts(true);
         // Only a confirmed identity is remembered, never a failed guess or password.
         try{setItem('iydu.lastConfirmedLoginEmail.v1',email)}catch(_){}
         await activateCloudUser(j,raw,'password',{greet:true});
@@ -4296,7 +4363,7 @@ async function login(){
         // Do not fall back to an unrelated local account when the cloud
         // credentials were accepted but profile/security activation failed.
         if(!serverAccepted&&localAcc&&!accountCloudHints(localAcc)&&await pwMatch(localAcc,password)){
-          sbClear();A=norm(localAcc);A.accountOrigin='local';DB.lastUser=A.u;restorePomodoroState();applyTheme();save();goTo('app','home',true,false);playWelcomeTransition();
+          loginAttempts(true);sbClear();A=norm(localAcc);A.accountOrigin='local';DB.lastUser=A.u;restorePomodoroState();applyTheme();save();goTo('app','home',true,false);playWelcomeTransition();
           toast(tr()?'Eski yerel hesabın açıldı; başka cihazlarla eşitlenmez.':'Legacy local account: no cross-device sync.');return;
         }
         if(e.code==='CAPTCHA_CANCELLED')return;
@@ -4318,16 +4385,17 @@ async function login(){
           signupOtpMessage(tr()?'Kayıt doğrulaman tamamlanmamış. E-postandaki kodun tamamını gir veya yeni kod iste.':'Your registration is not yet confirmed. Enter the full code from your email or request a new one.');
           return;
         }
-        msg=tr()?'Giriş başarısız. E-posta ve şifreni kontrol et.':'Sign-in failed. Check email and password.';
-        if(authErrorMessage(e)==='credentials'&&localAcc?.googleConnected)msg=tr()?'E-posta veya şifre doğrulanamadı. Uygulama şifren yoksa “Şifremi unuttum” üzerinden e-postanı doğrulayarak oluşturabilirsin. Google ile giriş de kullanılabilir.':'Email or password could not be verified. If you do not have an app password, use “Forgot password” to create one after verifying your email. Google sign-in remains available.';
+        if(authErrorMessage(e)==='credentials')return incorrectLogin(localAcc?.googleConnected);
+        msg=e.status===429?(tr()?'Çok fazla istek. Bir süre sonra tekrar dene.':'Too many requests. Try again later.'):(tr()?'Giriş hizmetine ulaşılamadı. Tekrar dene.':'Sign-in is unavailable. Try again.');
         if(e.name==='AbortError')msg=tr()?'Bağlantı zaman aşımına uğradı.':'Connection timed out.';
         renderAppOrAuth();if(e.name!=='AbortError')markLoginError('u','p');return;
       }
     }
     if(localAcc&&!accountCloudHints(localAcc)&&await pwMatch(localAcc,password)){
-      sbClear();A=norm(localAcc);A.accountOrigin='local';restorePomodoroState();applyTheme();save();goTo('app','home',true,false);playWelcomeTransition();
+      loginAttempts(true);sbClear();A=norm(localAcc);A.accountOrigin='local';restorePomodoroState();applyTheme();save();goTo('app','home',true,false);playWelcomeTransition();
       toast(tr()?'Bu yalnızca yerel eski hesap. Diğer cihazlarda e-posta ile bulut hesabına giriş yapmalısın.':'Legacy local account only.');return;
     }
+    if(localAcc&&!accountCloudHints(localAcc))return incorrectLogin();
     msg=tr()?'Giriş için hesabının e-posta adresini ve şifreni kullanabilirsin.':'Enter your account email and password.';
     renderAppOrAuth();markLoginError('u','p');
   }finally{loginBusy(false)}
@@ -4502,6 +4570,20 @@ async function resendSignupCode(){
   }
 }
 
+function passwordGuide(){
+ return `<details class="password-guide"><summary>${tr()?'Şifre kuralları':'Password rules'}</summary>
+ <p>${tr()?'Yeni şifren en az 8 karakter olmalı. Aynı karakteri art arda kullanma. Kolay dizilerden (1234, abcd, qwer), tahmin edilebilir sözcük ve tarihlerden kaçın. Kayıtta kullanıcı adını, görünen adını, e-posta adını veya doğum tarihini kullanma.':'Use at least 8 characters for a new password. Avoid adjacent repeats, simple sequences (1234, abcd, qwer), predictable words and dates. At registration, leave out your username, display name, email name and birth date.'}</p></details>`;
+}
+function passwordVisibility(id){
+ return `<button class="g s password-toggle" type="button" aria-controls="${id}" aria-pressed="false" onclick="togglePassword(this)">${tr()?'Şifreyi göster':'Show password'}</button>`;
+}
+function togglePassword(button){
+ const input=document.getElementById(button.getAttribute('aria-controls'));
+ const show=input.type==='password';
+ input.type=show?'text':'password';
+ button.setAttribute('aria-pressed',String(show));
+ button.textContent=show?(tr()?'Şifreyi gizle':'Hide password'):(tr()?'Şifreyi göster':'Show password');
+}
 function signupErrorSlot(id){
   return `<p id="error-${id}" class="signup-field-error" aria-live="polite"></p>`;
 }
@@ -4514,9 +4596,9 @@ function signupErrors(u,n,e,p,p2,ack){
     password=say('Şifrende doğum tarihi, adın veya e-postan gibi kişisel bilgiler kullanma.','Keep your birth date, name and email out of your password.');
   return {
     u:!u?say('Kullanıcı adı boş bırakılamaz.','Enter a username.'):!userRe.test(u)?t('usernameRules'):findUser(u)?t('usernameTaken'):'',
-    n:n?'':t('displayRequired'),
-    e:!emailPattern.test(e)?say('Geçerli bir e-posta adresi gir.','Enter a valid email address.'):known?say('Bu e-posta bu cihazda kayıtlı. Giriş ekranından devam edebilirsin.','This email is saved on this device. Continue from sign-in.'):'',
-    p:password,p2:!p2?say('Şifreni tekrar gir.','Enter your password again.'):p!==p2?say('Şifreler eşleşmiyor.','Passwords do not match.'):'',
+    n:n?'':say('Görünen ad boş bırakılamaz.','Display name cannot be empty.'),
+    e:!e?say('E-posta boş bırakılamaz.','Email cannot be empty.'):!emailPattern.test(e)?say('Geçerli bir e-posta adresi gir.','Enter a valid email address.'):known?say('Bu e-posta bu cihazda kayıtlı. Giriş ekranından devam edebilirsin.','This email is saved on this device. Continue from sign-in.'):'',
+    p:!p.trim()?say('Şifre boş bırakılamaz.','Password cannot be empty.'):password,p2:!p2?say('Şifreni tekrar gir.','Enter your password again.'):p!==p2?say('Şifreler eşleşmiyor.','Passwords do not match.'):'',
     'signup-terms':ack?'':say('Devam etmek için metinleri okuyup kutuyu işaretle.','Read the documents and check the box to continue.')
   };
 }
@@ -6124,6 +6206,14 @@ function focusPatternCard(){
   +hour+heavy+'<small class="mut">'+(tr()?'Bu veriler yalnızca kayıtlarının özetidir; odaklanma nedenini kesin olarak göstermez.':'These are summaries of your records, not conclusions about why you focus.')+'</small></div>';
 }
 
+function renameFocusFolder(form,key){
+ if(!A||!/^\d{4}-\d{2}$/.test(key)||!form.isConnected)return;
+ const label=form.elements.folder.value.trim().slice(0,48);
+ A.focusFolderNames={...A.focusFolderNames,[key]:label};
+ form.closest('details').querySelector('.folder-label').textContent=label||form.elements.folder.placeholder;
+ form.elements.folder.value=label;
+ save();
+}
 function focusHistoryCard(){
   const now=istanbulDayKey(),month=now.slice(0,7)+'-01',week=insightWeek(now);
   const data=insightData(A,now);
@@ -6149,7 +6239,10 @@ function focusHistoryCard(){
   }
   const folders=[...months].map(([key,items])=>{
    const title=key===now.slice(0,7)?(tr()?'Bu ay':'This month'):new Date(key+'-15T12:00:00Z').toLocaleDateString(tr()?'tr-TR':'en-US',{month:'long',year:'numeric'});
-   return `<details class="iy-folder"><summary>${title} · ${items.length}</summary><div class="focus-history-older">${items.join('')}</div></details>`;
+   return `<details class="iy-folder"><summary><span class="folder-label">${esc(A.focusFolderNames?.[key]||title)}</span> · ${items.length}</summary>
+   <form class="row" onsubmit="event.preventDefault();renameFocusFolder(this,'${key}')">
+   <input name="folder" maxlength="48" aria-label="${tr()?'Klasör adı':'Folder name'}" placeholder="${esc(title)}" value="${esc(A.focusFolderNames?.[key]||'')}">
+   <button type="submit" class="g s">${tr()?'Adı değiştir':'Rename'}</button></form><div class="focus-history-older">${items.join('')}</div></details>`;
   }).join('');
   return `<section class="card focus-history"><h2>${tr()?'Pomodoro çalışma analizi':'Pomodoro focus analysis'}</h2>
     <p class="mut">${tr()?'Tamamladığın odak seansları ve çalışma süren.':'Your completed focus sessions and time spent focusing.'}</p>
@@ -7665,6 +7758,13 @@ function iyThemeBlinds(previous,next){
   wash.className='iy-theme-blinds';
   wash.dataset.motion=dark(previous)===dark(next)?'palette':dark(next)?'dusk':'dawn';
   wash.setAttribute('aria-hidden','true');
+  if(view==='welcome'){
+   const copy=document.querySelector('.welcome-copy');
+   if(copy){
+    copy.querySelector('.iy-theme-blinds')?.remove();
+    const layer=wash.cloneNode();copy.prepend(layer);setTimeout(()=>layer.remove(),700);
+   }
+  }
   surface.prepend(wash);
   setTimeout(()=>wash.remove(),700);
 }
@@ -8372,7 +8472,9 @@ function previewLanguage(){
  const next=tr()?'en':'tr',pairs=[];
  function pair(el,translated){
   if(!el||!translated||translated===el.textContent)return;
-  const copy=document.createElement('span'),rect=el.getBoundingClientRect(),style=getComputedStyle(el);
+  const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
+  if(!el.getClientRects().length||rect.width<5||rect.height<1||style.visibility==='hidden')return;
+  const copy=document.createElement('span');
   copy.className='language-ghost';copy.setAttribute('aria-hidden','true');copy.textContent=translated;
   Object.assign(copy.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',font:style.font,lineHeight:style.lineHeight,color:style.color,textAlign:style.textAlign,letterSpacing:style.letterSpacing,padding:style.padding});
   document.body.append(copy);pairs.push([el,copy,el.style.opacity]);
@@ -8380,7 +8482,7 @@ function previewLanguage(){
  if(view==='welcome'){
   const fragment=document.createElement('template'),before=DB.lang;
   try{DB.lang=next;fragment.innerHTML=welcomeScreen()}finally{DB.lang=before}
-  for(const sel of ['.welcome-eyebrow','.welcome-lead','.welcome-description','.welcome-account-copy','.welcome-footnote','.welcome-cta button','.welcome-ritual span','.orbit-label','.welcome-contact']){
+  for(const sel of ['.welcome-eyebrow','.welcome-lead','.welcome-description','.welcome-account-copy','.welcome-identity-choices button','.welcome-footnote','.welcome-cta button','.welcome-ritual span','.orbit-label','.welcome-contact']){
    const targets=fragment.content.querySelectorAll(sel);
    document.querySelectorAll(sel).forEach((el,i)=>pair(el,targets[i]?.querySelector('.welcome-greeting-text')?.textContent||targets[i]?.textContent));
   }
