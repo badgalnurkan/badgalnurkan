@@ -16,7 +16,7 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
   await waitOrigin();
   const suite=process.env.IYD_BROWSER_SUITE;
   const uiEngines=[['chromium',chromium],['webkit',webkit]];
-  const engines=suite==='chromium'?[['chromium',chromium]]:suite==='firefox'?[['firefox',firefox]]:suite==='ui'?uiEngines:[...uiEngines,['firefox',firefox]];
+  const engines=suite==='webkit'?[['webkit',webkit]]:suite==='chromium'?[['chromium',chromium]]:suite==='firefox'?[['firefox',firefox]]:suite==='ui'?uiEngines:[...uiEngines,['firefox',firefox]];
   for(const [engine,type] of engines){
    browser=await type.launch(engine==='chromium'&&process.env.IYD_CHROMIUM_EXECUTABLE?{executablePath:process.env.IYD_CHROMIUM_EXECUTABLE}:{});
    await require('./turnstile-provider.browser.cjs')(browser);

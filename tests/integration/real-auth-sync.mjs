@@ -30,6 +30,10 @@ async function signIn(record){
  assert.equal((await api('/rest/v1/rpc/iydu_sync_profile',{p_expected_data:{},p_data:{authUid:session.user.id}},session.access_token)).ok,false);
  const challenge=await gate(session,'request');
  assert.ok((await gate(session,'confirm',{id:challenge.id,code:box.get(record.email)})).verified);
+ const proof=await checked('/rest/v1/rpc/iydu_quick_resume_status',{},session.access_token);
+ assert.equal(proof.allowed,true);
+ const remaining=Date.parse(proof.expires_at)-Date.now();
+ assert.ok(remaining>7150000&&remaining<7210000,'verified resume lasts two hours');
  return session;
 }
 const mailbox=new URL(process.env.MAILPIT_URL||process.env.INBUCKET_URL||'http://127.0.0.1:54324');
@@ -111,6 +115,15 @@ assert.equal(refreshed.user.id,emailCase.session.user.id);
 assert.equal(refreshed.user.email,newAddress);
 console.log('PASS: real signup email codes and old/new address change links received in separate local mailboxes.');
 
+// Disposable local user only. A separate client must see the new Auth password.
+const changedPassword=randomUUID()+'Zt9!';
+const changed=await fetch(endpoint+'/auth/v1/user',{method:'PUT',headers:{apikey:anon,Authorization:'Bearer '+refreshed.access_token,'Content-Type':'application/json'},body:JSON.stringify({password:changedPassword})});
+assert.ok(changed.ok,'password update HTTP '+changed.status);
+const desktopLogin=await checked('/auth/v1/token?grant_type=password',{email:newAddress,password:changedPassword});
+assert.equal(desktopLogin.user.id,refreshed.user.id);
+assert.notEqual(desktopLogin.access_token,refreshed.access_token);
+assert.equal((await gate(desktopLogin,'status')).verified,false);
+console.log('PASS: updated password in a new client, independent email gate and two-hour verified session.');
 const captured=new Map();
 const lifecycle=createAccountHandler({
  env:key=>({SUPABASE_URL:endpoint,SUPABASE_ANON_KEY:anon,SUPABASE_SERVICE_ROLE_KEY:process.env.SERVICE_ROLE_KEY,RESEND_API_KEY:'local-delivery',ACCOUNT_MAIL_FROM:'test@example.invalid'})[key],
