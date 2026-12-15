@@ -19,11 +19,13 @@ async function main(){
  );
  assert.ok(standalone.includes('content="'+testSiteKey+'"'));
  const policy=Object.fromEntries(headers[0].headers.map(({key,value})=>[key,value]));
+ let standaloneLoads=0;
  const server=createServer(async(req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
   const type=path==='/'||path==='/verification.html'?mime['index.html']:mime[path.slice(path.lastIndexOf('.'))];
   try{
    if(!type||req.method!=='GET'||(path!=='/'&&!/^\/[a-z.-]+$/.test(path)))throw Error('Not a test asset');
+   if(path==='/verification.html')standaloneLoads++;
    const body=path==='/'?html:path==='/verification.html'?standalone:await readFile('dist'+path);
    res.writeHead(200,{...policy,'Content-Type':type}).end(body);
   }catch{res.writeHead(404).end()}
@@ -49,6 +51,8 @@ async function main(){
    await button.click();
    await page.locator('[data-turnstile-status]').waitFor({state:'attached',timeout:8000});
   }
+  // Keep the recovery tab in the original browser window while sizing independent tabs.
+  const page=await openWelcome(1482,734);
   for(const [width,height] of viewports){
    const page=await openWelcome(width,height);
    await enterLogin(page);
@@ -64,7 +68,8 @@ async function main(){
    await page.close();
   }
   // A confirmed first timeout should recover with a fresh widget on the same form.
-  const page=await openWelcome(1482,734);
+  await page.bringToFront();
+  await page.goto(appUrl,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>typeof window.turnstile?.render==='function');
   await page.evaluate(()=>{
    const provider=window.turnstile;
@@ -90,14 +95,29 @@ async function main(){
   await page.locator('#u').fill('tester@example.invalid');
   await page.locator('#p').fill('test-placeholder-only');
   await page.locator('.verification-alternative').waitFor({timeout:25000});
-  const popupPromise=page.waitForEvent('popup');
-  await page.getByRole('button',{name:'Verify in a separate window'}).click();
-  const popup=await popupPromise;
-  await page.getByText('Verification complete.',{exact:true}).waitFor({timeout:38000});
+  // A short-lived child may close before the driver reports a popup. Check the
+  // navigation and actual cross-window delivery without recording the proof.
+  await page.evaluate(()=>{
+   window.addEventListener('message',event=>{
+    if(event.origin===location.origin&&event.data?.type==='iydu-verification'&&event.data.action==='login'&&event.source!==window){
+     window.testVerificationSender=event.source;
+    }
+   });
+  });
+  const alternate=page.getByRole('button',{name:'Verify in a separate window'});
+  await alternate.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await alternate.click();
+  try{
+   await page.getByText('Verification complete.',{exact:true}).waitFor({timeout:38000});
+   await page.waitForFunction(()=>window.testVerificationSender?.closed===true,null,{timeout:5000});
+   assert.equal(standaloneLoads,1);
+  }catch(error){
+   console.error('Standalone navigations:',standaloneLoads,'status:',await page.locator('[data-turnstile-status]').innerText());
+   throw error;
+  }
   assert.equal(await page.locator('#u').inputValue(),'tester@example.invalid');
   assert.equal(await page.locator('#p').inputValue(),'test-placeholder-only');
   assert.ok(await page.evaluate(()=>IYTurnstile.ready()));
-  if(!popup.isClosed())await popup.waitForEvent('close',{timeout:5000});
   console.log('PASS',browserName,'stalled inline check recovered via standalone test widget');
  }finally{
   await browser?.close();
