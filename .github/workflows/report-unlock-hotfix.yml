@@ -179,3 +179,43 @@ jobs:
         run: |
           python3 scripts/build-preview.py
           node tests/account-security.browser.cjs
+
+  branded-turnstile:
+    name: Turnstile (${{ matrix.browser }})
+    if: github.event_name == 'pull_request'
+    needs: [browser-e2e, firefox-recovery]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, msedge, opera]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.56.1
+      - name: Install Chrome or Edge
+        if: matrix.browser != 'opera'
+        env:
+          BROWSER_CHANNEL: ${{ matrix.browser }}
+        run: npx playwright install --with-deps "$BROWSER_CHANNEL"
+      - name: Install Opera Stable
+        if: matrix.browser == 'opera'
+        run: |
+          curl --fail --silent --show-error --location https://deb.opera.com/archive.key --output "$RUNNER_TEMP/opera.asc"
+          sudo install -m 644 "$RUNNER_TEMP/opera.asc" /usr/share/keyrings/opera.asc
+          echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/opera.asc] https://deb.opera.com/opera-stable/ stable non-free' | sudo tee /etc/apt/sources.list.d/opera.list
+          sudo apt-get update
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y opera-stable gsettings-desktop-schemas xvfb xauth
+      - run: python3 scripts/build-preview.py
+      - name: Check official Turnstile widget and eight viewport sizes
+        env:
+          IYDU_BRANDED_BROWSER: ${{ matrix.browser }}
+        run: |
+          if [ "$IYDU_BRANDED_BROWSER" = opera ]; then
+            xvfb-run -a node tests/turnstile-branded.browser.cjs
+          else
+            node tests/turnstile-branded.browser.cjs
+          fi
