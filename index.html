@@ -3248,9 +3248,12 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.3.12';
-const SITE_RELEASE='2026-12-15-v1312-verification-timeout';
+const SITE_VERSION='1.3.13';
+const SITE_RELEASE='2026-12-15-v1313-slow-verification';
 const SITE_CHANGES=[
+ {date:'2026-12-15',trTitle:'Yavaş robot kontrolü',enTitle:'Slow verification',items:[
+ ['Cloudflare kontrolü uzadığında aynı kutu açık kalır. Bekleyebilir veya formdaki bilgileri koruyarak tekrar deneyebilirsin.','A slow Cloudflare check stays active. Wait for it to finish or retry without losing your input.']
+ ]},
  {date:'2026-12-15',trTitle:'Robot kontrolü',enTitle:'Security check',items:[
  ['Cloudflare yanıt vermezse kontrol bir kez yeniden başlar. Yine yanıt gelmezse formdaki bilgileri koruyarak tekrar deneyebilirsin.','If Cloudflare stalls, the check restarts once. If it stalls again, retry from the form without losing your input.']
  ]},
