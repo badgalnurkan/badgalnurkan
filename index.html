@@ -1843,8 +1843,12 @@ main#mn.an{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
 .login-wrap textarea[aria-invalid=true]{border-color:#e04750!important;box-shadow:0 0 0 3px #e047502b}
 .password-guide{font-size:.86rem;margin:.6rem 0;line-height:1.5}
 .password-guide summary{cursor:pointer}
-.welcome-hero{position:relative;isolation:isolate}
-.welcome-hero>.iy-theme-blinds{position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:1.4rem;animation:themeDawn 360ms var(--iyv-ease) both}
+.welcome-copy{position:relative;isolation:isolate}
+@media(prefers-reduced-motion:no-preference){
+ .welcome-hero:has(.iy-theme-blinds) .welcome-copy::before{content:''}
+ .welcome-hero:has([data-motion=dusk]) .welcome-copy::before{animation-name:themeDusk}
+ .welcome-hero:has([data-motion=palette]) .welcome-copy::before{animation-name:themePalette}
+}
 #timed-archive-modal button[data-archived][aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
 .iy-folder .folder-label{overflow-wrap:anywhere;min-width:0}
 .iy-folder form{margin-block:.65rem;flex-wrap:wrap}
@@ -2155,7 +2159,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
     color-mix(in srgb,var(--card) 55%,transparent) calc(var(--stripe) * .9),transparent var(--stripe));
   transition:transform 650ms var(--iyv-ease)}
 :root:is([data-t=black],[data-t=obsidian],[data-t=midnightblue]) .welcome-refresh{--theme-dusk:1}
-.welcome-hero>.iy-theme-blinds,.theme-light>.iy-theme-blinds,.settings-theme>.iy-theme-blinds,.login-wrap .box>.iy-theme-blinds{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;overflow:hidden;
+.welcome-copy::before,.theme-light>.iy-theme-blinds,.settings-theme>.iy-theme-blinds,.login-wrap .box>.iy-theme-blinds{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;overflow:hidden;
   background:radial-gradient(ellipse at 30% 8%,color-mix(in srgb,var(--acc) 29%,transparent),transparent 72%);
   transform-origin:50% 80%;animation:themeDawn 650ms var(--iyv-ease) both}
 .iy-theme-blinds[data-motion=dusk]{animation-name:themeDusk}
@@ -2185,7 +2189,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 @keyframes calendarSelect{0%{scale:.88}55%{scale:1.045}100%{scale:1}}
 #day-modal[data-from-progress]:not(.is-closing)>.card{transform-origin:top center;animation:calendarUnfold 460ms var(--iyv-ease) both!important}
 .login-wrap .box{position:relative;isolation:isolate}
-.welcome-hero>.iy-theme-blinds,.login-wrap .box>.iy-theme-blinds{z-index:0;animation-duration:360ms}
+.welcome-copy::before,.login-wrap .box>.iy-theme-blinds{z-index:0;animation-duration:360ms}
 .welcome-identity-choices,.iy-language-switch,.login-top .themebar{
   --choice-pad:.2rem;--choice-edge:calc(var(--choice-pad) + 1px);
   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0!important;
@@ -7766,7 +7770,7 @@ function iyReduced(win=window){return !!win.matchMedia?.('(prefers-reduced-motio
 function iyReplay(el,cls){if(!el?.classList||iyReduced(el.ownerDocument?.defaultView||window))return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 function iyThemeBlinds(previous,next){
   if(iyReduced())return;
-  const surface=document.querySelector(view==='app'?'.settings-theme':view==='welcome'?'.welcome-hero':'.login-wrap .box');
+  const surface=document.querySelector(view==='app'?'.settings-theme':view==='welcome'?'.welcome-art .theme-light':'.login-wrap .box');
   if(!surface)return;
   const dark=theme=>['black','obsidian','midnightblue'].includes(theme);
   surface.querySelector('.iy-theme-blinds')?.remove();
