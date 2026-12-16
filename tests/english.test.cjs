@@ -66,3 +66,59 @@ test('Dedicated exams, Turkish PDF, score and target durations',()=>{
   const pdf=e.pdf(r);assert.ok(pdf.startsWith('%PDF-1.4'));assert.equal(pdf.slice(Number(pdf.split('startxref\n')[1].split('\n')[0]),Number(pdf.split('startxref\n')[1].split('\n')[0])+4),'xref');
  }
 });
+const study=require('../english-study.js'),exam=require('../english-exams.js');
+test('placement offers only one round of simpler questions for unknown, wrong and blank hard items',()=>{
+ const ids=choose(initial(day),'level'),answers=Object.fromEntries(ids.map((id,i)=>[i,0]));
+ const r={kind:'level',ids,answers};
+ assert.deepEqual(study.followUp(r),[]);
+ answers[15]=-1;delete answers[17];answers[19]=3;
+ const extras=study.followUp(r);
+ assert.deepEqual(extras,['bt8-6','bt10-6','bg20']);
+ assert.ok(extras.every(id=>study.followUpBank.find(q=>q.id===id).options.length===3));
+ const retry={...r,baseCount:20,ids:ids.concat(extras)};
+ assert.deepEqual(study.followUp(retry),[]);
+ assert.equal(study.level({...retry,answers:{}}),'A1');
+ assert.equal(study.level(r),'B2');
+ assert.equal(choose(initial(day),'level').length,20);
+});
+test('unknown is unpenalised, counted as a blank and retained after later success',()=>{
+ const w=initial(day),ids=['xr0','xr1','xr2','xr3'];
+ w.attempts.a={at:1,ids,answers:{0:-1,1:0,2:4},target:'YDT'};
+ w.attempts.b={at:2,ids,answers:{0:-1,1:0,2:0,3:0}};
+ w.attempts.c={at:3,ids,answers:{0:0,1:0,2:0,3:0}};
+ assert.deepEqual(exam.score(w.attempts.a),{right:1,blank:2,wrong:1,net:0.75,points:null});
+ assert.deepEqual(study.unknowns(w).map(x=>x.count),[2,1]);
+ assert.deepEqual(metrics(w).missed,[]);
+});
+test('attendance ignores future and uncompleted days, counts goals and long gaps',()=>{
+ const log={};for(const i of [0,1,3,6,7,8,17])log[date(i)]=true;
+ assert.deepEqual(study.insights(log,date(9),3),{active:6,window:10,absent:3,current:3,best:3,lost:1,reached:2,goal:3});
+ assert.equal(study.insights(log,date(11),3).lost,2);
+ assert.equal(study.insights({},day).absent,0);
+});
+test('14 daily settings stay distinct and legacy replies keep their original topics',()=>{
+ assert.equal(new Set(Array.from({length:14},(_,i)=>study.sceneFor(date(i)))).size,14);
+ assert.equal(scenes[0][1],'Hospital');
+ for(const scene of scenes)for(const turn of scene[2])assert.equal(checkReply(turn[2],turn),'correct');
+});
+test('countdowns use Istanbul wall time, wake from suspension and stop at zero',()=>{
+ const target=study.instant(['2026-12-19','e-YDS']);
+ assert.equal(target,Date.parse('2026-12-19T10:45:00Z'));
+ assert.deepEqual(study.remaining(target,target-90061000),[1,1,1,1]);
+ assert.deepEqual(study.remaining(target,target+1),[0,0,0,0]);
+ assert.equal(study.instant(['2026-12-19','e-YDS'],'14:15'),target+1800000);
+});
+test('Word 97 worksheets are binary and PDF worksheets share the saved option order',()=>{
+ const word=require('../english-word.js');
+ for(let topic=0;topic<12;topic++){
+  const ids=choose(initial(day),'sheet',topic),order=ids.map(()=>[1,2,3,4,0]);
+  const run={topic,ids,order},fields=study.worksheetFields(run);
+  const doc=Buffer.from(word(fields));
+  assert.equal(doc.subarray(0,8).toString('hex'),'d0cf11e0a1b11ae1');
+  for(const x of fields)assert.ok(doc.includes(Buffer.from(x,'utf16le')));
+  assert.ok(fields.slice(-5).every(x=>x.startsWith('E) ')));
+  const pdf=exam.pdf(run,bank,topics[topic][0]);
+  assert.ok(pdf.startsWith('%PDF-1.4'));
+  assert.ok(pdf.includes(Buffer.from('E) '+bank.find(q=>q.id===ids[0]).options[0]).toString('hex')));
+ }
+});

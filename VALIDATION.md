@@ -1,3 +1,9 @@
+# 16 Aralık 2026 — v1.4.1
+
+English sayfalarını açmak seriyi artırmaz. Seviye tespitinde yirmi temel soru ve zor bölümdeki hatalara göre en fazla beş orta düzey ek soru bulunur. “Bilmiyorum” denemelerde boş sayılır. Koç Türkiye gününe göre 14 ortam arasında döner. Deneme saatlerinin güncellenebildiği sayaçta 2027 başlangıç saatleri tahmin olarak etiketlenir. Seri hedefi varsayılan olarak 7 gündür.
+
+Tarayıcı senaryoları örnek hesapta gezinmeyi, seviye tespitini, arşivleri, konu seçmeden odaklanmayı, ders günlüğünü ve dosya indirmeyi denetler. Word şablonu scripts/build-worksheet.py ile üretilir. On iki konu için .doc çıktıları LibreOffice ile açıldı ve iki sayfalık çıktı kontrol edildi. Fiziksel cihaz titreşimi, ses ve Microsoft Word ayrı cihazlarda doğrulanmadı.
+
 # 16 Aralık 2026 — v1.4.0
 
 Improvin’ your english. mevcut oturumu paylaşır. Kayıtlar kullanıcı profilinin english alanında tutulur. Bölüm değişiminde hareketli sayaç duraklatılır. Çalışma günü Türkiye saatine göre sayılır. Seviye testi yaklaşık bir başlangıç önerisi verir. Alıştırmalar özgün dilbilgisi pratiğidir. Konuşma koçu yazılı kalıplar üzerinden çalışır. Destekleyen tarayıcılar sesli örnek oynatabilir. Bilinmeyen ifadeler yanlış sayılmaz.

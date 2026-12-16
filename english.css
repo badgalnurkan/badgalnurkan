@@ -45,3 +45,36 @@
 .iye-gridbox{max-height:50vh;overflow:auto}
 .iye .row{flex-wrap:wrap}
 .iye .row>button{min-width:0}
+
+.iye .iye-bar,.iye-bar{align-items:center;justify-content:space-between}
+.iye-bar>small{flex:1 1 12rem;line-height:1.5}
+.iye-bar .iye-streak{padding:.4rem .85rem;white-space:normal}
+.iye .iye-streak strong,.iye-streak strong{font-size:1.45rem}
+.iye .iye-gridbox .iye-bubbles{grid-template-columns:1.25rem repeat(7,minmax(0,1fr))}
+.iye .iye-bubbles button{font-size:.8rem}
+.iye .iye-form-grid{align-items:start}
+.iye .iye-form-grid>button{align-self:center}
+.iye .task.project-task{flex-wrap:wrap;gap:.7rem}
+.iye .task.project-task>span{flex:1 1 12rem;overflow-wrap:anywhere}
+.iye .task.project-task>.row{flex:1 1 20rem}
+.iye .task.miss>span{color:var(--no)}
+.iye .report-field-error:empty,#iye-confirm .report-field-error:empty{display:none}
+.iye .report-field-error,#iye-confirm .report-field-error{color:var(--no);font-size:.87rem;margin:.3rem 0}
+.iye-log,#iye-recall[open]{max-height:min(45vh,24rem);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.iye-chat{max-height:13rem;overflow:auto}
+.iye .iye-dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.5rem}
+.iye .iye-dates button{display:flex;flex-direction:column;justify-content:center;gap:.35rem;border-radius:1rem;min-height:4rem;text-align:center;line-height:1.3}
+.iye .iye-dates small{color:var(--mut)}
+.iye-time{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem;margin:1rem 0}
+.iye-time>div{padding:.65rem .1rem;background:var(--bg);border:1px solid var(--ln);border-radius:1rem;overflow:hidden;text-align:center}
+.iye-time strong{display:block;font:600 clamp(1.2rem,5vw,2.1rem)/1.35 var(--fs,Georgia);font-variant-numeric:tabular-nums}
+.iye-time small{font-size:clamp(.62rem,2.6vw,.84rem)}
+#iye-clock-modal a{color:var(--ink)}
+#iye-dialog .row,#iye-clock-modal .row{margin-top:.8rem;flex-wrap:wrap}
+#iye-dialog .row button,#iye-clock-modal .row button{white-space:normal;overflow-wrap:anywhere}
+#iye-confirm .iye-grid{grid-template-columns:repeat(2,minmax(0,1fr));overflow-wrap:anywhere}
+#iye-confirm .note-tile{padding:.75rem;min-width:0}
+#iye-confirm input,#iye-clock-modal input{width:100%;min-width:0;box-sizing:border-box}
+.iye #iye-journal output{font-variant-numeric:tabular-nums;color:var(--mut)}
+@media(max-width:460px){.iye .iye-dates{grid-template-columns:repeat(2,minmax(0,1fr))}.iye .iye-dates button{padding:.35rem;font-size:.78rem}.iye .iye-dates small{font-size:.69rem}.iye-time{grid-template-columns:repeat(2,minmax(0,1fr))}.iye .card .iye-bubbles button{font-size:.75rem;padding-inline:0}}
+

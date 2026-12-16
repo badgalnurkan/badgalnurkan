@@ -2366,6 +2366,8 @@ body.theme-preview :is(.welcome-copy,.welcome-copy h1,.welcome-lead,.welcome-des
 <script src="/growing-text.js"></script>
 <script src="/english-exams.js"></script>
 <script src="/english-bank.js"></script>
+<script src="/english-study.js"></script>
+<script src="/english-word.js"></script>
 <script src="/english.js"></script>
 <script>
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
@@ -2525,7 +2527,6 @@ function softPaint(){
 }
 let pageSwapTimer=0;
 function goTo(v,p,push=true,animate=true){
-  if(v==='app'&&globalThis.IYE?.active()&&!A.english.level)p='home';
   if(v==='setup'&&view!=='setup')formDat.ack=false;
   cancelRowReorder();
   pomoInsightView=null;pomoInsightOwner=null;insightOrigin=null;
@@ -3283,9 +3284,14 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.4.0';
-const SITE_RELEASE='2026-12-16-v140-english';
+const SITE_VERSION='1.4.1';
+const SITE_RELEASE='2026-12-16-v141-english';
 const SITE_CHANGES=[
+ {date:'2026-12-16',trTitle:'English · Günlük pratik',enTitle:'English · Daily practice',items:[
+ ['Serbestçe gezin, testte bilmediğin soruları işaretle ve daha kolay sorularla tekrar dene.','Browse freely, flag unknown answers and try easier placement follow-ups.'],
+ ['Günlük konuşmalar, seri içgörüleri, deneme arşivi ve sınav sayaçları eklendi.','Explore daily conversations, streak insights, exam archives and countdowns.'],
+ ['Çalışma kâğıtlarını Word veya PDF olarak indir. Pomodoro’da konu seçimi isteğe bağlı.','Download Word or PDF worksheets. Pomodoro tense selection is optional.']
+ ]},
  {date:'2026-12-16',trTitle:'Improvin’ your english.',enTitle:'Improvin’ your english.',items:[
  ['Aynı hesapla İngilizce bölümüne geç. Seviye çalışması, günlük zamanlar, denemeler, konuşma koçu ve konuya göre odak geçmişi seni bekliyor.','Open the English space with the same account for placement, daily tenses, practice exams, guided conversations and focus history by topic.']
  ]},
@@ -4330,6 +4336,7 @@ async function finishCloudEntry(j,preferredName,method,options,codeApproved,stil
   return a;
 }
 function markLoginError(...ids){
+ if(ids.length&&typeof window!=='undefined'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)window.navigator?.vibrate?.(35);
  for(const id of ids){
   const field=document.getElementById(id);if(!field)continue;
   field.setAttribute('aria-invalid','true');iyReplay(field,'iy-shake');
@@ -4666,6 +4673,7 @@ function showSignupError(id,message){
   if(message){field.setAttribute('aria-invalid','true');if(typeof iyReplay==='function')iyReplay(field,'iy-shake')}else field.removeAttribute('aria-invalid');
 }
 function focusSignupError(id){
+ if(typeof window!=='undefined'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)window.navigator?.vibrate?.(35);
   const field=document.getElementById(id);
   if(!field)return;
   field.focus({preventScroll:true});
@@ -5018,7 +5026,6 @@ document.addEventListener('touchend',ev=>{
 document.addEventListener('touchcancel',()=>{swipeStart=null},{passive:true});
 
 function renderPage(animate=true){
-  if(globalThis.IYE?.active()&&!A.english.level)pg='home';
   const mn=$('#mn');
   // Render the complete target, including Pomodoro's appended history, before
   // restarting the same incoming animation used by every menu.
@@ -7102,7 +7109,6 @@ function pTick(silent=false){
 }
 function pS(){
   if(!A)return;
-  if(globalThis.IYE?.active()&&!pm.run&&!IYE.focusName()){toast(tr()?'Önce çalışacağın zamanı seç.':'Choose a tense before starting.');$('#iye-tense')?.focus();return}
   const audioReady=prepareAudio();
   if(pm.run){
     pTick(true);
@@ -7436,7 +7442,10 @@ function selectRecords(analysis){
   const other=lang('Sayaçlar','Counters');
   if(globalThis.IYE?.active()){
    for(const [k,trLabel,enLabel] of [['attempts','Test sonuçları','Test results'],['dialogues','Konuşmalar','Conversations'],['reflections','Ders günlükleri','Lesson journals'],['reviews','Raporlar','Reports'],['reminders','Deneme hatırlatmaları','Exam reminders'],['daily','Günün soruları','Daily questions'],['completed','Dersler','Lessons']])entries(k,lang(trLabel,enLabel));
-   for(const k of ['studyDays','turns','run','reviewDrafts','lesson'])track(k);
+   for(const k of ['studyDays','turns','run','reviewDrafts','lesson','streakGoal','topicNames','examTimes'])track(k);
+   if(owner.streakGoal)add(other,lang('Seri hedefi','Streak goal'),a=>delete a.streakGoal);
+   if(owner.topicNames)add(other,lang('Konu klasörü adları','Topic folder names'),a=>delete a.topicNames);
+   if(owner.examTimes)add(other,lang('Özel sınav saatleri','Custom exam times'),a=>delete a.examTimes);
    add(other,lang('Seri','Streak'),a=>a.studyDays={});
    add(other,lang('Konuşma sırası','Dialogue position'),a=>a.turns={});
    add(other,lang('Rapor taslakları','Review drafts'),a=>a.reviewDrafts={});
@@ -8440,10 +8449,10 @@ function iyvLens(){
  const selected=nav.querySelector('a[data-k].on');if(selected)iyvPositionLens(lens,selected);
 }
 function iyvSubnav(){
- if(globalThis.IYE?.active()&&pg!=='pomo'&&pg!=='todo')return;
+
  const main=document.getElementById('mn');if(!main||!A||view!=='app'||main.querySelector(':scope > .iyv-subnav'))return;
  const label=(a,b)=>tr()?a:b,scroll=selector=>{const el=main.querySelector(selector);if(el)(el.closest('.card')||el).scrollIntoView({block:'start',behavior:iyReduced()?'instant':'smooth'})};
- const opts={home:[[label('Alıntı','Quote'),'.iy-quote'],[label('Günlük','Journal'),'.iy-journal'],[label('Projeler','Projects'),'.project-add']],pomo:[['Pomodoro','#cw'],[label('Kronometre','Stopwatch'),'.stopwatch-card'],[label('Analiz','Analysis'),'.focus-history'],[label('Odak hedefleri','Focus goals'),()=>iyOpenGoals()]],todo:[[label('Bugünkü görevler','Today’s tasks'),'#nt'],[label('Yarın için plan','Tomorrow’s plan'),'#tomorrow-plans']],pc:[[label('Takvim','Calendar'),'.calendar-panel'],[label('Geleceğe notlar','Future notes'),'#fn-text']],rep:[[label('Geçmiş özetler','Past summaries'),()=>showReportDetail('summary')],[label('Günlük arşivi','Journal archive'),()=>showReportDetail('journals')],[label('Yanıt arşivi','Answer archive'),()=>showReportDetail('answers')]],set:[[label('Hesap','Account'),()=>openProfile()],[label('Tema','Theme'),'.settings-theme']]}[pg];
+ const opts=(globalThis.IYE?.active()?IYE.submenus():null)??{home:[[label('Alıntı','Quote'),'.iy-quote'],[label('Günlük','Journal'),'.iy-journal'],[label('Projeler','Projects'),'.project-add']],pomo:[['Pomodoro','#cw'],[label('Kronometre','Stopwatch'),'.stopwatch-card'],[label('Analiz','Analysis'),'.focus-history'],[label('Odak hedefleri','Focus goals'),()=>iyOpenGoals()]],todo:[[label('Bugünkü görevler','Today’s tasks'),'#nt'],[label('Yarın için plan','Tomorrow’s plan'),'#tomorrow-plans']],pc:[[label('Takvim','Calendar'),'.calendar-panel'],[label('Geleceğe notlar','Future notes'),'#fn-text']],rep:[[label('Geçmiş özetler','Past summaries'),()=>showReportDetail('summary')],[label('Günlük arşivi','Journal archive'),()=>showReportDetail('journals')],[label('Yanıt arşivi','Answer archive'),()=>showReportDetail('answers')]],set:[[label('Hesap','Account'),()=>openProfile()],[label('Tema','Theme'),'.settings-theme']]}[pg];
  if(!opts)return;const details=iyvNode('details','iyv-subnav'),summary=iyvNode('summary','',label('Alt menüler','Sections')+' · '+navLabel(pg)),group=iyvNode('div','iyv-subnav-items');
  for(const [name,action] of opts){if(typeof action==='string'&&!main.querySelector(action))continue;group.append(iyvButton(name,()=>{details.open=false;typeof action==='function'?action():scroll(action)}))}
  if(group.childElementCount){if(pg==='rep'&&reportDetail){group.prepend(iyvButton(label('Raporlara dön','Back to reports'),()=>{details.open=false;reportBack();resetMobileDockForPage()}))}details.append(summary,group);main.prepend(details)}
@@ -8493,15 +8502,15 @@ function iyArchiveDate(key){
  const [year,month,day]=key.split('-');
  return day+'.'+month+'.'+year.slice(-2);
 }
-function iyArchiveMarkup(entries){
- if(!entries.length)return '<div class="card"><div class="journal-grid"><p class="mut">'+(tr()?'Henüz günlük yok.':'No journal entries yet.')+'</p></div></div>';
- const pages=entries.map(([key,entry],index)=>`<article class="note-tile iy-archive-page" ${index?'hidden':''}>
+function iyArchiveMarkup(entries,title='',customPages=null){
+ if(!entries.length&&!customPages?.length)return '<div class="card"><div class="journal-grid"><p class="mut">'+(tr()?'Henüz günlük yok.':'No journal entries yet.')+'</p></div></div>';
+ const pages=customPages?customPages.map((html,i)=>`<article class="note-tile iy-archive-page" ${i?'hidden':''}>${html}</article>`).join(''):entries.map(([key,entry],index)=>`<article class="note-tile iy-archive-page" ${index?'hidden':''}>
    <h3><time datetime="${key}">${iyArchiveDate(key)}</time></h3><p>${esc(entry.text||'')}</p>
    <button class="g s" onclick="openJournalEntry('${key}')">${tr()?'Görüntüle / düzenle':'View / edit'}</button></article>`).join('');
- return `<section class="card iy-archive-book" data-index="0">
+ return `<section class="card iy-archive-book" data-index="0" data-cover="${esc(title)}">
    <button type="button" class="iy-archive-cover" onclick="iyArchiveTurn(this,0)">
      <span class="iy-archive-leaves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-     <span class="iy-archive-cover-label">${tr()?'Günlük kitabını aç':'Open journal book'}</span>
+     <span class="iy-archive-cover-label">${esc(title)||(tr()?'Günlük kitabını aç':'Open journal book')}</span>
    </button>
    <div class="iy-archive-open" hidden>
      <div class="iy-archive-controls">
@@ -8528,7 +8537,7 @@ function iyArchiveTurn(control,delta){
  const index=Number(book.dataset.index)||0,last=index===pages.length-1;
  if(delta===2||(delta===1&&last)||(delta===-1&&index===0)){
    const backCover=last&&delta!==-1;
-   cover.querySelector('.iy-archive-cover-label').textContent=backCover?(tr()?'Başa dön':'Back to the front'):(tr()?'Günlük kitabını aç':'Open journal book');
+   cover.querySelector('.iy-archive-cover-label').textContent=backCover?(tr()?'Başa dön':'Back to the front'):book.dataset.cover||(tr()?'Günlük kitabını aç':'Open journal book');
    cover.toggleAttribute('data-back-cover',backCover);
    open.hidden=true;cover.hidden=false;iyReplay(cover,'iy-archive-riffle');cover.focus();return;
  }
