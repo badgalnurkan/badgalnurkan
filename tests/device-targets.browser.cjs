@@ -46,6 +46,10 @@ module.exports=async function verifyTargets(browser,engine,root){
      measure('Day','.iye-launch button');
      IYE.switchTo(true);
      measure('English','[data-en],#iye-reminders button,#iye-journal button');
+     const field=document.querySelector('#iye-reminders input[type=date]'),card=document.querySelector('#iye-reminders');
+     if(!field||!card)errors.push('missing date field');else {const f=field.getBoundingClientRect(),c=card.getBoundingClientRect();if(f.left<c.left-1||f.right>c.right+1)errors.push('date escapes card '+f.right+' > '+c.right)}
+     pg='rep';P.rep();measure('archives','#iye-summary > summary,#iye-answers > summary,[data-en="journals"]');
+     pg='home';P.home();
      measure('navigation','#nav-aside a[data-k]');
      measure('header','header.top button:not(.mini-dot)');
      pg='pc';P.pc();
