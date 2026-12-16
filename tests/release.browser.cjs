@@ -332,7 +332,7 @@ async function verify(browser,name,root){
   assert.equal(await page.evaluate(()=>A.english.run.ids.length),25);
   await page.locator('[data-en="submit"]').click();
   assert.equal(await page.evaluate(()=>A.english.level),'A1');
-  await page.locator('[data-en="screen"][data-value="home"]').click();
+  await page.locator('.iye-tabs [data-en="screen"][data-value="home"]').click();
   await page.locator('#iye-journal textarea').fill('New lesson');
   await page.locator('#iye-journal button').click();
   await page.locator('.toast button').click({timeout:5000});
