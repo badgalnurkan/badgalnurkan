@@ -1,12 +1,12 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const source=fs.readFileSync('turnstile-auth.js','utf8');
-function fixture({enabled=true,width=320}={}){
+function fixture({enabled=true,width=320,action='login'}={}){
  let now=1000000,current,callbacks;const events=[];
  let retry,watchdog;
  const status={textContent:'',append(_,button){retry=button}};
 
- const node=()=>({isConnected:true,dataset:{iyduTurnstile:'login'},parentElement:{querySelector:()=>status},getBoundingClientRect:()=>({width}),scrollIntoView(){},replaceChildren(){}});
+ const node=()=>({isConnected:true,dataset:{iyduTurnstile:action},parentElement:{querySelector:()=>status},getBoundingClientRect:()=>({width}),scrollIntoView(){},replaceChildren(){}});
  current=node();
  const ctx={window:{turnstile:{render(el,opts){callbacks=opts;events.push('render');return 'widget'},reset(){events.push('reset')},remove(){events.push('remove')}}},document:{querySelector:q=>q.startsWith('meta')?(enabled?{content:'public-test-key'}:null):current,createElement:()=>({isConnected:true})},Date:class extends Date{static now(){return now}},URL,Promise,Error,setTimeout:fn=>{watchdog=fn;return 1},clearTimeout:()=>{watchdog=null},tr:()=>false};
  vm.createContext(ctx);vm.runInContext(source,ctx);
@@ -31,7 +31,7 @@ test('expired proofs and callbacks from a replaced form cannot authorize request
  x.solve('fresh-proof');x.options()['expired-callback']();assert.equal(x.api.ready(),false);
 });
 test('small forms use compact rendering and provider errors block submission',async()=>{
- const x=fixture({width:260});await x.api.mount();assert.equal(x.options().size,'compact');assert.equal(x.options().appearance,'always');x.solve();x.options()['error-callback']();assert.equal(x.api.ready(),false);assert.match(x.status.textContent,/could not load/);
+ const x=fixture({width:260});await x.api.mount();assert.equal(x.options().size,'compact');assert.equal(x.options().appearance,'interaction-only');x.solve();x.options()['error-callback']();assert.equal(x.api.ready(),false);assert.match(x.status.textContent,/could not load/);
 });
 test('unconfigured environments preserve auth bodies and do not load the provider',async()=>{
  const x=fixture({enabled:false}),body={email:'test@example.invalid'};await x.api.mount();assert.equal(x.api.markup('login'),'');assert.equal(x.api.ready(),true);assert.equal(await x.api.protect('/auth/v1/signup','POST',body),body);assert.deepEqual(x.events,[]);
@@ -83,11 +83,12 @@ test('preloading respects an unconfigured environment and never starts verificat
  assert.equal(x.api.timings().scriptMs,null);
 });
 
-test('error and expiry can be retried by the visitor',async()=>{
+test('signup errors and expiry can be retried by the visitor',async()=>{
  for(const name of ['error-callback','expired-callback']){
-  const x=fixture();
+  const x=fixture({action:'signup'});
   await x.api.mount();
   const failed=x.options();
+  assert.equal(failed.appearance,'always');
   assert.equal(failed.retry,'never');
   assert.equal(failed['refresh-expired'],'never');
   assert.equal(failed['refresh-timeout'],'never');
@@ -225,4 +226,40 @@ test('replacing a form cancels its delayed retry and configuration errors do not
  assert.match(x.status.textContent,/110200/);
  assert.deepEqual(x.events,['render','remove','render']);
  assert.equal(x.api.ready(),false);
+});
+
+test('only login gets a waiting screen and the provider starts without a click',async()=>{
+ const x=fixture();
+ assert.match(x.api.markup('login'),/Performing security verification/);
+ for(const key of ['signup','account','recovery','resend'])assert.doesNotMatch(x.api.markup(key),/login-verification/);
+ await x.api.mount();
+ assert.equal(x.options().execution,'render');
+ assert.equal(x.options().appearance,'interaction-only');
+ x.options()['error-callback']('110200');
+ assert.equal(x.api.ready(),false);
+ assert.equal(x.retry().textContent,'Retry');
+});
+test('login expiration automatically obtains a new proof without accepting a stale callback',async()=>{
+ for(const cause of ['provider','clock','submit']){
+  const x=fixture();await x.api.mount();const old=x.options();x.solve();
+  if(cause==='provider')old['expired-callback']();
+  else{x.advance(240001);if(cause==='clock')x.wait();else assert.equal(x.api.ready(),false)}
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(x.events,['render','remove','render']);
+  old.callback('stale');assert.equal(x.api.ready(),false);
+  assert.equal(x.retry(),undefined);
+  x.solve('fresh');assert.equal(x.api.ready(),true);
+ }
+});
+test('consumed proof renews only once if the login form remains after the request',async()=>{
+ const x=fixture();await x.api.mount();const old=x.options();x.solve();
+ await x.api.protect('/auth/v1/token?grant_type=password','POST',{});
+ assert.equal(x.retry(),undefined);
+ await x.api.afterLogin();await x.api.afterLogin();
+ assert.deepEqual(x.events,['render','remove','render']);
+ old.callback('stale');assert.equal(x.api.ready(),false);
+ x.solve('fresh');
+ await x.api.protect('/auth/v1/token?grant_type=password','POST',{});
+ x.replace();await x.api.afterLogin();
+ assert.deepEqual(x.events,['render','remove','render','remove']);
 });

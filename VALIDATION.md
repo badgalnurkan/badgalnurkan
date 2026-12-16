@@ -1,3 +1,7 @@
+# 17 Aralık 2026 — v1.4.5
+
+Girişte otomatik doğrulama ekranı, yeni kontrolün yalnızca geçerli formda başlatılması, tek kullanımlık yanıtlar, süre dolumu, gecikme ve hata durumları sınanır. Yerel önizleme derlendi ve 497 Node testi geçti. Tarayıcı testleri bekleme ekranını denetlemek için geciktirilen bir test sağlayıcısı ve ayrıca Cloudflare’ın herkese açık test anahtarını kullanır. Sonuçlar ilgili GitHub Actions çalışmasındadır. Testler üretimde her ziyaretçiye aynı doğrulama türünün sunulacağını garanti etmez. Gerçek hesapla giriş ve fiziksel mobil cihazlar kapsam dışındadır.
+
 # 17 Aralık 2026 — v1.4.4
 
 Ders günlüklerinin aynı güne eklenmesi, düzenlenmesi, arşivlenmesi, geri yüklenmesi ve tek kayıt silme işlemi, Day verileri korunarak sınanır. Geleceğe notlar, sisli ve bej görünüm, deneme arşivinde durum değişimi ve Türkiye günü değiştiğinde taslağın korunması örnek ortamda doğrulanır. Gece yarısı, önizlemenin tarih seçeneğiyle benzetilir.

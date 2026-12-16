@@ -3,7 +3,7 @@ window.IYTurnstile=(()=>{
  'use strict';
  const scriptUrl='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
  let loading=null,active=null,widget=null,token='',solvedAt=0,revision=0,prompt=null;
- let waitTimer=0;
+ let waitTimer=0,splashTimer=0,renewTimer=0,spentLogin=null;
  let pendingResponse=null;
  let separateWindow=null;
 
@@ -52,9 +52,17 @@ window.IYTurnstile=(()=>{
   stopWaiting();
   pendingResponse=null;
   closeSeparateWindow();
+  closeSplash();
   measure('verificationMs',started);
   token=value;
   solvedAt=Date.now();
+  if(isLogin(active)){
+   const owner=active,at=revision;
+   renewTimer=setTimeout(()=>{
+    if(owner===active&&at===revision&&owner.isConnected&&token)renewLogin();
+   },maxProofAgeMs);
+   renewTimer.unref?.();
+  }
   status(text('Robot kontrolü tamamlandı.','Verification complete.'));
   if(prompt){
    const p=prompt;
@@ -85,13 +93,44 @@ window.IYTurnstile=(()=>{
   if(url.pathname==='/auth/v1/token')return url.searchParams.get('grant_type')==='password';
   return ['/auth/v1/signup','/auth/v1/recover','/auth/v1/resend','/auth/v1/otp','/auth/v1/magiclink'].includes(url.pathname);
  }
+ function isLogin(node){return node?.dataset.iyduTurnstile==='login'}
+ function loginSplash(){
+  return `<dialog class="login-verification" aria-labelledby="verify-heading" aria-describedby="verify-info">
+   <div class="verify-page">
+    <div class="verify-main">
+     <div class="verify-site"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2 28 7v8c0 7-6 12-12 15C10 27 4 22 4 15V7Z"/><rect x="11" y="14" width="10" height="8" rx="2"/><path d="M13 14v-3a3 3 0 0 1 6 0v3"/></svg>badgalnurkan.com</div>
+     <h2 id="verify-heading">${text('Güvenlik doğrulaması yapılıyor','Performing security verification')}</h2>
+     <p id="verify-info">${text('Siteyi otomatik saldırılardan korumak için tarayıcını kontrol ediyoruz. Kontrol tamamlandığında giriş ekranı kendiliğinden açılacak.','We’re checking your browser to protect this site from automated attacks. The sign-in form will open automatically when the check is complete.')}</p>
+     <div class="verify-spin" aria-hidden="true"></div>
+    </div>
+    <div class="verify-foot"><button type="button" data-show-login>${text('Giriş seçeneklerini göster','Show sign-in options')}</button>
+     <div>${text('Doğrulama','Verification')} · Cloudflare · <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">${text('Gizlilik','Privacy')}</a></div>
+    </div>
+   </div>
+  </dialog>`;
+ }
+ function splash(){return active?.parentElement?.querySelector('dialog.login-verification')}
+ function closeSplash(){
+  clearTimeout(splashTimer);splashTimer=0;
+  const dialog=splash();
+  if(dialog?.open)dialog.close();
+ }
+ function showSplash(){
+  const dialog=splash();
+  if(!dialog?.showModal||dialog.open)return;
+  dialog.querySelector('[data-show-login]').onclick=closeSplash;
+  dialog.showModal();
+  // A slow script must never trap visitors away from recovery or Google sign-in.
+  splashTimer=setTimeout(closeSplash,slowCheckMs);
+ }
  function markup(action){
   if(!enabled())return '';
   const safe=['login','signup','recovery','resend','account'].includes(action)?action:'account';
-  return '<div class="auth-turnstile"><div data-iydu-turnstile="'+safe+'"></div><p data-turnstile-status role="status" aria-live="polite"></p></div>';
+  return '<div class="auth-turnstile">'+(safe==='login'?loginSplash():'')+'<div data-iydu-turnstile="'+safe+'"></div><p data-turnstile-status role="status" aria-live="polite"></p></div>';
  }
  function status(value){const el=active?.parentElement?.querySelector('[data-turnstile-status]');if(el)el.textContent=value}
  function retryOption(message){
+  closeSplash();
   status(message);
   const target=active,el=target?.parentElement?.querySelector('[data-turnstile-status]');
   if(!el?.append)return;
@@ -119,6 +158,7 @@ window.IYTurnstile=(()=>{
  }
  function stopWaiting(){clearTimeout(waitTimer);waitTimer=0}
  function finishWithRetry(message){
+  cancelRenewal();
   pendingResponse=null;
   stopWaiting();
   revision++;
@@ -136,7 +176,32 @@ window.IYTurnstile=(()=>{
   if(widget!==null&&window.turnstile)try{window.turnstile.remove(widget)}catch{}
   widget=null;
  }
+ function cancelRenewal(){
+  clearTimeout(renewTimer);renewTimer=0;
+  document.removeEventListener?.('visibilitychange',resumeLogin);
+  spentLogin=null;
+ }
+ function resumeLogin(){
+  if(!document.hidden)renewLogin();
+ }
+ function renewLogin(){
+  const target=active;
+  if(!isLogin(target)||!target.isConnected)return;
+  clear();
+  target.replaceChildren();
+  if(document.hidden&&document.addEventListener){
+   active=target;
+   document.addEventListener('visibilitychange',resumeLogin);
+   return;
+  }
+  return mount(target,true,false);
+ }
+ function afterLogin(){
+  if(spentLogin&&spentLogin===active)return renewLogin();
+ }
  function clear(){
+  closeSplash();
+  cancelRenewal();
   pendingResponse=null;
   closeSeparateWindow();
   stopWaiting();
@@ -194,7 +259,7 @@ window.IYTurnstile=(()=>{
   });
   return loading;
  }
- async function mount(container,canRetry=true){
+ async function mount(container,canRetry=true,showPage=true){
   const next=container||document.querySelector('[data-iydu-turnstile]');
   if(next===active)return;
   if(prompt&&active&&!active.isConnected)cancel();
@@ -202,6 +267,7 @@ window.IYTurnstile=(()=>{
   if(!enabled()||!next)return;
   active=next;const at=revision,requested=clock();
   timings.waitMs=timings.verificationMs=null;
+  if(showPage&&isLogin(next))showSplash();
   status(text('Robot kontrolü yükleniyor…','Loading verification…'));
   try{
    let provider;
@@ -232,7 +298,7 @@ window.IYTurnstile=(()=>{
      if(document.hidden){finishWithRetry(message);return}
      clear();
      next.replaceChildren();
-     mount(next,false);
+     mount(next,false,false);
     },1000);
    }
    const showRetryWhenSlow=(message)=>{
@@ -248,13 +314,15 @@ window.IYTurnstile=(()=>{
    showRetryWhenSlow(slowMessage);
    widget=provider.render(next,{
     sitekey:sitekey(),action:next.dataset.iyduTurnstile||'account',
-    appearance:'always',retry:'never','refresh-expired':'never','refresh-timeout':'never',theme:typeof DB!=='undefined'&&DB.themeChoice==='black'?'dark':'light',
+    execution:'render',appearance:isLogin(next)?'interaction-only':'always',retry:'never','refresh-expired':'never','refresh-timeout':'never',theme:typeof DB!=='undefined'&&DB.themeChoice==='black'?'dark':'light',
     language:typeof tr==='function'&&tr()?'tr':'en',
     size:next.getBoundingClientRect().width<300?'compact':'flexible',
     'response-field':false,
     callback:pendingResponse,
     'before-interactive-callback':()=>{
      if(!stillCurrent())return;
+     closeSplash();
+     if(isLogin(next))next.scrollIntoView?.({block:'center',behavior:'smooth'});
      const message=required().message;
      status(message);
      showRetryWhenSlow(message);
@@ -263,7 +331,11 @@ window.IYTurnstile=(()=>{
     'unsupported-callback':()=>{
      if(stillCurrent())finishWithRetry(text('Cloudflare bu tarayıcıda doğrulama başlatamadı.','Cloudflare could not verify this browser.'));
     },
-    'expired-callback':()=>{if(stillCurrent())finishWithRetry(refreshMessage())},
+    'expired-callback':()=>{
+     if(!stillCurrent())return;
+     if(token&&isLogin(next))return renewLogin();
+     finishWithRetry(refreshMessage());
+    },
     'timeout-callback':()=>retryTransient(text('Robot kontrolü zaman aşımına uğradı.','Verification timed out.')),
     'error-callback':code=>{
      if(!stillCurrent())return true;
@@ -282,13 +354,19 @@ window.IYTurnstile=(()=>{
  function ready(){
   readResponse();
   if(!enabled()||valid())return true;
-  if(token)finishWithRetry(refreshMessage());
+  if(token){if(isLogin(active))renewLogin();else finishWithRetry(refreshMessage())}
   active?.scrollIntoView?.({block:'center',behavior:'smooth'});return false;
  }
  function take(){
   if(!valid())throw required();
   const value=token;
-  finishWithRetry(refreshMessage());
+  if(isLogin(active)){
+   // A used proof is invalid immediately. Only renew if the same login remains after the request.
+   cancelRenewal();
+   spentLogin=active;
+   revision++;token='';solvedAt=0;
+   status('');
+  }else finishWithRetry(refreshMessage());
   removeWidget();
   return value;
  }
@@ -319,5 +397,5 @@ window.IYTurnstile=(()=>{
   try{return {...body,gotrue_meta_security:{...body?.gotrue_meta_security,captcha_token:take()}}}
   finally{if(opened){if(typeof closeModal==='function')closeModal('turnstile-check');clear()}}
  }
- return {enabled,protects,markup,mount,ready,protect,cancel,warmup,preserveForm,timings:()=>({...timings})};
+ return {enabled,protects,markup,mount,ready,afterLogin,protect,cancel,warmup,preserveForm,timings:()=>({...timings})};
 })();

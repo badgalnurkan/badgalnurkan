@@ -24,6 +24,41 @@ module.exports=async(browser,engine)=>{
    assert.ok(widget&&widget.x>=0&&widget.x+widget.width<=width+1,engine+' verification overflow '+width+'×'+height);
   }
   await page.evaluate(()=>{view='welcome';renderAppOrAuth()});
+  // Pause only the CI test double to inspect the screen before the callback.
+  await page.evaluate(()=>{
+   const render=window.turnstile.render;
+   window.turnstile.render=(el,options)=>{
+    window.turnstile.render=render;
+    return render(el,{...options,callback:proof=>{
+     window.finishCheck=()=>options.callback(proof);
+    }});
+   };
+   view='login';renderAppOrAuth();
+  });
+  const splash=page.locator('dialog.login-verification');
+  await splash.waitFor({state:'visible'});
+  assert.match(await splash.innerText(),/Güvenlik doğrulaması yapılıyor/);
+  await page.waitForFunction(()=>!!window.finishCheck);
+  for(const [width,height] of [[240,280],[280,320],[320,568],[375,812],[430,932],[844,390],[768,1024],[1024,768],[1440,900],[1920,1080],[3840,2160]]){
+   await page.setViewportSize({width,height});
+   assert.ok(await splash.evaluate(d=>d.open&&d.scrollWidth<=d.clientWidth+1&&d.offsetWidth>=innerWidth-25),engine+' verification screen '+width);
+  }
+  await page.evaluate(()=>window.finishCheck());
+  assert.equal(await splash.isVisible(),false);
+  assert.ok(await page.evaluate(()=>IYTurnstile.ready()));
+  await page.evaluate(()=>{
+   view='welcome';renderAppOrAuth();
+   const render=window.turnstile.render;
+   window.turnstile.render=(el,options)=>{
+    window.turnstile.render=render;
+    return render(el,{...options,callback:()=>options['before-interactive-callback']()});
+   };
+   view='login';renderAppOrAuth();
+  });
+  await splash.waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(()=>IYTurnstile.ready()),false);
+  assert.match(await page.locator('[data-turnstile-status]').innerText(),/Cloudflare/);
+  await page.evaluate(()=>{view='welcome';renderAppOrAuth()});
   const retry=page.getByRole('button',{name:'Tekrar dene',exact:true});
   await page.evaluate(()=>{
    let failures=2;
