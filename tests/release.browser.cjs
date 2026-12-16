@@ -85,10 +85,11 @@ function englishExercise(){
  journal.value='Draft';journal.dispatchEvent(new Event('input',{bubbles:true}));
  check(journal.maxLength===1000&&one('#iye-journal output').textContent==='5/1000','live counter');
  const reminder=one('[data-english="reminder"]');
- reminder.querySelector('button').click();
+ reminder.querySelector('button[type=submit]').click();
  check(reminder.querySelector('[aria-invalid="true"]'),'required reminder');
+ check(reminder.querySelector('.iy-reel-trigger'),'shared date reel');
  reminder.elements.namedItem('label').value='Mock';
- reminder.querySelector('button').click();
+ reminder.querySelector('button[type=submit]').click();
  const key=Object.keys(w.reminders)[0],confirm=()=>click('#iye-confirm button[type=submit]');
  check(key&&one('#iye-journal textarea').value==='Draft','preserved journal draft');
  act('edit',key);one('#iye-confirm input').value='Renamed';confirm();
@@ -122,6 +123,7 @@ function englishExercise(){
  const joined=A.reportJoinedAt;
  A.reportJoinedAt='2026-11-01T09:00:00.000Z';
  P.rep();check(one('.iye')&&!one('.iy-report-overview'),'reports');
+ check(one('#iye-summary.iye-archive')&&one('#iye-answers.iye-archive')&&one('[data-en="journals"]'),'Day-style archives');
  const tabs=document.querySelectorAll('#iye-overview .iy-glass-tabs button');
  check(tabs.length===3,'period tabs');tabs[2].click();
  check(tabs[2].getAttribute('aria-pressed')==='true','annual report');
