@@ -3274,9 +3274,12 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.3.16';
-const SITE_RELEASE='2026-12-16-v1316-insight-notes';
+const SITE_VERSION='1.3.17';
+const SITE_RELEASE='2026-12-16-v1317-tomorrow';
 const SITE_CHANGES=[
+ {date:'2026-12-16',trTitle:'Yarın için planlama',enTitle:'Planning for tomorrow',items:[
+ ['Yarını planlamak için bugüne en az 5 görev ekle ve hepsini tamamla. Bugüne yeni görev taşırsan yarınki planların korunur ve kalan görevleri bitirince yeniden açılır.','Add at least 5 tasks today and complete them all to plan for tomorrow. Moving more tasks to today keeps your plans and locks them until you finish the remaining tasks.']
+ ]},
  {date:'2026-12-16',trTitle:'Odak notları ve görevler',enTitle:'Focus notes and tasks',items:[
  ['Günlük, haftalık ve aylık odak notlarını düzenleyebilir, arşive taşıyabilir, geri getirebilir veya arşivden kalıcı olarak silebilirsin. İlk kayıt ve son düzenleme zamanı ayrı gösterilir.','Edit daily, weekly and monthly focus notes, archive them, restore them or permanently delete them from the archive. Original and last edit times are shown separately.'],
  ['Bugün beş görev tamamladığında yarın için planlama açılır. İlk dört görevden sonra bugüne görev eklemeye devam edebilirsin.','Planning for tomorrow opens after you finish five tasks today. You can keep adding tasks for today after the first four.'],
@@ -5160,15 +5163,17 @@ P.todo=()=>{
   if(archiveFinishedTasks())save();
   const next=addD(today(),1);
   const sortedTaskEntries=sortTaskLists();
-  const planned=(A.plans?.[next]||[]).map((name,i)=>`<div class="task"><span>${esc(name)}</span><button class="g s d" onclick="removePlan(${i})">${t('delete')}</button></div>`).join('');
+  const {done,total,minimum,unlocked}=tomorrowPlanning();
+  const planned=(A.plans?.[next]||[]).map((name,i)=>`<div class="task"><span>${esc(name)}</span><button class="g s d" onclick="removePlan(${i})" ${unlocked?'':'disabled'}>${t('delete')}</button></div>`).join('');
   const bl=A.backlog.map((bt,i)=>`<div class="task"><span>${esc(bt)}</span><button class="g s" onclick="fromBack(${i})">${t('addToToday')}</button><button class="g s d" onclick="A.backlog.splice(${i},1);save();P.todo()">${t('delete')}</button></div>`).join('');
 
   const archivedBacklog=(A.backlogArchive||[]).map((bt,i)=>({bt,i})).reverse().map(({bt,i})=>`<div class="task"><span>${esc(bt)}</span><button class="g s" onclick="fromBack(${i},true)">${t('addToToday')}</button></div>`).join('');
-  const {done,minimum,unlocked}=tomorrowPlanning();
-  const dayFinished=unlocked&&A.tasks.length===0;
-  const planHint=unlocked
-    ?(tr()?'Yarın için planlama açık. Eklediğin görevler yarın görünecek.':'Planning is open. These tasks will appear tomorrow.')
-    :(tr()?`Yarını planlamak için bugün ${minimum} görev tamamla. Şu an ${done}/${minimum}.`:`Complete ${minimum} tasks today to plan for tomorrow. Progress ${done}/${minimum}.`);
+  const dayFinished=unlocked;
+  const planHint=total<minimum
+    ?(tr()?`Yarını planlamak için en az ${minimum} görev ekle ve hepsini tamamla. Eklenen görevler ${total}/${minimum}.`:`Add at least ${minimum} tasks today and complete them all to plan for tomorrow. Tasks added ${total}/${minimum}.`)
+    :unlocked
+      ?(tr()?`${done}/${total} görev tamamlandı. Yarın için planlama açık.`:`${done}/${total} tasks completed. Planning for tomorrow is open.`)
+      :(tr()?`${done}/${total} görev tamamlandı. Yarını planlamak için bugünkü tüm görevleri tamamla.`:`${done}/${total} tasks completed. Finish all of today’s tasks to plan for tomorrow.`);
   const renderedTodayTasks=sortedTaskEntries.map(({task,index})=>tk(task,index)).join('');
   const emptyTodayText=dayFinished
     ?(tr()?'Bugünkü görevlerin raporlara kaydedildi. Bundan sonraki yeni görevler yarına eklenir.':'Today is completed and archived. New tasks will be planned for tomorrow.')
@@ -5340,9 +5345,10 @@ function allTodayTasksArchived(){
 }
 function tomorrowPlanning(){
   const day=today(),minimum=5;
-  // Include earlier batches from the same day. Pending and crossed-out tasks never qualify.
-  const done=A&&A.day===day?items(day).filter(task=>task.done).length:0;
-  return {done,minimum,unlocked:done>=minimum};
+  // Count earlier batches and the active list exactly once. A cross is unfinished.
+  const tasks=A&&A.day===day?items(day):[];
+  const total=tasks.length,done=tasks.filter(task=>task.done).length;
+  return {done,total,minimum,unlocked:total>=minimum&&done===total};
 }
 function moveBacklogToday(archived=false){
  const key=archived?'backlogArchive':'backlog';
@@ -5413,7 +5419,7 @@ function addTomorrowPlan(text){
   const persisted=recordActivity();P.todo();if(persisted===true&&typeof toast==='function')toast(tr()?'Yarın için plan eklendi.':'Tomorrow’s plan added.',null,true,'saved');
   return true;
 }
-function removePlan(i){if(A.day!==today()){shell();return}ensurePlans();const next=addD(today(),1);if(A.plans[next])A.plans[next].splice(i,1);save();P.todo()}
+function removePlan(i){if(A.day!==today()){shell();return}if(!tomorrowPlanning().unlocked)return;ensurePlans();const next=addD(today(),1);if(A.plans[next])A.plans[next].splice(i,1);save();P.todo()}
 
 const TASK_SUGGESTIONS={
  tr:['15 dakika kitap oku','Yarın için üç öncelik yaz','Çalışma alanını 5 dakika düzenle','Kısa bir yürüyüş yap','Bugünkü bir başarını not et','Ertelediğin bir işi küçük adımlara böl','Öğrenmek istediğin bir konuyu araştır','Bir arkadaşına hâl hatır sor','Çalışma notlarını gözden geçir','Yarınki programını kontrol et','Bir bardak su iç','Bugünkü yapılacaklarını gözden geçir','Takvimindeki yaklaşan bir tarihi kontrol et','Çalışmaya başlamadan önce malzemelerini hazırla','Öğrendiğin bir şeyi kendi cümlelerinle anlat','Bir dosya klasörünü düzenle','Yarım kalan bir okumanın iki sayfasını bitir','Bir hedef için ilk adımı yaz','Çalışma arasında birkaç dakika esne','Önemli bir notu tekrar oku','Yarın yanında götüreceğin şeyleri hazırla','Bugün zor gelen bir şeyi kısa bir notla anlat','Beş dakikada tamamlayabileceğin bir işi bitir','Uzun süredir bekleyen bir mesaja yanıt ver','Bir sonraki odak oturumunun hedefini belirle','Bu hafta öğrendiğin üç şeyi listele','Yeni öğrendiğin bir kavram için örnek bul','Kısa bir tekrar oturumu planla'],

@@ -91,17 +91,40 @@ test('deleting a task after a single completion does not unlock tomorrow',()=>{
  assert.equal(context.allTodayTasksArchived(),false);assert.equal(f.items(context.current)[0].s,'done');
 });
 
-test('five checks unlock tomorrow with unfinished tasks, undoing a check preserves saved plans',()=>{
+test('tomorrow stays locked for a sixth pending or crossed-out task and relocks on backlog transfers',()=>{
  const {context:c,f}=fixture();
  c.addD=()=> '2026-11-16';
- c.$=()=>null;
+ c.$=()=>null;c.pg='todo';c.rndHex=()=> 'moved';
  vm.runInContext(extract('function allTodayTasksArchived()', '/* sis:'),c);
  c.A.completedBatches[c.current]=[{t:'First',done:true}];
  c.A.tasks=['B','C','D','E','F'].map(t=>({t,s:''}));
- for(let i=0;i<3;i++)f.mk(i,'done');
- f.mk(4,'miss');assert.equal(c.addTomorrowPlan('Early'),false);
- f.mk(3,'done');assert.equal(c.addTomorrowPlan('Plan'),true);
- assert.equal(c.allTodayTasksArchived(),false);
- f.mk(3,'done');assert.equal(c.addTomorrowPlan('Locked again'),false);
+ for(let i=0;i<4;i++)f.mk(i,'done');
+ assert.equal(c.tomorrowPlanning().done,5);
+ assert.equal(c.tomorrowPlanning().total,6);
+ assert.equal(c.addTomorrowPlan('Early'),false);
+ f.mk(4,'miss');assert.equal(c.pushTomorrowPlan('Crossed'),false);
+ f.mk(4,'done');assert.equal(c.addTomorrowPlan('Plan'),true);
+ c.A.backlog=['Seventh'];c.moveBacklogToday();
+ assert.equal(c.tomorrowPlanning().unlocked,false);
+ c.removePlan(0);assert.equal(c.addTomorrowPlan('Locked again'),false);
  assert.deepEqual(Array.from(c.A.plans['2026-11-16']),['Plan']);
+ f.mk(0,'done');assert.equal(c.addTomorrowPlan('Second'),true);
+ assert.equal(c.tomorrowPlanning().total,7);
+});
+test('planning depends on all current-day records including previous batches, regardless of list size',()=>{
+ const {context:c}=fixture();
+ vm.runInContext(extract('function allTodayTasksArchived()', '/* sis:'),c);
+ for(const n of [0,1,2,4,5,6,8,12,100]){
+  c.A.tasks=Array.from({length:n},(_,i)=>({t:String(i),s:'done'}));
+  assert.equal(c.tomorrowPlanning().unlocked,n>=5);
+  if(n){
+   for(const s of ['','miss']){
+    c.A.tasks[n-1].s=s;
+    assert.equal(c.tomorrowPlanning().unlocked,false);
+   }
+  }
+ }
+ c.A.tasks=[];c.A.completedBatches[c.current]=Array(6).fill({done:true});
+ assert.equal(c.tomorrowPlanning().unlocked,true);
+ c.current='2026-11-16';assert.equal(c.tomorrowPlanning().unlocked,false);
 });
