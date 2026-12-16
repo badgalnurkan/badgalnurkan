@@ -1869,6 +1869,7 @@ body :is(button.iy-miss,.iy-quiz .iy-miss,.iy-no,.xx.on){background:#ad2539!impo
 .iy-stamp{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
 .insight-notes{margin-top:1rem}.insight-notes details{margin-top:.8rem}.insight-notes p{white-space:pre-wrap;overflow-wrap:anywhere}
 #pomo-insight-save[hidden],#pomo-insight-edit-notice[hidden]{display:none!important}
+.insight-notes .iy-note-edited{display:block;font-size:.82rem;line-height:1.5;overflow-wrap:anywhere}
 .insight-notes .note-tile{display:block;margin-top:.7rem;min-width:0}
 .insight-notes .iy-folder summary{overflow-wrap:anywhere}
 .iy-note-actions{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.7rem}
@@ -3277,7 +3278,7 @@ const SITE_VERSION='1.3.16';
 const SITE_RELEASE='2026-12-16-v1316-insight-notes';
 const SITE_CHANGES=[
  {date:'2026-12-16',trTitle:'Odak notları ve görevler',enTitle:'Focus notes and tasks',items:[
- ['Günlük, haftalık ve aylık odak notlarını düzenleyebilir, arşive taşıyabilir, geri getirebilir veya arşivden kalıcı olarak silebilirsin.','Edit daily, weekly and monthly focus notes, archive them, restore them or permanently delete them from the archive.'],
+ ['Günlük, haftalık ve aylık odak notlarını düzenleyebilir, arşive taşıyabilir, geri getirebilir veya arşivden kalıcı olarak silebilirsin. İlk kayıt ve son düzenleme zamanı ayrı gösterilir.','Edit daily, weekly and monthly focus notes, archive them, restore them or permanently delete them from the archive. Original and last edit times are shown separately.'],
  ['Bugün beş görev tamamladığında yarın için planlama açılır. İlk dört görevden sonra bugüne görev eklemeye devam edebilirsin.','Planning for tomorrow opens after you finish five tasks today. You can keep adding tasks for today after the first four.'],
  ['Birikim listesinin altındaki “Hepsini bugüne taşı” düğmesiyle tüm görevlerini tek seferde bugüne ekleyebilirsin. Birikim arşivin ayrı kalır.','Use “Move all to today” below your backlog to move every task in one go. Archived tasks stay separate.']
  ]},
@@ -6499,16 +6500,21 @@ function storeInsightNotes(account,id,rows){
  const [first,...history]=rows.map(({history:ignored,...entry})=>entry);
  account.pomoInsightNotes[id]={...first,history};
 }
+function insightNoteStamp(at){
+ const stamp=noteStamp(at);
+ return {...stamp,time:tr()?stamp.time.replace(':','.'):stamp.time};
+}
 function insightNoteFolders(kind,key){
  const notes=noteList(kind+':'+key);
  const label=kind==='day'?(tr()?'Gün notlarını gör':'View daily notes'):kind==='week'?(tr()?'Haftalık notlarını gör':'View weekly notes'):(tr()?'Aylık notlarını gör':'View monthly notes');
  const groups={active:[],archived:[]};
  for(const [i,n] of notes.entries()){
-  const stamp=noteStamp(n.updatedAt);
+  const stamp=insightNoteStamp(n.updatedAt);
+  const edited=n.editedAt>0&&Number.isFinite(new Date(n.editedAt).getTime())?insightNoteStamp(n.editedAt):null;
   const button=(action,text)=>`<button type="button" class="g s ${action==='delete'?'d':''}" data-note-action="${action}" onclick="manageInsightNote(this,${i})">${text}</button>`;
   groups[n.archivedAt?'archived':'active'].push(`<article class="note-tile" data-stamp="${Number(n.updatedAt)}">
    <small class="iy-stamp"><span>${stamp.date}</span><span>${stamp.time}</span></small>
-   <p class="iy-note-text">${esc(n.text)}</p>${n.editedAt?'<small class="mut">'+(tr()?'Düzenlendi':'Edited')+'</small>':''}
+   <p class="iy-note-text">${esc(n.text)}</p>${edited?`<small class="mut iy-note-edited">${tr()?'Son düzenleme':'Last edited'} · <time datetime="${new Date(n.editedAt).toISOString()}">${edited.date} · ${edited.time}</time></small>`:''}
    <div class="iy-note-actions">${button('edit',tr()?'Düzenle':'Edit')}${n.archivedAt?
     button('restore',tr()?'Geri getir':'Restore')+button('delete',tr()?'Kalıcı olarak sil':'Delete permanently'):
     button('archive',tr()?'Arşive taşı':'Archive')}</div></article>`);
@@ -6536,6 +6542,7 @@ function changeInsightNote(id,index,action,value){
  if(action==='edit'){
   const text=String(value||'').trim();
   if(!text||text.length>500)return false;
+  if(text===note.text)return true;
   list[index]={...note,text,editedAt:Date.now()};
  }else if(action==='archive'&&!note.archivedAt)list[index]={...note,archivedAt:Date.now()};
  else if(action==='restore'&&note.archivedAt){list[index]={...note};delete list[index].archivedAt}
@@ -6571,6 +6578,7 @@ function manageInsightNote(button,index){
   if(A!==owner||pomoInsightOwner!==owner||state!==pomoInsightView||pg!=='pomo'||!button.isConnected){closeModal(dialogId);return}
   if(before!==JSON.stringify(owner.pomoInsightNotes?.[id])||entry!==noteList(id)[index]){closeModal(dialogId);stale();return}
   if(editing&&!field.value.trim()){field.setAttribute('aria-invalid','true');dialog.querySelector('[role=alert]').hidden=false;field.focus();return}
+  if(editing&&field.value.trim()===entry.text){closeModal(dialogId);return}
   if(!changeInsightNote(id,index,action,field?.value))return;
   const ok=save();
   const destination=action==='archive'?'archived':action==='restore'?'active':folder;

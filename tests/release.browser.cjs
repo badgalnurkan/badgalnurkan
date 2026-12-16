@@ -27,9 +27,12 @@ function exercise(){
  one('#pomo-insight-note').value='draft';
  action('edit',true,'updated <note>');
  check(one('.iy-stamp').textContent===original&&one('.iy-note-text').textContent==='updated <note>','edit with original date');
+ const edited=one('.iy-note-edited time').textContent;
+ check(edited.includes(' · ')&&one('.iy-note-edited time').dateTime,'last edit stamp');
  action('archive',false);check(!one(archived+' article'),'cancel archive');
  action('archive');check(one(archived+' .iy-note-text').textContent==='updated <note>','archive');
  action('restore');check(one(active+' .iy-note-text').textContent==='updated <note>','restore');
+ check(one('.iy-note-edited time').textContent===edited,'preserved edit stamp');
  action('archive');action('delete',false);check(one(archived+' article'),'cancel permanent delete');
  action('delete');check(!one(archived+' article')&&one(active+' .iy-note-text').textContent==='<first>','delete one');
  check(one('#pomo-insight-note').value==='draft','draft preserved');

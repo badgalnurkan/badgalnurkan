@@ -259,3 +259,25 @@ test('simultaneous changes cannot apply an archive flag to a different note',()=
  assert.deepEqual(result.merged,doc(next));
  assert.deepEqual(merge(doc(original),doc(archive),doc(next),true).merged,doc(archive));
 });
+
+test('display Istanbul creation and last edit separately, with no change on restore or an unchanged save',()=>{
+ const {c,f,output}=fixture(),id='day:2026-12-16';
+ const at=iso('2026-12-16T06:50:00Z'),edit=iso('2026-12-17T08:50:00Z');
+ c.A.pomoInsightNotes={[id]:{text:'original',updatedAt:at}};
+ c.Date=class extends Date {static now(){return edit}};
+ f.openPomoInsight('day','2026-12-16');f.renderPomoInsight();
+ assert.doesNotMatch(output(),/Son düzenleme/);
+ assert.ok(c.changeInsightNote(id,0,'edit','revised'));
+ c.Date=class extends Date {static now(){return edit+86400000}};
+ c.changeInsightNote(id,0,'edit','revised');
+ for(const action of ['archive','restore']){
+  c.changeInsightNote(id,0,action);f.renderPomoInsight();
+  assert.match(output(),/16 Aralık 2026<\/span><span>09\.50/);
+  assert.match(output(),/Son düzenleme · <time [^>]+>17 Aralık 2026 · 11\.50/);
+  assert.equal(c.noteList(id)[0].editedAt,edit);
+ }
+ c.tr=()=>false;f.renderPomoInsight();
+ assert.match(output(),/Last edited · <time [^>]+>17 December 2026 · 11:50/);
+ c.changeInsightNote(id,0,'edit','again');f.renderPomoInsight();
+ assert.match(output(),/18 December 2026 · 11:50/);
+});

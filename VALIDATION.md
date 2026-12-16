@@ -2,7 +2,7 @@
 
 Ana Birikim ve Birikim arşivi bağımsız taşınır. Yarın için planlama bugün tamamlanan beş görevle açılır. Testler tek tek tamamlanan görevleri, listede kalan işleri, gün değişimini ve işaretin geri alınmasını kapsar.
 
-Odak notlarında özgün tarih korunur. Yeni notlar için dönem kısıtları sürer. Mevcut kayıtlar düzenlenebilir, arşivlenebilir, geri getirilebilir ve arşivden onayla silinebilir. Aynı dönemde çakışan cihaz değişiklikleri karşılaştırmaya gider. Tarayıcı senaryoları örnek hesap ve sanal ekran ölçüleri kullanır.
+Odak notlarında ilk kayıt ve son düzenleme tarihleri Türkiye saatine göre ayrı gösterilir. Arşivleme, geri getirme ve metin değişmeden kaydetme, düzenleme zamanını değiştirmez. Yeni notlar için dönem kısıtları sürer. Mevcut kayıtlar düzenlenebilir, arşivlenebilir, geri getirilebilir ve arşivden onayla silinebilir. Aynı dönemde çakışan cihaz değişiklikleri karşılaştırmaya gider. Tarayıcı senaryoları örnek hesap ve sanal ekran ölçüleri kullanır.
 
 # 16 Aralık 2026 — v1.3.15
 
