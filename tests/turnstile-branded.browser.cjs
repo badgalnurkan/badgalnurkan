@@ -60,6 +60,7 @@ async function main(){
    await page.getByText('Verification complete.',{exact:true}).waitFor({timeout:38000}).catch(async error=>{
     throw new Error(browserName+' '+width+'×'+height+' verification status: '+await status.innerText(),{cause:error});
    });
+   assert.equal(await page.locator('dialog.login-verification').isVisible(),false);
    await page.locator('.password-guide summary').evaluate(el=>el.parentElement.open=true);
    const frame=await page.locator('[data-iydu-turnstile]').boundingBox();
    assert.ok(frame&&frame.x>=0&&frame.x+frame.width<=width+1,browserName+' verification exceeds '+width+'×'+height);
@@ -91,6 +92,9 @@ async function main(){
   });
   await page.goto(appUrl,{waitUntil:'domcontentloaded'});
   await enterLogin(page);
+  await page.locator('dialog.login-verification[open]').waitFor();
+  await page.locator('[data-show-login]').click();
+  assert.equal(await page.evaluate(()=>IYTurnstile.ready()),false);
   assert.equal(await page.evaluate(()=>devicePixelRatio),1.25);
   await page.locator('#u').fill('tester@example.invalid');
   await page.locator('#p').fill('test-placeholder-only');

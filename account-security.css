@@ -18,3 +18,30 @@
 
 .auth-turnstile [data-turnstile-status] button{max-width:100%;white-space:normal;min-height:44px;margin-top:.5rem}
 .auth-turnstile .verification-alternative{display:block;margin:.65rem 0;line-height:1.45}
+
+/* Only the sign-in waiting screen occupies the top layer. The real challenge stays in the form. */
+dialog.login-verification{
+ position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;
+ margin:0;border:0;padding:0;background:#050505;color:#fafafa;text-align:left;
+ overflow:auto;overscroll-behavior:contain;box-shadow:none;border-radius:0;
+ font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;
+}
+dialog.login-verification::backdrop{background:#050505}
+.login-verification .verify-page{
+ display:flex;flex-direction:column;min-height:100%;width:min(100%,52rem);margin:auto;
+ padding:max(1rem,env(safe-area-inset-top)) max(min(4%,2rem),env(safe-area-inset-right)) max(.75rem,env(safe-area-inset-bottom)) max(min(4%,2rem),env(safe-area-inset-left));
+ overflow-wrap:anywhere;
+}
+.login-verification .verify-main{margin:auto 0;padding:clamp(1rem,8vh,6rem) 0}
+.login-verification .verify-site{display:flex;align-items:center;gap:.48em;font-size:clamp(1rem,6.9vw,2.25rem);font-weight:650;letter-spacing:-.04em}
+.login-verification .verify-site svg{width:1.04em;height:1.04em;flex:none}
+.login-verification h2{font:600 clamp(1rem,5.1vw,1.5rem)/1.3 system-ui,sans-serif;color:inherit;margin:.55em 0;text-align:left;letter-spacing:-.02em}
+.login-verification #verify-info{font-size:clamp(.9rem,4.1vw,1.09rem);color:#c2c2c2;margin:0;max-width:59ch}
+.login-verification .verify-spin{margin-top:1.7rem;width:1.85rem;height:1.85rem;border:.26rem solid #484848;border-left-color:transparent;border-top-color:#e4e4e4;border-radius:50%;animation:login-verifying .95s linear infinite}
+@keyframes login-verifying{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.login-verification .verify-spin{animation:none}}
+.login-verification .verify-foot{border-top:1px solid #aaa;text-align:center;font-size:.8rem;line-height:1.4;color:#ddd}
+.login-verification .verify-foot :is(button,a){display:inline-flex;align-items:center;justify-content:center;padding:.25em;min-height:44px;min-width:44px;max-width:100%;border:none;background:none;box-shadow:none;color:#bdd8ff;text-decoration:underline;text-underline-offset:.18em;font:inherit}
+.login-verification .verify-foot :focus-visible{outline:2px solid #fff;outline-offset:-2px}
+@media(pointer:none){.login-verification .verify-foot :is(button,a){min-height:60px;min-width:60px}}
+@media(max-height:420px){.login-verification .verify-main{padding:.2rem 0 1rem}.login-verification .verify-spin{margin-top:.7rem}}

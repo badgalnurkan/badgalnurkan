@@ -3411,9 +3411,13 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.4.4';
-const SITE_RELEASE='2026-12-17-v144-lessons';
+const SITE_VERSION='1.4.5';
+const SITE_RELEASE='2026-12-17-v145-auto-login';
 const SITE_CHANGES=[
+ {date:'2026-12-17',trTitle:'Giriş · Otomatik güvenlik kontrolü',enTitle:'Sign in · Automatic security check',items:[
+ ['Kontrol otomatik başlar ve tamamlanınca giriş formu açılır. Gerekirse Cloudflare ek onay ister.','Verification starts automatically and opens the sign-in form when complete. Cloudflare may request an additional check.'],
+ ['Süre dolduğunda veya başarısız bir girişten sonra kontrol kendiliğinden yenilenir.','The check refreshes automatically on expiry or after an unsuccessful sign-in.']
+ ]},
  {date:'2026-12-17',trTitle:'English · Ders günlükleri ve pratik',enTitle:'English · Lesson journals and practice',items:[
  ['Ders günlüklerini düzenle, arşivle veya geri yükle. Deneme sonuç durumunu hatırlatma arşivinde seç.','Edit, archive or restore lesson journals. Mark exams done or not done in the reminder archive.'],
  ['İlerleme takvimine görünüm seçenekleri ve geleceğe notlar eklendi. Günün sorusu Türkiye saatiyle gece yarısında yenilenir.','Choose calendar views and leave future notes. The daily question changes at midnight in Türkiye.'],
@@ -4607,7 +4611,7 @@ async function login(){
     }
     if(localAcc&&!accountCloudHints(localAcc))return incorrectLogin();
     loginFeedback({u:tr()?'Bu tarayıcıda kullanıcı adını eşleştiremedik. Hesabının güncel e-posta adresini gir.':'Username not recognized in this browser. Enter the current account email.'});
-  }finally{loginBusy(false)}
+  }finally{loginBusy(false);if(typeof IYTurnstile!=='undefined'&&view==='login')IYTurnstile.afterLogin?.()}
 }
 let pendingSignup=null,signupOtpBusy=false;
 function signupOtpMessage(text){
