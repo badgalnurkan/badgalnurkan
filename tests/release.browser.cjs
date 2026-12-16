@@ -69,6 +69,10 @@ function englishExercise(){
  click('.iye-launch button');check(IYE.active(),'launch');
  check(one('.top-brand').textContent.includes('english'),'header');
  const w=A.english;
+ act('screen','library');check(one('[data-en="topic"]')&&!w.run,'browse lessons');
+ pg='pomo';P.pomo();check(one('#iye-tense')&&!w.run,'browse Pomodoro');
+ pg='home';P.home();act('screen','home');check(!Object.keys(w.studyDays).length&&!w.level,'no passive activity');
+ check(!one('#mn [onclick*="switchTo(false)"]')&&one('header .iye-switch'),'single return link');
  act('start','level');check(w.run.ids.length===20,'placement');
  const answerAll=()=>{
   const count=w.run.ids.length;
@@ -76,24 +80,64 @@ function englishExercise(){
   act('submit');
  };
  answerAll();check(w.level==='B2','placement score');
- act('screen','home');act('start','lesson');answerAll();
+ act('screen','home');act('daily',-1);check(one('#iye-recall'),'daily unknown');
+ const journal=one('#iye-journal textarea');
+ journal.value='Draft';journal.dispatchEvent(new Event('input',{bubbles:true}));
+ check(journal.maxLength===1000&&one('#iye-journal output').textContent==='5/1000','live counter');
+ const reminder=one('[data-english="reminder"]');
+ reminder.querySelector('button').click();
+ check(reminder.querySelector('[aria-invalid="true"]'),'required reminder');
+ reminder.elements.namedItem('label').value='Mock';
+ reminder.querySelector('button').click();
+ const key=Object.keys(w.reminders)[0],confirm=()=>click('#iye-confirm button[type=submit]');
+ check(key&&one('#iye-journal textarea').value==='Draft','preserved journal draft');
+ act('edit',key);one('#iye-confirm input').value='Renamed';confirm();
+ check(w.reminders[key].text==='Renamed','rename');
+ act('miss',key);check(w.reminders[key].status==='miss','miss');act('done',key);
+ act('archive',key);confirm();check(w.reminders[key].archivedAt,'archive');
+ act('restore',key);confirm();check(!w.reminders[key].archivedAt,'restore');
+ act('archive',key);confirm();act('erase',key);confirm();check(!w.reminders[key],'permanent delete');
+ click('#iye-journal button');check(w.reflections[istanbulDayKey()].text==='Draft','lesson saved');
+ act('insights');one('#iye-confirm input').value='12';confirm();check(w.streakGoal===12,'goal');
+ act('start','lesson');answerAll();
  check(Number.isInteger(w.completed[istanbulDayKey()]),'daily completion');
  act('screen','coach');
  const form=one('form[data-english="reply"]');
  form.querySelector('textarea').value='I has an appointment.';
  form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
  check(Object.values(w.dialogues)[0]?.status==='grammar','coaching');
+ act('unknown-reply');check(one('#iye-coach .iye-chat')&&Object.values(w.dialogues).length===2,'coach memory');
  act('screen','exam');act('exam',6);check(w.run.ids.includes('xc0-0'),'memory');answerAll();
  pg='todo';P.todo();one('#nt').value='Private English task';addT();
  check(w.tasks[0]?.t==='Private English task','tasks');
  pg='pomo';P.pomo();check(one('#iye-tense'),'picker');
+ IYE.chooseTopic(4);one('#iye-tense').value='';one('#iye-tense').dispatchEvent(new Event('change'));
+ check(!IYE.focusName()&&one('#pl').textContent.includes('1/5'),'optional topic');
  IYE.chooseTopic(4);const now=Date.parse('2026-12-20T12:00Z');
  logFocusSegment(now,now-1500000,true);persistPomodoroState();P.pomo();
  check(w.focusHistory[0]?.topic===4&&one('.iye-focus').textContent.includes('Present Perfect'),'focus history');
- click('.focus-day');one('#pomo-insight-note').value='Only English';click('#pomo-insight-save');
+ click('.focus-day');click('#pomo-insight-save');check(one('#pomo-insight-note').getAttribute('aria-invalid')==='true','empty focus note');one('#pomo-insight-note').value='Only English';click('#pomo-insight-save');
  check(Object.keys(w.pomoInsightNotes).length===1,'notes');
- restoreInsightOrigin();pg='rep';P.rep();check(one('.iye')&&!one('.iy-report-overview'),'reports');
+ restoreInsightOrigin();pg='rep';
+ const joined=A.reportJoinedAt;
+ A.reportJoinedAt='2026-11-01T09:00:00.000Z';
+ P.rep();check(one('.iye')&&!one('.iy-report-overview'),'reports');
+ const tabs=document.querySelectorAll('#iye-overview .iy-glass-tabs button');
+ check(tabs.length===3,'period tabs');tabs[2].click();
+ check(tabs[2].getAttribute('aria-pressed')==='true','annual report');
+ act('review-form','week');
+ const review=one('[data-english="review"]');
+ review.querySelector('button:not([type=button])').click();
+ check(review.querySelectorAll('[aria-invalid="true"]').length===3,'report input warnings');
+ for(const field of review.querySelectorAll('textarea'))field.value='English only';
+ review.querySelector('button:not([type=button])').click();
+ check(Object.values(w.reviews).length===1&&!one('#iye-answers').textContent.includes('English only'),'year-end lock');
+ act('review-form','week');check(one('[data-english="review"] textarea').value==='English only','edit in open period');act('reports');
+ A.reportJoinedAt=joined;
  pg='pc';P.pc();check(one('.progress-calendar')&&!one('#fn-text'),'study calendar');
+ check(one('#iye-completed .iye-review')&&one('#iye-countdown .iy-archive-cover'),'tense archive and calendar');
+ click('#iye-countdown .iy-archive-cover');act('clock');check(one('#iye-clock-modal .iye-time strong'),'clock');closeModal('iye-clock-modal');
+ act('rename');one('#iye-confirm input').value='My topic';confirm();check(Object.values(w.topicNames).includes('My topic'),'folder name');
  pg='set';P.set();act('target','YDS');check(w.target==='YDS','goal');
  resetSys();check(one('#reset-modal').textContent.includes('Only English'),'reset scope');closeModal('reset-modal');
  check(before===preserved(),'Day isolation');
@@ -112,6 +156,7 @@ function englishExercise(){
 }
 
 async function verify(browser,name,root){
+ await require('./device-targets.browser.cjs')(browser,name,root);
  const page=await browser.newPage({reducedMotion:'reduce',serviceWorkers:'block'});
  try{
   await page.addInitScript(()=>localStorage.setItem('iydu.storage-notice.v1','test'));
@@ -220,6 +265,22 @@ async function verify(browser,name,root){
   await page.evaluate(()=>{history.replaceState(null,'',location.pathname+location.search);window.postMessage('preview-login',location.origin)});
   await page.locator('[data-en="start"][data-value="level"]').waitFor({timeout:5000});
   assert.equal(await page.evaluate(()=>IYE.active()),true);
+  await page.locator('[data-en="start"][data-value="level"]').click();
+  await page.locator('[data-en="answer"][data-value="-1"]').click();
+  await page.locator('[data-en="submit"]').click();
+  assert.equal(await page.evaluate(()=>A.english.run.ids.length),25);
+  await page.locator('[data-en="submit"]').click();
+  assert.equal(await page.evaluate(()=>A.english.level),'A1');
+  await page.locator('[data-en="screen"][data-value="library"]').click();
+  await page.locator('[data-en="topic"][data-value="0"]').click();
+  await page.locator('[data-en="sheet"]').click();
+  for(const [action,ext] of [['doc','.doc'],['sheet-pdf','.pdf']]){
+   const [file]=await Promise.all([page.waitForEvent('download',{timeout:12000}),page.locator('[data-en="'+action+'"]').click()]);
+   assert.ok(file.suggestedFilename().endsWith(ext));
+   assert.equal(await file.failure(),null);
+  }
+  await page.evaluate(()=>{pg='pomo';P.pomo();pS()});
+  assert.equal(await page.evaluate(()=>!!pm.run&&!IYE.focusName()),true);
   await page.evaluate(()=>IYE.switchTo(false));
   await page.goto(root+'/review-app.html?lang=tr&page=home&date=2026-12-20',{waitUntil:'domcontentloaded'});
   assert.equal(await page.evaluate(englishExercise),true);

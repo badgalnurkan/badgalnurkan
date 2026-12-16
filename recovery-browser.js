@@ -53,6 +53,7 @@ const IYRecovery=(()=>{
    }catch{return false}finally{working=false}
  }
  async function submit(){
+   if(globalThis.iyRequiredFeedback?.('recovery-return-code'))return;
    const code=document.getElementById('recovery-return-code')?.value.trim();
    if(!await exchange(read(current),code))status('recovery-return-status',t('Kod geçersiz veya süresi dolmuş. Yeni bağlantı isteyebilirsin.','Invalid or expired code. You can request another link.'));
  }

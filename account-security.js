@@ -204,6 +204,7 @@ window.IYAccount=(()=>{
   if(!challenge||challenge.uid!==sbSession()?.user?.id)throw Error('UNAUTHORIZED');
   const token=field('account-code-input').trim();
   if(!/^\d{6}$/.test(token)){
+   globalThis.iyOtpInvalid?.('account-code-input');
    const hint=txt('Bu hesap işlemi için gönderilen e-postadaki 6 haneyi gir.','Enter the six digits from the email for this account action.');
    document.getElementById('account-code-error').textContent=hint;document.getElementById('account-code-input').focus();return;
   }
@@ -241,6 +242,7 @@ window.IYAccount=(()=>{
  async function password(prefix='security-',hasPassword=true){return run(async()=>{
   const uid=sbSession()?.user?.id,s=await status();
   if(prefix!=='gate-'&&hasPassword&&remainingDays(s))return toast(waitLabel(remainingDays(s)));
+  if(globalThis.iyRequiredFeedback?.(...(hasPassword?[prefix+'old']:[]),prefix+'new',prefix+'confirm'))return;
   const password=field(prefix+'new'),confirm=field(prefix+'confirm');
   const problem=pwOk(password,A?.u||'');if(problem)return toast(problem);
   if(password.length<8)return toast(txt('Şifre en az 8 karakter olmalı.','Use at least 8 characters.'));
@@ -291,6 +293,7 @@ window.IYAccount=(()=>{
  function confirmReason(){
   if(!deleteLink)return;
   const reason=field('delete-reason'),other=field('delete-other').trim();
+  if(globalThis.iyRequiredFeedback?.(reason==='other'?'delete-other':'delete-reason'))return;
   if(!reasons.some(r=>r[0]===reason)||(reason==='other'&&!other))return toast(txt('Bir sebep seç; Diğer için açıklama yaz.','Choose a reason; describe Other.'));
   deleteLink.reason=reason;deleteLink.other=other;
   openModal('account-delete-final','<h2>'+txt('Emin misin?','Are you sure?')+'</h2><p>'+txt('Hesabın kapanacak. 60 gün içinde yeniden açmazsan hesabın ve uygulama verilerin kalıcı olarak silinecek.','Your account will be closed. Unless you reactivate within 60 days, the account and app data will be permanently deleted.')+'</p><div class="row"><button data-security-action onclick="IYAccount.finalizeDeletion()">'+txt('Evet, hesabımı kapat','Yes, close my account')+'</button><button class="g" onclick="closeModal(\'account-delete-final\')">'+txt('Hayır','No')+'</button></div>');

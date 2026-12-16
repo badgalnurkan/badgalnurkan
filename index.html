@@ -1584,7 +1584,7 @@ body{font-size:1rem!important}
 @media(hover:hover) and (pointer:fine){.tomorrow-plan-add textarea:disabled,.tomorrow-plan-add button:disabled{cursor:not-allowed;pointer-events:auto}}
 .todo-entry-error,.pomo-entry-error{margin-block:.25rem .45rem}
 
-textarea[aria-invalid="true"],input[aria-invalid="true"].shared-validation{outline:2px solid #d44650;outline-offset:1px}
+select[aria-invalid="true"].shared-validation,textarea[aria-invalid="true"],input[aria-invalid="true"].shared-validation{outline:2px solid #d44650;outline-offset:1px}
 @media(prefers-reduced-motion:no-preference){
  textarea[aria-invalid="true"],input[aria-invalid="true"].shared-validation{animation:report-nudge .19s ease-in-out}
  .report-nudge-repeat{animation:report-nudge .19s ease-in-out!important}
@@ -2350,6 +2350,120 @@ body.theme-preview :is(.welcome-copy,.welcome-copy h1,.welcome-lead,.welcome-des
 @media(prefers-reduced-motion:no-preference){.iy-folder summary:hover{transform:translateY(-2px)}.iy-folder[open]>div{animation:iyv-sheet .26s var(--iyv-ease) both}}
 </style>
 <link rel="stylesheet" href="/english.css">
+<style id="iy-device-targets">
+/* Width is a fallback. A tablet with a mouse must still work with fingers. */
+:root{--iy-target:24px}
+@media (min-width:1440px) and (hover:hover) and (pointer:fine){
+ :root{--iy-target:24px}
+}
+@media (min-width:1024px) and (max-width:1280px) and (any-pointer:fine){
+ :root{--iy-target:36px}
+}
+@media (pointer:coarse),(any-pointer:coarse),(min-width:320px) and (max-width:480px),(min-width:768px) and (max-width:834px) and (any-pointer:coarse){
+ :root{--iy-target:44px}
+}
+@media (hover:none) and (pointer:coarse){
+ #app :is(button,a[role=button],summary){-webkit-tap-highlight-color:transparent}
+ #app :is(button,a[role=button],summary):active{filter:brightness(.92)}
+}
+@media (max-width:280px){
+ :root{--iy-target:38px}
+}
+@media (min-width:1280px) and (pointer:none){
+ :root{--iy-target:60px;font-size:clamp(19px,1.5vw,28px)}
+ html{scroll-padding-block:6vh}
+ #app header.top{grid-template-columns:auto minmax(0,1fr) auto!important}
+ #app header.top .top-tools{flex-wrap:wrap}
+ #app .shell{width:95%;max-width:80rem}
+ #app .shell .nav-shell aside{max-height:92vh;overflow-y:auto}
+ #app :is(.task,.row,.orderable-row){flex-wrap:wrap}
+ body :is(button,a,summary,input,textarea,select,[tabindex]):focus-visible:not([aria-invalid=true]){outline:4px solid var(--acc)!important;outline-offset:3px!important;box-shadow:0 0 0 3px var(--bg)!important}
+ #mini-cal{width:min(31rem,90vw)}
+}
+body :is(#app,.modal,#mini-cal,#storage-notice,.mobile-menu,.notification-banners) :is(button,select,textarea,input:not([type=hidden],[type=checkbox],[type=radio]),a[href],[role=button],summary),
+body #app #mn .calendar-panel .progress-calendar button.dot,
+body #mini-cal .mini-cal-grid button.mini-dot,
+body #app .shell .nav-shell #nav-aside a[data-k]{
+ box-sizing:border-box;min-inline-size:var(--iy-target)!important;min-block-size:var(--iy-target)!important;
+}
+/* Preserve the larger intrinsic targets on Day when the device minimum is smaller. */
+body #app :is(.welcome-identity-choices,.iy-language-switch,.login-top .themebar)>button,
+body #app #mn button.iyv-quote-tab,
+body #app .shell .nav-shell #nav-aside a[data-k]{
+ min-block-size:max(44px,var(--iy-target))!important
+}
+body #app #mn button.iyv-quote-tab:is(:hover,:active){transform:none!important;scale:1!important}
+@media (max-width:650px){
+ body #app #mn button.iyv-quote-tab[aria-expanded=true]{min-block-size:max(7rem,var(--iy-target))!important}
+}
+body :is(#app,.modal,#storage-notice) :is(a[href],a[role=button]:not([data-k]),label:has(>input:is([type=checkbox],[type=radio]))){
+ display:inline-flex;align-items:center;min-block-size:var(--iy-target);min-inline-size:var(--iy-target);max-width:100%;overflow-wrap:anywhere
+}
+body :is(#app,.modal) summary{box-sizing:border-box;align-content:center}
+body #app #mn .calendar-panel .progress-calendar,body #mini-cal .mini-cal-grid{
+ grid-template-columns:repeat(7,minmax(var(--iy-target),1fr))!important;
+ overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;
+ padding:3px;max-inline-size:100%;touch-action:pan-x pan-y pinch-zoom;
+}
+#mini-cal .mini-dot,#mn .progress-calendar .dot{scroll-snap-align:start}
+#app #mn .calendar-panel .progress-calendar .dot{touch-action:pan-x pan-y pinch-zoom}
+#app .iye-bubbles{grid-template-columns:1.25rem repeat(7,minmax(var(--iy-target),1fr));min-width:fit-content}
+#app .iye-gridbox{overflow:auto}
+#app .iye .task.project-task{flex-wrap:wrap}
+#app .iye .task.project-task>span{flex:1 1 12rem}
+#app .iye .task.project-task>.row{flex-wrap:wrap;max-width:100%}
+@media(max-width:600px){
+ #app .iye-bubbles{grid-template-columns:1.25rem repeat(4,minmax(var(--iy-target),1fr));min-width:0;gap:3px}
+ #app .iye-bubbles b{grid-row:span 2}
+ #app .iye-bubbles button{padding:.1rem}
+ #app .iye-bubbles button:last-child{grid-column:4/6}
+ #app .iye .iye-gridbox{padding-inline:0}
+ #app #mn .calendar-panel{padding-inline:.35rem}
+ #app #mn .calendar-panel .progress-calendar,#mini-cal .mini-cal-grid{column-gap:2px}
+ #mini-cal{width:min(23rem,calc(100vw - 16px));padding-inline:.35rem}
+ #app .task:not(button){flex-wrap:wrap}
+ #app .task:not(button)>span{flex-basis:6rem}
+ #app #mn .row{flex-wrap:wrap}
+}
+@media(max-width:340px){
+ #app header.top{padding-inline:.3rem;column-gap:.15rem}
+ #app header.top .top-clock{gap:.12rem;display:flex;flex-wrap:wrap}
+ #app header.top #top-date-trigger{padding-inline:.14rem;font-size:.7rem}
+ #app #mn .task:not(button)>span{flex:1 1 100%}
+ #app .iye-bubbles{grid-template-columns:repeat(4,minmax(var(--iy-target),1fr))}
+ #app .iye-bubbles b{grid-row:auto;grid-column:1/-1}
+ #app .iye-bubbles button:last-child{grid-column:3/5}
+ #app .iye .iye-paper{padding-inline:.45rem}
+ #app .iy-glass-tabs button{padding-inline:.08rem;font-size:.7rem}
+}
+@media(max-width:280px){
+ #app header.top{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:auto auto auto;position:relative;top:auto;gap:.15rem}
+ #app header.top .header-title-group{grid-column:1/-1;grid-row:1}
+ #app header.top .brand-logo-trigger{grid-column:1;grid-row:2}
+ #app header.top .account-chip{grid-column:4;grid-row:2}
+ #app header.top .top-clock{grid-column:2/4;grid-row:2;justify-self:center;justify-content:center}
+ #app header.top #iy-search-trigger{grid-column:1;grid-row:3;justify-self:center}
+ #app header.top #top-date-trigger{grid-column:2/4;grid-row:3;justify-self:center}
+ #app header.top #notification-toggle{grid-column:4;grid-row:3;justify-self:center}
+ #app .shell main,#app .shell main .card,#app .login-wrap,#app .login-wrap .box{min-width:0;max-width:100%;padding-inline:.4rem;overflow-wrap:anywhere}
+ #app .shell main .card button,#app .login-wrap button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+ #app .shell main .tm{font-size:clamp(1.65rem,14vw,2.4rem)}
+ #app .shell .nav-shell{left:3px;right:3px}
+ #app .shell .nav-shell:not(.is-collapsed) aside{grid-template-columns:repeat(6,minmax(var(--iy-target),1fr));overflow-x:auto!important;touch-action:pan-x pan-y pinch-zoom!important}
+ #app .shell .nav-shell aside::before{display:none}
+ #app .shell .nav-shell aside a[data-k].on{background:var(--acc)!important}
+ #app .shell #nav-aside a[data-k]{touch-action:pan-x pan-y pinch-zoom!important}
+ #app .iye .iye-dates,#app .iye-form-grid,#app .iyv-subnav-items{grid-template-columns:minmax(0,1fr)}
+ #app .login-top,#app .welcome-top,#app .row,#app .iye-tabs,#app .orderable-row{flex-wrap:wrap}
+ #app .welcome-refresh{padding-inline:.5rem}
+ .modal>.card{padding:.55rem}
+ #iye-confirm .iye-grid{grid-template-columns:1fr}
+}
+@media(max-width:220px){
+ #app .iye-bubbles{grid-template-columns:repeat(3,minmax(var(--iy-target),1fr))}
+ #app .iye-bubbles button:last-child{grid-column:auto}
+}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -2366,6 +2480,8 @@ body.theme-preview :is(.welcome-copy,.welcome-copy h1,.welcome-lead,.welcome-des
 <script src="/growing-text.js"></script>
 <script src="/english-exams.js"></script>
 <script src="/english-bank.js"></script>
+<script src="/english-study.js"></script>
+<script src="/english-word.js"></script>
 <script src="/english.js"></script>
 <script>
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
@@ -2525,7 +2641,6 @@ function softPaint(){
 }
 let pageSwapTimer=0;
 function goTo(v,p,push=true,animate=true){
-  if(v==='app'&&globalThis.IYE?.active()&&!A.english.level)p='home';
   if(v==='setup'&&view!=='setup')formDat.ack=false;
   cancelRowReorder();
   pomoInsightView=null;pomoInsightOwner=null;insightOrigin=null;
@@ -2572,7 +2687,7 @@ function swapPage(){
     centerNav();
   };
   if(main&&!reduced){
-    main.classList.remove('an');main.classList.add('swap');
+    main.classList.remove('an');main.classList.add('swap');void main.offsetWidth;
     pageSwapTimer=setTimeout(finish,uiMotionTime('--menu-out-ms',100));
   }else{finish()}
 }
@@ -3253,6 +3368,7 @@ function selectNavPage(key){
   }else resetMobileDockForPage();
 }
 function navKeydown(event){
+  if(typeof iyRemoteMode==='function'&&iyRemoteMode()&&['ArrowLeft','ArrowRight'].includes(event.key))return;
   if(event.altKey||event.ctrlKey||event.metaKey)return;
   const links=[...event.currentTarget.querySelectorAll('a[data-k]')],index=links.indexOf(event.target);
   if(index<0)return;
@@ -3283,9 +3399,15 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.4.0';
-const SITE_RELEASE='2026-12-16-v140-english';
+const SITE_VERSION='1.4.1';
+const SITE_RELEASE='2026-12-16-v141-english';
 const SITE_CHANGES=[
+ {date:'2026-12-16',trTitle:'English · Günlük pratik',enTitle:'English · Daily practice',items:[
+ ['Saat, telefon, tablet, bilgisayar ve TV için dokunma alanları ve kumanda odağı düzenlendi.','Updated control sizes across watches, phones, tablets, computers and TVs, with remote focus navigation.'],
+ ['Serbestçe gez, testte bilmediğin soruları işaretle ve daha kolay sorularla tekrar dene.','Browse freely, flag unknown answers and try easier placement follow-ups.'],
+ ['Günlük konuşmalar, seri içgörüleri, deneme arşivi ve sınav sayaçları eklendi.','Explore daily conversations, streak insights, exam archives and countdowns.'],
+ ['Çalışma kâğıtlarını Word veya PDF olarak indir. Pomodoro’da konu seçimi isteğe bağlı.','Download Word or PDF worksheets. Pomodoro tense selection is optional.']
+ ]},
  {date:'2026-12-16',trTitle:'Improvin’ your english.',enTitle:'Improvin’ your english.',items:[
  ['Aynı hesapla İngilizce bölümüne geç. Seviye çalışması, günlük zamanlar, denemeler, konuşma koçu ve konuya göre odak geçmişi seni bekliyor.','Open the English space with the same account for placement, daily tenses, practice exams, guided conversations and focus history by topic.']
  ]},
@@ -4330,6 +4452,7 @@ async function finishCloudEntry(j,preferredName,method,options,codeApproved,stil
   return a;
 }
 function markLoginError(...ids){
+ if(ids.length&&typeof window!=='undefined'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)window.navigator?.vibrate?.(35);
  for(const id of ids){
   const field=document.getElementById(id);if(!field)continue;
   field.setAttribute('aria-invalid','true');iyReplay(field,'iy-shake');
@@ -4666,6 +4789,7 @@ function showSignupError(id,message){
   if(message){field.setAttribute('aria-invalid','true');if(typeof iyReplay==='function')iyReplay(field,'iy-shake')}else field.removeAttribute('aria-invalid');
 }
 function focusSignupError(id){
+ if(typeof window!=='undefined'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)window.navigator?.vibrate?.(35);
   const field=document.getElementById(id);
   if(!field)return;
   field.focus({preventScroll:true});
@@ -4733,7 +4857,7 @@ async function fSend(k){
   const email=String($('#u')?.value||'').trim().toLowerCase();
   const feedback=$('#fz');
   const inform=text=>{msg=text;if(feedback)feedback.textContent=text;else renderAppOrAuth()};
-  if(!emailPattern.test(email)){inform(t('emailInvalid'));return}
+  if(!emailPattern.test(email)){globalThis.iyRequiredFeedback?.('u');inform(t('emailInvalid'));return}
   if(Date.now()<recoveryMailRetryAfter){
     inform(tr()?'Yeni bağlantı istemeden önce biraz bekle. Önceki e-postanı da kontrol edebilirsin.':'Please wait before requesting another link. You can check your previous email.');
     return;
@@ -5018,7 +5142,6 @@ document.addEventListener('touchend',ev=>{
 document.addEventListener('touchcancel',()=>{swipeStart=null},{passive:true});
 
 function renderPage(animate=true){
-  if(globalThis.IYE?.active()&&!A.english.level)pg='home';
   const mn=$('#mn');
   // Render the complete target, including Pomodoro's appended history, before
   // restarting the same incoming animation used by every menu.
@@ -5027,7 +5150,7 @@ function renderPage(animate=true){
     console.error('Render error',err);
     if(mn)mn.innerHTML=`<div class="card"><p>${tr()?'Sayfa yüklenemedi, verilerin silinmedi. Tekrar dene.':'Page failed to load. Your data was not erased.'}</p><button onclick="renderPage()">${tr()?'Yeniden dene':'Retry'}</button></div>`;
   }
-  if(mn&&animate)mn.classList.add('an');
+  if(mn&&animate){void mn.offsetWidth;mn.classList.add('an')}
 }
 
 let reportRenderedDay='';
@@ -5362,7 +5485,7 @@ function saveTaskEdit(){
   const study=globalThis.IYE?.scope(A)??A;
   const context=taskEditContext,value=String(document.getElementById('task-edit-text')?.value||'').trim().slice(0,120);
   if(!context||A!==context.owner||!study.tasks.includes(context.task)){closeModal('task-edit-modal');return}
-  if(!value){toast(tr()?'Görev boş olamaz.':'Task cannot be empty.');return}
+  if(!value){globalThis.iyRequiredFeedback?.('task-edit-text');toast(tr()?'Görev boş olamaz.':'Task cannot be empty.');return}
   if(value!==context.task.t){context.task.t=value;recordActivity()}
   taskEditContext=null;closeModal('task-edit-modal');P.todo();
 }
@@ -5862,6 +5985,24 @@ function clearInputError(field,errorId){
 function clearFieldFeedback(field,error){
  field?.removeAttribute('aria-invalid');field?.classList?.remove('report-nudge-repeat');
  if(error)error.textContent='';
+}
+function iyRequiredFeedback(...ids){
+ const errors=[];
+ for(const id of ids){
+  const field=document.getElementById(id);
+  if(!field||field.disabled||String(field.value||'').trim())continue;
+  const key=id+'-required';
+  let slot=document.getElementById(key);
+  if(!slot){
+   slot=document.createElement('p');slot.id=key;slot.className='report-field-error';slot.setAttribute('role','alert');
+   field.setAttribute('aria-describedby',((field.getAttribute('aria-describedby')||'')+' '+key).trim());
+   field.after(slot);
+   field.addEventListener('input',()=>{if(field.value.trim())clearFieldFeedback(field,slot)});
+  }
+  errors.push([field,slot,tr()?'Bu alan boş bırakılamaz.':'This field cannot be empty.']);
+ }
+ if(errors.length)showFieldErrors(errors);
+ return errors.length>0;
 }
 function showFieldErrors(entries){
  for(const [,error,message] of entries)if(error)error.textContent=message;
@@ -6642,7 +6783,7 @@ function manageInsightNote(button,index){
   if(!dialog.isConnected||dialog.classList.contains('is-closing'))return;
   if(A!==owner||pomoInsightOwner!==owner||state!==pomoInsightView||pg!=='pomo'||!button.isConnected){closeModal(dialogId);return}
   if(before!==JSON.stringify(notesOwner.pomoInsightNotes?.[id])||entry!==noteList(id)[index]){closeModal(dialogId);stale();return}
-  if(editing&&!field.value.trim()){field.setAttribute('aria-invalid','true');dialog.querySelector('[role=alert]').hidden=false;field.focus();return}
+  if(editing&&!field.value.trim()){showInputErrors([field],null,'');dialog.querySelector('[role=alert]').hidden=false;return}
   if(editing&&field.value.trim()===entry.text){closeModal(dialogId);return}
   if(!changeInsightNote(id,index,action,field?.value))return;
   const ok=save();
@@ -6668,7 +6809,7 @@ function savePomoInsightNote(kind,key,control){
  const field=$('#pomo-insight-note');if(!field)return false;
  if(!study.pomoInsightNotes||typeof study.pomoInsightNotes!=='object'||Array.isArray(study.pomoInsightNotes))study.pomoInsightNotes={};
  const text=String(field.value||'').trim().slice(0,500);
- if(!text){field.focus?.();return false}
+ if(!text){globalThis.iyRequiredFeedback?.('pomo-insight-note');field.focus?.();return false}
  const id=kind+':'+key,updatedAt=Date.now();
  const history=noteList(id);
  if(!history[0]?.archivedAt&&history[0]?.text===text&&updatedAt-history[0].updatedAt<1000)return false;
@@ -7102,7 +7243,6 @@ function pTick(silent=false){
 }
 function pS(){
   if(!A)return;
-  if(globalThis.IYE?.active()&&!pm.run&&!IYE.focusName()){toast(tr()?'Önce çalışacağın zamanı seç.':'Choose a tense before starting.');$('#iye-tense')?.focus();return}
   const audioReady=prepareAudio();
   if(pm.run){
     pTick(true);
@@ -7282,6 +7422,7 @@ async function requestMyEmailChange(){
     const target=document.getElementById('security-message');if(target)target.textContent=text;
     toast(text);
   };
+  if(globalThis.iyRequiredFeedback?.('change-email-input'))return;
   if(!emailPattern.test(email))return feedback(tr()?'Geçerli bir e-posta adresi gir.':'Enter a valid email.');
   pendingEmailChangeOwner=owner;if(button)button.disabled=true;
   try{
@@ -7307,6 +7448,7 @@ function openPasswordRecoveryModal(){
 }
 async function completePasswordRecovery(){
   if(!A?.authUid)return;
+  if(globalThis.iyRequiredFeedback?.('recover-pass-a','recover-pass-b'))return;
   const a=String(document.getElementById('recover-pass-a')?.value||'');
   const b=String(document.getElementById('recover-pass-b')?.value||'');
   const error=pwOk(a,A.u);if(error)return toast(error);
@@ -7326,6 +7468,7 @@ let settingGooglePassword=false;
 async function setGoogleAccountPassword(scope='settings'){
   if(settingGooglePassword||!A?.authUid||A.loginMethod!=='google')return;
   const prefix=scope==='profile'?'prof-':'';
+  if(globalThis.iyRequiredFeedback?.(prefix+'google-app-pass',prefix+'google-app-pass-confirm'))return;
   const passEl=document.getElementById(prefix+'google-app-pass');
   const confirmEl=document.getElementById(prefix+'google-app-pass-confirm');
   const password=String(passEl?.value||''),confirm=String(confirmEl?.value||'');
@@ -7436,7 +7579,10 @@ function selectRecords(analysis){
   const other=lang('Sayaçlar','Counters');
   if(globalThis.IYE?.active()){
    for(const [k,trLabel,enLabel] of [['attempts','Test sonuçları','Test results'],['dialogues','Konuşmalar','Conversations'],['reflections','Ders günlükleri','Lesson journals'],['reviews','Raporlar','Reports'],['reminders','Deneme hatırlatmaları','Exam reminders'],['daily','Günün soruları','Daily questions'],['completed','Dersler','Lessons']])entries(k,lang(trLabel,enLabel));
-   for(const k of ['studyDays','turns','run','reviewDrafts','lesson'])track(k);
+   for(const k of ['studyDays','turns','run','reviewDrafts','lesson','streakGoal','topicNames','examTimes'])track(k);
+   if(owner.streakGoal)add(other,lang('Seri hedefi','Streak goal'),a=>delete a.streakGoal);
+   if(owner.topicNames)add(other,lang('Konu klasörü adları','Topic folder names'),a=>delete a.topicNames);
+   if(owner.examTimes)add(other,lang('Özel sınav saatleri','Custom exam times'),a=>delete a.examTimes);
    add(other,lang('Seri','Streak'),a=>a.studyDays={});
    add(other,lang('Konuşma sırası','Dialogue position'),a=>a.turns={});
    add(other,lang('Rapor taslakları','Review drafts'),a=>a.reviewDrafts={});
@@ -8440,10 +8586,10 @@ function iyvLens(){
  const selected=nav.querySelector('a[data-k].on');if(selected)iyvPositionLens(lens,selected);
 }
 function iyvSubnav(){
- if(globalThis.IYE?.active()&&pg!=='pomo'&&pg!=='todo')return;
+
  const main=document.getElementById('mn');if(!main||!A||view!=='app'||main.querySelector(':scope > .iyv-subnav'))return;
  const label=(a,b)=>tr()?a:b,scroll=selector=>{const el=main.querySelector(selector);if(el)(el.closest('.card')||el).scrollIntoView({block:'start',behavior:iyReduced()?'instant':'smooth'})};
- const opts={home:[[label('Alıntı','Quote'),'.iy-quote'],[label('Günlük','Journal'),'.iy-journal'],[label('Projeler','Projects'),'.project-add']],pomo:[['Pomodoro','#cw'],[label('Kronometre','Stopwatch'),'.stopwatch-card'],[label('Analiz','Analysis'),'.focus-history'],[label('Odak hedefleri','Focus goals'),()=>iyOpenGoals()]],todo:[[label('Bugünkü görevler','Today’s tasks'),'#nt'],[label('Yarın için plan','Tomorrow’s plan'),'#tomorrow-plans']],pc:[[label('Takvim','Calendar'),'.calendar-panel'],[label('Geleceğe notlar','Future notes'),'#fn-text']],rep:[[label('Geçmiş özetler','Past summaries'),()=>showReportDetail('summary')],[label('Günlük arşivi','Journal archive'),()=>showReportDetail('journals')],[label('Yanıt arşivi','Answer archive'),()=>showReportDetail('answers')]],set:[[label('Hesap','Account'),()=>openProfile()],[label('Tema','Theme'),'.settings-theme']]}[pg];
+ const opts=(globalThis.IYE?.active()?IYE.submenus():null)??{home:[[label('Alıntı','Quote'),'.iy-quote'],[label('Günlük','Journal'),'.iy-journal'],[label('Projeler','Projects'),'.project-add']],pomo:[['Pomodoro','#cw'],[label('Kronometre','Stopwatch'),'.stopwatch-card'],[label('Analiz','Analysis'),'.focus-history'],[label('Odak hedefleri','Focus goals'),()=>iyOpenGoals()]],todo:[[label('Bugünkü görevler','Today’s tasks'),'#nt'],[label('Yarın için plan','Tomorrow’s plan'),'#tomorrow-plans']],pc:[[label('Takvim','Calendar'),'.calendar-panel'],[label('Geleceğe notlar','Future notes'),'#fn-text']],rep:[[label('Geçmiş özetler','Past summaries'),()=>showReportDetail('summary')],[label('Günlük arşivi','Journal archive'),()=>showReportDetail('journals')],[label('Yanıt arşivi','Answer archive'),()=>showReportDetail('answers')]],set:[[label('Hesap','Account'),()=>openProfile()],[label('Tema','Theme'),'.settings-theme']]}[pg];
  if(!opts)return;const details=iyvNode('details','iyv-subnav'),summary=iyvNode('summary','',label('Alt menüler','Sections')+' · '+navLabel(pg)),group=iyvNode('div','iyv-subnav-items');
  for(const [name,action] of opts){if(typeof action==='string'&&!main.querySelector(action))continue;group.append(iyvButton(name,()=>{details.open=false;typeof action==='function'?action():scroll(action)}))}
  if(group.childElementCount){if(pg==='rep'&&reportDetail){group.prepend(iyvButton(label('Raporlara dön','Back to reports'),()=>{details.open=false;reportBack();resetMobileDockForPage()}))}details.append(summary,group);main.prepend(details)}
@@ -8493,15 +8639,15 @@ function iyArchiveDate(key){
  const [year,month,day]=key.split('-');
  return day+'.'+month+'.'+year.slice(-2);
 }
-function iyArchiveMarkup(entries){
- if(!entries.length)return '<div class="card"><div class="journal-grid"><p class="mut">'+(tr()?'Henüz günlük yok.':'No journal entries yet.')+'</p></div></div>';
- const pages=entries.map(([key,entry],index)=>`<article class="note-tile iy-archive-page" ${index?'hidden':''}>
+function iyArchiveMarkup(entries,title='',customPages=null){
+ if(!entries.length&&!customPages?.length)return '<div class="card"><div class="journal-grid"><p class="mut">'+(tr()?'Henüz günlük yok.':'No journal entries yet.')+'</p></div></div>';
+ const pages=customPages?customPages.map((html,i)=>`<article class="note-tile iy-archive-page" ${i?'hidden':''}>${html}</article>`).join(''):entries.map(([key,entry],index)=>`<article class="note-tile iy-archive-page" ${index?'hidden':''}>
    <h3><time datetime="${key}">${iyArchiveDate(key)}</time></h3><p>${esc(entry.text||'')}</p>
    <button class="g s" onclick="openJournalEntry('${key}')">${tr()?'Görüntüle / düzenle':'View / edit'}</button></article>`).join('');
- return `<section class="card iy-archive-book" data-index="0">
+ return `<section class="card iy-archive-book" data-index="0" data-cover="${esc(title)}">
    <button type="button" class="iy-archive-cover" onclick="iyArchiveTurn(this,0)">
      <span class="iy-archive-leaves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-     <span class="iy-archive-cover-label">${tr()?'Günlük kitabını aç':'Open journal book'}</span>
+     <span class="iy-archive-cover-label">${esc(title)||(tr()?'Günlük kitabını aç':'Open journal book')}</span>
    </button>
    <div class="iy-archive-open" hidden>
      <div class="iy-archive-controls">
@@ -8528,7 +8674,7 @@ function iyArchiveTurn(control,delta){
  const index=Number(book.dataset.index)||0,last=index===pages.length-1;
  if(delta===2||(delta===1&&last)||(delta===-1&&index===0)){
    const backCover=last&&delta!==-1;
-   cover.querySelector('.iy-archive-cover-label').textContent=backCover?(tr()?'Başa dön':'Back to the front'):(tr()?'Günlük kitabını aç':'Open journal book');
+   cover.querySelector('.iy-archive-cover-label').textContent=backCover?(tr()?'Başa dön':'Back to the front'):book.dataset.cover||(tr()?'Günlük kitabını aç':'Open journal book');
    cover.toggleAttribute('data-back-cover',backCover);
    open.hidden=true;cover.hidden=false;iyReplay(cover,'iy-archive-riffle');cover.focus();return;
  }
@@ -8710,6 +8856,11 @@ function iyGlassSearchEntries(owner){
  function nav(key,selector){reportDetail='';goTo('app',key);if(selector){setTimeout(()=>{if(A!==owner||pg!==key)return;document.querySelector(selector)?.scrollIntoView({block:'center',behavior:iyReduced()?'instant':'smooth'})},120)}}
  for(const [key] of NAV)add(menu,navLabel(key),navLabel(key)+' '+navShortLabel(key),()=>nav(key));
  if(globalThis.IYE?.active()){
+  const en=owner.english;
+  for(const [key,label] of [['library',iyGlassText('Dersler','Lessons')],['coach',iyGlassText('Konuşma koçu','Speaking coach')],['exam',iyGlassText('Denemeler','Exams')]])add(menu,label,label,()=>IYE.go(key));
+  for(const [key,entry] of Object.entries(en.reflections))add(iyGlassText('Ders günlüğü','Lesson journal'),iyArchiveDate(key),entry.text,()=>IYE.dateDetails(key));
+  for(const entry of Object.values(en.reminders))if(!entry.archivedAt)add(iyGlassText('Deneme hatırlatmaları','Exam reminders'),iyArchiveDate(entry.date),entry.text,()=>{IYE.resetStage();nav('home','#iye-reminders')});
+  for(const row of en.backlog)add(task,iyGlassText('Birikim','Backlog'),row,()=>nav('todo'));
   for(const row of owner.english.tasks)add(task,iyGlassText('Bugün','Today'),row.t,()=>nav('todo'));
   for(const [i,topic] of EnglishBank.topics.entries())add(menu,'English',topic[0],()=>IYE.go('topic',i));
   return results;
@@ -8762,14 +8913,14 @@ function iyOpenSearch(){
  modal.querySelector('[data-search-close]').onclick=()=>closeModal(modalId);render();requestAnimationFrame(()=>field.focus({preventScroll:true}));
 }
 function iyGlassPeriodSummary(card,kind){
- const owner=globalThis.IYE?.scope(A)??A,now=istanbulDayKey(),periods=['week','month','year'],starts=[insightWeek(now),now.slice(0,7)+'-01',now.slice(0,4)+'-01'];
+ const owner=globalThis.IYE?.scope(A)??A,now=istanbulDayKey(),periods=['week','month','year'],starts=[insightWeek(now),now.slice(0,7)+'-01',now.slice(0,4)+'-01-01'];
  const labels=[iyGlassText('Haftalık','Weekly'),iyGlassText('Aylık','Monthly'),iyGlassText('Yıllık','Yearly')];
- const data=kind==='focus'?insightData(owner,now):iyGoalData(owner,now);
+ const data=kind==='report'?iyGoalData(owner,now):insightData(owner,now);
  const goalData=kind==='focus'?iyGoalData(owner,now):data;
  const section=iyvNode('div','iy-glass-summary'),metric=iyvNode('div','iy-glass-metric'),desc=iyvNode('p','mut'),tabs=iyvNode('div','iy-glass-tabs');let reportDetails=null;
  metric.setAttribute('aria-live','polite');tabs.setAttribute('role','group');tabs.setAttribute('aria-label',iyGlassText('Dönem','Period'));
  section.append(metric,desc,tabs);
- if(kind==='report'){
+ if(kind==='report'||kind==='english'){
   const details=iyvNode('details','iy-glass-details'),label=iyvNode('summary','',iyGlassText('Daha fazla ayrıntı','More details'));reportDetails=iyvNode('div','report-stats');details.append(label,reportDetails);section.append(details);
  }
  let oldNumber='',selectedIndex=0;
@@ -8787,6 +8938,14 @@ function iyGlassPeriodSummary(card,kind){
    const minutes=Math.floor(total.focus/60),goal=index<2?iyGoalValue(owner,periods[index]):null;
    number(minutes,' '+iyGlassText('dk','min'),animate);
    desc.textContent=total.sessions+' '+iyGlassText('tamamlanan seans','completed sessions')+(goal?' · '+Math.round(insightTotals(goalData,start,now).focus/(goal*60)*100)+'% '+iyGlassText('hedef','goal'):'');
+  }else if(kind==='english'){
+   const practice=IYE.reportMetrics(owner,start,now,total);
+   number(practice.right,' / '+practice.count,animate);
+   desc.textContent=practice.caption;
+   reportDetails.replaceChildren();
+   for(const [title,count] of practice.rows){
+    const item=iyvNode('div');item.append(iyvNode('strong','',count),iyvNode('span','',title));reportDetails.append(item);
+   }
   }else{
    const stats=st(start,now),journals=Object.entries(owner.journal||{}).filter(([day,entry])=>day>=start&&day<=now&&String(entry?.text||'').trim()).length;
    number(stats.d,' / '+stats.t,animate);
@@ -8945,7 +9104,7 @@ function bindGlassSlides(){
   const track=e.target.closest(selector),button=e.target.closest('button,a[data-k]');
   if(!track||!button||button.disabled||track.closest('header,.is-collapsed'))return;
   const nav=track.id==='nav-aside';
-  if(nav&&(innerWidth>900||!A||view!=='app'))return;
+  if(nav&&(innerWidth>900||track.scrollWidth>track.clientWidth+1||!A||view!=='app'))return;
   const items=[...track.querySelectorAll(nav?'a[data-k]':'button')],start=items.indexOf(button);
   if(start<0||items.length<2)return;
   const centers=items.map(el=>{const r=el.getBoundingClientRect();return r.left+r.width/2});
@@ -9012,6 +9171,38 @@ function bindGlassSlides(){
  document.addEventListener('click',e=>{if(e.detail&&blocked?.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();blocked=null}},true);
 }
 bindGlassSlides();
+// Directional navigation for remotes. Respect existing keyboard widgets and dialogs.
+function iyRemoteMode(){
+ return window.matchMedia?.('(min-width:1280px) and (pointer:none)').matches;
+}
+function iyRemoteKey(event){
+ if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||!iyRemoteMode())return;
+ const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+ const active=document.activeElement;
+ if(!direction||active?.closest('input,textarea,select,[contenteditable=true]'))return;
+ const root=Array.from(document.querySelectorAll('.modal:not(.is-closing),#mini-cal.open')).at(-1)||document;
+ const visible=[...root.querySelectorAll('button,a[href],summary,input,textarea,select,[tabindex]')].filter(el=>{
+  if(el.disabled||el.tabIndex<0||el.closest('[hidden],[inert],[aria-hidden=true]'))return false;
+  const style=getComputedStyle(el);
+  return el.getClientRects().length&&style.visibility==='visible'&&style.pointerEvents!=='none';
+ });
+ if(!visible.length)return;
+ let next=visible[0];
+ if(visible.includes(active)){
+  const from=active.getBoundingClientRect();
+  next=null;
+  let best=Infinity;
+  for(const el of visible){
+   const box=el.getBoundingClientRect(),dx=box.left+box.width/2-from.left-from.width/2,dy=box.top+box.height/2-from.top-from.height/2;
+   const ahead=dx*direction[0]+dy*direction[1];
+   if(ahead<=1)continue;
+   const offset=Math.abs(direction[0]?dy:dx),score=ahead+offset*2;
+   if(score<best){best=score;next=el}
+  }
+ }
+ if(next){event.preventDefault();next.focus({preventScroll:true});next.scrollIntoView({block:'nearest',inline:'nearest'})}
+}
+document.addEventListener('keydown',iyRemoteKey);
 
 // Start on welcome. Only Continue or an explicit authentication callback enters the app.
 view='welcome';pg='home';A=null;

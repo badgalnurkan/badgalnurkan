@@ -41,7 +41,7 @@ async function run(){
   assert.equal(await js('return ('+englishExercise.toString()+')()'),true);
   console.log('PASS Safari English study and Day isolation');
   await js('IYE.switchTo(false);return true');
-  for(const [width,height] of sizes){
+  for(const [width,height] of [...sizes,[280,320],[480,840],[834,1194],[1024,768],[1280,800]]){
    const result=await request('/execute/async',{script:`
     const done=arguments[arguments.length-1],frame=document.createElement('iframe');
     frame.style.cssText='border:0;width:${width}px;height:${height}px';
