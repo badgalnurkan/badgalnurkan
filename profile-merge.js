@@ -163,6 +163,16 @@ const IYProfileMerge=(()=>{
     if (equal(local, remote)) return clone(local);
     if (equal(local, base)) return clone(remote);
     if (equal(remote, base)) return clone(local);
+    if(path.length===1&&path[0]==='english'&&object(local)&&object(remote)&&(base===ABSENT||object(base))){
+      const decision=typeof preferLocal==='function'?key=>preferLocal('english.'+key):preferLocal;
+      const nested=merge(base===ABSENT?{}:base,local,remote,decision);
+      conflicts.push(...nested.conflicts.map(key=>'english.'+key));
+      return nested.merged;
+    }
+    if(path.length===1&&['run','lesson'].includes(path[0])&&local!==ABSENT&&remote!==ABSENT){
+      conflicts.push(path[0]);
+      return clone((typeof preferLocal==='function'?preferLocal(path[0]):preferLocal)?local:remote);
+    }
     if(path.length===1&&path[0]==='pomoInsightEvents'){
       const merged=mergeInsightEvents(base,local,remote);
       if(merged)return merged;

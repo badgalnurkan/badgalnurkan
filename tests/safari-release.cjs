@@ -1,5 +1,5 @@
 'use strict';
-const {exercise,sizes}=require('./release.browser.cjs');
+const {exercise,sizes,englishExercise}=require('./release.browser.cjs');
 const {spawn}=require('node:child_process');
 const assert=require('node:assert/strict');
 async function run(){
@@ -32,6 +32,15 @@ async function run(){
    }
    return true;`),true);
   console.log('PASS Safari backlog and all eight tasks');
+  await request('/url',{url:'http://127.0.0.1:4173/review-app.html?lang=tr&page=home&date=2026-12-20'});
+  assert.ok(await request('/execute/async',{script:`
+   const done=arguments[arguments.length-1],until=Date.now()+6000;
+   const check=()=>{if(location.search.includes('page=home')&&document.body.dataset.previewReady)return done(true);
+    if(Date.now()>=until)return done(false);setTimeout(check,60)};
+   check();`,args:[]}), 'Safari home loaded');
+  assert.equal(await js('return ('+englishExercise.toString()+')()'),true);
+  console.log('PASS Safari English study and Day isolation');
+  await js('IYE.switchTo(false);return true');
   for(const [width,height] of sizes){
    const result=await request('/execute/async',{script:`
     const done=arguments[arguments.length-1],frame=document.createElement('iframe');

@@ -89,8 +89,10 @@ test('random future questions keep their identity and translate without being re
  for(const kind of ['week','month']){
   const {context,f,render}=fixture(),next=kind==='week'?'2026-11-30':'2026-12';render(kind);
   f.addRandQ(next,'plan');const question=context.A.planningQs[next][3];
-  assert.equal(question.qid,'plan.random.'+kind+':0');
-  assert.equal(f.reportQuestionText(question,'tr'),f.banks['plan.random.'+kind].tr[0]);
+  const id=Number(question.qid.split(':').pop());
+  assert.equal(question.qid,'plan.random.'+kind+':'+id);
+  assert.ok(!context.A.planningQs[next].slice(0,3).some(row=>row.qid===question.qid));
+  assert.equal(f.reportQuestionText(question,'tr'),f.banks['plan.random.'+kind].tr[id]);
   assert.equal(f.reportQuestionText(question,'en'),question.q);
  }
 });

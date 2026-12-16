@@ -1,3 +1,9 @@
+# 16 Aralık 2026 — v1.4.0
+
+Improvin’ your english. mevcut oturumu paylaşır. Kayıtlar kullanıcı profilinin english alanında tutulur. Bölüm değişiminde hareketli sayaç duraklatılır. Çalışma günü Türkiye saatine göre sayılır. Seviye testi yaklaşık bir başlangıç önerisi verir. Alıştırmalar özgün dilbilgisi pratiğidir. Konuşma koçu yazılı kalıplar üzerinden çalışır. Destekleyen tarayıcılar sesli örnek oynatabilir. Bilinmeyen ifadeler yanlış sayılmaz.
+
+Testler 1.507 günlük seriyi, iki tamamen boş günü, ertelenen dersi, cevap anahtarlarını, testlerin çakışmasını ve koç geri bildirimini kapsar. Tarayıcı senaryoları izole örnek hesapla çalışır. Hedef seçilmezse Main Approach kullanılır. Deneme havuzu ayrıdır. PDF modu süresizdir. YDT neti yerleştirme puanı değildir. Geri sayımlar ÖSYM takviminin 16 Aralık 2026 tarihli görünümüne dayanır. Gerçek öğrenci verileri veya kişisel mikrofon izni kullanılmaz.
+
 # 16 Aralık 2026 — v1.3.17
 
 Yarın için planlama en az beş görev varsa ve bugünkü görevlerin tamamı bittiyse açılır. Aynı gün arşivlenen görevler sayılır. Bekleyen ve çarpı işaretli görevler planlamayı kilitler. Birikimden görev taşınırsa eski planlar korunur. Tarayıcı senaryosu tek görevden sonra, sekiz görevde ve yeniden kilitlenirken alanları denetler. Ekran ölçüleri simüle edilir.

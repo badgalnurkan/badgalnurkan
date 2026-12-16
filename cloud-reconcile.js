@@ -22,7 +22,7 @@ const IYReconcile=(()=>{
   v13ProtectLegacyCollision(remote.u,uid);
   const old=A.u,next=norm(clone(remote));next.email=A.email;next.mail=A.mail;
   if(next.u!==old)delete DB.accounts[old];
-  DB.accounts[next.u]=next;DB.lastUser=next.u;A=next;setItem(LSK,JSON.stringify(DB));
+  DB.accounts[next.u]=next;DB.lastUser=next.u;const previous=A;A=next;globalThis.IYE?.adopt(previous,next);setItem(LSK,JSON.stringify(DB));
   if(view==='app'){applyTheme();renderPage()}return true;
  }
  // A server-confirmed entry can be acknowledged independently of rendering.

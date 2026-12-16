@@ -54,6 +54,63 @@ function exercise(){
  check(!pm.run&&pm.n===0&&pm.left===pm.w*60&&pm.ph==='w'&&!A.pomo.run,'fifth break');
  return true;
 }
+function englishExercise(){
+ const check=(value,msg)=>{if(!value)throw Error('English '+msg)};
+ const one=s=>document.querySelector(s);
+ const click=s=>{const el=one(s);check(el,'missing '+s);el.click()};
+ const act=(a,v)=>click('[data-en="'+a+'"]'+(v!==undefined?'[data-value="'+v+'"]':''));
+ const preserved=()=>JSON.stringify([A.tasks,A.plans,A.activeDays,A.journal,A.pomo,A.presets,A.focusGoals,A.focusHistory,A.pomoInsightNotes,A.qs,A.annualReports]);
+ const before=preserved();
+ if(!one('.iye-launch button')){
+  const context=[location.href,pg,typeof IYE,document.querySelector('#mn')?.innerText?.slice(0,75)];
+  try{P.home()}catch(e){throw Error(context+' '+e+' '+e.stack)}
+  throw Error('Missing English launch '+context);
+ }
+ click('.iye-launch button');check(IYE.active(),'launch');
+ check(one('.top-brand').textContent.includes('english'),'header');
+ const w=A.english;
+ act('start','level');check(w.run.ids.length===20,'placement');
+ const answerAll=()=>{
+  const count=w.run.ids.length;
+  for(let i=0;i<count;i++){act('answer',0);if(i+1<count)act('jump',i+1)}
+  act('submit');
+ };
+ answerAll();check(w.level==='B2','placement score');
+ act('screen','home');act('start','lesson');answerAll();
+ check(Number.isInteger(w.completed[istanbulDayKey()]),'daily completion');
+ act('screen','coach');
+ const form=one('form[data-english="reply"]');
+ form.querySelector('textarea').value='I has an appointment.';
+ form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+ check(Object.values(w.dialogues)[0]?.status==='grammar','coaching');
+ act('screen','exam');act('exam',6);check(w.run.ids.includes('xc0-0'),'memory');answerAll();
+ pg='todo';P.todo();one('#nt').value='Private English task';addT();
+ check(w.tasks[0]?.t==='Private English task','tasks');
+ pg='pomo';P.pomo();check(one('#iye-tense'),'picker');
+ IYE.chooseTopic(4);const now=Date.parse('2026-12-20T12:00Z');
+ logFocusSegment(now,now-1500000,true);persistPomodoroState();P.pomo();
+ check(w.focusHistory[0]?.topic===4&&one('.iye-focus').textContent.includes('Present Perfect'),'focus history');
+ click('.focus-day');one('#pomo-insight-note').value='Only English';click('#pomo-insight-save');
+ check(Object.keys(w.pomoInsightNotes).length===1,'notes');
+ restoreInsightOrigin();pg='rep';P.rep();check(one('.iye')&&!one('.iy-report-overview'),'reports');
+ pg='pc';P.pc();check(one('.progress-calendar')&&!one('#fn-text'),'study calendar');
+ pg='set';P.set();act('target','YDS');check(w.target==='YDS','goal');
+ resetSys();check(one('#reset-modal').textContent.includes('Only English'),'reset scope');closeModal('reset-modal');
+ check(before===preserved(),'Day isolation');
+ IYE.switchTo(false);check(!IYE.active()&&before===preserved(),'return');
+ IYE.switchTo(true);check(A.english===w&&w.tasks[0].t==='Private English task','resume');
+ act('screen','exam');act('exam',20);act('answer',1);
+ const examEnd=w.run.end;
+ IYE.switchTo(false);check(before===preserved(),'Day unchanged while exam is suspended');
+ IYE.switchTo(true);check(w.run?.answers[0]===1&&w.run.end===examEnd,'exam continuation');
+ pg='pomo';P.pomo();
+ Object.assign(pm,{w:32,b:6,run:1,ph:'w',n:0,end:Date.now()+32*60000,segmentStart:Date.now(),paused:false});
+ IYE.switchTo(false);
+ check(!pm.run&&w.pomo.w===32&&w.pomo.paused&&before===preserved(),'separate paused timer');
+ IYE.switchTo(true);check(pm.w===32&&pm.paused,'timer restored from original subject');
+ return true;
+}
+
 async function verify(browser,name,root){
  const page=await browser.newPage({reducedMotion:'reduce',serviceWorkers:'block'});
  try{
@@ -147,7 +204,28 @@ async function verify(browser,name,root){
     box.querySelector('[data-next]').click();box.querySelector('[data-yes]').click();
     return !A.journal['2026-12-17']&&A.journal['2026-12-18'].text==='keep';
   }),true);
+  await visit('home');
+  assert.equal(await page.evaluate(englishExercise),true);
+  for(const [width,height] of sizes){
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>document.fonts.ready.then(()=>true));
+   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+   assert.ok(overflow<=1,name+' English layout '+width+' extra '+overflow);
+  }
+  assert.ok(await page.evaluate(()=>{const user=A,before=JSON.stringify(A.pomo);goHome();return A===null&&user.english.pomo.w===32&&JSON.stringify(user.pomo)===before&&!IYE.active()&&!!document.querySelector('.iy-english-entry')}));
+  await page.locator('.iy-english-entry').click();
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem('iye.open')),'requested');
+  // Only review-app accepts this synthetic login. No OAuth requests are sent.
+  await page.goto(root+'/review-app.html?lang=tr&page=welcome&date=2026-12-20#access_token=preview',{waitUntil:'domcontentloaded'});
+  await page.evaluate(()=>{history.replaceState(null,'',location.pathname+location.search);window.postMessage('preview-login',location.origin)});
+  await page.locator('[data-en="start"][data-value="level"]').waitFor({timeout:5000});
+  assert.equal(await page.evaluate(()=>IYE.active()),true);
+  await page.evaluate(()=>IYE.switchTo(false));
+  await page.goto(root+'/review-app.html?lang=tr&page=home&date=2026-12-20',{waitUntil:'domcontentloaded'});
+  assert.equal(await page.evaluate(englishExercise),true);
+  await page.evaluate(()=>IYE.switchTo(false));
+  console.log('PASS',name,'English placement, course, coach, exams, Pomodoro, notes, Day isolation, eight layouts');
   console.log('PASS',name,'focus days, note editing, archive, restore, deletion, resets, fifth break, backlog, quiz and eight layouts');
  }finally{await page.close()}
 }
-module.exports={verify,exercise,sizes};
+module.exports={verify,exercise,sizes,englishExercise};
