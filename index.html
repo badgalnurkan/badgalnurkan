@@ -3270,7 +3270,8 @@ function welcomeGreetingMarkup(showRemembered=true){
 const SITE_VERSION='1.3.15';
 const SITE_RELEASE='2026-12-16-v1315-backlog';
 const SITE_CHANGES=[
- {date:'2026-12-16',trTitle:'Birikimden bugüne',enTitle:'From backlog to today',items:[
+ {date:'2026-12-16',trTitle:'Birikim ve yarın için planlama',enTitle:'Backlog and tomorrow’s plans',items:[
+ ['Bugün beş görev tamamladığında yarın için planlama açılır. İlk dört görevden sonra bugüne görev eklemeye devam edebilirsin.','Planning for tomorrow opens after you finish five tasks today. You can keep adding tasks for today after the first four.'],
  ['Birikim listesinin altındaki “Hepsini bugüne taşı” düğmesiyle tüm görevlerini tek seferde bugüne ekleyebilirsin. Birikim arşivin ayrı kalır.','Use “Move all to today” below your backlog to move every task in one go. Archived tasks stay separate.']
  ]},
  {date:'2026-12-16',trTitle:'Günlük odak ve raporlar',enTitle:'Daily focus and reports',items:[
@@ -5155,14 +5156,18 @@ P.todo=()=>{
   const bl=A.backlog.map((bt,i)=>`<div class="task"><span>${esc(bt)}</span><button class="g s" onclick="fromBack(${i})">${t('addToToday')}</button><button class="g s d" onclick="A.backlog.splice(${i},1);save();P.todo()">${t('delete')}</button></div>`).join('');
 
   const archivedBacklog=(A.backlogArchive||[]).map((bt,i)=>({bt,i})).reverse().map(({bt,i})=>`<div class="task"><span>${esc(bt)}</span><button class="g s" onclick="fromBack(${i},true)">${t('addToToday')}</button></div>`).join('');
-  const dayFinished=allTodayTasksArchived();
+  const {done,minimum,unlocked}=tomorrowPlanning();
+  const dayFinished=unlocked&&A.tasks.length===0;
+  const planHint=unlocked
+    ?(tr()?'Yarın için planlama açık. Eklediğin görevler yarın görünecek.':'Planning is open. These tasks will appear tomorrow.')
+    :(tr()?`Yarını planlamak için bugün ${minimum} görev tamamla. Şu an ${done}/${minimum}.`:`Complete ${minimum} tasks today to plan for tomorrow. Progress ${done}/${minimum}.`);
   const renderedTodayTasks=sortedTaskEntries.map(({task,index})=>tk(task,index)).join('');
   const emptyTodayText=dayFinished
     ?(tr()?'Bugünkü görevlerin raporlara kaydedildi. Bundan sonraki yeni görevler yarına eklenir.':'Today is completed and archived. New tasks will be planned for tomorrow.')
     :t('addTask');
   const todayTasksMarkup=renderedTodayTasks||`<p class="mut">${esc(emptyTodayText)}</p>`;
   M(`<div class="card"><h2>${t('today')} — ${fmt(today())}</h2><div class="task-sort-control"><label for="task-sort-mode">${tr()?'Sıralama':'Sort by'}</label><select id="task-sort-mode" class="task-sort-select" onchange="setTaskOrder(this.value)"><option value="manual" ${taskSortMode()==='manual'?'selected':''}>${tr()?'Manuel':'Manual'}</option><option value="alpha" ${taskSortMode()==='alpha'?'selected':''}>${tr()?'Alfabetik (A–Z)':'Alphabetical (A–Z)'}</option><option value="newest" ${taskSortMode()==='newest'?'selected':''}>${tr()?'En yeni eklenen':'Newest added'}</option><option value="reverse" ${taskSortMode()==='reverse'?'selected':''}>${tr()?'En sondan başa':'Last to first'}</option></select></div><div id="tl">${todayTasksMarkup}</div><div class="row" style="margin-top:.8rem"><textarea rows="1" class="task-compose" id="nt" aria-describedby="nt-error" oninput="clearInputError(this,'nt-error')" maxlength="120" aria-label="${dayFinished?(tr()?'Yarın için yeni görev':'New task for tomorrow'):t('newTask')}" placeholder="${dayFinished?(tr()?'Yarın için yeni görev':'New task for tomorrow'):t('newTask')}" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();addT()}"></textarea><button onclick="addT()">${dayFinished?(tr()?'Yarına ekle':'Add tomorrow'):t('add')}</button><button type="button" class="g s" onclick="suggestRandomTask()">${tr()?'Rastgele görev öner':'Suggest random task'}</button></div><p id="nt-error" class="report-field-error todo-entry-error" role="status" aria-live="polite"></p></div>
-  <div class="card"><h2>${tr()?'Yarın için planlama':'Plan for tomorrow'} · ${fmt(next)}</h2><p class="mut">${tr()?'Bugünkü tüm görevleri tamamladığında buraya yazdıkların yarın açılır.':'Complete all of today\'s tasks to unlock tomorrow\'s list.'}</p><div id="tomorrow-plans">${planned||'<p class="mut">'+(tr()?'Henüz plan yok.':'No plans yet.')+'</p>'}</div><div class="tomorrow-plan-add"><textarea rows="1" class="task-compose" id="plan-input" aria-describedby="plan-input-error" oninput="clearInputError(this,'plan-input-error')" ${dayFinished?'':'disabled'} maxlength="120" placeholder="${tr()?'Yarın ne yapacaksın?':'Tomorrow\'s task'}" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();addTomorrowPlan()}"></textarea><button onclick="addTomorrowPlan()" ${dayFinished?'':'disabled'}>${tr()?'Yarına ekle':'Add tomorrow'}</button></div><p id="plan-input-error" class="report-field-error" role="status" aria-live="polite"></p>${dayFinished?'':`<small class="mut">${tr()?'Önce bugünkü görevlerin tümünü tamamla.':'Complete all of today\'s tasks first.'}</small>`}</div>
+  <div class="card"><h2>${tr()?'Yarın için planlama':'Plan for tomorrow'} · ${fmt(next)}</h2><p class="mut" id="tomorrow-hint">${planHint}</p><div id="tomorrow-plans">${planned||'<p class="mut">'+(tr()?'Henüz plan yok.':'No plans yet.')+'</p>'}</div><div class="tomorrow-plan-add"><textarea rows="1" class="task-compose" id="plan-input" aria-describedby="tomorrow-hint plan-input-error" oninput="clearInputError(this,'plan-input-error')" ${unlocked?'':'disabled'} maxlength="120" placeholder="${tr()?'Yarın ne yapacaksın?':'Tomorrow\'s task'}" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();addTomorrowPlan()}"></textarea><button onclick="addTomorrowPlan()" ${unlocked?'':'disabled'}>${tr()?'Yarına ekle':'Add tomorrow'}</button></div><p id="plan-input-error" class="report-field-error" role="status" aria-live="polite"></p></div>
   <div class="card backlog-active"><h2>${t('backlog')} (${A.backlog.length}/10)</h2>
     ${bl||'<p class="mut">'+t('noRecords')+'</p>'}
     <button type="button" class="s move-all-today" onclick="moveBacklogToday()" ${bl?'':'disabled'}>${tr()?'Hepsini bugüne taşı':'Move all to today'}</button>
@@ -5323,8 +5328,13 @@ function saveTaskEdit(){
   taskEditContext=null;closeModal('task-edit-modal');P.todo();
 }
 function allTodayTasksArchived(){
-  return A && A.day===today() && A.tasks.length===0 &&
-    Array.isArray(A.completedBatches?.[today()]) && A.completedBatches[today()].length>0;
+  return A && A.tasks.length===0 && tomorrowPlanning().unlocked;
+}
+function tomorrowPlanning(){
+  const day=today(),minimum=5;
+  // Include earlier batches from the same day. Pending and crossed-out tasks never qualify.
+  const done=A&&A.day===day?items(day).filter(task=>task.done).length:0;
+  return {done,minimum,unlocked:done>=minimum};
 }
 function moveBacklogToday(archived=false){
  const key=archived?'backlogArchive':'backlog';
@@ -5367,7 +5377,7 @@ function mk(i,status){
   const allDone=archiveFinishedTasks();
   vibrateTask();recordActivity();P.todo();
   if(status==='miss'&&typeof document!=='undefined')document.getElementById('t'+i)?.classList.add('iy-pulse');
-  if(allDone)toast(tr()?'Bugünkü görevler Raporlar’a kaydedildi. Yeni görevler yarına planlanacak.':'Today’s tasks were saved to Reports. New tasks will go to tomorrow.',null,true);else if(typeof toast==='function')toast(tr()?'Görev durumu güncellendi.':'Task status updated.',null,true);
+  if(allDone)toast(tr()?'Tamamlanan görevler Raporlar’a kaydedildi.':'Completed tasks were saved to Reports.',null,true);else if(typeof toast==='function')toast(tr()?'Görev durumu güncellendi.':'Task status updated.',null,true);
 }
 function archiveFinishedTasks(){
   if(A.day!==today()||!A.tasks.length||!A.tasks.every(task=>taskStatus(task)==='done'))return false;
@@ -5379,7 +5389,7 @@ function archiveFinishedTasks(){
 }
 function ensurePlans(){if(!A.plans||typeof A.plans!=='object')A.plans={}}
 function pushTomorrowPlan(value){
-  if(!allTodayTasksArchived())return false;
+  if(!tomorrowPlanning().unlocked)return false;
   const v=String(value||'').trim().slice(0,120);if(!v)return false;
   ensurePlans();const next=addD(today(),1);
   if(!Array.isArray(A.plans[next]))A.plans[next]=[];
@@ -5388,7 +5398,7 @@ function pushTomorrowPlan(value){
 }
 function addTomorrowPlan(text){
   if(A.day!==today()){shell();return false}
-  if(!allTodayTasksArchived())return false;
+  if(!tomorrowPlanning().unlocked)return false;
   const field=$('#plan-input'),v=String(text||field?.value||'').trim().slice(0,120);
   if(!v){showInputErrors([field],$('#plan-input-error'),tr()?'Lütfen bir görev yaz.':'Please enter a task.');return false}
   if(!pushTomorrowPlan(v))return false;

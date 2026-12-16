@@ -1,6 +1,7 @@
-# 16 Aralık 2026 — v1.3.15 Birikim düzeltmesi
+# 16 Aralık 2026 — v1.3.15 Birikim ve yarın için planlama
 
-Ana Birikim ve Birikim arşivi ayrı ayrı bugüne taşınır. 470 yerel test ve önizleme derlemesi geçti. Yeni test aynı başlıklı kayıtları, ikinci tıklamayı, tarih değişimini ve arşiv ayrımını kapsar. Tarayıcı senaryosu ana düğmeyi sekiz boyutta kontrol eder.
+Ana Birikim ve Birikim arşivi ayrı ayrı bugüne taşınır. 471 yerel test ve önizleme derlemesi geçti. Yeni test aynı başlıklı kayıtları, ikinci tıklamayı, tarih değişimini ve arşiv ayrımını kapsar. Tarayıcı senaryosu ana düğmeyi sekiz boyutta kontrol eder.
+Bugünkü tamamlanmış görevler beşe ulaştığında yarın için planlama açılır. Sayaç aynı gün içindeki kayıtları ve etkin listedeki onaylı görevleri birlikte sayar. Testler beşinci görevden önceki kilidi, yarım kalan görevleri ve işaretin geri alınmasını kapsar.
 
 # 16 Aralık 2026 — v1.3.15
 

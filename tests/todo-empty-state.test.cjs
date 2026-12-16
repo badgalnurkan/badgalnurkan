@@ -31,7 +31,7 @@ function renderTodo(tasks, { archived = false, lang = 'tr' } = {}) {
     fmt: d => d,
     taskSortMode: () => 'manual',
     M: markup => output.push(markup),
-    allTodayTasksArchived: () => archived,
+    tomorrowPlanning: () => ({done:archived?5:0,minimum:5,unlocked:archived}),
     tk: (task, index) => '<div class="task" data-task-index="' + index + '">' + esc(task.t) + '</div>'
   };
   vm.runInNewContext(todo, context, { timeout: 1000 });

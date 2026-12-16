@@ -67,6 +67,18 @@ async function verify(browser,name,root){
   await page.locator('.backlog-archive summary').click();
   await page.locator('.backlog-archive').getByText('Move all to today',{exact:true}).click();
   assert.deepEqual(await page.evaluate(()=>[A.backlogArchive.length,...A.tasks.slice(-3).map(x=>x.t)]),[0,'a','b','a']);
+  await page.evaluate(()=>{A.tasks=[];A.completedBatches={};A.plans={};P.todo()});
+  for(let n=1;n<=5;n++){
+   await page.locator('#nt').fill('Task '+n);
+   await page.locator('button[onclick="addT()"]').click();
+   await page.locator('#tl .ck').click();
+   assert.equal(await page.locator('#plan-input').isEnabled(),n===5);
+   assert.equal(await page.locator('.tomorrow-plan-add button').isEnabled(),n===5);
+  }
+  await page.locator('#plan-input').fill('Tomorrow');
+  await page.locator('.tomorrow-plan-add button').click();
+  assert.equal(await page.locator('#tomorrow-plans .task span').textContent(),'Tomorrow');
+  console.log('PASS',name,'five completed tasks unlock tomorrow');
   await visit('home');
   await page.locator('.iy-quiz button').first().click({timeout:10000});
   assert.equal(await page.locator('.iy-quiz .iy-right').count(),1);

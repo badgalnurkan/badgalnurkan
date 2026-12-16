@@ -57,7 +57,7 @@ module.exports=async function verifyGrowingText(browser,engine){
       assert.equal(await page.locator('#task-edit-text').inputValue(),task);
       await page.locator('#task-edit-text').press('Escape');
       await page.locator('#task-edit-modal').waitFor({state:'detached'});
-      await page.evaluate(value=>{A.completedBatches[A.day]=[{t:'Bitti',s:'done'}];A.tasks=[];A.backlog=[value];P.todo()},task);
+      await page.evaluate(value=>{A.completedBatches[A.day]=Array.from({length:5},(_,i)=>({t:'Bitti '+i,s:'done'}));A.tasks=[];A.backlog=[value];P.todo()},task);
       await write(page.locator('#plan-input'),task);
       await page.locator('#plan-input').press('Enter');
       assert.equal(await page.locator('#tomorrow-plans .task span').last().textContent(),task);
