@@ -1,3 +1,9 @@
+# 17 Aralık 2026 — v1.4.3
+
+Day ve English tarih alanlarında tek bir gg.aa.yy kontrolü ve eksik iki alanın aynı gönderimde işaretlenmesi sınanır. English deneme saati, düzenleme, arşiv, geri getirme ve silme işlemleri ile üç rapor arşivinde geri dönüş ayrı örnek hesapta kontrol edilir. English yanıtlarının yıl sonu kilidi Day kayıtlarına bağlı değildir.
+
+Hedef boyutu denetimi 393 × 852 dahil 17 tarayıcı profili içerir. TV işaretçisi ve kumanda yönleri benzetilir. Safari denetimi macOS’ta daraltılmış görünüm alanlarını kullanır. Fiziksel telefon, saat, tablet ve TV denetimi anlamına gelmez. Çalıştırma sonuçları ilgili commit’in GitHub Actions kayıtlarındadır.
+
 # 16 Aralık 2026 — v1.4.1
 
 English sayfalarını açmak seriyi artırmaz. Seviye tespitinde yirmi temel soru ve zor bölümdeki hatalara göre en fazla beş orta düzey ek soru bulunur. “Bilmiyorum” denemelerde boş sayılır. Koç Türkiye gününe göre 14 ortam arasında döner. Deneme saatlerinin güncellenebildiği sayaçta 2027 başlangıç saatleri tahmin olarak etiketlenir. Seri hedefi varsayılan olarak 7 gündür.

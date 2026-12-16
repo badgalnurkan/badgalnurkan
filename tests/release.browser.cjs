@@ -104,20 +104,26 @@ function englishExercise(){
  check(journal.maxLength===1000&&one('#iye-journal output').textContent==='5/1000','live counter');
  const reminder=one('[data-english="reminder"]');
  reminder.querySelector('button[type=submit]').click();
- check(reminder.querySelector('[aria-invalid="true"]'),'required reminder');
+ check(reminder.elements.namedItem('label').getAttribute('aria-invalid')==='true'&&reminder.elements.namedItem('date').getAttribute('aria-invalid')==='true','both exam fields required');
  check(reminder.querySelector('.iy-reel-trigger'),'shared date reel');
  const dateControl=reminder.querySelector('.iy-date-control'),dateTrigger=dateControl?.querySelector('button.iy-date-trigger');
  check(dateControl&&dateTrigger&&dateControl.querySelectorAll('button').length===1,'single exam date control');
- check(dateTrigger.querySelector('.iy-date-text').textContent===iyArchiveDate(reminder.elements.namedItem('date').value),'exam date format');
+ check(dateTrigger.getAttribute('aria-invalid')==='true'&&dateTrigger.textContent.includes('dd.mm.yy'),'empty exam date');
+ dateTrigger.click();click('#iy-date-reel .iy-reel-actions button:last-child');
+ check(dateTrigger.querySelector('.iy-date-text').textContent===iyArchiveDate(istanbulDayKey())&&!dateTrigger.hasAttribute('aria-invalid')&&reminder.elements.namedItem('label').getAttribute('aria-invalid')==='true','exam date format and independent validation');
  reminder.elements.namedItem('label').value='Mock';
  reminder.querySelector('button[type=submit]').click();
  const key=Object.keys(w.reminders)[0],confirm=()=>click('#iye-confirm button[type=submit]');
  check(key&&one('#iye-journal textarea').value==='Draft','preserved journal draft');
- act('edit',key);one('#iye-confirm input').value='Renamed';confirm();
+ act('edit',key);one('#iye-confirm input').value='Renamed';
+ check(one('#iye-confirm .iy-date-trigger')&&one('#iye-confirm [name=time]').value==='09:00','shared edit date and time');
+ one('#iye-confirm [name=time]').value='13:10';confirm();
+ check(w.reminders[key].time==='13:10'&&one('#iye-reminders .project-task small').textContent.includes('13:10'),'reminder time');
  check(w.reminders[key].text==='Renamed','rename');
  act('miss',key);check(w.reminders[key].status==='miss','miss');act('done',key);
  act('archive',key);confirm();check(w.reminders[key].archivedAt,'archive');
- act('restore',key);confirm();check(!w.reminders[key].archivedAt,'restore');
+ check(one('#iye-reminder-archive.modal [data-en=restore]'),'archive dialog');
+ act('restore',key);check(one('#iye-confirm .iy-date-trigger')&&one('#iye-confirm [name=time]').value==='13:10','restore date and time');confirm();check(!w.reminders[key].archivedAt,'restore');
  act('archive',key);confirm();act('erase',key);confirm();check(!w.reminders[key],'permanent delete');
  click('#iye-journal button');check(w.reflections[istanbulDayKey()].text==='Draft','lesson saved');
  act('insights');one('#iye-confirm input').value='12';confirm();check(w.streakGoal===12,'goal');
@@ -144,7 +150,12 @@ function englishExercise(){
  const joined=A.reportJoinedAt;
  A.reportJoinedAt='2026-11-01T09:00:00.000Z';
  P.rep();check(one('.iye')&&!one('.iy-report-overview'),'reports');
- check(one('#iye-summary.iye-archive')&&one('#iye-answers.iye-archive')&&one('[data-en="journals"]'),'Day-style archives');
+ check(document.querySelectorAll('.report-archives .row > button.iy-glass-control').length===3,'Day-style archives');
+ for(const kind of ['summary','journals','answers']){
+  act(kind);check(one('#iye-archive-page')&&!one('.report-archives'),kind+' separate view');
+  if(kind==='journals')check(one('#iye-archive-page .iy-archive-cover'),'journal pages');
+  act('archive-back');check(one('.report-archives'),'back to archives');
+ }
  const tabs=document.querySelectorAll('#iye-overview .iy-glass-tabs button');
  check(tabs.length===3,'period tabs');tabs[2].click();
  check(tabs[2].getAttribute('aria-pressed')==='true','annual report');
@@ -154,7 +165,7 @@ function englishExercise(){
  check(review.querySelectorAll('[aria-invalid="true"]').length===3,'report input warnings');
  for(const field of review.querySelectorAll('textarea'))field.value='English only';
  review.querySelector('button:not([type=button])').click();
- check(Object.values(w.reviews).length===1&&!one('#iye-answers').textContent.includes('English only'),'year-end lock');
+ act('answers');check(Object.values(w.reviews).length===1&&!one('#iye-archive-page').textContent.includes('English only'),'year-end lock');act('archive-back');
  act('review-form','week');check(one('[data-english="review"] textarea').value==='English only','edit in open period');act('reports');
  A.reportJoinedAt=joined;
  pg='pc';P.pc();check(one('.progress-calendar')&&!one('#fn-text'),'study calendar');
