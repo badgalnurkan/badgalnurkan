@@ -44,10 +44,11 @@ function choose(w,kind,topic,n){
  const {missed}=metrics(w),memory=Object.values(w.dialogues).filter(x=>x.id).sort((a,b)=>b.at-a.at);
  const reviewed=shuffle([...new Set(memory.map(m=>m.id))]).slice(0,n>=20?3:1);
  const weaknesses=shuffle(missed).slice(0,Math.floor(n/3));
+ const reading=shuffle(bank.filter(q=>q.id.startsWith('r')).map(q=>q.id)).slice(0,n>=80?12:n>=20?4:1);
  const pool=bank.filter(q=>!q.id.startsWith('c'));
  const mix=shuffle(topics.map((_,i)=>shuffle(pool.filter(q=>q.topic===i))[0].id));
  const rest=shuffle(pool.filter(q=>q.topic==null||Number(q.id.split('-')[1])>=6).map(q=>q.id));
- return shuffle([...new Set([...reviewed,...weaknesses,...mix,...rest,...shuffle(pool.map(q=>q.id))])].slice(0,n));
+ return shuffle([...new Set([...reviewed,...reading,...weaknesses,...mix,...rest,...shuffle(pool.map(q=>q.id))])].slice(0,n));
 }
 const normalize=t=>String(t).trim().replace(/[‘’]/g,"'").replace(/\s+/g,' ');
 function checkReply(value,turn){
@@ -55,6 +56,7 @@ function checkReply(value,turn){
  const plain=t=>t.toLowerCase().replace(/[,.?!]/g,'').trim();
  const target=forms.find(s=>plain(s)===plain(answer));
  if(forms.includes(answer))return 'correct';
+ if(/^(i|we|they|you) (has|is)\b|^(she|he|it) (have|are)\b|\bdoes (it|she|he) (opens|costs)\b|\bi am look for\b/i.test(answer))return 'grammar';
  if(target)return target.toLowerCase()===answer.toLowerCase()?'capital':'punctuation';
  if(turn[3].split('|').some(s=>plain(s)===plain(answer)))return 'grammar';
  return 'alternative';
@@ -139,7 +141,7 @@ function hero(w){
  const now=day(),i=plan(w,now),topic=topics[i],done=Number.isInteger(w.completed[now]);
  if(!done&&!w.lesson){w.lesson={day:now,topic:i};save()}
  const q=byId.get('t'+i+'-'+(Math.abs(gap('2026-01-01',now))%6)),answer=w.daily[now];
- return `<section class="card iye-hero"><small>${w.level} · ${lang('GÜNÜN KONUSU','TODAY’S TENSE')} · ${number(Object.keys(w.completed).length+(done?0:1))}</small>
+ return `<section class="card iye-hero"><small>${esc(w.level)} · ${lang('GÜNÜN KONUSU','TODAY’S TENSE')} · ${number(Object.keys(w.completed).length+(done?0:1))}</small>
  <h1>${topic[0]}</h1><p>${topic[tr()?3:4]}</p><p class="iye-form">${topic[2]}</p>
  ${done?`<p class="iye-ok">✓ ${lang('Bugünkü ders tamamlandı. Yarın yeni bir konu açılacak.','Daily lesson complete. A new topic opens tomorrow.')}</p>`:button('start',w.lesson?.started?lang('Kaldığın yerden devam et','Resume lesson'):lang('Günlük çalışmaya başla','Start daily practice'),'lesson','')}
  </section>
@@ -148,7 +150,10 @@ function hero(w){
 }
 function dashboard(w){
  const list=Object.entries(w.reminders).sort((a,b)=>a[1].date.localeCompare(b[1].date));
- return hero(w)+`<section class="card"><h2>${lang('Deneme hatırlatmaları','Exam reminders')}</h2>
+ const {missed}=metrics(w);
+ const weak=[...new Set(missed.map(id=>byId.get(id)?.name).filter(Boolean))].slice(0,3);
+ const review=weak.length?`<section class="card"><h2>${lang('Sana özel tekrar','Your review')}</h2><p>${weak.join(' · ')}</p>${button('review',lang('Yanlışlarımı çalış','Practise mistakes'))}</section>`:'';
+ return hero(w)+review+`<section class="card"><h2>${lang('Deneme hatırlatmaları','Exam reminders')}</h2>
  <form data-english="reminder" class="iye-form-grid"><input name="label" maxlength="100" required placeholder="${lang('Deneme adı','Exam name')}" aria-label="${lang('Deneme adı','Exam name')}"><input name="date" type="date" required min="${day()}" value="${day()}" aria-label="${lang('Tarih','Date')}"><button>${t('add')}</button></form>
  ${list.map(([id,r])=>`<div class="task ${r.status||''}"><span>${esc(r.text)}<small class="mut"> · ${esc(r.date.split('-').reverse().join('.'))}${!r.status&&r.date<=day()?' · '+lang('Vakti geldi','Due now'):''}</small></span><button type="button" class="ck ${r.status==='done'?'on':''}" data-en="done" data-value="${esc(id)}" aria-label="${t('done')}">✓</button><button type="button" class="xx ${r.status==='miss'?'on':''}" data-en="miss" data-value="${esc(id)}" aria-label="${t('notDone')}">✕</button>${button('remove',t('delete'),id)}</div>`).join('')}</section>
  <section class="card"><h2>${lang('Dersin nasıl geçti?','How was your lesson?')}</h2><form data-english="reflection"><textarea name="text" required maxlength="1200" rows="3" aria-label="${lang('Ders notu','Reflection')}" placeholder="${lang('Neyi öğrendin, neyi tekrar etmek istersin?','What did you learn? What needs another try?')}">${esc(w.reflections[day()]?.text||'')}</textarea><button>${t('save')}</button></form></section>`;
@@ -166,17 +171,17 @@ function lesson(i){
 }
 function examCard(w){
  return `<section class="card iye-hero"><small>YDS · YDT</small><h1>${lang('Deneme salonu','Exam room')}</h1><p>${lang('Yanlışların ve konuşma alıştırmaların sonraki testlere yön verir.','Your mistakes and conversation practice shape later tests.')}</p>
- <div class="row">${button('exam','20 '+lang('soru','questions')+' · 30 '+lang('dk','min'),20,'')}${button('exam','80 '+lang('soru','questions')+' · 120 '+lang('dk','min'),80)}${button('exam',lang('Sürpriz mini deneme','Surprise quiz'),6)}</div><p class="mut">${lang('Özgün dilbilgisi denemeleri. Süreler pratik içindir.','Original grammar practice. Timings are for training.')}</p></section>`;
+ <div class="row">${button('exam','20 '+lang('soru','questions')+' · 30 '+lang('dk','min'),20,'')}${button('exam','80 '+lang('soru','questions')+' · 120 '+lang('dk','min'),80)}${button('exam',lang('Sürpriz mini deneme','Surprise quiz'),6)}</div><p class="mut">${lang('Dilbilgisi, okuma, anlam ve bağlam soruları. Süreler pratik içindir.','Grammar, reading, meaning and context. Timings are for practice.')}</p></section>`;
 }
-const names=kind=>({level:lang('Seviye tespiti','Placement'),lesson:lang('Günün çalışması','Daily lesson'),sheet:'Worksheet',grammar:lang('Dilbilgisi','Grammar'),exam:lang('Deneme','Practice exam'),surprise:lang('Sürpriz deneme','Surprise quiz')})[kind];
+const names=kind=>({level:lang('Seviye tespiti','Placement'),lesson:lang('Günün çalışması','Daily lesson'),sheet:'Worksheet',review:lang('Tekrar','Review'),grammar:lang('Dilbilgisi','Grammar'),exam:lang('Deneme','Practice exam'),surprise:lang('Sürpriz deneme','Surprise quiz')})[kind];
 function start(kind,topic,n){
- const w=data();if(w.run)return go('run');
+ const w=data();if(w.run){msg('Önce devam eden çalışmayı tamamla.','Finish the current activity first.');return go('run')}
  if(!w.level&&kind!=='level')return;
  if(kind==='lesson'){
   if(Number.isInteger(w.completed[day()]))return;
   topic=plan(w,day());w.lesson={day:day(),topic,started:true};
  }
- const ids=kind==='grammar'?Array.from({length:6},(_,i)=>'g'+(Number(topic)*6+i)):choose(w,kind,topic,n);
+ const ids=kind==='review'?metrics(w).missed.slice(0,20):kind==='grammar'?Array.from({length:6},(_,i)=>'g'+(Number(topic)*6+i)):choose(w,kind,topic,n);
  w.run={kind,topic:topic??null,ids,order:ids.map(id=>shuffle(byId.get(id).options.map((_,i)=>i))),answers:{},index:0,at:Date.now(),end:kind==='exam'?Date.now()+n*90000:0};
  save();go('run');
 }
@@ -186,6 +191,7 @@ function quiz(w){
  <div class="iye-between"><b>${names(r.kind)} · ${i+1}/${r.ids.length}</b>${r.end?'<time id="iye-clock"></time>':''}</div>
  <progress max="${r.ids.length}" value="${Object.keys(r.answers).length}"></progress>
  ${sheet?`<p class="iye-form">${topics[r.topic][0]} · ${topics[r.topic][2]}</p>`:''}
+ ${r.kind==='lesson'?`<small>${lang('Dersi tamamlamak için en az 4 doğru yap.','Get at least 4 right to finish the lesson.')}</small>`:''}
  <p class="iye-stem">${esc(q.prompt)}</p>
  <div class="iye-choices">${r.order[i].map((x,k)=>`<button data-en="answer" data-value="${x}" aria-pressed="${r.answers[i]===x}" class="${r.answers[i]===x?'':'g'}">${String.fromCharCode(65+k)}. ${esc(q.options[x])}</button>`).join('')}</div>
  <div class="row">${i?button('jump','←',i-1):''}${i<r.ids.length-1?button('jump',lang('İleri','Next')+' →',i+1,''):''}${button('submit',lang('Bitir','Finish'),'','')}</div>
@@ -206,7 +212,7 @@ function finish(expired=false){
 }
 function result(w,id){
  const r=w.attempts[id];if(!r)return dashboard(w);
- return `<section class="card"><small>${names(r.kind)} · ${stamp(r.at)}</small><h1>${r.right} / ${r.ids.length}${r.kind==='level'?' · '+w.level:''}</h1>
+ return `<section class="card"><small>${names(r.kind)} · ${stamp(r.at)}</small><h1>${r.right} / ${r.ids.length}${r.kind==='level'?' · '+esc(w.level):''}</h1>
  ${r.kind==='lesson'?`<p>${r.right>=4?lang('Ders tamamlandı. Bir sonraki çalışma yarın.','Lesson complete. Your next lesson opens tomorrow.'):lang('Konuyu geçmek için 5 sorudan en az 4 tanesini doğru yanıtla.','Get at least 4 of 5 right to advance.')}</p>`:''}
  ${w.invite===day()?button('exam',lang('Sürpriz! 6 soru çözmeye hazır mısın?','Surprise! Ready for six questions?'),6,''):''}
  ${button('screen',lang('Bugüne dön','Back to today'),'home')}
@@ -251,7 +257,7 @@ function home(){
 }
 function progress(){
  const w=data(),{stats,missed}=metrics(w);
- mount(`<section class="card"><h2>${lang('İngilizce ilerlemen','English progress')} · ${w.level}</h2>
+ mount(`<section class="card"><h2>${lang('İngilizce ilerlemen','English progress')} · ${esc(w.level)}</h2>
  <p>${Object.keys(w.completed).length} ${lang('günlük ders','daily lessons')} · ${missed.length} ${lang('tekrar sorusu','questions to review')}</p>
  <p class="mut">${lang('Bir günde bir puan. İki gün üst üste çalışmazsan seri sıfırlanır. Derslerin korunur.','One point per study day. Two missed days reset your streak. Lessons stay saved.')}</p>
  ${topics.map(([name],i)=>{const {total,errors}=stats[i];return `<div class="iye-review"><div class="iye-between"><b>${name}</b><span>${total?total-errors+' / '+total:'—'}</span></div><progress value="${total-errors}" max="${total||1}"></progress>${button('topic',lang('Çalış','Practise'),i)}</div>`}).join('')}</section>`);
@@ -287,6 +293,7 @@ function click(event){
   case 'resume':return go('run');
   case 'pause':save();return go('home');
   case 'start':return start(v);
+  case 'review':return start('review');
   case 'exam':if(!r)delete w.invite;return start(n===6?'surprise':'exam',null,n);
   case 'sheet':case 'grammar':return start(action,n);
   case 'print':return printSheet(r);
@@ -369,5 +376,5 @@ function adopt(prev,next){
  if(!next.english)next.english=initial(today());
  owner=next;
 }
-global.IYE={...pure,go,suggestions,adopt,reminders,active,scope,request,switchTo,clear,beforeShell,header,launch,route,record,nav,chooseTopic,tensePicker,focusName,focusBreakdown,dateDetails};
+global.IYE={...pure,resetStage:()=>{stage='home'},go,suggestions,adopt,reminders,active,scope,request,switchTo,clear,beforeShell,header,launch,route,record,nav,chooseTopic,tensePicker,focusName,focusBreakdown,dateDetails};
 })(globalThis,typeof module!=='undefined'?require('./english-bank.js'):globalThis.EnglishBank);

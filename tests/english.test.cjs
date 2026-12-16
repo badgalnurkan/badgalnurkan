@@ -6,7 +6,7 @@ test('English bank has unique keys, valid choices, twelve full topics and stable
  for(const q of bank){
   assert.equal(new Set(q.options).size,q.options.length,q.id);
   assert.ok(q.prompt&&q.options.every(Boolean)&&q.why);
-  if(!q.id.startsWith('c'))assert.equal(q.prompt.split('___').length,2,q.id);
+  if(/^[tg]/.test(q.id))assert.equal(q.prompt.split('___').length,2,q.id);
  }
  for(let i=0;i<12;i++)assert.equal(bank.filter(q=>q.topic===i).length,10);
 });
@@ -33,7 +33,7 @@ test('conversation, exam errors and placement feed later tests without duplicate
  for(const n of [6,20,80]){
   const items=choose(w,'exam',null,n);
   assert.equal(new Set(items).size,n);
-  assert.ok(items.includes('c1-1')&&items.includes('g5'));
+  assert.ok(items.includes('c1-1')&&items.includes('g5'));assert.ok(items.some(id=>id.startsWith('r')));
  }
  for(const id of choose(w,'level'))assert.ok(bank.find(q=>q.id===id));
  assert.equal(choose(w,'lesson',1).length,5);

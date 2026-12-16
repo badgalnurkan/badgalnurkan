@@ -61,6 +61,11 @@ function englishExercise(){
  const act=(a,v)=>click('[data-en="'+a+'"]'+(v!==undefined?'[data-value="'+v+'"]':''));
  const preserved=()=>JSON.stringify([A.tasks,A.plans,A.activeDays,A.journal,A.pomo,A.presets,A.focusGoals,A.focusHistory,A.pomoInsightNotes,A.qs,A.annualReports]);
  const before=preserved();
+ if(!one('.iye-launch button')){
+  const context=[location.href,pg,typeof IYE,document.querySelector('#mn')?.innerText?.slice(0,75)];
+  try{P.home()}catch(e){throw Error(context+' '+e+' '+e.stack)}
+  throw Error('Missing English launch '+context);
+ }
  click('.iye-launch button');check(IYE.active(),'launch');
  check(one('.top-brand').textContent.includes('english'),'header');
  const w=A.english;
@@ -91,6 +96,15 @@ function englishExercise(){
  check(before===preserved(),'Day isolation');
  IYE.switchTo(false);check(!IYE.active()&&before===preserved(),'return');
  IYE.switchTo(true);check(A.english===w&&w.tasks[0].t==='Private English task','resume');
+ act('screen','exam');act('exam',20);act('answer',1);
+ const examEnd=w.run.end;
+ IYE.switchTo(false);check(before===preserved(),'Day unchanged while exam is suspended');
+ IYE.switchTo(true);check(w.run?.answers[0]===1&&w.run.end===examEnd,'exam continuation');
+ pg='pomo';P.pomo();
+ Object.assign(pm,{w:32,b:6,run:1,ph:'w',n:0,end:Date.now()+32*60000,segmentStart:Date.now(),paused:false});
+ IYE.switchTo(false);
+ check(!pm.run&&w.pomo.w===32&&w.pomo.paused&&before===preserved(),'separate paused timer');
+ IYE.switchTo(true);check(pm.w===32&&pm.paused,'timer restored from original subject');
  return true;
 }
 
@@ -195,6 +209,12 @@ async function verify(browser,name,root){
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
    assert.ok(overflow<=1,name+' English layout '+width+' extra '+overflow);
   }
+  assert.ok(await page.evaluate(()=>{const user=A,before=JSON.stringify(A.pomo);goHome();return A===null&&user.english.pomo.w===32&&JSON.stringify(user.pomo)===before&&!IYE.active()&&!!document.querySelector('.iy-english-entry')}));
+  await page.locator('.iy-english-entry').click();
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem('iye.open')),'requested');
+  await page.evaluate(()=>sessionStorage.removeItem('iye.open'));
+  await page.goto(root+'/review-app.html?lang=tr&page=home&date=2026-12-20',{waitUntil:'domcontentloaded'});
+  assert.equal(await page.evaluate(englishExercise),true);
   await page.evaluate(()=>IYE.switchTo(false));
   console.log('PASS',name,'English placement, course, coach, exams, Pomodoro, notes, Day isolation, eight layouts');
   console.log('PASS',name,'focus days, note editing, archive, restore, deletion, resets, fifth break, backlog, quiz and eight layouts');
