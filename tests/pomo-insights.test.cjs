@@ -212,3 +212,50 @@ test('individual recorded breaks can be removed across midnight without affectin
  assert.equal(m.insightEventDays(kept,'2027-01-01')['2027-01-01'].missed,10);
  assert.throws(()=>m.removeEvents(kept,['unknown']));
 });
+
+test('notes retain original Turkish date, edit and archive status across new saves and deletions',()=>{
+ const {c,f,fields,output}=fixture();
+ c.A.focusHistory=[{at:iso('2027-01-02T12:00Z'),completed:true,seconds:300}];
+ const id='day:2027-01-02',at=iso('2027-01-01T21:07Z');
+ c.A.pomoInsightNotes={[id]:{text:'First',updatedAt:at}};
+ f.openPomoInsight('day','2027-01-02');
+ assert.equal(c.noteStamp(at).date,'02 Ocak 2027');assert.equal(c.noteStamp(at).time,'00:07');
+ assert.equal(c.changeInsightNote(id,0,'delete'),false);
+ assert.equal(c.changeInsightNote(id,0,'edit','  '),false);
+ assert.equal(c.changeInsightNote(id,0,'archive'),true);
+ fields.set('#pomo-insight-note',{value:'Next'});f.savePomoInsightNote('day','2027-01-02',{isConnected:true});
+ assert.ok(c.noteList(id)[1].archivedAt);
+ assert.equal(c.changeInsightNote(id,1,'edit',' <edited> '),true);
+ f.renderPomoInsight();assert.match(output(),/Not arşivi · 1/);assert.match(output(),/&lt;edited&gt;/);
+ assert.equal(c.changeInsightNote(id,1,'restore'),true);
+ assert.equal(c.noteList(id)[1].updatedAt,at);assert.equal(c.noteList(id)[1].text,'<edited>');
+ c.changeInsightNote(id,1,'archive');c.changeInsightNote(id,0,'archive');
+ assert.equal(c.changeInsightNote(id,0,'delete'),true);
+ assert.ok(c.noteList(id)[0].archivedAt);assert.ok(c.noteList(id)[0].editedAt);
+ assert.equal(c.changeInsightNote(id,0,'delete'),true);assert.equal(c.A.pomoInsightNotes[id],undefined);
+});
+test('past week and month allow managing existing notes while new notes stay locked',()=>{
+ const {c,f,output,fields}=fixture();
+ c.A.pomoInsightNotes={};
+ for(const [kind,key] of [['week','2026-12-14'],['month','2026-12']]){
+  const id=kind+':'+key;
+  c.A.pomoInsightNotes[id]={text:'private',updatedAt:iso('2026-12-20T12:00Z')};
+  f.openPomoInsight(kind,key);fields.set('#pomo-insight-note',{value:'new'});
+  assert.equal(f.savePomoInsightNote(kind,key,{isConnected:true}),false);
+  assert.ok(c.changeInsightNote(id,0,'edit','revised'));
+  assert.ok(c.changeInsightNote(id,0,'archive'));f.renderPomoInsight();
+  assert.match(output(),/Not arşivi · 1/);
+  assert.ok(c.changeInsightNote(id,0,'restore'));
+  assert.equal(c.noteList(id)[0].text,'revised');
+ }
+});
+test('simultaneous changes cannot apply an archive flag to a different note',()=>{
+ const {merge}=require('../profile-merge.js'),key='day:2026-12-16';
+ const doc=n=>({pomoInsightNotes:{[key]:n}});
+ const original={text:'first',updatedAt:1},archive={...original,archivedAt:3};
+ const next={text:'new',updatedAt:4,history:[original]};
+ const result=merge(doc(original),doc(archive),doc(next));
+ assert.deepEqual(result.conflicts,['pomoInsightNotes.'+key]);
+ assert.deepEqual(result.merged,doc(next));
+ assert.deepEqual(merge(doc(original),doc(archive),doc(next),true).merged,doc(archive));
+});

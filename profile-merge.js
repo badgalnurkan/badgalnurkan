@@ -198,9 +198,9 @@ const IYProfileMerge=(()=>{
       return merged.sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,200);
     }
     if((path[0]==='noticeDelivered'||path[path.length-1]==='updatedAt')&&Number.isFinite(local)&&Number.isFinite(remote))return Math.max(local,remote);
-    // Keep the answers and submission timestamp from the same annual form.
-    const annualSubmission=path.length===2&&path[0]==='annualReports';
-    if (!annualSubmission && object(local) && object(remote) && (base === ABSENT || object(base))) {
+    // Keep each period's note, history and archive state together when devices disagree.
+    const atomicPeriod=path.length===2&&['annualReports','pomoInsightNotes'].includes(path[0]);
+    if (!atomicPeriod && object(local) && object(remote) && (base === ABSENT || object(base))) {
       const before = base === ABSENT ? {} : base;
       const merged = {};
       const keys = new Set([...Object.keys(before), ...Object.keys(local), ...Object.keys(remote)]);

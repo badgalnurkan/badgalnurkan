@@ -15,6 +15,30 @@ function exercise(){
   one('#pomo-insight-note').value=text;one('#pomo-insight-save').click();
  }
  check(one('.insight-notes details').textContent.includes('<first>')&&document.querySelectorAll('.iy-stamp').length===2,'saved notes');
+ const action=(name,confirm=true,edit='')=>{
+  one('[data-note-action="'+name+'"]').click();
+  const modal=one('#insight-note-dialog:not(.is-closing)');
+  check(modal,'dialog '+name);
+  if(name==='edit')modal.querySelector('textarea').value=edit;
+  modal.querySelector(confirm?'[data-yes]':'[data-no]').click();
+ };
+ const active='[data-note-folder="active"]',archived='[data-note-folder="archived"]';
+ const original=one('.iy-stamp').textContent;
+ one('#pomo-insight-note').value='draft';
+ action('edit',true,'updated <note>');
+ check(one('.iy-stamp').textContent===original&&one('.iy-note-text').textContent==='updated <note>','edit with original date');
+ action('archive',false);check(!one(archived+' article'),'cancel archive');
+ action('archive');check(one(archived+' .iy-note-text').textContent==='updated <note>','archive');
+ action('restore');check(one(active+' .iy-note-text').textContent==='updated <note>','restore');
+ action('archive');action('delete',false);check(one(archived+' article'),'cancel permanent delete');
+ action('delete');check(!one(archived+' article')&&one(active+' .iy-note-text').textContent==='<first>','delete one');
+ check(one('#pomo-insight-note').value==='draft','draft preserved');
+ for(const [kind,key] of [['week','2026-12-14'],['month','2026-12']]){
+  A.pomoInsightNotes[kind+':'+key]={text:kind,updatedAt:at};
+  openPomoInsight(kind,key);
+  action('edit',true,kind+' changed');action('archive');action('restore');
+  check(one(active+' .iy-note-text').textContent===kind+' changed',kind+' restore');
+ }
  check(insightCanEdit('month','2028-02','2028-02-29')&&!insightCanEdit('month','2028-02','2028-02-28'),'leap month');
  check(insightCanEdit('week','2026-12-14','2026-12-19')&&!insightCanEdit('week','2026-12-14','2026-12-21'),'week boundary');
  restoreInsightOrigin();
@@ -37,6 +61,7 @@ async function verify(browser,name,root){
   assert.equal(await page.evaluate(exercise),true);
   await page.locator('#analysis-reset').waitFor({state:'detached'});
   await page.evaluate(()=>openPomoInsight('day','2026-12-20'));
+  await page.locator('[data-note-folder="active"] summary').click();
   for(const [width,height] of sizes){
    await page.setViewportSize({width,height});
    await page.evaluate(()=>document.fonts.ready.then(()=>true));
@@ -91,7 +116,7 @@ async function verify(browser,name,root){
     box.querySelector('[data-next]').click();box.querySelector('[data-yes]').click();
     return !A.journal['2026-12-17']&&A.journal['2026-12-18'].text==='keep';
   }),true);
-  console.log('PASS',name,'focus days, notes, resets, fifth break, backlog, quiz and eight layouts');
+  console.log('PASS',name,'focus days, note editing, archive, restore, deletion, resets, fifth break, backlog, quiz and eight layouts');
  }finally{await page.close()}
 }
 module.exports={verify,exercise,sizes};
