@@ -206,8 +206,9 @@ function showDialog(title,body,accept,onConfirm){
  };
 }
 function reminderFields(r={}){
+ const dateId='iye-date-'+uid();
  return `<div class="iye-reminder-field"><label>${lang('Deneme adı','Exam name')}<input name="label" maxlength="100" required value="${esc(r.text||'')}"></label></div>
- <div class="iye-reminder-field"><label>${lang('Tarih','Date')}<input name="date" type="date" required min="${day()}" value="${r.date>=day()?esc(r.date):day()}"></label></div>`;
+ <div class="iye-reminder-field"><label for="${dateId}">${lang('Tarih','Date')}</label><input id="${dateId}" name="date" type="date" required min="${day()}" value="${r.date>=day()?esc(r.date):day()}"></div>`;
 }
 function reminderRow([id,r]){
  const status=r.status==='done'?'done':r.status==='miss'?'miss':'';
