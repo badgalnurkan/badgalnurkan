@@ -1,3 +1,7 @@
+# 16 Aralık 2026 — v1.3.15 Birikim düzeltmesi
+
+Ana Birikim ve Birikim arşivi ayrı ayrı bugüne taşınır. 470 yerel test ve önizleme derlemesi geçti. Yeni test aynı başlıklı kayıtları, ikinci tıklamayı, tarih değişimini ve arşiv ayrımını kapsar. Tarayıcı senaryosu ana düğmeyi sekiz boyutta kontrol eder.
+
 # 16 Aralık 2026 — v1.3.15
 
 469 yerel test ve önizleme derlemesi geçti. Yeni tarayıcı kontrolleri izole örnek hesapta seans ve not geçmişini, seçili silmeyi, beşinci molayı, toplu taşımayı ve haber yokken bilgi yarışmasını kapsar. Ekran boyutları simüle edilir. Kimlik ve tarih denetimlerinde üretim hesapları değiştirilmez.

@@ -1751,6 +1751,8 @@ main#mn.an{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
 #signup-terms:checked::after{content:'';width:.65rem;height:.32rem;border:solid var(--on-acc);border-width:0 0 2px 2px;transform:translateY(-.08rem) rotate(-45deg)}
 .entry-confirmed{display:block;font:600 .85rem/1.4 system-ui;margin-top:.45rem}
 .preset-grip{touch-action:none;cursor:grab;flex:none}.preset-grip:active{cursor:grabbing}.preset-select{flex:1;min-width:0;text-align:start;box-shadow:none;white-space:normal}.progress-month-trigger{flex:1;min-width:0;font-family:var(--fs);font-weight:700;box-shadow:none}
+.backlog-active .move-all-today{display:block;margin:.85rem auto 0;max-width:100%;white-space:normal}
+.backlog-active .move-all-today:disabled{opacity:.5;cursor:not-allowed}
 .backlog-archive summary{cursor:pointer;font-weight:700;color:var(--acc);padding:.4rem 0}.backlog-archive-list{margin-top:.7rem}.backlog-archive-list .task>span{overflow-wrap:anywhere;min-width:0}
 .sync-home button{max-width:100%;white-space:normal}
 #signup-code-status:not(:empty),#browser-verify-message:not(:empty){padding:.8rem 1rem;background:var(--card);border:1px solid var(--acc);border-radius:14px;color:var(--ink);font-weight:700;overflow-wrap:anywhere}
@@ -3266,8 +3268,11 @@ function welcomeGreetingMarkup(showRemembered=true){
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
 const SITE_VERSION='1.3.15';
-const SITE_RELEASE='2026-12-16-v1315-focus-days';
+const SITE_RELEASE='2026-12-16-v1315-backlog';
 const SITE_CHANGES=[
+ {date:'2026-12-16',trTitle:'Birikimden bugüne',enTitle:'From backlog to today',items:[
+ ['Birikim listesinin altındaki “Hepsini bugüne taşı” düğmesiyle tüm görevlerini tek seferde bugüne ekleyebilirsin. Birikim arşivin ayrı kalır.','Use “Move all to today” below your backlog to move every task in one go. Archived tasks stay separate.']
+ ]},
  {date:'2026-12-16',trTitle:'Günlük odak ve raporlar',enTitle:'Daily focus and reports',items:[
  ['Odak günlerini aç, dönem notlarını incele ve sıfırlanacak kayıtları seç. Beşinci molanın ardından sayaç durur.','Open focus days, review period notes and select records to reset. The timer stops after the fifth break.'],
  ['Yeni rapor sorularını keşfet. Arşivdeki görevleri birlikte taşı, günlüğü dokunarak çevir ve haber yoksa günün sorusunu yanıtla.','Explore new prompts, move archived tasks together, tap journal pages and try a daily quiz when news is unavailable.']
@@ -5158,7 +5163,11 @@ P.todo=()=>{
   const todayTasksMarkup=renderedTodayTasks||`<p class="mut">${esc(emptyTodayText)}</p>`;
   M(`<div class="card"><h2>${t('today')} — ${fmt(today())}</h2><div class="task-sort-control"><label for="task-sort-mode">${tr()?'Sıralama':'Sort by'}</label><select id="task-sort-mode" class="task-sort-select" onchange="setTaskOrder(this.value)"><option value="manual" ${taskSortMode()==='manual'?'selected':''}>${tr()?'Manuel':'Manual'}</option><option value="alpha" ${taskSortMode()==='alpha'?'selected':''}>${tr()?'Alfabetik (A–Z)':'Alphabetical (A–Z)'}</option><option value="newest" ${taskSortMode()==='newest'?'selected':''}>${tr()?'En yeni eklenen':'Newest added'}</option><option value="reverse" ${taskSortMode()==='reverse'?'selected':''}>${tr()?'En sondan başa':'Last to first'}</option></select></div><div id="tl">${todayTasksMarkup}</div><div class="row" style="margin-top:.8rem"><textarea rows="1" class="task-compose" id="nt" aria-describedby="nt-error" oninput="clearInputError(this,'nt-error')" maxlength="120" aria-label="${dayFinished?(tr()?'Yarın için yeni görev':'New task for tomorrow'):t('newTask')}" placeholder="${dayFinished?(tr()?'Yarın için yeni görev':'New task for tomorrow'):t('newTask')}" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();addT()}"></textarea><button onclick="addT()">${dayFinished?(tr()?'Yarına ekle':'Add tomorrow'):t('add')}</button><button type="button" class="g s" onclick="suggestRandomTask()">${tr()?'Rastgele görev öner':'Suggest random task'}</button></div><p id="nt-error" class="report-field-error todo-entry-error" role="status" aria-live="polite"></p></div>
   <div class="card"><h2>${tr()?'Yarın için planlama':'Plan for tomorrow'} · ${fmt(next)}</h2><p class="mut">${tr()?'Bugünkü tüm görevleri tamamladığında buraya yazdıkların yarın açılır.':'Complete all of today\'s tasks to unlock tomorrow\'s list.'}</p><div id="tomorrow-plans">${planned||'<p class="mut">'+(tr()?'Henüz plan yok.':'No plans yet.')+'</p>'}</div><div class="tomorrow-plan-add"><textarea rows="1" class="task-compose" id="plan-input" aria-describedby="plan-input-error" oninput="clearInputError(this,'plan-input-error')" ${dayFinished?'':'disabled'} maxlength="120" placeholder="${tr()?'Yarın ne yapacaksın?':'Tomorrow\'s task'}" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();addTomorrowPlan()}"></textarea><button onclick="addTomorrowPlan()" ${dayFinished?'':'disabled'}>${tr()?'Yarına ekle':'Add tomorrow'}</button></div><p id="plan-input-error" class="report-field-error" role="status" aria-live="polite"></p>${dayFinished?'':`<small class="mut">${tr()?'Önce bugünkü görevlerin tümünü tamamla.':'Complete all of today\'s tasks first.'}</small>`}</div>
-  <div class="card"><h2>${t('backlog')} (${A.backlog.length}/10)</h2>${bl||'<p class="mut">'+t('noRecords')+'</p>'}</div><section class="card backlog-archive"><details class="${A.backlogArchive?.length?'iy-folder':''}"><summary>${tr()?'Birikim arşivi':'Backlog archive'} · ${(A.backlogArchive||[]).length}</summary><div class="backlog-archive-list">${archivedBacklog||'<p class="mut">'+t('noRecords')+'</p>'}</div>${archivedBacklog?`<button class="g s" onclick="moveArchiveToday()">${tr()?'Hepsini bugüne taşı':'Move all to today'}</button>`:''}</details></section>`);
+  <div class="card backlog-active"><h2>${t('backlog')} (${A.backlog.length}/10)</h2>
+    ${bl||'<p class="mut">'+t('noRecords')+'</p>'}
+    <button type="button" class="s move-all-today" onclick="moveBacklogToday()" ${bl?'':'disabled'}>${tr()?'Hepsini bugüne taşı':'Move all to today'}</button>
+  </div>
+  <section class="card backlog-archive"><details class="${A.backlogArchive?.length?'iy-folder':''}"><summary>${tr()?'Birikim arşivi':'Backlog archive'} · ${(A.backlogArchive||[]).length}</summary><div class="backlog-archive-list">${archivedBacklog||'<p class="mut">'+t('noRecords')+'</p>'}</div>${archivedBacklog?`<button class="g s" onclick="moveBacklogToday(true)">${tr()?'Hepsini bugüne taşı':'Move all to today'}</button>`:''}</details></section>`);
 };
 function vibrateTask(){try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}}
 const tk=(x,i)=>`<div class="task orderable-row ${x.s}" id="t${i}" data-task-index="${i}"><button type="button" class="g s task-grip" ${taskSortMode()!=='manual'?'disabled aria-disabled="true"':''} aria-label="${tr()?'Görevi taşı':'Reorder task'}" title="${tr()?'Sürükle veya ok tuşlarını kullan':'Drag or use arrow keys'}" onpointerdown="startRowReorder(event,${i},taskReorderList)" onpointermove="previewRowReorder(event)" onpointerup="finishRowReorder(event)" onpointercancel="cancelRowReorder(event)" onlostpointercapture="cancelRowReorder(event)" onkeydown="rowReorderKey(event,${i},taskReorderList)">☰</button><span class="task-label">${esc(x.t)}</span><button class="ck ${x.s==='done'?'on':''}" aria-label="${t('done')}" onclick="mk(${i},'done')">✓</button><button class="xx ${x.s==='miss'?'on':''}" aria-label="${t('notDone')}" onclick="mk(${i},'miss')">✕</button><button class="g s" onclick="editTask(${i})">${tr()?'Düzenle':'Edit'}</button><button class="g s d" onclick="delT(${i})">${t('delete')}</button></div>`;
@@ -5317,11 +5326,17 @@ function allTodayTasksArchived(){
   return A && A.day===today() && A.tasks.length===0 &&
     Array.isArray(A.completedBatches?.[today()]) && A.completedBatches[today()].length>0;
 }
-function moveArchiveToday(){
- if(!A||pg!=='todo'||!A.backlogArchive?.length)return;
+function moveBacklogToday(archived=false){
+ const key=archived?'backlogArchive':'backlog';
+ if(!A||pg!=='todo'||!Array.isArray(A[key])||!A[key].length)return;
  if(A.day!==today()){roll();P.todo();return}
- const tasks=A.backlogArchive.map((t,i)=>({id:rndHex(16),t,s:'',createdAt:Date.now()+i}));
- A.tasks=A.tasks.concat(tasks);A.backlogArchive=[];recordActivity();P.todo();
+ const now=Date.now();
+ const tasks=A[key].map((t,i)=>({id:rndHex(16),t,s:'',createdAt:now+i}));
+ A.tasks=A.tasks.concat(tasks);
+ A[key]=[];
+ const saved=recordActivity();
+ P.todo();
+ if(saved===true)toast(tr()?tasks.length+' görev bugüne taşındı.':'Moved to today · '+tasks.length,null,true,'saved');
 }
 function fromBack(i,archived=false){
   const list=archived?A?.backlogArchive:A?.backlog;if(!Array.isArray(list)||!Number.isInteger(i)||!list[i])return;

@@ -53,9 +53,19 @@ async function verify(browser,name,root){
    assert.equal(await page.locator('.iy-archive-book').getAttribute('data-index'),expected);
   }
   await visit('todo');
-  await page.evaluate(()=>{A.backlogArchive=['a','b','a'];P.todo()});
+  await page.evaluate(()=>{A.backlog=['Read','Walk','Read'];A.backlogArchive=['a','b','a'];P.todo()});
+  const move=page.locator('.backlog-active').getByRole('button',{name:'Move all to today',exact:true});
+  for(const [width,height] of sizes){
+   await page.setViewportSize({width,height});
+   const rect=await move.boundingBox();
+   assert.ok(rect&&rect.width>0&&rect.x>=-1&&rect.x+rect.width<=width+1,name+' backlog button '+width);
+  }
+  await page.setViewportSize({width:320,height:568});
+  await move.click();
+  assert.deepEqual(await page.evaluate(()=>[A.backlog,A.backlogArchive,A.tasks.slice(-3).map(t=>t.t)]),[[],['a','b','a'],['Read','Walk','Read']]);
+  assert.ok(await move.isDisabled());
   await page.locator('.backlog-archive summary').click();
-  await page.getByText('Move all to today',{exact:true}).click();
+  await page.locator('.backlog-archive').getByText('Move all to today',{exact:true}).click();
   assert.deepEqual(await page.evaluate(()=>[A.backlogArchive.length,...A.tasks.slice(-3).map(x=>x.t)]),[0,'a','b','a']);
   await visit('home');
   await page.locator('.iy-quiz button').first().click({timeout:10000});
