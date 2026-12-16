@@ -1826,6 +1826,18 @@ main#mn.an{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
 .iy-reel-quick,.iy-reel-actions{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center}.iy-reel-quick button{min-height:38px;font-size:.78rem;padding:.45rem .75rem}.iy-reel-actions{justify-content:flex-end;margin-top:.8rem}.iy-reel-direct{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.75rem;color:var(--mut);margin:.65rem 0}.iy-reel-direct input{flex:1;min-width:0;max-width:100%;font-size:16px!important}
 .iy-date-value{text-align:center;font-size:.85rem;min-height:1.3rem;overflow-wrap:anywhere}
 .iy-reel-trigger{min-height:34px!important;font-size:.75rem!important;padding:.3rem .7rem!important;margin:.3rem 0;align-self:start}
+/* Keep native ISO date inputs for validation/FormData, but render one locale-independent control. */
+body .iy-date-control{position:relative;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;min-inline-size:0;width:100%;max-width:100%;box-sizing:border-box;align-self:start}
+body .iy-date-control>input[type=date]{position:absolute!important;inset:0!important;inline-size:100%!important;block-size:100%!important;min-inline-size:0!important;min-block-size:0!important;max-inline-size:100%!important;max-block-size:100%!important;margin:0!important;padding:0!important;opacity:0;pointer-events:none;clip-path:inset(50%);box-sizing:border-box}
+body .iy-date-control>button.iy-date-trigger{display:flex;align-items:center;justify-content:space-between;gap:.35rem;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0!important;min-height:max(44px,var(--iy-target,24px))!important;min-block-size:max(44px,var(--iy-target,24px))!important;padding:.55rem .75rem!important;font-size:1rem!important;font-variant-numeric:tabular-nums;white-space:normal;text-align:start;overflow-wrap:anywhere;border:1.5px solid var(--ln);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:none}
+body .iy-date-trigger>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+body .iy-date-trigger>span:last-child{flex:none;font-size:.85em}
+body .iy-date-trigger[data-empty=true]>span:first-child{color:var(--mut)}
+body .iy-date-trigger[aria-invalid=true]{outline:2px solid #d44650;outline-offset:1px}
+body .iy-date-trigger:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+body .iy-date-trigger[aria-invalid=true]:focus-visible{outline-color:#d44650}
+body .iy-date-trigger:is(:hover,:active){transform:none!important;scale:1!important}
+.project-add .project-date-field>label,.iye-reminder-field>label{min-width:0;overflow-wrap:anywhere}
 .iy-glass-summary{text-align:center;display:grid;gap:.65rem;justify-items:center}.iy-glass-summary h2{justify-self:start;margin:0}.iy-glass-metric{font-size:clamp(2.15rem,8vw,3.7rem);font-weight:760;letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1.15;color:var(--ink);overflow-wrap:anywhere}.iy-glass-metric .iy-metric-digit{display:inline-block;animation:iyMetricDigit .26s var(--iy-glass-ease) both;animation-delay:calc(var(--iy-digit,0)*20ms)}@keyframes iyMetricDigit{from{translate:0 12px;opacity:.25}to{translate:0 0;opacity:1}}.iy-glass-metric small{font-size:.5em;color:var(--mut);font-weight:550;letter-spacing:0}.iy-glass-summary .mut{margin:0}.iy-glass-tabs{isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;width:min(100%,24rem);border:1px solid var(--ln);background:var(--bg);padding:4px;border-radius:999px;gap:0}.iy-glass-tabs::before{content:'';position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);transform:translateX(calc(var(--iy-tab,0)*100%));background:var(--acc);border-radius:999px;z-index:-1;transition:transform .32s var(--iy-glass-ease);box-shadow:inset 0 1px 2px color-mix(in srgb,white 35%,transparent)}
 .iy-glass-tabs{touch-action:pan-y}.iy-glass-tabs button{touch-action:pan-y!important;color:var(--ink)!important;background:transparent!important;border:0!important;box-shadow:none!important;min-width:0;min-height:40px;padding:.35rem .25rem;font-size:clamp(.68rem,3vw,.86rem);white-space:normal;overflow-wrap:anywhere}.iy-glass-tabs button[aria-pressed=true]{color:var(--on-acc)!important;font-weight:750}.iy-glass-metric.iy-metric-roll{animation:iyMetricIn .28s var(--iy-glass-ease)}
 @keyframes iyMetricIn{0%{opacity:.35;translate:0 9px}100%{opacity:1;translate:0 0}}
@@ -3399,7 +3411,7 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.4.2';
+const SITE_VERSION='1.4.3';
 const SITE_RELEASE='2026-12-16-v141-english';
 const SITE_CHANGES=[
  {date:'2026-12-16',trTitle:'English · Günlük pratik',enTitle:'English · Daily practice',items:[
@@ -5216,12 +5228,13 @@ P.home=()=>{
     const reminderDays=reminderDay?dd(istanbulDayKey(),reminderDay):0;
     const remaining=reminderDays>0?(tr()?reminderDays+' gün kaldı':reminderDays+(reminderDays===1?' day left':' days left')):(tr()?'Bugün':'Today');
     const display=(p.reminderRestored||p.reminderLabel&&p.d<istanbulDayKey())&&reminderDay?remaining:countdown;
-    return`<div class="task project-task"><span>${esc(p.reminderLabel||p.n)}${display?' · '+display:''}${custom}${p.reviewDueAt?'<small class="mut">'+(tr()?' · Tamamlandı mı?':' · Completed?')+'</small>':''}</span><button class="g s" onclick="editProjectReminder(${i})">${tr()?'Düzenle':'Edit'}</button><button class="g s" onclick="confirmArchiveProject(${i})">${tr()?'Arşivle':'Archive'}</button></div>`;
+    return`<div class="task project-task"><span>${esc(p.reminderLabel||p.n)}${validProgressDate(p.d)?' · <time datetime="'+esc(p.d)+'">'+iyArchiveDate(p.d)+'</time>':''}${display?' · '+display:''}${custom}${p.reviewDueAt?'<small class="mut">'+(tr()?' · Tamamlandı mı?':' · Completed?')+'</small>':''}</span><button class="g s" onclick="editProjectReminder(${i})">${tr()?'Düzenle':'Edit'}</button><button class="g s" onclick="confirmArchiveProject(${i})">${tr()?'Arşivle':'Archive'}</button></div>`;
   }).join('');
   M(`${globalThis.IYE?.launch()||''}<div class="card iy-quote" data-day="${istanbulDayKey()}" data-lang="${tr()?'tr':'en'}"><div class="mut">${t('quoteOfTheDay')}</div><h2>“${esc(q)}”</h2></div>
   ${dailyFactCard()}${A.authUid?`<div class="card sync-home"><button type="button" class="g" onclick="IYReconcile.show()">${tr()?'Bekleyen kayıtları incele':'Review pending entries'}</button></div>`:''}<div class="card"><h2>${t('dailyReport')} — ${fmt(today())}</h2><p>${dn}/${it.length} ${t('tasksDone')} · ${t('total')} <b data-progress-number>%${pct()}</b></p><div class="bar"><i style="width:${it.length?dn/it.length*100:0}%"></i></div><p class="mut">${A.progressPolicy==='activity-7d-v1'?(tr()?'İlk gün %1. Her gün bir puan artar. Yedi gün etkinlik olmayınca veya %100’den sonra %1’e döner.':'Start at 1% and gain one point each day. Reset to 1% after seven days without activity or after 100%.'):t('pctHint')}</p></div>
   <div class="card iy-journal"><h2>${tr()?'Kısa günlük':'Daily journal'}</h2><p class="mut">${tr()?'Bugünün kısa notu; Raporlar → Geçmiş özet bölümünde saklanır.':'Today\'s note appears in Reports → Past summary.'}</p><textarea id="journal-input" rows="4" maxlength="2000" aria-describedby="journal-input-error" oninput="updateJournalCounter(this);clearInputError(this,'journal-input-error')" placeholder="${tr()?'Bugün neler oldu?':'How was your day?'}"></textarea><p id="journal-input-error" class="report-field-error" role="status" aria-live="polite"></p><div class="row"><button onclick="saveJournal()">${t('save')}</button><span class="mut" id="journal-counter" aria-live="polite">0/2000</span></div></div>
   <div class="card"><div class="row"><h2>${t('projectReminders')}</h2><button type="button" class="g s" id="timed-archive-projects-trigger" data-timed-archive-trigger onclick="showTimedArchive('projects')">${timedArchiveButtonText('projects')}</button></div>${reminderDeadline()}${pr||'<p class="mut">'+t('noProjects')+'</p>'}<form class="project-add" novalidate onsubmit="event.preventDefault();addProj()"><div class="validation-field"><textarea id="pn" rows="1" maxlength="40" oninput="clearInputError(this,'project-add-error')" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();this.form.requestSubmit()}" aria-label="${t('projectName')}" aria-describedby="project-add-error" placeholder="${t('projectName')}" required></textarea><p id="project-add-error" class="project-add-error report-field-error" role="status" aria-live="polite"></p></div><div class="project-date-field"><label for="pd">${tr()?'Proje tarihi':'Project date'}</label><input id="pd" type="date" oninput="clearInputError(this,'project-date-error')" min="${today()}" aria-label="${tr()?'Proje tarihi':'Project date'}" aria-describedby="project-date-error" required><p id="project-date-error" class="report-field-error" role="status" aria-live="polite"></p></div><button type="submit">${t('add')}</button></form><p class="mut reminder-help">${tr()?'Varsayılan hatırlatma: proje günü Türkiye saatiyle 09.00. Her projenin Hatırlatma düğmesinden saati değiştirebilirsin.':'Default reminder: 09:00 Türkiye time on the project date. Use each project’s Reminder button to change it.'}</p></div>`);
+  iyGlassDecorate(document.getElementById('mn'));
   if(typeof IYFacts!=='undefined')IYFacts.refresh(istanbulDayKey(),tr());
 };
 function updateJournalCounter(el){const e=document.getElementById('journal-counter');if(e)e.textContent=String(el?.value?.length||0)+'/2000'}
@@ -5979,11 +5992,13 @@ function clearInputError(field,errorId){
  if(field.type==='date'&&(!validProgressDate(field.value)||(field.id==='pd'&&field.value<today())))return;
  if(['su','prof-u'].includes(field.id)&&!userRe.test(field.value.trim()))return;
  field.removeAttribute('aria-invalid');field.classList.remove('report-nudge-repeat');
+ field._iyDateTrigger?.removeAttribute('aria-invalid');field._iyDateTrigger?.classList.remove('report-nudge-repeat');
  const error=document.getElementById(errorId);
  if(error&&!document.querySelector('[aria-describedby~="'+errorId+'"][aria-invalid="true"]'))error.textContent='';
 }
 function clearFieldFeedback(field,error){
  field?.removeAttribute('aria-invalid');field?.classList?.remove('report-nudge-repeat');
+ field?._iyDateTrigger?.removeAttribute('aria-invalid');field?._iyDateTrigger?.classList.remove('report-nudge-repeat');
  if(error)error.textContent='';
 }
 function iyRequiredFeedback(...ids){
@@ -6014,6 +6029,7 @@ function showInputErrors(fields,error,message){
  for(const field of invalid){
   field.setAttribute('aria-invalid','true');field.classList?.add('shared-validation');
   field.classList?.remove('report-nudge-repeat');void field.offsetWidth;field.classList?.add('report-nudge-repeat');if(typeof iyReplay==='function')iyReplay(field,'iy-shake');
+  const trigger=field._iyDateTrigger;if(trigger){trigger.setAttribute('aria-invalid','true');trigger.classList.remove('report-nudge-repeat');void trigger.offsetWidth;trigger.classList.add('report-nudge-repeat');if(typeof iyReplay==='function')iyReplay(trigger,'iy-shake')}
  }
  focusValidationFeedback(invalid[0],error);
  if(typeof window!=='undefined'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)window.navigator?.vibrate?.(35);
@@ -6026,7 +6042,7 @@ function focusValidationFeedback(field,error){
   if(target){target.tabIndex=-1;target.focus();return}
   document.activeElement?.blur?.();return;
  }
- field.focus?.();
+ (field._iyDateTrigger||field).focus?.();
 }
 function reportErrorSlot(id){
  return '<p class="report-field-error" id="'+id+'-error"></p>';
@@ -8744,10 +8760,29 @@ function iyGlassActionKey(button){
  const label=button.textContent.trim();
  return /^(?:Kaydet|Ekle|Gönder|Değiştir|Güncelle|Save|Add|Submit|Send|Change|Update)(?:\s|$|\/)/i.test(label)?'label:'+label:'';
 }
+function iyReminderDateControl(input){
+ const label=input.labels?.[0],name=input.getAttribute('aria-label')||label?.textContent.trim()||iyGlassText('Tarih','Date');
+ const wrapper=iyvNode('div','iy-date-control');
+ const trigger=iyvButton('',()=>iyOpenDateReel(input),'g iy-reel-trigger iy-date-trigger');
+ trigger.id=input.id+'-reel';trigger.setAttribute('aria-haspopup','dialog');
+ const value=iyvNode('span','iy-date-text'),arrow=iyvNode('span','','↕');arrow.setAttribute('aria-hidden','true');trigger.append(value,arrow);
+ const description=input.getAttribute('aria-describedby');if(description)trigger.setAttribute('aria-describedby',description);
+ function sync(){
+  const selected=validProgressDate(input.value),text=selected?iyArchiveDate(input.value):'dd.mm.yy';
+  value.textContent=text;trigger.dataset.empty=String(!selected);
+  trigger.setAttribute('aria-label',name+' · '+text+(selected?'':iyGlassText(' · Tarih seçin',' · Select date')));
+  trigger.disabled=input.disabled;
+  if(input.hasAttribute('aria-invalid'))trigger.setAttribute('aria-invalid',input.getAttribute('aria-invalid'));else trigger.removeAttribute('aria-invalid');
+ }
+ input.before(wrapper);wrapper.append(input,trigger);input._iyDateTrigger=trigger;
+ input.setAttribute('aria-label',name);input.setAttribute('aria-hidden','true');input.tabIndex=-1;
+ if(label&&label.htmlFor===input.id)label.htmlFor=trigger.id;
+ input.addEventListener('input',sync);input.addEventListener('change',sync);sync();
+}
 function iyGlassDecorate(root){
  if(!root?.querySelectorAll)return;
  for(const button of root.querySelectorAll('.row > button,.project-add button,.future-add-row button,.iyv-subnav button,.top-tools button,.mobile-menu-item,'+iyGlassActionSelector)){
-  if(button.closest('.notification-item,.notification-banner,.iy-reel-col,.iy-glass-tabs')||button.matches('.task-grip,.preset-grip,.brand-logo-trigger,.iy-search-result,.iy-notice-delete'))continue;
+  if(button.closest('.notification-item,.notification-banner,.iy-reel-col,.iy-glass-tabs')||button.matches('.task-grip,.preset-grip,.brand-logo-trigger,.iy-search-result,.iy-notice-delete,.iy-reel-trigger'))continue;
   const modal=button.closest('.modal'),handler=button.getAttribute('onclick')||'';
   // Identity checks, account closure and deletion were not part of the requested restyle.
   if(modal&&/^(account-|security-gate|delete-|reset-modal|analysis-reset)/.test(modal.id))continue;
@@ -8768,6 +8803,7 @@ function iyGlassDecorate(root){
  }
  for(const input of root.querySelectorAll('#pd,#fnd,#project-remind-at,.iye form[data-english="reminder"] input[type="date"]')){
   if(input.dataset.iyGlassReel)continue;input.dataset.iyGlassReel='1';
+  if(input.id==='pd'||input.closest('form[data-english="reminder"]')){iyReminderDateControl(input);continue}
   const trigger=iyvButton(iyGlassText('Tarih seçici ↕','Date reel ↕'),()=>iyOpenDateReel(input),'g s iy-reel-trigger');
   trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-label',input.getAttribute('aria-label')||iyGlassText('Tarih seçici','Date reel'));
   const anchor=input.closest('.iye-reminder-field label')||input;
