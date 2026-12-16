@@ -71,7 +71,7 @@ function englishExercise(){
  const w=A.english;
  act('screen','library');check(one('[data-en="topic"]')&&!w.run,'browse lessons');
  pg='pomo';P.pomo();check(one('#iye-tense')&&!w.run,'browse Pomodoro');
- pg='home';P.home();check(!Object.keys(w.studyDays).length&&!w.level,'no passive activity');
+ pg='home';P.home();act('screen','home');check(!Object.keys(w.studyDays).length&&!w.level,'no passive activity');
  check(!one('#mn [onclick*="switchTo(false)"]')&&one('header .iye-switch'),'single return link');
  act('start','level');check(w.run.ids.length===20,'placement');
  const answerAll=()=>{
