@@ -31,7 +31,7 @@ function renderTodo(tasks, { archived = false, lang = 'tr' } = {}) {
     fmt: d => d,
     taskSortMode: () => 'manual',
     M: markup => output.push(markup),
-    tomorrowPlanning: () => ({done:archived?5:0,minimum:5,unlocked:archived}),
+    tomorrowPlanning: () => ({done:archived?5:0,total:archived?5:tasks.length,minimum:5,unlocked:archived}),
     tk: (task, index) => '<div class="task" data-task-index="' + index + '">' + esc(task.t) + '</div>'
   };
   vm.runInNewContext(todo, context, { timeout: 1000 });
@@ -79,4 +79,12 @@ test('repository email templates use OTP tokens only, not magic links', () => {
     assert.match(template, /\{\{\s*\.Token\s*\}\}/, name);
     assert.doesNotMatch(template, /\{\{\s*\.ConfirmationURL\s*\}\}/, name);
   }
+});
+
+test('tomorrow shows the minimum only until at least five tasks are listed',()=>{
+  const make=n=>Array.from({length:n},(_,i)=>({t:'Task '+i,s:''}));
+  assert.match(renderTodo(make(1)),/en az 5 görev ekle ve hepsini tamamla\. Eklenen görevler 1\/5/);
+  assert.match(renderTodo(make(4),{lang:'en'}),/Add at least 5 tasks today/);
+  assert.match(renderTodo(make(8)),/0\/8 görev tamamlandı/);
+  assert.match(renderTodo([],{archived:true}),/5\/5 görev tamamlandı/);
 });

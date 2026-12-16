@@ -23,15 +23,15 @@ async function run(){
   console.log('PASS Safari release interactions including Pomodoro note management');
   await request('/url',{url:'http://127.0.0.1:4173/review-app.html?lang=tr&page=todo&date=2026-12-20'});
   assert.equal(await js(`
-   A.tasks=[];A.completedBatches={};A.plans={};A.backlog=['A','B','C','D','E'];A.backlogArchive=['Keep'];P.todo();
+   A.tasks=[];A.completedBatches={};A.plans={};A.backlog=['A','B','C','D','E','F','G','H'];A.backlogArchive=['Keep'];P.todo();
    document.querySelector('.backlog-active button.move-all-today').click();
-   if(A.backlog.length||A.backlogArchive[0]!=='Keep'||A.tasks.length!==5)return false;
-   for(let n=1;n<=5;n++){
+   if(A.backlog.length||A.backlogArchive[0]!=='Keep'||A.tasks.length!==8)return false;
+   for(let n=1;n<=8;n++){
     document.querySelector('#tl .ck:not(.on)').click();
-    if(document.querySelector('#plan-input').disabled!==(n<5))return false;
+    if(document.querySelector('#plan-input').disabled!==(n<8))return false;
    }
    return true;`),true);
-  console.log('PASS Safari backlog and five tasks');
+  console.log('PASS Safari backlog and all eight tasks');
   for(const [width,height] of sizes){
    const result=await request('/execute/async',{script:`
     const done=arguments[arguments.length-1],frame=document.createElement('iframe');

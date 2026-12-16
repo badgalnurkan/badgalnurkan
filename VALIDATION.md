@@ -1,3 +1,7 @@
+# 16 Aralık 2026 — v1.3.17
+
+Yarın için planlama en az beş görev varsa ve bugünkü görevlerin tamamı bittiyse açılır. Aynı gün arşivlenen görevler sayılır. Bekleyen ve çarpı işaretli görevler planlamayı kilitler. Birikimden görev taşınırsa eski planlar korunur. Tarayıcı senaryosu tek görevden sonra, sekiz görevde ve yeniden kilitlenirken alanları denetler. Ekran ölçüleri simüle edilir.
+
 # 16 Aralık 2026 — v1.3.16
 
 Ana Birikim ve Birikim arşivi bağımsız taşınır. Yarın için planlama bugün tamamlanan beş görevle açılır. Testler tek tek tamamlanan görevleri, listede kalan işleri, gün değişimini ve işaretin geri alınmasını kapsar.

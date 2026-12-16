@@ -96,17 +96,45 @@ async function verify(browser,name,root){
   await page.locator('.backlog-archive').getByText('Move all to today',{exact:true}).click();
   assert.deepEqual(await page.evaluate(()=>[A.backlogArchive.length,...A.tasks.slice(-3).map(x=>x.t)]),[0,'a','b','a']);
   await page.evaluate(()=>{A.tasks=[];A.completedBatches={};A.plans={};P.todo()});
-  for(let n=1;n<=5;n++){
+  const checkLock=async locked=>{
+   assert.equal(await page.locator('#plan-input').isDisabled(),locked);
+   assert.equal(await page.locator('.tomorrow-plan-add button').isDisabled(),locked);
+  };
+  const add=async n=>{
    await page.locator('#nt').fill('Task '+n);
    await page.locator('button[onclick="addT()"]').click();
-   await page.locator('#tl .ck').click();
-   assert.equal(await page.locator('#plan-input').isEnabled(),n===5);
-   assert.equal(await page.locator('.tomorrow-plan-add button').isEnabled(),n===5);
+  };
+  await checkLock(true);
+  await add(1);
+  await page.locator('#tl .ck').click();
+  await checkLock(true);
+  assert.match(await page.locator('#tomorrow-hint').textContent(),/at least 5.*1\/5/);
+  for(let n=2;n<=8;n++)await add(n);
+  for(let i=0;i<6;i++){
+   await page.locator('#tl .ck:not(.on)').first().click();
+   await checkLock(true);
   }
+  await page.locator('#tl .task:not(.done) .xx').click();
+  await checkLock(true);
+  assert.match(await page.locator('#tomorrow-hint').textContent(),/7\/8/);
+  for(const [width,height] of sizes){
+   await page.setViewportSize({width,height});
+   const rect=await page.locator('#tomorrow-hint').boundingBox();
+   assert.ok(rect&&rect.x>=-1&&rect.x+rect.width<=width+1,name+' planning hint '+width);
+  }
+  await page.setViewportSize({width:320,height:568});
+  await page.locator('#tl .ck:not(.on)').click();
+  await checkLock(false);
   await page.locator('#plan-input').fill('Tomorrow');
   await page.locator('.tomorrow-plan-add button').click();
+  await page.evaluate(()=>{A.backlog=['Extra'];P.todo()});
+  await move.click();
+  await checkLock(true);
+  assert.ok(await page.locator('#tomorrow-plans button').isDisabled());
+  await page.locator('#tl .ck').click();
+  await checkLock(false);
   assert.equal(await page.locator('#tomorrow-plans .task span').textContent(),'Tomorrow');
-  console.log('PASS',name,'five completed tasks unlock tomorrow');
+  console.log('PASS',name,'minimum five, all tasks, crossed tasks, backlog relock, saved plans and eight layouts');
   await visit('home');
   await page.locator('.iy-quiz button').first().click({timeout:10000});
   assert.equal(await page.locator('.iy-quiz .iy-right').count(),1);
