@@ -46,8 +46,13 @@ module.exports=async function verifyTargets(browser,engine,root){
      measure('Day','.iye-launch button');
      IYE.switchTo(true);
      measure('English','[data-en],#iye-reminders button,#iye-journal button');
-     const field=document.querySelector('#iye-reminders input[type=date]'),card=document.querySelector('#iye-reminders');
-     if(!field||!card)errors.push('missing date field');else {const f=field.getBoundingClientRect(),c=card.getBoundingClientRect();if(f.left<c.left-1||f.right>c.right+1)errors.push('date escapes card '+f.right+' > '+c.right)}
+     const field=document.querySelector('#iye-reminders input[type=date]'),card=document.querySelector('#iye-reminders'),form=card?.querySelector('form'),trigger=form?.querySelector('.iy-date-trigger');
+     if(!field||!card||!form||!trigger)errors.push('missing date field');else {
+      const c=card.getBoundingClientRect(),style=getComputedStyle(card),left=c.left+parseFloat(style.paddingLeft)+parseFloat(style.borderLeftWidth),right=c.right-parseFloat(style.paddingRight)-parseFloat(style.borderRightWidth);
+      for(const el of [field,trigger,form,...form.querySelectorAll('.iye-reminder-field')]){const b=el.getBoundingClientRect();if(b.left<left-1||b.right>right+1)errors.push('reminder escapes content '+el.className+' '+b.left+'–'+b.right+' vs '+left+'–'+right)}
+      if(form.scrollWidth>form.clientWidth+1||card.scrollWidth>card.clientWidth+1)errors.push('reminder scroll overflow');
+      if(getComputedStyle(field).opacity!=='0'||form.querySelectorAll('.iy-date-trigger').length!==1)errors.push('duplicate native date UI');
+     }
      pg='rep';P.rep();measure('archives','#iye-summary > summary,#iye-answers > summary,[data-en="journals"]');
      pg='home';P.home();
      measure('navigation','#nav-aside a[data-k]');
