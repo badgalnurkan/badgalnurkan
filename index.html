@@ -2377,7 +2377,7 @@ body.theme-preview :is(.welcome-copy,.welcome-copy h1,.welcome-lead,.welcome-des
  #app .shell{width:95%;max-width:80rem}
  #app .shell .nav-shell aside{max-height:92vh;overflow-y:auto}
  #app :is(.task,.row,.orderable-row){flex-wrap:wrap}
- body :is(button,a,summary,input,textarea,select,[tabindex]):focus-visible{outline:4px solid var(--acc)!important;outline-offset:3px!important;box-shadow:0 0 0 3px var(--bg)!important}
+ body :is(button,a,summary,input,textarea,select,[tabindex]):focus-visible:not([aria-invalid=true]){outline:4px solid var(--acc)!important;outline-offset:3px!important;box-shadow:0 0 0 3px var(--bg)!important}
  #mini-cal{width:min(31rem,90vw)}
 }
 body :is(#app,.modal,#mini-cal,#storage-notice,.mobile-menu,.notification-banners) :is(button,select,textarea,input:not([type=hidden],[type=checkbox],[type=radio]),a[href],[role=button],summary),
