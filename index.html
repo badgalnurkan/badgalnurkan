@@ -1629,7 +1629,7 @@ main#mn.an{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
 .nav-label-mobile{display:none}
 @media(max-width:900px){
  .shell{padding-bottom:calc(7.25rem + env(safe-area-inset-bottom,0px))}
- .shell+footer{padding-bottom:calc(2rem + env(safe-area-inset-bottom,0px))}
+ .shell+footer{padding-bottom:calc(6rem + env(safe-area-inset-bottom,0px))}
  .shell .nav-shell{
    position:fixed;top:auto;bottom:calc(.65rem + env(safe-area-inset-bottom,0px));
    left:50%;transform:translate3d(-50%,0,0);z-index:180;
@@ -3399,7 +3399,7 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.4.1';
+const SITE_VERSION='1.4.2';
 const SITE_RELEASE='2026-12-16-v141-english';
 const SITE_CHANGES=[
  {date:'2026-12-16',trTitle:'English · Günlük pratik',enTitle:'English · Daily practice',items:[
@@ -8737,7 +8737,7 @@ if(typeof MutationObserver==='function')iyvInstall();
 /* v1.3.4 UI isolation: no storage, DB or cloud API calls in this module. */
 const iyGlassText=(trText,enText)=>tr()?trText:enText;
 let iyGlassAction=null,iyGlassSearchOwner=null,iyGlassDateOwner=null;
-const iyGlassActionSelector='button[onclick],button[type="submit"],button[data-security-action]';
+const iyGlassActionSelector='button[onclick],button[type="submit"],button[data-security-action],.iye button[data-en],.iye form button:not([type])';
 function iyGlassActionKey(button){
  const handler=button.getAttribute('onclick')||button.form?.getAttribute('onsubmit')||'';
  if(/(?:save|addProj|addP\(|addT\(|addTomorrowPlan|newNote|submit.*Report|chg\(|requestMyEmailChange|requestMyPasswordReset|completePasswordRecovery|setGoogleAccountPassword|IYAccount\.password|iySaveGoals)/i.test(handler)&&!/(?:delete|remove|resetSys|delAcc|download|export)/i.test(handler))return handler;
@@ -8766,11 +8766,12 @@ function iyGlassDecorate(root){
    setTimeout(()=>{details.open=false;details.classList.remove('iy-subnav-closing')},200);
   });
  }
- for(const input of root.querySelectorAll('#pd,#fnd,#project-remind-at')){
+ for(const input of root.querySelectorAll('#pd,#fnd,#project-remind-at,.iye form[data-english="reminder"] input[type="date"]')){
   if(input.dataset.iyGlassReel)continue;input.dataset.iyGlassReel='1';
   const trigger=iyvButton(iyGlassText('Tarih seçici ↕','Date reel ↕'),()=>iyOpenDateReel(input),'g s iy-reel-trigger');
   trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-label',input.getAttribute('aria-label')||iyGlassText('Tarih seçici','Date reel'));
-  input.insertAdjacentElement('afterend',trigger);
+  const anchor=input.closest('.iye-reminder-field label')||input;
+  anchor.insertAdjacentElement('afterend',trigger);
  }
 }
 function iyGlassTrackAction(event){

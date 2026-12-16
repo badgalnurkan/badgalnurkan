@@ -78,3 +78,27 @@
 .iye #iye-journal output{font-variant-numeric:tabular-nums;color:var(--mut)}
 @media(max-width:460px){.iye .iye-dates{grid-template-columns:repeat(2,minmax(0,1fr))}.iye .iye-dates button{padding:.35rem;font-size:.78rem}.iye .iye-dates small{font-size:.69rem}.iye-time{grid-template-columns:repeat(2,minmax(0,1fr))}.iye .card .iye-bubbles button{font-size:.75rem;padding-inline:0}}
 
+
+/* v1.4.2 — use Day's sizing and theme tokens; keep native disclosure semantics. */
+#app .iye .iye-reminder-field,#iye-confirm .iye-reminder-field{display:grid;min-inline-size:0;max-inline-size:100%;width:100%;gap:.25rem}
+#app .iye .iye-reminder-field label,#iye-confirm .iye-reminder-field label{display:grid;gap:.25rem;width:100%;min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
+#app .iye .iye-reminder-field input,#iye-confirm .iye-reminder-field input{display:block;box-sizing:border-box;width:100%;min-width:0;min-inline-size:0;max-width:100%!important;max-inline-size:100%;margin:0;font-size:1rem}
+.iye-reminder-field input[type=date]::-webkit-datetime-edit,.iye-reminder-field input[type=date]::-webkit-date-and-time-value{min-width:0;max-width:100%;overflow:hidden;text-align:left}
+#app .iye .iye-form-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:start}
+#app .iye .iye-form-grid>button{align-self:end;max-width:100%}
+#app .iye .iye-reminder-heading{margin-bottom:.65rem}
+#app .iye .iye-reminder-heading h2{margin:0;flex:1 1 10rem}
+#app .iye .iye-reminder-heading button{flex:0 1 auto}
+#app .iye .iye-reminder-field .iy-reel-trigger{display:flex;justify-content:center;width:100%;margin-top:.5rem}
+#app .iye .iye-archive>summary,#app .iye .iye-archive-link{display:grid;place-items:center;list-style:none;text-align:center;cursor:pointer;border:1px solid var(--iy-glass-rim,var(--ln));border-radius:999px;box-shadow:inset 0 1px 1px color-mix(in srgb,var(--iy-glass-highlight,var(--card)) 65%,transparent),inset 0 -1px 1px var(--iy-glass-rim,var(--ln)),0 3px 9px color-mix(in srgb,var(--ink) 9%,transparent);background-color:var(--card);background-image:linear-gradient(155deg,color-mix(in srgb,white 14%,transparent),transparent 62%);width:100%;max-width:100%;box-sizing:border-box;padding:.65rem .8rem;line-height:1.4;min-block-size:max(44px,var(--iy-target,24px));color:var(--ink);overflow-wrap:anywhere}
+#app .iye .iye-archive>summary::-webkit-details-marker{display:none}
+#app .iye .iye-archive>summary::marker{content:""}
+#app .iye .iye-archive[open]>summary{border-color:var(--acc)}
+#app .iye .report-archives>.iye-archive,#app .iye .report-archives>.iye-archive-link{margin:.65rem 0}
+#app .iye .iye-archive>button{width:100%;margin:.25rem 0}
+#app .iye .iye-journal-actions{flex-wrap:nowrap;gap:.5rem;margin-top:.6rem}
+#app .iye .iye-journal-actions>button{flex:1 1 auto}
+#app .iye .iye-journal-actions>output{flex:none}
+#app .iye :is(#iye-lessons,#iye-reminder-archive,#iye-summary,#iye-answers){scroll-margin-block:1rem 7rem}
+@media(max-width:900px){#app .iye .iye-form-grid{grid-template-columns:minmax(0,1fr)}#app .iye .iye-form-grid>button{width:100%}}
+@media(max-width:340px){#app .iye .iye-reminder-heading>button{flex:1 1 100%}#app .iye .iye-journal-actions{flex-wrap:wrap}#app .iye .iye-journal-actions>button{flex-basis:100%}#app .iye .iye-journal-actions>output{margin-inline-start:auto}}
