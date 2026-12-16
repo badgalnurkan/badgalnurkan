@@ -102,3 +102,15 @@
 #app .iye :is(#iye-lessons,#iye-reminder-archive,#iye-summary,#iye-answers){scroll-margin-block:1rem 7rem}
 @media(max-width:900px){#app .iye .iye-form-grid{grid-template-columns:minmax(0,1fr)}#app .iye .iye-form-grid>button{width:100%}}
 @media(max-width:340px){#app .iye .iye-reminder-heading>button{flex:1 1 100%}#app .iye .iye-journal-actions{flex-wrap:wrap}#app .iye .iye-journal-actions>button{flex-basis:100%}#app .iye .iye-journal-actions>output{margin-inline-start:auto}}
+
+/* v1.4.3: use the shared date control; constrain the whole reminder row, not only the input border. */
+#app #iye-reminders,#app #iye-reminders .iye-form-grid,#app #iye-reminders .iye-reminder-field,#app #iye-reminders .iye-reminder-heading{box-sizing:border-box;min-inline-size:0;max-inline-size:100%;width:100%}
+#app #iye-reminders .iye-form-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:.55rem;align-items:start}
+#app #iye-reminders .iye-reminder-field{align-content:start;gap:.25rem}
+#app #iye-reminders .iye-reminder-field>label,#iye-confirm .iye-reminder-field>label{margin:0;font-size:.76rem;line-height:1.4;color:var(--mut);overflow-wrap:anywhere}
+#app #iye-reminders .iye-date-control{min-width:0;max-width:100%;width:100%}
+#app #iye-reminders .iye-reminder-field .iy-date-trigger{margin:0!important;justify-content:space-between}
+#app #iye-reminders .iye-form-grid>button[type=submit]{align-self:start;margin-top:1.3rem;min-inline-size:var(--iy-target,24px);max-inline-size:100%}
+#app #iye-reminders .project-task>.row{min-width:0;flex-wrap:wrap;max-width:100%}
+#iye-confirm .iye-reminder-field input[type=date]{appearance:none;-webkit-appearance:none;overflow:hidden;min-width:0;max-width:100%;width:100%}
+@media(max-width:900px){#app #iye-reminders .iye-form-grid{grid-template-columns:minmax(0,1fr)}#app #iye-reminders .iye-form-grid>button[type=submit]{width:100%;margin-top:0}}
