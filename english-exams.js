@@ -206,7 +206,7 @@ function pdf(run,questions=bank,worksheet=null){
  function end(){const id=objects.length;pages.push(id+' 0 R');objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F 3 0 R >> >> /Contents '+(id+1)+' 0 R >>','<< /Length '+body.length+' >>\nstream\n'+body+'endstream')}
  begin();
  run.ids.forEach((id,i)=>{
-  const q=questions.find(x=>x.id===id),prompt=lines((i+1)+'. '+q.prompt,70),answers=run.order[i].flatMap((j,k)=>lines('ABCDE'[k]+') '+q.options[j],70));
+  const q=questions.find(x=>x.id===id)||(typeof module!=='undefined'?require('./english-bank.js'):global.EnglishBank).practiceQuestion(id),prompt=lines((i+1)+'. '+q.prompt,70),answers=run.order[i].flatMap((j,k)=>lines('ABCDE'[k]+') '+q.options[j],70));
   if(y-16*(prompt.length+answers.length)<44){end();begin()}
   prompt.forEach(l=>put(l,12));y-=4;answers.forEach(l=>put(l,11,60));y-=16;
  });

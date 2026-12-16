@@ -1863,7 +1863,7 @@ body .iy-date-trigger:is(:hover,:active){transform:none!important;scale:1!import
  .welcome-hero:has([data-motion=dusk]) .welcome-copy::before{animation-name:themeDusk}
  .welcome-hero:has([data-motion=palette]) .welcome-copy::before{animation-name:themePalette}
 }
-#timed-archive-modal button[data-archived][aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+:is(#timed-archive-modal,#iye-reminder-archive) button[data-archived][aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
 .iy-folder .folder-label{overflow-wrap:anywhere;min-width:0}
 .iy-folder form{margin-block:.65rem;flex-wrap:wrap}
 .iy-folder input{min-width:0;flex:1 1 10rem}
@@ -3175,7 +3175,7 @@ function applyTheme(){
   if(A&&THEMES.includes(pendingEntryTheme)){A.theme=pendingEntryTheme;DB.themeChoice=pendingEntryTheme;rememberEntryTheme('')}
   const value=(!A&&THEMES.includes(pendingEntryTheme)?pendingEntryTheme:null)||(A&&A.theme)||(DB&&DB.themeChoice)||(DB&&DB.beige?'cacao':(getItem('b1.theme')||sysTheme()));
   document.documentElement.dataset.t=resolvedTheme(value);
-  document.documentElement.dataset.beige=DB?.beige?'true':'false';
+  document.documentElement.dataset.beige=(globalThis.IYE?.active()?A.english.beige:DB?.beige)?'true':'false';
 }
 function setTheme(v){
   if(!THEMES.includes(v))return;
@@ -3411,9 +3411,14 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.4.3';
-const SITE_RELEASE='2026-12-17-v143-reminders';
+const SITE_VERSION='1.4.4';
+const SITE_RELEASE='2026-12-17-v144-lessons';
 const SITE_CHANGES=[
+ {date:'2026-12-17',trTitle:'English · Ders günlükleri ve pratik',enTitle:'English · Lesson journals and practice',items:[
+ ['Ders günlüklerini düzenle, arşivle veya geri yükle. Deneme sonuç durumunu hatırlatma arşivinde seç.','Edit, archive or restore lesson journals. Mark exams done or not done in the reminder archive.'],
+ ['İlerleme takvimine görünüm seçenekleri ve geleceğe notlar eklendi. Günün sorusu Türkiye saatiyle gece yarısında yenilenir.','Choose calendar views and leave future notes. The daily question changes at midnight in Türkiye.'],
+ ['Her zaman için 50 çalışma kâğıdı ve 50 deneme seçeneği var.','Choose from 50 worksheets per tense and 50 practice exam versions.']
+ ]},
  {date:'2026-12-17',trTitle:'Day ve English · Hatırlatmalar ve arşivler',enTitle:'Day and English · Reminders and archives',items:[
  ['Proje ve deneme tarihleri tek alanda gg.aa.yy biçiminde görünür. Ad ve tarih boşsa iki uyarı birlikte gösterilir.','Project and exam dates use one dd.mm.yy control. Both empty fields are highlighted together.'],
  ['English’te deneme hatırlatma saatini düzenleyebilir, geçmiş özetleri, günlükleri ve yanıtları ayrı ekranlarda açabilirsin.','In English, edit exam reminder times and open past summaries, journals and answers in separate views.']
@@ -3818,17 +3823,19 @@ function projectReminderTime(project){
 }
 
 function ensureTimedArchive(){
- if(!A.timedArchive||typeof A.timedArchive!=='object'||Array.isArray(A.timedArchive))A.timedArchive={};
- if(!Array.isArray(A.timedArchive.notes))A.timedArchive.notes=[];
- return A.timedArchive;
+ const notesOwner=globalThis.IYE?.scope(A)??A;
+ if(!notesOwner.timedArchive||typeof notesOwner.timedArchive!=='object'||Array.isArray(notesOwner.timedArchive))notesOwner.timedArchive={};
+ if(!Array.isArray(notesOwner.timedArchive.notes))notesOwner.timedArchive.notes=[];
+ return notesOwner.timedArchive;
 }
 function archivedProjectReminders(){
  return (A?.projects||[]).map((project,index)=>({project,index}))
   .filter(({project})=>project?.archivedAt&&!projectReminderDeleted(project));
 }
 function timedArchiveCount(kind){
+ const notesOwner=globalThis.IYE?.scope(A)??A;
  if(kind==='projects')return archivedProjectReminders().length;
- return Array.isArray(A?.timedArchive?.notes)?A.timedArchive.notes.length:0;
+ return Array.isArray(notesOwner?.timedArchive?.notes)?notesOwner.timedArchive.notes.length:0;
 }
 function timedArchiveButtonText(kind){return (tr()?'Arşiv':'Archive')+' ('+timedArchiveCount(kind)+')'}
 let timedArchiveEditorOwner=null,timedArchiveEditorItem=null;
@@ -3893,15 +3900,17 @@ function closeTimedArchiveEditor(id,restoreFocus=false){
  if(restoreFocus)opener?.focus({preventScroll:true});
 }
 function editTimedArchiveNote(index){
+ const notesOwner=globalThis.IYE?.scope(A)??A;
  const item=ensureTimedArchive().notes[index];if(!item)return;
- timedArchiveEditorOwner=A;timedArchiveEditorItem=item;
+ timedArchiveEditorOwner=notesOwner;timedArchiveEditorItem=item;
  openModal('timed-archive-editor','<h2>'+(tr()?'Arşivdeki notu düzenle':'Edit archived note')+'</h2>'
   +'<textarea id="timed-archive-text" rows="5" maxlength="500">'+esc(item.text)+'</textarea>'
   +'<div class="row"><button onclick="saveTimedArchiveNote('+index+')">'+t('save')+'</button>'
   +'<button class="g" onclick="closeTimedArchiveEditor(\'timed-archive-editor\',true)">'+t('back')+'</button></div>');
 }
 function saveTimedArchiveNote(index){
- if(!A||A!==timedArchiveEditorOwner||timedArchiveEditorItem!==A.timedArchive?.notes?.[index])return;
+ const notesOwner=globalThis.IYE?.scope(A)??A;
+ if(!notesOwner||notesOwner!==timedArchiveEditorOwner||timedArchiveEditorItem!==notesOwner.timedArchive?.notes?.[index])return;
  const item=ensureTimedArchive().notes[index],text=String(document.getElementById('timed-archive-text')?.value||'').trim().slice(0,500);
  if(!item||!text){toast(tr()?'Not boş olamaz.':'Note cannot be empty.');return}
  item.text=text;item.editedAt=Date.now();save();
@@ -3909,23 +3918,25 @@ function saveTimedArchiveNote(index){
 }
 function validArchiveDate(key){return /^\d{4}-\d{2}-\d{2}$/.test(key)&&Number.isFinite(Date.parse(key+'T12:00:00+03:00'))&&new Date(key+'T12:00:00+03:00').toISOString().slice(0,10)===key;}
 function restoreTimedArchiveNote(index){
+ const notesOwner=globalThis.IYE?.scope(A)??A;
  const item=ensureTimedArchive().notes[index];if(!item)return;
- timedArchiveEditorOwner=A;timedArchiveEditorItem=item;
+ timedArchiveEditorOwner=notesOwner;timedArchiveEditorItem=item;
  openModal('timed-archive-restore','<h2>'+(tr()?'Notu geri yükle':'Restore note')+'</h2><p>'+esc(item.text)+'</p>'
   +'<label for="timed-restore-date">'+(tr()?'Yeni tarih':'New date')+'</label>'
   +'<input id="timed-restore-date" type="date" min="'+today()+'">'
   +'<button onclick="saveRestoredTimedArchiveNote('+index+')">'+(tr()?'Geri yükle':'Restore')+'</button>');
 }
 function saveRestoredTimedArchiveNote(index){
- if(!A||A!==timedArchiveEditorOwner||timedArchiveEditorItem!==A.timedArchive?.notes?.[index])return;
+ const notesOwner=globalThis.IYE?.scope(A)??A;
+ if(!notesOwner||notesOwner!==timedArchiveEditorOwner||timedArchiveEditorItem!==notesOwner.timedArchive?.notes?.[index])return;
  const item=ensureTimedArchive().notes[index],key=String(document.getElementById('timed-restore-date')?.value||'');
  if(!item||!validArchiveDate(key)||key<today()){
   toast(tr()?'Bugün veya sonrası için geçerli bir tarih seç.':'Choose a valid date today or later.');return;
  }
- if(A.future?.[key]){toast(tr()?'Bu tarihte zaten bir not bulunuyor.':'A note already exists on this date.');return}
- (A.future||={})[key]=item.text;
- (A.futureMeta||={})[key]={createdAt:Date.now(),editedAt:null,expireAfterDay:key};
- A.timedArchive.notes.splice(index,1);
+ if(notesOwner.future?.[key]){toast(tr()?'Bu tarihte zaten bir not bulunuyor.':'notesOwner note already exists on this date.');return}
+ (notesOwner.future||={})[key]=item.text;
+ (notesOwner.futureMeta||={})[key]={createdAt:Date.now(),editedAt:null,expireAfterDay:key};
+ notesOwner.timedArchive.notes.splice(index,1);
  recordActivity();closeTimedArchiveEditor('timed-archive-restore');
  if(pg==='pc')P.pc();
  refreshTimedArchive('notes',{focusClose:true});
@@ -3954,18 +3965,20 @@ function saveRestoredTimedArchiveProject(index){
  toast(tr()?'Proje geri yüklendi.':'Project restored.');
 }
 function confirmDeleteTimedArchiveNote(index){
- const item=A?.timedArchive?.notes?.[index];if(!item)return;
- timedArchiveEditorOwner=A;timedArchiveEditorItem=item;
+ const notesOwner=globalThis.IYE?.scope(A)??A;
+ const item=notesOwner?.timedArchive?.notes?.[index];if(!item)return;
+ timedArchiveEditorOwner=notesOwner;timedArchiveEditorItem=item;
  openModal('timed-archive-delete','<h2>'+(tr()?'Arşivdeki not kalıcı silinsin mi?':'Permanently delete archived note?')+'</h2>'
  +'<div class="row"><button class="danger-logout" onclick="deleteTimedArchiveNote('+index+')">'+t('yes')+'</button>'
  +'<button class="g" onclick="closeTimedArchiveEditor(\'timed-archive-delete\',true)">'+t('no')+'</button></div>');
 }
 function deleteTimedArchiveNote(index){
- const item=A?.timedArchive?.notes?.[index];
- const valid=item&&A===timedArchiveEditorOwner&&item===timedArchiveEditorItem;
+ const notesOwner=globalThis.IYE?.scope(A)??A;
+ const item=notesOwner?.timedArchive?.notes?.[index];
+ const valid=item&&notesOwner===timedArchiveEditorOwner&&item===timedArchiveEditorItem;
  closeTimedArchiveEditor('timed-archive-delete',!valid);
  if(!valid)return false;
- A.timedArchive.notes.splice(index,1);save();
+ notesOwner.timedArchive.notes.splice(index,1);save();
  refreshTimedArchive('notes',{closeIfEmpty:true,focusClose:true});
  return true;
 }
@@ -4016,32 +4029,33 @@ function reminderDeadline(){
  return '<small class="mut reminder-deadline">'+(tr()?count+' arşiv kaydının silinmesine '+days+' gün kaldı':count+' archived reminders · '+days+(days===1?' day left':' days left')+' before removal')+'</small>';
 }
 function expireTimedRecords(now=Date.now()){
- if(!A)return false;
- let changed=A.projects?.length?reviewReminderBatches(now):false;const day=istanbulDayKey(new Date(now));
- for(const [key,value] of Object.entries(A.future||{})){
+ const notesOwner=globalThis.IYE?.scope(A)??A;
+ if(!notesOwner)return false;
+ let changed=notesOwner.projects?.length?reviewReminderBatches(now):false;const day=istanbulDayKey(new Date(now));
+ for(const [key,value] of Object.entries(notesOwner.future||{})){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(key))continue;
-  const meta=A.futureMeta?.[key]||{},created=Number(meta.createdAt);
+  const meta=notesOwner.futureMeta?.[key]||{},created=Number(meta.createdAt);
   let noteDay=day,createdDay=Number.isFinite(created)&&created>0?istanbulDayKey(new Date(created)):'';
   if(meta.expiryTimeZone)try{
    const calendar=new Intl.DateTimeFormat('sv-SE',{timeZone:meta.expiryTimeZone});
    noteDay=calendar.format(now);if(createdDay)createdDay=calendar.format(created);
   }catch(_){}
   const wasFuture=meta.expireAfterDay===key||!!createdDay&&createdDay<key;
-  if(key<noteDay&&wasFuture){ensureTimedArchive().notes.push({key,text:String(value),meta:{...meta},archivedAt:now});delete A.future[key];if(A.futureMeta)delete A.futureMeta[key];changed=true}
-  else if(key>noteDay&&meta.expireAfterDay!==key){(A.futureMeta||={})[key]={...meta,expireAfterDay:key};changed=true}
+  if(key<noteDay&&wasFuture){ensureTimedArchive().notes.push({key,text:String(value),meta:{...meta},archivedAt:now});delete notesOwner.future[key];if(notesOwner.futureMeta)delete notesOwner.futureMeta[key];changed=true}
+  else if(key>noteDay&&meta.expireAfterDay!==key){(notesOwner.futureMeta||={})[key]={...meta,expireAfterDay:key};changed=true}
  }
- for(const project of A.projects||[]){
+ for(const project of notesOwner.projects||[]){
   const due=projectReminderTime(project);
   if(Number.isFinite(due)&&due<=now){
    if(document.visibilityState==='hidden')continue;
-   if(A.notificationPrefs?.projects!==false)addNotification('project:'+projectId(project)+':'+due,'project',{name:project.reminderLabel||project.n});
+   if(notesOwner.notificationPrefs?.projects!==false)addNotification('project:'+projectId(project)+':'+due,'project',{name:project.reminderLabel||project.n});
    project.reviewDueAt=due;project.reminderEnabled=false;changed=true;
   }
  }
  if(changed)save();return changed;
 }
 function checkAppReminders(now=Date.now()){
- if(globalThis.IYE?.active())return IYE.reminders();
+ if(globalThis.IYE?.active()){if(expireTimedRecords(now)&&pg==='pc'&&!document.querySelector('#fn-text')?.value)P.pc();return IYE.reminders()}
  if(!A||view!=='app'||document.visibilityState!=='visible')return;
  const owner=ensureNoticeState();ensureReleaseNotification();
  const expired=expireTimedRecords(now);if(expired&&['home','pc'].includes(pg))renderPage();
@@ -5085,13 +5099,16 @@ function miniCalendarData(dayKey,shownDay=dayKey){
   const days=new Date(y,mo+1,0).getDate();
   const labels=tr()?['Pzt','Sal','Çar','Per','Cum','Cmt','Paz']:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const leading=(new Date(y,mo,1).getDay()+6)%7;
+  const lessonDates=globalThis.IYE?.active()?new Set(Object.keys(A.english.reflections).map(key=>key.slice(0,10))):null;
   let mc=labels.map(day=>`<span class="mini-cal-weekday">${day}</span>`).join('')+'<span class="mini-calendar-empty" aria-hidden="true"></span>'.repeat(leading);
   for(let d=1;d<=days;d++){
     const k=`${y}-${pad(month)}-${pad(d)}`,its=items(k),future=k>dayKey;
     let cls=future?'future':(k<dayKey&&A.fog&&!(its.length>0&&its.every(x=>x.done))?'fog':'');
     if(!future&&its.length>0)cls=its.every(x=>x.done)?'ok':its.some(x=>taskStatus(x)==='miss')?'miss-dot':'pending-dot';
-    if(globalThis.IYE?.active()?A.english.reflections[k]:hasNote(k))cls+=' note';
-    mc+=`<button class="mini-dot ${cls} ${k===dayKey?'td':''}" title="${fmt(k)}" ${k<dayKey&&!A.fog?'disabled aria-disabled="true"':''} onclick="miniClick(event,'${k}')"><span>${d}</span></button>`;
+    const english=globalThis.IYE?.active(),calendarOwner=english?A.english:A;
+    if(english)cls=future?'future':calendarOwner.studyDays[k]?'ok':k<dayKey&&calendarOwner.fog?'fog':'';
+    if(hasNote(k)||english&&lessonDates.has(k))cls+=' note';
+    mc+=`<button class="mini-dot ${cls} ${k===dayKey?'td':''}" title="${fmt(k)}" ${k<dayKey&&!calendarOwner.fog?'disabled aria-disabled="true"':''} onclick="miniClick(event,'${k}')"><span>${d}</span></button>`;
   }
   mc+='<span class="mini-calendar-empty" aria-hidden="true"></span>'.repeat(42-leading-days);
   return {y,mo,mc};
@@ -5174,7 +5191,7 @@ setInterval(()=>{if(A&&(globalThis.IYE?.scope(A)??A).day!==today())shell();if(A&
  if(A&&pg==='pomo'&&view==='app')updatePomoInsightEditWindow();},1000);
 // Daily content has an independent lifecycle: no account writes or full-page rerender.
 function refreshDailyContent(){
- if(globalThis.IYE?.active())return;
+ if(globalThis.IYE?.active())return IYE.refreshDaily?.();
  if(A&&view==='app'&&A.progressPolicy==='activity-7d-v1'){
   const el=document.querySelector('[data-progress-number],.pct-big');
   const day=istanbulDayKey();
@@ -5639,29 +5656,31 @@ function suggestRandomTask(){
 
 /* sis: tamamlanmamis gecmis gunler */
 function dayFog(k){if(!A||!A.fog)return false;if(k>=today())return false;const its=items(k);return !(its.length>0&&its.every(x=>x.done))}
-function hasNote(k){return !!(A.future&&A.future[k])}
+function hasNote(k){return !!(globalThis.IYE?.scope(A)??A)?.future?.[k]}
 function dayTaskRow(task){
  const status=taskStatus(task),symbol=status==='done'?'✓':status==='miss'?'✕':'○',label=t(status==='done'?'done':status==='miss'?'notDone':'notYetDone');
  return `<div class="task day-task ${status}" data-task-status="${status}"><span>${esc(task.t)}</span><b>${symbol} ${label}</b></div>`;
 }
 function openDay(k,fromReport=false,noteOnly=false){
+ const notesOwner=globalThis.IYE?.scope(A)??A;
   if(fromReport&&(!annualReportOpen()||k>annualReportPeriod().end)){P.rep();return}
   closeMiniCal();
-  if(k<today()&&!A.fog&&!fromReport&&!noteOnly){toast(tr()?'Geçmiş günü açmak için Önceki günler görünümünü etkinleştir.':'Turn Fog past days on to open past dates.');return}
+  if(k<today()&&!notesOwner.fog&&!fromReport&&!noteOnly){toast(tr()?'Geçmiş günü açmak için Önceki günler görünümünü etkinleştir.':'Turn Fog past days on to open past dates.');return}
   selDay=k;
-  const its=noteOnly?[]:items(k),note=(A.future&&A.future[k])||'',future=k>today();
+  const its=noteOnly?[]:items(k),note=(notesOwner.future&&notesOwner.future[k])||'',future=k>today();
   const tasks=its.length?its.map(dayTaskRow).join(''):'<p class="mut">'+t('noRecords')+'</p>';
   openModal('day-modal',`<h2>${fmt(k)}${future?' · '+t('futureNotes'):''}</h2>${noteOnly?'':fromReport?`<div data-annual-tasks>${tasks}</div>`:tasks}
-<div style="margin-top:1rem"><h3>${t('yourNote')}</h3>${A.futureMeta?.[k]?.editedAt?`<small class="mut">${tr()?'Düzenlendi:':'Edited:'} ${journalDate(A.futureMeta[k].editedAt)}</small>`:''}<textarea id="dn" rows="3" maxlength="500" placeholder="${t('notePlaceholder')}">${esc(note)}</textarea><div class="row" style="justify-content:flex-end"><button class="g" onclick="closeModal('day-modal')">${t('cancel')}</button><button onclick="saveNote('${k}')">${t('save')}</button></div></div>`);
+<div style="margin-top:1rem"><h3>${t('yourNote')}</h3>${notesOwner.futureMeta?.[k]?.editedAt?`<small class="mut">${tr()?'Düzenlendi:':'Edited:'} ${journalDate(notesOwner.futureMeta[k].editedAt)}</small>`:''}<textarea id="dn" rows="3" maxlength="500" placeholder="${t('notePlaceholder')}">${esc(note)}</textarea><div class="row" style="justify-content:flex-end"><button class="g" onclick="closeModal('day-modal')">${t('cancel')}</button><button onclick="saveNote('${k}')">${t('save')}</button></div></div>`);
 }
 function saveNote(k){
+ const notesOwner=globalThis.IYE?.scope(A)??A;
   const v=String(document.getElementById('dn')?.value||'').trim().slice(0,500);
-  if(!A.future||typeof A.future!=='object')A.future={};
-  if(!A.futureMeta||typeof A.futureMeta!=='object')A.futureMeta={};
-  const previous=String(A.future[k]||''),meta=A.futureMeta[k]||{},now=Date.now();let persisted=false;
+  if(!notesOwner.future||typeof notesOwner.future!=='object')notesOwner.future={};
+  if(!notesOwner.futureMeta||typeof notesOwner.futureMeta!=='object')notesOwner.futureMeta={};
+  const previous=String(notesOwner.future[k]||''),meta=notesOwner.futureMeta[k]||{},now=Date.now();let persisted=false;
   if(v){
-    A.future[k]=v;
-    A.futureMeta[k]={...meta,createdAt:meta.createdAt||now,editedAt:previous&&previous!==v?now:(meta.editedAt||null),...(k>istanbulDayKey()?{expireAfterDay:k}:{})};
+    notesOwner.future[k]=v;
+    notesOwner.futureMeta[k]={...meta,createdAt:meta.createdAt||now,editedAt:previous&&previous!==v?now:(meta.editedAt||null),...(k>istanbulDayKey()?{expireAfterDay:k}:{})};
     if(previous!==v)persisted=recordActivity();else persisted=save();
   }else if(previous){closeModal('day-modal');delNote(k);return}else{save()}
   closeModal('day-modal');if(v&&persisted===true)toast(t('noteSaved'),null,true,'glass-confirm');else if(!v)toast(t('noteSaved'));if(pg==='pc')P.pc();else renderPage();
@@ -5672,7 +5691,8 @@ function futureNoteCountdown(key){
 }
 P.pc=()=>{
   if(globalThis.IYE?.route('pc'))return;
-  const english=globalThis.IYE?.active();if(!english)expireTimedRecords();
+  const english=globalThis.IYE?.active(),calendarOwner=english?A.english:A;expireTimedRecords();
+  const lessonDates=english?new Set(Object.keys(calendarOwner.reflections).map(key=>key.slice(0,10))):null;
   const n=new Date(today()+'T12:00'),mn=(2026-n.getFullYear())*12+10-n.getMonth(),mx=(9999-n.getFullYear())*12+11-n.getMonth();
   calOff=Math.max(mn,Math.min(mx,calOff));
   const base=new Date(n.getFullYear(),n.getMonth()+calOff,1),y=base.getFullYear(),mo=base.getMonth(),days=new Date(y,mo+1,0).getDate();
@@ -5683,19 +5703,21 @@ P.pc=()=>{
     const k=`${y}-${pad(mo+1)}-${pad(d)}`,its=items(k),future=k>today();
     let cls=future?'future':(dayFog(k)?'fog':'');
     if(!future&&its.length>0)cls=its.every(x=>x.done)?'ok':its.some(x=>taskStatus(x)==='miss')?'miss-dot':'pending-dot';
-    if(english){cls=future?'future':A.english.studyDays[k]?'ok':''}
-    if(english?A.english.reflections[k]:hasNote(k))cls+=' note';
+    if(english)cls=future?'future':calendarOwner.studyDays[k]?'ok':k<today()&&calendarOwner.fog?'fog':'';
+    if(hasNote(k)||english&&lessonDates.has(k))cls+=' note';
     const dp=(!english&&!future&&its.length)?Math.round(its.filter(x=>x.done).length/its.length*100):null;
-    c+=`<button class="dot ${cls} ${k==today()?'td':''}" title="${fmt(k)}${dp!==null?' — %'+dp:''}" type="button" data-day="${k}" aria-pressed="${k===selDay}" onmouseenter="fadeDot(this,1)" onmouseleave="fadeDot(this,0)" ${!english&&k<today()&&!A.fog?'disabled aria-disabled="true"':''} onclick="selectProgressDay(this)"><span>${d}</span><em class="dpct">${dp!==null?'%'+dp:'&nbsp;'}</em></button>`;
+    c+=`<button class="dot ${cls} ${k==today()?'td':''}" title="${fmt(k)}${dp!==null?' — %'+dp:''}" type="button" data-day="${k}" aria-pressed="${k===selDay}" onmouseenter="fadeDot(this,1)" onmouseleave="fadeDot(this,0)" ${k<today()&&!calendarOwner.fog?'disabled aria-disabled="true"':''} onclick="selectProgressDay(this)"><span>${d}</span><em class="dpct">${dp!==null?'%'+dp:'&nbsp;'}</em></button>`;
   }
   const monthKey=`${y}-${pad(mo+1)}`;
   const previousGrid=document.querySelector('.progress-calendar');
   const previousMonth=previousGrid?.dataset.iyMonth;
   const collapsed=!!previousGrid?.closest('.calendar-fold')?.inert;
   const selected=selDay?fmt(selDay):(tr()?'Takvim':'Calendar');
-  const noteList=Object.keys(english?{}:A.future||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k.slice(0,7)===monthKey).sort().map(k=>`<article class="note-tile future-note-tile"><b class="note-date">${fmt(k)}<small class="note-countdown">${futureNoteCountdown(k)}</small></b>${A.futureMeta?.[k]?.editedAt?`<small class="mut">${tr()?'Düzenlendi:':'Edited:'} ${journalDate(A.futureMeta[k].editedAt)}</small>`:''}<p>${esc(A.future[k])}</p><div class="row"><button class="g s" onclick="openDay('${k}',false,true)">${t('editNote')}</button><button class="g s" onclick="delNote('${k}')">${t('delete')}</button></div></article>`).join('');
+  const noteList=Object.keys(calendarOwner.future||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k.slice(0,7)===monthKey).sort().map(k=>`<article class="note-tile future-note-tile"><b class="note-date">${fmt(k)}<small class="note-countdown">${futureNoteCountdown(k)}</small></b>${calendarOwner.futureMeta?.[k]?.editedAt?`<small class="mut">${tr()?'Düzenlendi:':'Edited:'} ${journalDate(calendarOwner.futureMeta[k].editedAt)}</small>`:''}<p>${esc(calendarOwner.future[k])}</p><div class="row"><button class="g s" onclick="openDay('${k}',false,true)">${t('editNote')}</button><button class="g s" onclick="delNote('${k}')">${t('delete')}</button></div></article>`).join('');
   const calendar=`<div class="card calendar-panel"><button type="button" class="g calendar-disclosure" aria-expanded="${!collapsed}" aria-controls="progress-calendar-fold" onclick="toggleProgressCalendar(this)"><span class="calendar-selection">${selected}</span><span class="calendar-chevron" aria-hidden="true">⌄</span></button><div class="calendar-fold" id="progress-calendar-fold" ${collapsed?'inert':''}><div class="calendar-fold-clip"><div class="calendar-fold-body"><div class="row month-nav"><button class="g" ${calOff<=mn?'disabled':''} aria-label="${tr()?'Önceki ay':'Previous month'}" data-step="-1" onclick="stepProgressMonth(-1)">‹</button><button type="button" class="g month-title progress-month-trigger" onclick="openProgressMonth(${y},${mo})" aria-haspopup="dialog" aria-label="${tr()?'Ay ve yıl seç':'Choose month and year'}">${monthName(mo)} ${y} ▾</button><button class="g" ${calOff>=mx?'disabled':''} aria-label="${tr()?'Sonraki ay':'Next month'}" data-step="1" onclick="stepProgressMonth(1)">›</button></div><div class="progress-today"><button type="button" class="g s" onclick="jumpProgressToday()">${tr()?'Bugün':'Today'}</button></div><div class="cal progress-calendar" data-iy-month="${monthKey}">${c}</div><p class="mut" style="font-size:.82rem;margin:.8rem 0 0">${english?(tr()?'İşaretli günlerde İngilizce çalıştın.':'Highlighted days show English activity.'):t('pastDaysFog')+' '+t('futureDays')}</p></div></div></div></div>`;
-  if(english)IYE.progress(calendar);else M(`<div class="card"><div class="row" style="align-items:baseline;gap:1.2rem"><span class="pct-big">%${pct()}</span><span class="mut" style="font-size:1rem">${fmt(today())}</span></div><p class="mut" style="margin:.4rem 0 0;font-size:.82rem">${t('pctTitle')}<small class="mut" style="display:block;margin-top:.35rem;line-height:1.6">${t('pctHint')}</small></p><div class="row" style="margin-top:.8rem"><button class="g s ${A.fog?'':'on'}" onclick="A.fog=!A.fog;save();shell()">${t('fogToggle')}: ${A.fog?t('on'):t('off')}</button><button class="g s" onclick="toggleBeige()">${tr()?'Bej görünüm':'Beige look'}: ${DB.beige?t('on'):t('off')}</button></div></div>${calendar}<div class="card"><div class="row"><h2>${t('futureNotes')}</h2><button type="button" class="g s" id="timed-archive-notes-trigger" data-timed-archive-trigger onclick="showTimedArchive('notes')">${timedArchiveButtonText('notes')}</button></div><p class="mut">${t('futureNoteHint')}</p><div class="note-grid">${noteList||'<p class="mut">'+t('noNote')+'</p>'}</div><div class="future-add-row"><label for="fnd">${tr()?'Not tarihi seç':'Choose a note date'}</label><div class="future-fields"><div class="validation-field"><input id="fnd" type="date" aria-describedby="future-date-error" oninput="clearInputError(this,'future-date-error')" aria-label="${tr()?'Not tarihi':'Note date'}"><p id="future-date-error" class="report-field-error" role="status" aria-live="polite"></p></div><div class="future-note-compose"><div class="validation-field"><textarea id="fn-text" aria-describedby="future-note-error" oninput="clearInputError(this,'future-note-error')" rows="1" maxlength="500" autocomplete="off" aria-label="${tr()?'Geleceğe not metni':'Future note text'}" placeholder="${tr()?'Notunuzu buraya yazabilirsiniz':'Write your note here'}"></textarea><p id="future-note-error" class="report-field-error" role="status" aria-live="polite"></p></div><button type="button" onclick="newNote()">${t('addFutureNote')}</button></div></div></div></div>`);
+  const notePanel=`<div class="card"><div class="row"><h2>${t('futureNotes')}</h2><button type="button" class="g s" id="timed-archive-notes-trigger" data-timed-archive-trigger onclick="showTimedArchive('notes')">${timedArchiveButtonText('notes')}</button></div><p class="mut">${t('futureNoteHint')}</p><div class="note-grid">${noteList||'<p class="mut">'+t('noNote')+'</p>'}</div><div class="future-add-row"><label for="fnd">${tr()?'Not tarihi seç':'Choose a note date'}</label><div class="future-fields"><div class="validation-field"><input id="fnd" type="date" aria-describedby="future-date-error" oninput="clearInputError(this,'future-date-error')" aria-label="${tr()?'Not tarihi':'Note date'}"><p id="future-date-error" class="report-field-error" role="status" aria-live="polite"></p></div><div class="future-note-compose"><div class="validation-field"><textarea id="fn-text" aria-describedby="future-note-error" oninput="clearInputError(this,'future-note-error')" rows="1" maxlength="500" autocomplete="off" aria-label="${tr()?'Geleceğe not metni':'Future note text'}" placeholder="${tr()?'Notunuzu buraya yazabilirsiniz':'Write your note here'}"></textarea><p id="future-note-error" class="report-field-error" role="status" aria-live="polite"></p></div><button type="button" onclick="newNote()">${t('addFutureNote')}</button></div></div></div></div>`;
+  const viewControls=`<div class="row" style="margin-top:.8rem"><button class="g s ${calendarOwner.fog?'':'on'}" onclick="toggleCalendarFog()">${t('fogToggle')}: ${calendarOwner.fog?t('on'):t('off')}</button><button class="g s" onclick="toggleBeige()">${tr()?'Bej görünüm':'Beige look'}: ${(english?calendarOwner.beige:DB.beige)?t('on'):t('off')}</button></div>`;
+  if(english)IYE.progress(calendar,notePanel,viewControls);else M(`<div class="card"><div class="row" style="align-items:baseline;gap:1.2rem"><span class="pct-big">%${pct()}</span><span class="mut" style="font-size:1rem">${fmt(today())}</span></div><p class="mut" style="margin:.4rem 0 0;font-size:.82rem">${t('pctTitle')}<small class="mut" style="display:block;margin-top:.35rem;line-height:1.6">${t('pctHint')}</small></p>${viewControls}</div>${calendar}${notePanel}`);
   if(typeof iyProgressMotion==='function')iyProgressMotion(previousMonth,monthKey);
 };
 function toggleProgressCalendar(button){
@@ -5745,26 +5767,28 @@ function confirmArchiveProject(index){
  openModal('archive-confirm',`<h2>${tr()?'Projeyi tamamladın mı?':'Did you complete the project?'}</h2><p>${esc(item.reminderLabel||item.n)}</p><p class="mut">${tr()?'Her iki yanıt da hatırlatmayı arşivler.':'Either answer archives this reminder.'}</p><div class="row"><label class="review-choice"><input type="checkbox" onchange="if(this.checked)applyArchiveRequest(true)">${t('yes')}</label><label class="review-choice iy-no"><input type="checkbox" onchange="if(this.checked)applyArchiveRequest(false)">${t('no')}</label><button class="g" onclick="cancelArchiveRequest()">${tr()?'Vazgeç':'Cancel'}</button></div>`);
 }
 function delNote(k){
- const value=A?.future?.[k];if(!value)return;
- archiveRequest={owner:A,key:k,value,meta:A.futureMeta?.[k],kind:'note'};
+ const notesOwner=globalThis.IYE?.scope(A)??A;
+ const value=notesOwner?.future?.[k];if(!value)return;
+ archiveRequest={owner:notesOwner,key:k,value,meta:notesOwner.futureMeta?.[k],kind:'note'};
  openModal('archive-confirm',`<h2>${tr()?'Arşive taşımak istediğine emin misin?':'Move this to the archive?'}</h2><p>${esc(value)}</p><div class="row"><button onclick="applyArchiveRequest()">${t('yes')}</button><button class="g" onclick="cancelArchiveRequest()">${t('no')}</button></div>`);
 }
 function cancelArchiveRequest(){archiveRequest=null;closeModal('archive-confirm')}
 function applyArchiveRequest(completed){
+ const notesOwner=globalThis.IYE?.scope(A)??A;
  const req=archiveRequest;archiveRequest=null;closeModal('archive-confirm');
- if(!req||!A||req.owner!==A)return false;
+ if(!req||!notesOwner||req.owner!==notesOwner)return false;
  const now=Date.now();
  if(req.kind==='project'){
   if(typeof completed!=='boolean')return false;
-  const item=A.projects?.[req.index];if(item!==req.item||item.archivedAt||projectReminderDeleted(item))return false;
+  const item=notesOwner.projects?.[req.index];if(item!==req.item||item.archivedAt||projectReminderDeleted(item))return false;
   const due=item.reviewDueAt||projectReminderTime(item);delete item.reviewDueAt;
   item.completedReminder=completed===true;item.archivedAt=now;if(Number.isFinite(due))item.reminderArchivedAt=due;item.reminderEnabled=false;delete item.reminderAt;
   reviewReminderBatches(now);
   if(!completed)vibrateTask();
  }else{
-  if(A.future?.[req.key]!==req.value||A.futureMeta?.[req.key]!==req.meta)return false;
+  if(notesOwner.future?.[req.key]!==req.value||notesOwner.futureMeta?.[req.key]!==req.meta)return false;
   ensureTimedArchive().notes.push({key:req.key,text:String(req.value),meta:{...req.meta},archivedAt:now});
-  delete A.future[req.key];if(A.futureMeta)delete A.futureMeta[req.key];
+  delete notesOwner.future[req.key];if(notesOwner.futureMeta)delete notesOwner.futureMeta[req.key];
  }
  save();toast(tr()?'Arşive taşındı.':'Moved to archive.');
  if(completed===false&&typeof document!=='undefined'){
@@ -7598,7 +7622,7 @@ function selectRecords(analysis){
   track('activeDays');track('progressState');track('pctFrom');
   const other=lang('Sayaçlar','Counters');
   if(globalThis.IYE?.active()){
-   for(const [k,trLabel,enLabel] of [['attempts','Test sonuçları','Test results'],['dialogues','Konuşmalar','Conversations'],['reflections','Ders günlükleri','Lesson journals'],['reviews','Raporlar','Reports'],['reminders','Deneme hatırlatmaları','Exam reminders'],['daily','Günün soruları','Daily questions'],['completed','Dersler','Lessons']])entries(k,lang(trLabel,enLabel));
+   for(const [k,trLabel,enLabel] of [['attempts','Test sonuçları','Test results'],['dialogues','Konuşmalar','Conversations'],['reflections','Ders günlükleri','Lesson journals'],['lessonArchive','Ders günlüğü arşivi','Archived lesson journals'],['reviews','Raporlar','Reports'],['reminders','Deneme hatırlatmaları','Exam reminders'],['daily','Günün soruları','Daily questions'],['completed','Dersler','Lessons']])entries(k,lang(trLabel,enLabel));
    for(const k of ['studyDays','turns','run','reviewDrafts','lesson','streakGoal','topicNames','examTimes'])track(k);
    if(owner.streakGoal)add(other,lang('Seri hedefi','Streak goal'),a=>delete a.streakGoal);
    if(owner.topicNames)add(other,lang('Konu klasörü adları','Topic folder names'),a=>delete a.topicNames);
@@ -8336,7 +8360,14 @@ async function restoreCloudOnLoad(expectedUid='',requireRecentGoogle=false,anima
 }
 
 function th(t){setTheme(t)}
-function toggleBeige(){DB.beige=!DB.beige;applyTheme();save();if(pg==='pc')P.pc()}
+function toggleCalendarFog(){
+ const cal=globalThis.IYE?.scope(A)??A;
+ cal.fog=!cal.fog;save();shell();
+}
+function toggleBeige(){
+ const cal=globalThis.IYE?.active()?A.english:DB;
+ cal.beige=!cal.beige;applyTheme();save();if(pg==='pc')P.pc()
+}
 
 
 /* Motion UI: presentation only; existing data and timers remain authoritative. */
@@ -8899,7 +8930,8 @@ function iyGlassSearchEntries(owner){
  if(globalThis.IYE?.active()){
   const en=owner.english;
   for(const [key,label] of [['library',iyGlassText('Dersler','Lessons')],['coach',iyGlassText('Konuşma koçu','Speaking coach')],['exam',iyGlassText('Denemeler','Exams')]])add(menu,label,label,()=>IYE.go(key));
-  for(const [key,entry] of Object.entries(en.reflections))add(iyGlassText('Ders günlüğü','Lesson journal'),iyArchiveDate(key),entry.text,()=>IYE.dateDetails(key));
+  for(const [key,text] of Object.entries(en.future||{}))if(validProgressDate(key))add(t('futureNotes'),iyArchiveDate(key),text,()=>openDay(key,false,true));
+  for(const [key,entry] of Object.entries(en.reflections))add(iyGlassText('Ders günlüğü','Lesson journal'),iyArchiveDate(key.slice(0,10)),entry.text,()=>IYE.dateDetails(key.slice(0,10)));
   for(const entry of Object.values(en.reminders))if(!entry.archivedAt)add(iyGlassText('Deneme hatırlatmaları','Exam reminders'),iyArchiveDate(entry.date),entry.text,()=>{IYE.resetStage();nav('home','#iye-reminders')});
   for(const row of en.backlog)add(task,iyGlassText('Birikim','Backlog'),row,()=>nav('todo'));
   for(const row of owner.english.tasks)add(task,iyGlassText('Bugün','Today'),row.t,()=>nav('todo'));

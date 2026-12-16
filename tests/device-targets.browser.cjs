@@ -61,6 +61,9 @@ module.exports=async function verifyTargets(browser,engine,root){
      measure('header','header.top button:not(.mini-dot)');
      pg='pc';P.pc();
      measure('progress','#iye-countdown .iy-archive-cover');
+     measure('future notes','.future-add-row button,#timed-archive-notes-trigger');
+     measure('tenses','#iye-tenses>summary');
+     if(document.querySelector('#iye-tenses').open)errors.push('tense menu expanded by default');
      if(!document.querySelector('.progress-calendar .dot')?.getClientRects().length)document.querySelector('.calendar-panel [aria-expanded=false]')?.click();
      measure('date','.progress-calendar .dot');
      pg='pomo';P.pomo();
