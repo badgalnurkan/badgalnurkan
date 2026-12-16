@@ -2349,6 +2349,7 @@ body.theme-preview :is(.welcome-copy,.welcome-copy h1,.welcome-lead,.welcome-des
 .iy-folder+.iy-folder{margin-top:.5rem}
 @media(prefers-reduced-motion:no-preference){.iy-folder summary:hover{transform:translateY(-2px)}.iy-folder[open]>div{animation:iyv-sheet .26s var(--iyv-ease) both}}
 </style>
+<link rel="stylesheet" href="/english.css">
 </head>
 <body>
 <div id="app"></div>
@@ -2363,6 +2364,8 @@ body.theme-preview :is(.welcome-copy,.welcome-copy h1,.welcome-lead,.welcome-des
 <script src="/offline-pad.js"></script>
 <script src="/cloud-reconcile.js"></script>
 <script src="/growing-text.js"></script>
+<script src="/english-bank.js"></script>
+<script src="/english.js"></script>
 <script>
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 const TITLE="Improvin' your day";
@@ -2449,7 +2452,7 @@ window.addEventListener('storage',e=>{
       if(A.authUid&&typeof IYReconcile!=='undefined'){
         DB.accounts[A.u]=A;IYReconcile.later();return;
       }
-      A=norm(same?current:moved);
+      const earlier=A;A=norm(same?current:moved);globalThis.IYE?.adopt(earlier,A);
       if(view==='app')renderAppOrAuth();
     }else{
       // Another tab removed this identity. Do not let this tab re-save it.
@@ -2521,6 +2524,7 @@ function softPaint(){
 }
 let pageSwapTimer=0;
 function goTo(v,p,push=true,animate=true){
+  if(v==='app'&&globalThis.IYE?.active()&&!A.english.level)p='home';
   if(v==='setup'&&view!=='setup')formDat.ack=false;
   cancelRowReorder();
   pomoInsightView=null;pomoInsightOwner=null;insightOrigin=null;
@@ -2842,24 +2846,24 @@ function taskStatus(task){
  return task?.done===true?'done':'pending';
 }
 function taskSnapshot(task){const s=taskStatus(task);return {t:String(typeof task==='string'?task:task?.t||task?.text||task?.title||''),done:s==='done',s}}
-function roll(){
+function roll(){const study=globalThis.IYE?.scope(A)??A;
   const t=today();
   try{fixTodoData()}catch(e){}
-  if(A.day<t){
-    A.hist[A.day]=[...(Array.isArray(A.completedBatches?.[A.day])?A.completedBatches[A.day]:[]),...A.tasks].map(taskSnapshot);
-    A.tasks.filter(x=>x.s!=='done').forEach(x=>A.backlog.push(x.t));
-    for(const date of Object.keys(A.plans||{}).sort()){
-      if(date<=A.day||date>=t||!Array.isArray(A.plans[date]))continue;
-      const pending=A.plans[date].map(name=>taskSnapshot({t:name,s:''}));
-      A.hist[date]=[...(A.hist[date]||[]),...pending];
-      A.backlog.push(...pending.map(task=>task.t));delete A.plans[date];
+  if(study.day<t){
+    study.hist[study.day]=[...(Array.isArray(study.completedBatches?.[study.day])?study.completedBatches[study.day]:[]),...study.tasks].map(taskSnapshot);
+    study.tasks.filter(x=>x.s!=='done').forEach(x=>study.backlog.push(x.t));
+    for(const date of Object.keys(study.plans||{}).sort()){
+      if(date<=study.day||date>=t||!Array.isArray(study.plans[date]))continue;
+      const pending=study.plans[date].map(name=>taskSnapshot({t:name,s:''}));
+      study.hist[date]=[...(study.hist[date]||[]),...pending];
+      study.backlog.push(...pending.map(task=>task.t));delete study.plans[date];
     }
-    if(A.backlog.length>10)(A.backlogArchive||=[]).push(...A.backlog.splice(0,A.backlog.length-10));
-    A.tasks=Array.isArray(A.plans&&A.plans[t])?A.plans[t].map(t=>({t,s:'',createdAt:Date.now()})):[];if(A.plans)delete A.plans[t];A.day=t;if(A.completedBatches&&typeof A.completedBatches==='object')A.completedBatches={};save();
+    if(study.backlog.length>10)(study.backlogArchive||=[]).push(...study.backlog.splice(0,study.backlog.length-10));
+    study.tasks=Array.isArray(study.plans&&study.plans[t])?study.plans[t].map(t=>({t,s:'',createdAt:Date.now()})):[];if(study.plans)delete study.plans[t];study.day=t;if(study.completedBatches&&typeof study.completedBatches==='object')study.completedBatches={};save();
   }
 }
-const items=d=>{
- const records=d===today()?[...(Array.isArray(A.completedBatches?.[d])?A.completedBatches[d]:[]),...(Array.isArray(A.tasks)?A.tasks:[])]:Array.isArray(A.hist[d])?A.hist[d]:[];
+const items=d=>{const study=globalThis.IYE?.scope(A)??A;
+ const records=d===today()?[...(Array.isArray(study.completedBatches?.[d])?study.completedBatches[d]:[]),...(Array.isArray(study.tasks)?study.tasks:[])]:Array.isArray(study.hist[d])?study.hist[d]:[];
  return records.map(taskSnapshot);
 };
 const okDay=d=>{const i=items(d);return i.length>0&&i.every(x=>x.done)};
@@ -2990,6 +2994,7 @@ function usernameSuggestions(name,used=[]){
 }
 /* END CORE LOGIC */
 function recordActivity(){
+  if(globalThis.IYE?.active())return IYE.record();
   if(!A)return;
   if(!A.activeDays||typeof A.activeDays!=='object')A.activeDays={};
   const day=A.progressPolicy==='activity-7d-v1'&&typeof istanbulDayKey==='function'?istanbulDayKey():today(),state=ensureProgressState(A,day);
@@ -3274,9 +3279,12 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.3.17';
-const SITE_RELEASE='2026-12-16-v1317-tomorrow';
+const SITE_VERSION='1.4.0';
+const SITE_RELEASE='2026-12-16-v140-english';
 const SITE_CHANGES=[
+ {date:'2026-12-16',trTitle:'Improvin’ your english.',enTitle:'Improvin’ your english.',items:[
+ ['Aynı hesapla İngilizce bölümüne geç. Seviye çalışması, günlük zamanlar, denemeler, konuşma koçu ve konuya göre odak geçmişi seni bekliyor.','Open the English space with the same account for placement, daily tenses, practice exams, guided conversations and focus history by topic.']
+ ]},
  {date:'2026-12-16',trTitle:'Yarın için planlama',enTitle:'Planning for tomorrow',items:[
  ['Yarını planlamak için bugüne en az 5 görev ekle ve hepsini tamamla. Bugüne yeni görev taşırsan yarınki planların korunur ve kalan görevleri bitirince yeniden açılır.','Add at least 5 tasks today and complete them all to plan for tomorrow. Moving more tasks to today keeps your plans and locks them until you finish the remaining tasks.']
  ]},
@@ -3473,7 +3481,7 @@ const SITE_CHANGES=[
 function siteChangesContent(){
  return `<h2>${tr()?'Site güncellenmiştir!':'The site has been updated!'}</h2><p class="mut">${tr()?'Nelerin değiştiğini buradan takip edebilirsin.':'See what has changed here.'}</p><div class="release-list">${SITE_CHANGES.map(release=>`<article class="release-entry"><time datetime="${release.date}">${new Date(release.date+'T12:00').toLocaleDateString(tr()?'tr-TR':'en-GB',{day:'numeric',month:'long',year:'numeric'})}</time><h3>${tr()?release.trTitle:release.enTitle}</h3><ul>${release.items.map(pair=>`<li>${esc(pair[tr()?0:1])}</li>`).join('')}</ul></article>`).join('')}</div><button class="g" onclick="closeModal('release-details')">${tr()?'Kapat':'Close'}</button>`;
 }
-function noticeOwner(){return A||DB}
+function noticeOwner(){return globalThis.IYE?.scope(A)||A||DB}
 function ensureNoticeState(){
  const owner=noticeOwner();
  if(!Array.isArray(owner.notifications))owner.notifications=[];
@@ -3485,6 +3493,7 @@ function ensureNoticeState(){
 function notificationCopy(item){
  const data=item.data||{};
  if(item.type==='release')return {title:tr()?'Site güncellenmiştir!':'The site has been updated!',body:tr()?'Yapılan değişiklikleri görmek için tıkla.':'Open to see the latest changes.'};
+ if(item.type==='project'&&data.english)return {title:tr()?'Deneme hatırlatması':'Exam reminder',body:String(data.name||'')};
  if(item.type==='project')return {title:tr()?'Proje hatırlatması':'Project reminder',body:String(data.name||'')+' · '+(tr()?'Projene göz atma zamanı.':'Time to check your project.')};
  if(item.type==='tasks')return {title:tr()?'Bugünkü planlarına dön':'Back to today’s plans',body:tr()?`Bugün tamamlanmayı bekleyen ${data.count} görevin var. ${(data.items||[]).join(' · ')}`:`You have ${data.count} unfinished ${Number(data.count)===1?'task':'tasks'} today. ${(data.items||[]).join(' · ')}`};
  if(item.type==='pomo-five')return {title:tr()?'Molaya 5 dakika kaldı':'5 minutes until your break',body:tr()?'Son adımlarını toparla; molan yaklaşıyor.':'Wrap up your current steps; your break is coming.'};
@@ -3890,6 +3899,7 @@ function expireTimedRecords(now=Date.now()){
  if(changed)save();return changed;
 }
 function checkAppReminders(now=Date.now()){
+ if(globalThis.IYE?.active())return IYE.reminders();
  if(!A||view!=='app'||document.visibilityState!=='visible')return;
  const owner=ensureNoticeState();ensureReleaseNotification();
  const expired=expireTimedRecords(now);if(expired&&['home','pc'].includes(pg))renderPage();
@@ -4004,7 +4014,7 @@ function welcomeScreen(){
  const email=remembered?.email||remembered?.mail||'';
  const prompt=account?`<div class="welcome-identity"><div class="welcome-identity-inner"><div class="welcome-account-prompt"><span class="welcome-account-copy"><strong id="welcome-identity-question">${tr()?'Bu sen misin?':'Is this you?'}</strong> ${esc(account.nick||name)} · @${esc(name)}</span><div class="welcome-identity-choices" role="group" aria-labelledby="welcome-identity-question"><button type="button" class="iy-glass-control welcome-identity-yes" data-user="${esc(name)}" onclick="welcomeIdentityChoice(this,true)" ${rememberedSignInBusy?'disabled':''}>${tr()?'Evet':'Yes'}</button><button type="button" class="iy-glass-control g welcome-identity-no" data-user="${esc(name)}" onclick="welcomeIdentityChoice(this,false)" ${rememberedSignInBusy?'disabled':''}>${tr()?'Hayır':'No'}</button></div></div></div></div>`:'';
  return `<div class="welcome-screen welcome-refresh"><div class="welcome-top"><div class="brand-badge">badgalnurkan<span>made with a little intention.</span></div><div class="welcome-preferences">${langBtns(true)}<div id="theme-anchor">${themePick(true,false)}</div>${notificationButton()}</div></div>
- <div class="welcome-hero"><div class="welcome-copy"><p class="welcome-eyebrow">${welcomeGreetingMarkup(candidate!==welcomeDismissedAccount||!candidate)}</p><h1>Improvin’<br><em>your day.</em></h1><p class="welcome-lead">${tr()?'Her gün, kendin için küçük bir adım.':'A little step for yourself, every day.'}</p><p class="welcome-description">${tr()?'Gününü planla. Odaklanmak için alan aç. Küçük ilerlemelerinin birikmesini izle.':'Plan your day. Make room to focus. Watch your small steps add up.'}</p>${prompt}<div class="welcome-cta">${welcomeEntryActions(name,account,remembered,email)}</div><p id="welcome-signin-hint" class="welcome-footnote">${welcomeEntryHint(remembered)}</p></div>
+ <div class="welcome-hero"><div class="welcome-copy"><p class="welcome-eyebrow">${welcomeGreetingMarkup(candidate!==welcomeDismissedAccount||!candidate)}</p><h1>Improvin’<br><em>your day.</em></h1><p class="welcome-lead">${tr()?'Her gün, kendin için küçük bir adım.':'A little step for yourself, every day.'}</p><p class="welcome-description">${tr()?'Gününü planla. Odaklanmak için alan aç. Küçük ilerlemelerinin birikmesini izle.':'Plan your day. Make room to focus. Watch your small steps add up.'}</p>${prompt}<div class="welcome-cta">${welcomeEntryActions(name,account,remembered,email)}</div><button type="button" class="g s iy-english-entry" onclick="IYE.request()"><b>Improvin’ your english.</b> ↗</button><p id="welcome-signin-hint" class="welcome-footnote">${welcomeEntryHint(remembered)}</p></div>
  <div class="welcome-art" aria-hidden="true"><div class="theme-light"><i></i></div><span class="orbit-label orbit-top">${tr()?'KÜÇÜK ADIMLAR':'SMALL STEPS'}</span><div class="day-orbit"><span class="orbit-point"></span><div class="day-disc"><span>${tr()?'bugün':'today'}</span><strong>${tr()?'sana<br>ait.':'is<br>yours.'}</strong><span class="day-spark">✳︎</span></div></div><div class="welcome-ritual"><span>01 ${tr()?'Planla':'Plan'}</span><span>02 ${tr()?'Odaklan':'Focus'}</span><span>03 ${tr()?'İlerle':'Grow'}</span></div><span class="orbit-label orbit-bottom">${tr()?'BİR GÜN, BİR ADIM.':'ONE DAY, ONE STEP.'}</span></div></div>
  <div class="welcome-footer-bar"><div>© 2026 nurkancanbulat</div><a class="welcome-contact" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=nurkancanbulat89%40gmail.com" target="_blank" rel="noopener noreferrer">${t('contact')} ↗</a><div class="social-links"><a href="https://tiktok.com/@badgalnurkan" target="_blank" rel="noopener">TikTok</a><a href="https://instagram.com/badgalnurkann" target="_blank" rel="noopener">Instagram</a><a href="https://x.com/badgalnurk" target="_blank" rel="noopener">X</a></div><small class="welcome-version" aria-label="${tr()?'Sürüm':'Version'} ${SITE_VERSION}">v.${SITE_VERSION}</small></div></div>`;
 }
@@ -4017,7 +4027,7 @@ function renderAppOrAuth(){
   document.title=TITLE;
   if(view==='app')view=Object.keys(DB.accounts).length?'login':'welcome';
   let h='';
-  if(view==='welcome')h=welcomeScreen();
+  if(view==='welcome'){if(globalThis.IYE?.active())IYE.clear();h=welcomeScreen()}
   else if(view==='login'){
     const rem=(skipRem?null:rememberedUser()),others=Object.keys(DB.accounts).filter(k=>k!==rem);
     if(!loginDat.u&&rem)loginDat.u=rem;
@@ -4152,8 +4162,8 @@ function playWelcomeTransition(cb,codeApproved=false){
   root.addEventListener('animationend',e=>{if(e.target===root&&e.animationName==='entryPortalOut')cleanup()});
   fallback=setTimeout(cleanup,uiMotionTime('--entry-total-ms',620)+200);
 }
-function goHome(){reportDetail='';stopTimers();if(A?.loginMethod!=='google')sbClear();A=null;A0=null;loginDat={u:'',p:''};msg='';view='welcome';pg='home';try{history.replaceState({v:'welcome',p:'home'},'','')}catch(e){}renderAppOrAuth();window.scrollTo(0,0)}
-function backToLogin(){reportDetail='';stopTimers();sbClear();A=null;A0=null;loginDat={u:'',p:''};msg='';view='login';pg='home';try{history.replaceState({v:'login',p:'home'},'','')}catch(e){}renderAppOrAuth();window.scrollTo(0,0)}
+function goHome(){globalThis.IYE?.clear();reportDetail='';stopTimers();if(A?.loginMethod!=='google')sbClear();A=null;A0=null;loginDat={u:'',p:''};msg='';view='welcome';pg='home';try{history.replaceState({v:'welcome',p:'home'},'','')}catch(e){}renderAppOrAuth();window.scrollTo(0,0)}
+function backToLogin(){globalThis.IYE?.clear();reportDetail='';stopTimers();sbClear();A=null;A0=null;loginDat={u:'',p:''};msg='';view='login';pg='home';try{history.replaceState({v:'login',p:'home'},'','')}catch(e){}renderAppOrAuth();window.scrollTo(0,0)}
 
 function langBtns(short){
  return `<div class="langbar iy-language-switch" role="group" aria-label="${tr()?'Dil':'Language'}" data-language="${DB.lang}">${['en','tr'].map(l=>`<button type="button" class="${DB.lang===l?'on':''}" onclick="pickLang('${l}')" title="${LANG_NAMES[l]}" aria-label="${LANG_NAMES[l]}" aria-pressed="${DB.lang===l}">${short?l.toUpperCase():LANG_NAMES[l]}</button>`).join('')}</div>`;
@@ -4785,7 +4795,7 @@ window.addEventListener('scroll',()=>{const el=$('#mini-cal');if(el?.classList.c
    Tiklamada takvim ACIK kalir (arkada birakilmaz); sadece tiklanan sayi ve tum arayuz bej olur. */
 function miniClick(e,k){
   if(e){e.stopPropagation();e.preventDefault()}
-  closeMiniCal();openDay(k);
+  closeMiniCal();if(globalThis.IYE?.active())return IYE.dateDetails(k);openDay(k);
 }
 function fadeDot(el,on){
   if(!el||!el.classList)return;
@@ -4812,7 +4822,7 @@ function updateIstanbulClock(){
   if(typeof iyDateWindow==='function')iyDateWindow();
   const trigger=$('#top-date-trigger');
   if(!A||view!=='app'||!trigger)return;
-  if(A.day&&A.day<today()){shell();if(typeof iyDateWindow==='function')iyDateWindow();return}
+  if(A.day&&(globalThis.IYE?.scope(A)??A).day<today()){shell();if(typeof iyDateWindow==='function')iyDateWindow();return}
   const day=istanbulDayKey();
   if(trigger.dataset.day===day)return;
   if(pg==='rep')P.rep();
@@ -4936,13 +4946,14 @@ function miniCalendarData(dayKey,shownDay=dayKey){
     const k=`${y}-${pad(month)}-${pad(d)}`,its=items(k),future=k>dayKey;
     let cls=future?'future':(k<dayKey&&A.fog&&!(its.length>0&&its.every(x=>x.done))?'fog':'');
     if(!future&&its.length>0)cls=its.every(x=>x.done)?'ok':its.some(x=>taskStatus(x)==='miss')?'miss-dot':'pending-dot';
-    if(hasNote(k))cls+=' note';
+    if(globalThis.IYE?.active()?A.english.reflections[k]:hasNote(k))cls+=' note';
     mc+=`<button class="mini-dot ${cls} ${k===dayKey?'td':''}" title="${fmt(k)}" ${k<dayKey&&!A.fog?'disabled aria-disabled="true"':''} onclick="miniClick(event,'${k}')"><span>${d}</span></button>`;
   }
   mc+='<span class="mini-calendar-empty" aria-hidden="true"></span>'.repeat(42-leading-days);
   return {y,mo,mc};
 }
 function shell(animatePage=true){
+  globalThis.IYE?.beforeShell();
   clearTimeout(pageSwapTimer);pageSwapTimer=0;closeNavMenu();
   roll();document.documentElement.className='';
   const headerDay=istanbulDayKey();
@@ -4952,7 +4963,7 @@ function shell(animatePage=true){
   const oldBackdrop=document.getElementById('mini-backdrop');if(oldBackdrop)oldBackdrop.remove();
   $('#app').innerHTML=`<header class="top"><button type="button" class="brand-logo-trigger" onclick="goHome()" title="${tr()?'Karşılama ekranına dön':'Back to welcome'}" aria-label="${tr()?'Karşılama ekranına dön':'Back to welcome'}"><img class="brand-mark" src="${BRAND_LOGO}" alt="Bad Gal Nurkan" decoding="async"></button><div class="header-title-group"><button type="button" class="top-brand" onclick="reportDetail='';goTo('app','home')" title="${tr()?'Ana sayfaya dön':'Go to home'}">Improvin' your day.</button><span class="brand-credit">made by bad gal nurkan.</span></div><div class="top-tools"><span class="top-clock" aria-label="${tr()?'Türkiye saati':'Türkiye time'}"><span id="istanbul-clock">${istanbulTime()}</span><button type="button" class="clock-lang" aria-label="${tr()?'Switch to English':'Türkçe kullan'}" onclick="switchHeaderLang()">${DB.lang==='tr'?'TR':'EN'}</button></span><button id="top-date-trigger" class="g s" data-day="${headerDay}" onclick="toggleMiniCal(event)" aria-expanded="false" aria-controls="mini-cal" title="${t('calendar')}">${fmt(headerDay)}</button>${notificationButton()}<button class="account-chip" onclick="openProfile()" aria-label="${tr()?'Hesabı düzenle':'Edit profile'}"><span class="avatar">${esc((A.u||'?').charAt(0).toLocaleUpperCase('tr-TR'))}</span><span class="account-name">${esc(A.nick||A.u)}<small style="display:block">@${esc(A.u)}</small></span></button></div><div id="mini-cal" class="mini-popup" role="dialog" aria-label="${t('calendar')}" aria-hidden="true"><div class="iy-mini-header"><button class="g s" type="button" onclick="iyMiniStep(-1)" aria-label="${tr()?'Önceki ay':'Previous month'}">‹</button><b class="mini-month-title" aria-live="polite">${monthName(mo)} ${y}</b><button class="g s" type="button" onclick="iyMiniStep(1)" aria-label="${tr()?'Sonraki ay':'Next month'}">›</button></div><div class="mini-cal-grid">${mc}</div></div></header><div class="shell"><div class="nav-shell"><aside id="nav-aside" class="${firstShell?'intro':''}" style="--nav-indicator-x:${Math.max(0,NAV.findIndex(([k])=>k===pg))*100}%" role="navigation" aria-label="${tr()?'Ana menü':'Main navigation'}" onkeydown="navKeydown(event)"><div class="lg" role="button" tabindex="0" onclick="openProfile()"><small>${t('welcomeBack')}</small>${esc(A.nick||A.u)}</div>${NAV.map(([k])=>`<a role="button" tabindex="0" data-k="${k}" class="${pg===k?'on':''}" ${pg===k?'aria-current="page"':''} onclick="navGo(this,'app','${k}')" aria-label="${esc(navLabel(k))}" title="${esc(navLabel(k))}">${navIcon(k)}<span class="nav-label">${navLabel(k)}</span><span class="nav-label-mobile" aria-hidden="true">${navShortLabel(k)}</span></a>`).join('')}</aside><button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" onclick="openNavMenu()" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-menu" aria-hidden="true" aria-label="${tr()?'Tüm sayfaları aç':'Open all pages'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="15" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/></svg><span>${tr()?'Menü':'Menu'}</span></button></div><main id="mn" tabindex="-1" aria-label="${navLabel(pg)}"></main></div><footer><div class="mut" style="font-size:.75rem">© 2026 nurkancanbulat — All rights reserved.</div></footer>`;
   if(pg!=='pomo'||!pm.run)document.title=TITLE;
-  renderPage(animatePage);setTimeout(checkAppReminders,0);
+  globalThis.IYE?.header();renderPage(animatePage);setTimeout(checkAppReminders,0);
   requestAnimationFrame(()=>{centerNav(true);resetMobileDockForPage()});
   if(firstShell){const as=document.querySelector('aside.intro');if(as)setTimeout(()=>as.classList.remove('intro'),650)}
   const cal=$('#mini-cal');if(cal&&cal.parentElement!==document.body)document.body.appendChild(cal);
@@ -4965,7 +4976,7 @@ function scheduleIstanbulClock(){
   istanbulClockTimer=setTimeout(scheduleIstanbulClock,Math.max(40,1010-Date.now()%1000));
 }
 scheduleIstanbulClock();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(A&&view==='app'&&A.day!==today())shell();scheduleIstanbulClock()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(A&&view==='app'&&(globalThis.IYE?.scope(A)??A).day!==today())shell();scheduleIstanbulClock()}});
 let swipeStart=null;
 function pageSwipeDirection(start,end,at){
   if(!start||!end||at-start.at>900||at<start.at)return 0;
@@ -5003,6 +5014,7 @@ document.addEventListener('touchend',ev=>{
 document.addEventListener('touchcancel',()=>{swipeStart=null},{passive:true});
 
 function renderPage(animate=true){
+  if(globalThis.IYE?.active()&&!A.english.level)pg='home';
   const mn=$('#mn');
   // Render the complete target, including Pomodoro's appended history, before
   // restarting the same incoming animation used by every menu.
@@ -5015,10 +5027,11 @@ function renderPage(animate=true){
 }
 
 let reportRenderedDay='';
-setInterval(()=>{if(A&&A.day!==today())shell();if(A&&view==='app'&&pg==='rep'&&reportRenderedDay!==istanbulDayKey())P.rep();
+setInterval(()=>{if(A&&(globalThis.IYE?.scope(A)??A).day!==today())shell();if(A&&view==='app'&&pg==='rep'&&reportRenderedDay!==istanbulDayKey())P.rep();
  if(A&&pg==='pomo'&&view==='app')updatePomoInsightEditWindow();},1000);
 // Daily content has an independent lifecycle: no account writes or full-page rerender.
 function refreshDailyContent(){
+ if(globalThis.IYE?.active())return;
  if(A&&view==='app'&&A.progressPolicy==='activity-7d-v1'){
   const el=document.querySelector('[data-progress-number],.pct-big');
   const day=istanbulDayKey();
@@ -5037,7 +5050,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDai
 window.addEventListener('pageshow',refreshDailyContent);
 window.addEventListener('focus',refreshDailyContent);
 
-const P={};const M=h=>{const main=$('#mn');if(main){main.innerHTML=h;if(typeof iyvSubnav==='function'&&pg!=='pomo')iyvSubnav();fitTextFields(main);motionReveal(main)}};
+const P={};const M=h=>{const main=$('#mn');if(main){main.innerHTML=(globalThis.IYE?.active()?IYE.nav():'')+h;if(typeof iyvSubnav==='function'&&pg!=='pomo')iyvSubnav();fitTextFields(main);motionReveal(main)}};
 
 const DAILY_FACTS=[
  {tr:'Ay, Dünya’dan ortalama yaklaşık 384.400 kilometre uzaktadır.',en:'The Moon is approximately 384,400 kilometres from Earth on average.',source:'NASA · Moon',url:'https://science.nasa.gov/moon/facts/'},
@@ -5062,6 +5075,7 @@ function dailyFactCard(){
 }
 
 P.home=()=>{
+  if(globalThis.IYE?.route('home'))return;
   expireTimedRecords();
   const q=getDailyQuote(),it=items(today()),dn=it.filter(x=>x.done).length;
   const j=A.journal?.[today()]?.text||'';
@@ -5077,7 +5091,7 @@ P.home=()=>{
     const display=(p.reminderRestored||p.reminderLabel&&p.d<istanbulDayKey())&&reminderDay?remaining:countdown;
     return`<div class="task project-task"><span>${esc(p.reminderLabel||p.n)}${display?' · '+display:''}${custom}${p.reviewDueAt?'<small class="mut">'+(tr()?' · Tamamlandı mı?':' · Completed?')+'</small>':''}</span><button class="g s" onclick="editProjectReminder(${i})">${tr()?'Düzenle':'Edit'}</button><button class="g s" onclick="confirmArchiveProject(${i})">${tr()?'Arşivle':'Archive'}</button></div>`;
   }).join('');
-  M(`<div class="card iy-quote" data-day="${istanbulDayKey()}" data-lang="${tr()?'tr':'en'}"><div class="mut">${t('quoteOfTheDay')}</div><h2>“${esc(q)}”</h2></div>
+  M(`${globalThis.IYE?.launch()||''}<div class="card iy-quote" data-day="${istanbulDayKey()}" data-lang="${tr()?'tr':'en'}"><div class="mut">${t('quoteOfTheDay')}</div><h2>“${esc(q)}”</h2></div>
   ${dailyFactCard()}${A.authUid?`<div class="card sync-home"><button type="button" class="g" onclick="IYReconcile.show()">${tr()?'Bekleyen kayıtları incele':'Review pending entries'}</button></div>`:''}<div class="card"><h2>${t('dailyReport')} — ${fmt(today())}</h2><p>${dn}/${it.length} ${t('tasksDone')} · ${t('total')} <b data-progress-number>%${pct()}</b></p><div class="bar"><i style="width:${it.length?dn/it.length*100:0}%"></i></div><p class="mut">${A.progressPolicy==='activity-7d-v1'?(tr()?'İlk gün %1. Her gün bir puan artar. Yedi gün etkinlik olmayınca veya %100’den sonra %1’e döner.':'Start at 1% and gain one point each day. Reset to 1% after seven days without activity or after 100%.'):t('pctHint')}</p></div>
   <div class="card iy-journal"><h2>${tr()?'Kısa günlük':'Daily journal'}</h2><p class="mut">${tr()?'Bugünün kısa notu; Raporlar → Geçmiş özet bölümünde saklanır.':'Today\'s note appears in Reports → Past summary.'}</p><textarea id="journal-input" rows="4" maxlength="2000" aria-describedby="journal-input-error" oninput="updateJournalCounter(this);clearInputError(this,'journal-input-error')" placeholder="${tr()?'Bugün neler oldu?':'How was your day?'}"></textarea><p id="journal-input-error" class="report-field-error" role="status" aria-live="polite"></p><div class="row"><button onclick="saveJournal()">${t('save')}</button><span class="mut" id="journal-counter" aria-live="polite">0/2000</span></div></div>
   <div class="card"><div class="row"><h2>${t('projectReminders')}</h2><button type="button" class="g s" id="timed-archive-projects-trigger" data-timed-archive-trigger onclick="showTimedArchive('projects')">${timedArchiveButtonText('projects')}</button></div>${reminderDeadline()}${pr||'<p class="mut">'+t('noProjects')+'</p>'}<form class="project-add" novalidate onsubmit="event.preventDefault();addProj()"><div class="validation-field"><textarea id="pn" rows="1" maxlength="40" oninput="clearInputError(this,'project-add-error')" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();this.form.requestSubmit()}" aria-label="${t('projectName')}" aria-describedby="project-add-error" placeholder="${t('projectName')}" required></textarea><p id="project-add-error" class="project-add-error report-field-error" role="status" aria-live="polite"></p></div><div class="project-date-field"><label for="pd">${tr()?'Proje tarihi':'Project date'}</label><input id="pd" type="date" oninput="clearInputError(this,'project-date-error')" min="${today()}" aria-label="${tr()?'Proje tarihi':'Project date'}" aria-describedby="project-date-error" required><p id="project-date-error" class="report-field-error" role="status" aria-live="polite"></p></div><button type="submit">${t('add')}</button></form><p class="mut reminder-help">${tr()?'Varsayılan hatırlatma: proje günü Türkiye saatiyle 09.00. Her projenin Hatırlatma düğmesinden saati değiştirebilirsin.':'Default reminder: 09:00 Türkiye time on the project date. Use each project’s Reminder button to change it.'}</p></div>`);
@@ -5148,26 +5162,26 @@ function addProj(){
 }
 
 /* eski/bozuk kayitlar (telefonda eski surumden kalan veri) To-do'yu cokertmesin */
-function fixTodoData(){
+function fixTodoData(){const study=globalThis.IYE?.scope(A)??A;
   const txt=x=>typeof x==='string'?x:(x&&typeof x==='object'?String(x.t||x.text||x.title||''):String(x==null?'':x));
-  if(!Array.isArray(A.tasks))A.tasks=A.tasks&&typeof A.tasks==='object'?Object.values(A.tasks):[];
-  A.tasks=A.tasks.filter(x=>x!=null).map(x=>{const state=taskStatus(x);return typeof x==='object'?{...x,t:txt(x),s:state==='pending'?'':state}:{t:txt(x),s:''}}).filter(x=>x.t);
-  if(!Array.isArray(A.backlog))A.backlog=A.backlog&&typeof A.backlog==='object'?Object.values(A.backlog):[];
-  A.backlog=A.backlog.map(txt).filter(Boolean);
-  if(!Array.isArray(A.backlogArchive))A.backlogArchive=[];
-  if(A.backlog.length>10){A.backlogArchive.push(...A.backlog.splice(0,A.backlog.length-10));save()}
-  if(!A.hist||typeof A.hist!=='object')A.hist={};
+  if(!Array.isArray(study.tasks))study.tasks=study.tasks&&typeof study.tasks==='object'?Object.values(study.tasks):[];
+  study.tasks=study.tasks.filter(x=>x!=null).map(x=>{const state=taskStatus(x);return typeof x==='object'?{...x,t:txt(x),s:state==='pending'?'':state}:{t:txt(x),s:''}}).filter(x=>x.t);
+  if(!Array.isArray(study.backlog))study.backlog=study.backlog&&typeof study.backlog==='object'?Object.values(study.backlog):[];
+  study.backlog=study.backlog.map(txt).filter(Boolean);
+  if(!Array.isArray(study.backlogArchive))study.backlogArchive=[];
+  if(study.backlog.length>10){study.backlogArchive.push(...study.backlog.splice(0,study.backlog.length-10));save()}
+  if(!study.hist||typeof study.hist!=='object')study.hist={};
 }
-P.todo=()=>{
+P.todo=()=>{const study=globalThis.IYE?.scope(A)??A;
   fixTodoData();
   if(archiveFinishedTasks())save();
   const next=addD(today(),1);
   const sortedTaskEntries=sortTaskLists();
   const {done,total,minimum,unlocked}=tomorrowPlanning();
-  const planned=(A.plans?.[next]||[]).map((name,i)=>`<div class="task"><span>${esc(name)}</span><button class="g s d" onclick="removePlan(${i})" ${unlocked?'':'disabled'}>${t('delete')}</button></div>`).join('');
-  const bl=A.backlog.map((bt,i)=>`<div class="task"><span>${esc(bt)}</span><button class="g s" onclick="fromBack(${i})">${t('addToToday')}</button><button class="g s d" onclick="A.backlog.splice(${i},1);save();P.todo()">${t('delete')}</button></div>`).join('');
+  const planned=(study.plans?.[next]||[]).map((name,i)=>`<div class="task"><span>${esc(name)}</span><button class="g s d" onclick="removePlan(${i})" ${unlocked?'':'disabled'}>${t('delete')}</button></div>`).join('');
+  const bl=study.backlog.map((bt,i)=>`<div class="task"><span>${esc(bt)}</span><button class="g s" onclick="fromBack(${i})">${t('addToToday')}</button><button class="g s d" onclick="(globalThis.IYE?.scope(A)??A).backlog.splice(${i},1);save();P.todo()">${t('delete')}</button></div>`).join('');
 
-  const archivedBacklog=(A.backlogArchive||[]).map((bt,i)=>({bt,i})).reverse().map(({bt,i})=>`<div class="task"><span>${esc(bt)}</span><button class="g s" onclick="fromBack(${i},true)">${t('addToToday')}</button></div>`).join('');
+  const archivedBacklog=(study.backlogArchive||[]).map((bt,i)=>({bt,i})).reverse().map(({bt,i})=>`<div class="task"><span>${esc(bt)}</span><button class="g s" onclick="fromBack(${i},true)">${t('addToToday')}</button></div>`).join('');
   const dayFinished=unlocked;
   const planHint=total<minimum
     ?(tr()?`Yarını planlamak için en az ${minimum} görev ekle ve hepsini tamamla. Eklenen görevler ${total}/${minimum}.`:`Add at least ${minimum} tasks today and complete them all to plan for tomorrow. Tasks added ${total}/${minimum}.`)
@@ -5181,20 +5195,20 @@ P.todo=()=>{
   const todayTasksMarkup=renderedTodayTasks||`<p class="mut">${esc(emptyTodayText)}</p>`;
   M(`<div class="card"><h2>${t('today')} — ${fmt(today())}</h2><div class="task-sort-control"><label for="task-sort-mode">${tr()?'Sıralama':'Sort by'}</label><select id="task-sort-mode" class="task-sort-select" onchange="setTaskOrder(this.value)"><option value="manual" ${taskSortMode()==='manual'?'selected':''}>${tr()?'Manuel':'Manual'}</option><option value="alpha" ${taskSortMode()==='alpha'?'selected':''}>${tr()?'Alfabetik (A–Z)':'Alphabetical (A–Z)'}</option><option value="newest" ${taskSortMode()==='newest'?'selected':''}>${tr()?'En yeni eklenen':'Newest added'}</option><option value="reverse" ${taskSortMode()==='reverse'?'selected':''}>${tr()?'En sondan başa':'Last to first'}</option></select></div><div id="tl">${todayTasksMarkup}</div><div class="row" style="margin-top:.8rem"><textarea rows="1" class="task-compose" id="nt" aria-describedby="nt-error" oninput="clearInputError(this,'nt-error')" maxlength="120" aria-label="${dayFinished?(tr()?'Yarın için yeni görev':'New task for tomorrow'):t('newTask')}" placeholder="${dayFinished?(tr()?'Yarın için yeni görev':'New task for tomorrow'):t('newTask')}" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();addT()}"></textarea><button onclick="addT()">${dayFinished?(tr()?'Yarına ekle':'Add tomorrow'):t('add')}</button><button type="button" class="g s" onclick="suggestRandomTask()">${tr()?'Rastgele görev öner':'Suggest random task'}</button></div><p id="nt-error" class="report-field-error todo-entry-error" role="status" aria-live="polite"></p></div>
   <div class="card"><h2>${tr()?'Yarın için planlama':'Plan for tomorrow'} · ${fmt(next)}</h2><p class="mut" id="tomorrow-hint">${planHint}</p><div id="tomorrow-plans">${planned||'<p class="mut">'+(tr()?'Henüz plan yok.':'No plans yet.')+'</p>'}</div><div class="tomorrow-plan-add"><textarea rows="1" class="task-compose" id="plan-input" aria-describedby="tomorrow-hint plan-input-error" oninput="clearInputError(this,'plan-input-error')" ${unlocked?'':'disabled'} maxlength="120" placeholder="${tr()?'Yarın ne yapacaksın?':'Tomorrow\'s task'}" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();addTomorrowPlan()}"></textarea><button onclick="addTomorrowPlan()" ${unlocked?'':'disabled'}>${tr()?'Yarına ekle':'Add tomorrow'}</button></div><p id="plan-input-error" class="report-field-error" role="status" aria-live="polite"></p></div>
-  <div class="card backlog-active"><h2>${t('backlog')} (${A.backlog.length}/10)</h2>
+  <div class="card backlog-active"><h2>${t('backlog')} (${study.backlog.length}/10)</h2>
     ${bl||'<p class="mut">'+t('noRecords')+'</p>'}
     <button type="button" class="s move-all-today" onclick="moveBacklogToday()" ${bl?'':'disabled'}>${tr()?'Hepsini bugüne taşı':'Move all to today'}</button>
   </div>
-  <section class="card backlog-archive"><details class="${A.backlogArchive?.length?'iy-folder':''}"><summary>${tr()?'Birikim arşivi':'Backlog archive'} · ${(A.backlogArchive||[]).length}</summary><div class="backlog-archive-list">${archivedBacklog||'<p class="mut">'+t('noRecords')+'</p>'}</div>${archivedBacklog?`<button class="g s" onclick="moveBacklogToday(true)">${tr()?'Hepsini bugüne taşı':'Move all to today'}</button>`:''}</details></section>`);
+  <section class="card backlog-archive"><details class="${study.backlogArchive?.length?'iy-folder':''}"><summary>${tr()?'Birikim arşivi':'Backlog archive'} · ${(study.backlogArchive||[]).length}</summary><div class="backlog-archive-list">${archivedBacklog||'<p class="mut">'+t('noRecords')+'</p>'}</div>${archivedBacklog?`<button class="g s" onclick="moveBacklogToday(true)">${tr()?'Hepsini bugüne taşı':'Move all to today'}</button>`:''}</details></section>`);
 };
 function vibrateTask(){try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}}
 const tk=(x,i)=>`<div class="task orderable-row ${x.s}" id="t${i}" data-task-index="${i}"><button type="button" class="g s task-grip" ${taskSortMode()!=='manual'?'disabled aria-disabled="true"':''} aria-label="${tr()?'Görevi taşı':'Reorder task'}" title="${tr()?'Sürükle veya ok tuşlarını kullan':'Drag or use arrow keys'}" onpointerdown="startRowReorder(event,${i},taskReorderList)" onpointermove="previewRowReorder(event)" onpointerup="finishRowReorder(event)" onpointercancel="cancelRowReorder(event)" onlostpointercapture="cancelRowReorder(event)" onkeydown="rowReorderKey(event,${i},taskReorderList)">☰</button><span class="task-label">${esc(x.t)}</span><button class="ck ${x.s==='done'?'on':''}" aria-label="${t('done')}" onclick="mk(${i},'done')">✓</button><button class="xx ${x.s==='miss'?'on':''}" aria-label="${t('notDone')}" onclick="mk(${i},'miss')">✕</button><button class="g s" onclick="editTask(${i})">${tr()?'Düzenle':'Edit'}</button><button class="g s d" onclick="delT(${i})">${t('delete')}</button></div>`;
 let rowReorder=null,taskEditContext=null;
-function taskSortMode(){
-  return ['manual','alpha','newest','reverse'].includes(A?.taskOrder)?A.taskOrder:'manual';
+function taskSortMode(){const study=globalThis.IYE?.scope(A)??A;
+  return ['manual','alpha','newest','reverse'].includes(study?.taskOrder)?study.taskOrder:'manual';
 }
-function sortTaskLists(){
-  const mode=taskSortMode(),entries=A.tasks.map((task,index)=>({task,index}));
+function sortTaskLists(){const study=globalThis.IYE?.scope(A)??A;
+  const mode=taskSortMode(),entries=study.tasks.map((task,index)=>({task,index}));
   if(mode==='manual')return entries;
   if(mode==='reverse')return entries.reverse();
   if(mode==='alpha'){
@@ -5210,20 +5224,20 @@ function sortTaskLists(){
     return b.index-a.index;
   });
 }
-function setTaskOrder(mode){
+function setTaskOrder(mode){const study=globalThis.IYE?.scope(A)??A;
   if(!A||!['manual','alpha','newest','reverse'].includes(mode))return false;
-  A.taskOrder=mode;save();P.todo();return true;
+  study.taskOrder=mode;save();P.todo();return true;
 }
 function toggleTaskAlphabetical(){return setTaskOrder(taskSortMode()==='alpha'?'manual':'alpha')}
-function moveTask(from,to){
-  if(!A||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=A.tasks.length||to>=A.tasks.length||from===to)return false;
-  if(taskSortMode()!=='manual')A.taskOrder='manual';
-  const [task]=A.tasks.splice(from,1);
-  A.tasks.splice(to,0,task);
+function moveTask(from,to){const study=globalThis.IYE?.scope(A)??A;
+  if(!A||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=study.tasks.length||to>=study.tasks.length||from===to)return false;
+  if(taskSortMode()!=='manual')study.taskOrder='manual';
+  const [task]=study.tasks.splice(from,1);
+  study.tasks.splice(to,0,task);
   save();P.todo();return true;
 }
-const taskReorderList={list:'#tl',row:'[data-task-index]',grip:'.task-grip',items:()=>A?.tasks,allowed:()=>taskSortMode()==='manual',move:moveTask};
-const presetReorderList={list:'#pomo-presets',row:'[data-preset-index]',grip:'.preset-grip',items:()=>A?.presets,allowed:()=>true,move:movePreset};
+const taskReorderList={list:'#tl',row:'[data-task-index]',grip:'.task-grip',items:()=>(globalThis.IYE?.scope(A)??A)?.tasks,allowed:()=>taskSortMode()==='manual',move:moveTask};
+const presetReorderList={list:'#pomo-presets',row:'[data-preset-index]',grip:'.preset-grip',items:()=>(globalThis.IYE?.scope(A)??A)?.presets,allowed:()=>true,move:movePreset};
 function rowReorderKey(event,index,config){
   if(event.key==='Escape'){cancelRowReorder();return}
   if(!config.allowed()||rowReorder||!['ArrowUp','ArrowDown'].includes(event.key))return;
@@ -5327,91 +5341,91 @@ function finishRowReorder(event){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)commit();
   else drag.settleTimer=setTimeout(commit,155);
 }
-function editTask(index){
-  const task=A?.tasks?.[index];if(!task)return;
+function editTask(index){const study=globalThis.IYE?.scope(A)??A;
+  const task=study?.tasks?.[index];if(!task)return;
   taskEditContext={owner:A,task};
   openModal('task-edit-modal',`<h2>${tr()?'Görevi düzenle':'Edit task'}</h2><label for="task-edit-text">${tr()?'Görev':'Task'}</label><textarea id="task-edit-text" class="task-compose" rows="1" maxlength="120" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();saveTaskEdit()}">${esc(task.t)}</textarea><div class="row"><button onclick="saveTaskEdit()">${t('save')}</button><button class="g" onclick="closeModal('task-edit-modal')">${t('cancel')}</button></div>`);
   document.getElementById('task-edit-text')?.focus();
 }
-function saveTaskEdit(){
+function saveTaskEdit(){const study=globalThis.IYE?.scope(A)??A;
   const context=taskEditContext,value=String(document.getElementById('task-edit-text')?.value||'').trim().slice(0,120);
-  if(!context||A!==context.owner||!A.tasks.includes(context.task)){closeModal('task-edit-modal');return}
+  if(!context||A!==context.owner||!study.tasks.includes(context.task)){closeModal('task-edit-modal');return}
   if(!value){toast(tr()?'Görev boş olamaz.':'Task cannot be empty.');return}
   if(value!==context.task.t){context.task.t=value;recordActivity()}
   taskEditContext=null;closeModal('task-edit-modal');P.todo();
 }
-function allTodayTasksArchived(){
-  return A && A.tasks.length===0 && tomorrowPlanning().unlocked;
+function allTodayTasksArchived(){const study=globalThis.IYE?.scope(A)??A;
+  return A && study.tasks.length===0 && tomorrowPlanning().unlocked;
 }
-function tomorrowPlanning(){
+function tomorrowPlanning(){const study=globalThis.IYE?.scope(A)??A;
   const day=today(),minimum=5;
   // Count earlier batches and the active list exactly once. A cross is unfinished.
-  const tasks=A&&A.day===day?items(day):[];
+  const tasks=A&&study.day===day?items(day):[];
   const total=tasks.length,done=tasks.filter(task=>task.done).length;
   return {done,total,minimum,unlocked:total>=minimum&&done===total};
 }
-function moveBacklogToday(archived=false){
+function moveBacklogToday(archived=false){const study=globalThis.IYE?.scope(A)??A;
  const key=archived?'backlogArchive':'backlog';
- if(!A||pg!=='todo'||!Array.isArray(A[key])||!A[key].length)return;
- if(A.day!==today()){roll();P.todo();return}
+ if(!A||pg!=='todo'||!Array.isArray(study[key])||!study[key].length)return;
+ if(study.day!==today()){roll();P.todo();return}
  const now=Date.now();
- const tasks=A[key].map((t,i)=>({id:rndHex(16),t,s:'',createdAt:now+i}));
- A.tasks=A.tasks.concat(tasks);
- A[key]=[];
+ const tasks=study[key].map((t,i)=>({id:rndHex(16),t,s:'',createdAt:now+i}));
+ study.tasks=study.tasks.concat(tasks);
+ study[key]=[];
  const saved=recordActivity();
  P.todo();
  if(saved===true)toast(tr()?tasks.length+' görev bugüne taşındı.':'Moved to today · '+tasks.length,null,true,'saved');
 }
-function fromBack(i,archived=false){
-  const list=archived?A?.backlogArchive:A?.backlog;if(!Array.isArray(list)||!Number.isInteger(i)||!list[i])return;
+function fromBack(i,archived=false){const study=globalThis.IYE?.scope(A)??A;
+  const list=archived?study?.backlogArchive:study?.backlog;if(!Array.isArray(list)||!Number.isInteger(i)||!list[i])return;
   if(allTodayTasksArchived()){
     const task=list[i];
     // Planning can fail at the 100-task limit; never remove backlog before success.
     if(!pushTomorrowPlan(task))return;
     list.splice(i,1);recordActivity();P.todo();return;
   }
-  A.tasks.push({id:rndHex(16),t:list[i],s:'',createdAt:Date.now()});list.splice(i,1);recordActivity();P.todo();
+  study.tasks.push({id:rndHex(16),t:list[i],s:'',createdAt:Date.now()});list.splice(i,1);recordActivity();P.todo();
 }
-function delT(i){if(A.day!==today()){shell();return}if(!A.tasks[i])return;A.tasks.splice(i,1);archiveFinishedTasks();vibrateTask();recordActivity();P.todo()}
-function addT(){
-  if(A.day!==today())roll();
+function delT(i){const study=globalThis.IYE?.scope(A)??A;if(study.day!==today()){shell();return}if(!study.tasks[i])return;study.tasks.splice(i,1);archiveFinishedTasks();vibrateTask();recordActivity();P.todo()}
+function addT(){const study=globalThis.IYE?.scope(A)??A;
+  if(study.day!==today())roll();
   const field=$('#nt'),v=String(field?.value||'').trim().slice(0,120);
   if(!v){showInputErrors([field],$('#nt-error'),tr()?'Lütfen bir görev yaz.':'Please enter a task.');return;}
   if(allTodayTasksArchived()){
     if(addTomorrowPlan(v))$('#nt')?.focus({preventScroll:true});
     return;
   }
-  A.tasks.push({id:rndHex(16),t:v,s:'',createdAt:Date.now()});const persisted=recordActivity();P.todo();if(persisted===true&&typeof toast==='function')toast(tr()?'Görev eklendi.':'Task added.',null,true,'saved');
+  study.tasks.push({id:rndHex(16),t:v,s:'',createdAt:Date.now()});const persisted=recordActivity();P.todo();if(persisted===true&&typeof toast==='function')toast(tr()?'Görev eklendi.':'Task added.',null,true,'saved');
   $('#nt')?.focus({preventScroll:true});
 }
-function mk(i,status){
-  if(A.day!==today()){shell();return}
-  const x=A.tasks[i];if(!x)return;
+function mk(i,status){const study=globalThis.IYE?.scope(A)??A;
+  if(study.day!==today()){shell();return}
+  const x=study.tasks[i];if(!x)return;
   x.s=x.s===status?'':status;
   const allDone=archiveFinishedTasks();
   vibrateTask();recordActivity();P.todo();
   if(status==='miss'&&typeof document!=='undefined')document.getElementById('t'+i)?.classList.add('iy-pulse');
   if(allDone)toast(tr()?'Tamamlanan görevler Raporlar’a kaydedildi.':'Completed tasks were saved to Reports.',null,true);else if(typeof toast==='function')toast(tr()?'Görev durumu güncellendi.':'Task status updated.',null,true);
 }
-function archiveFinishedTasks(){
-  if(A.day!==today()||!A.tasks.length||!A.tasks.every(task=>taskStatus(task)==='done'))return false;
-  const key=A.day;
-  if(!A.completedBatches||typeof A.completedBatches!=='object')A.completedBatches={};
-  if(!Array.isArray(A.completedBatches[key]))A.completedBatches[key]=[];
-  A.completedBatches[key].push(...A.tasks.map(taskSnapshot));
-  A.tasks=[];return true;
+function archiveFinishedTasks(){const study=globalThis.IYE?.scope(A)??A;
+  if(study.day!==today()||!study.tasks.length||!study.tasks.every(task=>taskStatus(task)==='done'))return false;
+  const key=study.day;
+  if(!study.completedBatches||typeof study.completedBatches!=='object')study.completedBatches={};
+  if(!Array.isArray(study.completedBatches[key]))study.completedBatches[key]=[];
+  study.completedBatches[key].push(...study.tasks.map(taskSnapshot));
+  study.tasks=[];return true;
 }
-function ensurePlans(){if(!A.plans||typeof A.plans!=='object')A.plans={}}
-function pushTomorrowPlan(value){
+function ensurePlans(){const study=globalThis.IYE?.scope(A)??A;if(!study.plans||typeof study.plans!=='object')study.plans={}}
+function pushTomorrowPlan(value){const study=globalThis.IYE?.scope(A)??A;
   if(!tomorrowPlanning().unlocked)return false;
   const v=String(value||'').trim().slice(0,120);if(!v)return false;
   ensurePlans();const next=addD(today(),1);
-  if(!Array.isArray(A.plans[next]))A.plans[next]=[];
-  if(A.plans[next].length>=100){toast(tr()?'En fazla 100 plan.':'Up to 100 plans.');return false}
-  A.plans[next].push(v);return true;
+  if(!Array.isArray(study.plans[next]))study.plans[next]=[];
+  if(study.plans[next].length>=100){toast(tr()?'En fazla 100 plan.':'Up to 100 plans.');return false}
+  study.plans[next].push(v);return true;
 }
-function addTomorrowPlan(text){
-  if(A.day!==today()){shell();return false}
+function addTomorrowPlan(text){const study=globalThis.IYE?.scope(A)??A;
+  if(study.day!==today()){shell();return false}
   if(!tomorrowPlanning().unlocked)return false;
   const field=$('#plan-input'),v=String(text||field?.value||'').trim().slice(0,120);
   if(!v){showInputErrors([field],$('#plan-input-error'),tr()?'Lütfen bir görev yaz.':'Please enter a task.');return false}
@@ -5419,25 +5433,25 @@ function addTomorrowPlan(text){
   const persisted=recordActivity();P.todo();if(persisted===true&&typeof toast==='function')toast(tr()?'Yarın için plan eklendi.':'Tomorrow’s plan added.',null,true,'saved');
   return true;
 }
-function removePlan(i){if(A.day!==today()){shell();return}if(!tomorrowPlanning().unlocked)return;ensurePlans();const next=addD(today(),1);if(A.plans[next])A.plans[next].splice(i,1);save();P.todo()}
+function removePlan(i){const study=globalThis.IYE?.scope(A)??A;if(study.day!==today()){shell();return}if(!tomorrowPlanning().unlocked)return;ensurePlans();const next=addD(today(),1);if(study.plans[next])study.plans[next].splice(i,1);save();P.todo()}
 
 const TASK_SUGGESTIONS={
  tr:['15 dakika kitap oku','Yarın için üç öncelik yaz','Çalışma alanını 5 dakika düzenle','Kısa bir yürüyüş yap','Bugünkü bir başarını not et','Ertelediğin bir işi küçük adımlara böl','Öğrenmek istediğin bir konuyu araştır','Bir arkadaşına hâl hatır sor','Çalışma notlarını gözden geçir','Yarınki programını kontrol et','Bir bardak su iç','Bugünkü yapılacaklarını gözden geçir','Takvimindeki yaklaşan bir tarihi kontrol et','Çalışmaya başlamadan önce malzemelerini hazırla','Öğrendiğin bir şeyi kendi cümlelerinle anlat','Bir dosya klasörünü düzenle','Yarım kalan bir okumanın iki sayfasını bitir','Bir hedef için ilk adımı yaz','Çalışma arasında birkaç dakika esne','Önemli bir notu tekrar oku','Yarın yanında götüreceğin şeyleri hazırla','Bugün zor gelen bir şeyi kısa bir notla anlat','Beş dakikada tamamlayabileceğin bir işi bitir','Uzun süredir bekleyen bir mesaja yanıt ver','Bir sonraki odak oturumunun hedefini belirle','Bu hafta öğrendiğin üç şeyi listele','Yeni öğrendiğin bir kavram için örnek bul','Kısa bir tekrar oturumu planla'],
  en:['Read for 15 minutes','Write three priorities for tomorrow','Tidy your desk for five minutes','Go for a short walk','Note one achievement from today','Break a postponed task into smaller steps','Research a subject you want to learn','Check in with a friend','Review your study notes','Check tomorrow’s schedule','Drink a glass of water','Review today’s to-do list','Check an upcoming date in your calendar','Get your materials ready before studying','Explain something you learned in your own words','Organize one folder','Finish two pages of an unfinished reading','Write down the first step toward a goal','Stretch for a few minutes between work sessions','Revisit an important note','Pack what you need to bring tomorrow','Write a short note about something you found hard today','Finish a task that takes five minutes','Reply to a message you have been putting off','Set a goal for your next focus session','List three things you learned this week','Find an example of a concept you just learned','Plan a short review session']
 };
 const recentTaskSuggestions=new WeakMap();
-function suggestRandomTask(){
- if(!A||A.day!==today())return false;
+function suggestRandomTask(){const study=globalThis.IYE?.scope(A)??A;
+ if(!A||study.day!==today())return false;
  const finished=allTodayTasksArchived();
  if(finished)ensurePlans();
- const next=addD(today(),1),existing=finished?(A.plans[next]||[]):(A.tasks||[]).map(task=>task.t);
+ const next=addD(today(),1),existing=finished?(study.plans[next]||[]):(study.tasks||[]).map(task=>task.t);
  const lang=tr()?'tr':'en',normalize=value=>String(value||'').trim().toLocaleLowerCase(lang);
  const current=new Set(existing.map(normalize));
- const pool=TASK_SUGGESTIONS[lang].filter(task=>!current.has(normalize(task)));
+ const pool=(globalThis.IYE?.active()?IYE.suggestions():TASK_SUGGESTIONS[lang]).filter(task=>!current.has(normalize(task)));
  if(!pool.length){toast(tr()?'Tüm önerileri zaten ekledin.':'You have already added every suggestion.');return false}
- const recent=recentTaskSuggestions.get(A)||[];
- const cutoff=addD(A.day,-14),past=new Set();
- for(const days of [A.hist,A.completedBatches,A.plans]){
+ const recent=recentTaskSuggestions.get(study)||[];
+ const cutoff=addD(study.day,-14),past=new Set();
+ for(const days of [study.hist,study.completedBatches,study.plans]){
   for(const [day,entries] of Object.entries(days||{})){
    if(day<cutoff||day>next||!Array.isArray(entries))continue;
    for(const item of entries)past.add(normalize(typeof item==='string'?item:item?.t||item?.text||item?.title));
@@ -5448,11 +5462,11 @@ function suggestRandomTask(){
  const choices=fresh.length?fresh:unused.length?unused:[recent.find(task=>pool.includes(task))];
  const text=choices[Math.floor(Math.random()*choices.length)];
  if(finished){
-  if(!Array.isArray(A.plans[next]))A.plans[next]=[];
-  if(A.plans[next].length>=100){toast(tr()?'Yarın için en fazla 100 plan.':'Up to 100 plans for tomorrow.');return false}
-  A.plans[next].push(text);
- }else A.tasks.push({id:rndHex(16),t:text,s:'',createdAt:Date.now()});
- recentTaskSuggestions.set(A,[...recent.filter(task=>task!==text),text]);
+  if(!Array.isArray(study.plans[next]))study.plans[next]=[];
+  if(study.plans[next].length>=100){toast(tr()?'Yarın için en fazla 100 plan.':'Up to 100 plans for tomorrow.');return false}
+  study.plans[next].push(text);
+ }else study.tasks.push({id:rndHex(16),t:text,s:'',createdAt:Date.now()});
+ recentTaskSuggestions.set(study,[...recent.filter(task=>task!==text),text]);
  recordActivity();P.todo();return true;
 }
 
@@ -5491,6 +5505,7 @@ function futureNoteCountdown(key){
   return remaining>0?(tr()?`${remaining} gün kaldı`:`${remaining} ${remaining===1?'day':'days'} left`):remaining===0?(tr()?'Bugün':'Today'):(tr()?`${-remaining} gün önce`:`${-remaining} ${remaining===-1?'day':'days'} ago`);
 }
 P.pc=()=>{
+  if(globalThis.IYE?.route('pc'))return;
   expireTimedRecords();
   const n=new Date(today()+'T12:00'),mn=(2026-n.getFullYear())*12+10-n.getMonth(),mx=(9999-n.getFullYear())*12+11-n.getMonth();
   calOff=Math.max(mn,Math.min(mx,calOff));
@@ -6214,6 +6229,7 @@ function finishPendingAnnual(){
 }
 
 P.rep=()=>{
+  if(globalThis.IYE?.route('rep'))return;
  finishPendingReport();
  finishPendingAnnual();
  reportRenderedDay=istanbulDayKey();
@@ -6235,17 +6251,17 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pagehide',()=>finishPendingReport(true));
 let pm={w:25,b:5,ph:'w',left:1500,run:0,end:0,n:0,iv:0,lg:0,sw:0,swT:0,swI:0,swMs:0};
-function logFocusSegment(endedAt,startedAt,completed=false,paused=[],expected=0){
+function logFocusSegment(endedAt,startedAt,completed=false,paused=[],expected=0){const study=globalThis.IYE?.scope(A)??A;
   if(!completed||!A||!Number.isFinite(endedAt)||!Number.isFinite(startedAt)||endedAt<startedAt)return;
   const parts=(Array.isArray(paused)?paused:[]).filter(p=>p&&Number.isFinite(p.at)&&Number.isFinite(p.seconds)&&p.seconds>0&&p.at<=endedAt);
   const last=Math.floor((endedAt-startedAt)/1000);
   if(last>0)parts.push({at:endedAt,seconds:last});
   const seconds=parts.reduce((total,p)=>total+p.seconds,0);
   if(seconds<=0||seconds>36000||seconds<expected)return;
-  if(!Array.isArray(A.focusHistory))A.focusHistory=[];
-  const history=A.focusHistory;
+  if(!Array.isArray(study.focusHistory))study.focusHistory=[];
+  const history=study.focusHistory;
   if(history.some(r=>r?.at===endedAt&&r.completed===true))return;
-  history.push({at:endedAt,seconds,completed:true,...(parts.length>1?{parts}:{})});
+  history.push({at:endedAt,seconds,completed:true,...(globalThis.IYE?.active()?{topic:study.topic}:{}),...(parts.length>1?{parts}:{})});
   if(history.length>2000)history.splice(0,history.length-2000);
 }
 function focusSummary(history,start,end){
@@ -6275,7 +6291,7 @@ function focusSummary(history,start,end){
   return {seconds,sessions,perDay};
 }
 
-function focusPatternSummary(history,now=istanbulDayKey()){
+function focusPatternSummary(history,now=istanbulDayKey()){const study=globalThis.IYE?.scope(A)??A;
  const earliest=addD(now,-29),byHour=new Map(),byWeekday=new Map();
  for(const record of Array.isArray(history)?history:[]){
   if(record?.completed!==true||!Number.isFinite(record.at)||!Number.isFinite(record.seconds)||record.seconds<=0||record.seconds>36000)continue;
@@ -6286,14 +6302,14 @@ function focusPatternSummary(history,now=istanbulDayKey()){
   byHour.set(hour,(byHour.get(hour)||0)+1);byWeekday.set(weekday,(byWeekday.get(weekday)||0)+1);
  }
  const most=map=>[...map.entries()].sort((a,b)=>b[1]-a[1]||(a[0]>b[0]?1:-1))[0]||null;
- const heavy=Object.entries(A?.hist||{}).filter(([day,tasks])=>day>=earliest&&day<=now&&Array.isArray(tasks)&&tasks.length>=3)
+ const heavy=Object.entries(study?.hist||{}).filter(([day,tasks])=>day>=earliest&&day<=now&&Array.isArray(tasks)&&tasks.length>=3)
   .map(([day,tasks])=>({day,total:tasks.length,unfinished:tasks.filter(task=>task?.done!==true&&task?.s!=='done').length}))
   .filter(item=>item.unfinished>0).sort((a,b)=>b.unfinished-a.unfinished||b.total-a.total)[0]||null;
  return {hour:most(byHour),weekday:most(byWeekday),heavy};
 }
-function focusPatternCard(){
- const since=A?.pomoAnalysisResetAt||0;
- const patterns=focusPatternSummary(since?(A.focusHistory||[]).filter(item=>item?.at>since):A?.focusHistory);
+function focusPatternCard(){const study=globalThis.IYE?.scope(A)??A;
+ const since=study?.pomoAnalysisResetAt||0;
+ const patterns=focusPatternSummary(since?(study.focusHistory||[]).filter(item=>item?.at>since):study?.focusHistory);
  if(!patterns.hour&&!patterns.heavy)return '';
  const hour=patterns.hour?'<p>'+(tr()?'En çok seans tamamladığın saat: ':'Most sessions finished around: ')
   +'<b>'+String(patterns.hour[0]).padStart(2,'0')+'.00</b> ('+patterns.hour[1]+')</p>':'';
@@ -6303,18 +6319,18 @@ function focusPatternCard(){
   +hour+heavy+'<small class="mut">'+(tr()?'Bu veriler yalnızca kayıtlarının özetidir; odaklanma nedenini kesin olarak göstermez.':'These are summaries of your records, not conclusions about why you focus.')+'</small></div>';
 }
 
-function renameFocusFolder(form,key){
+function renameFocusFolder(form,key){const study=globalThis.IYE?.scope(A)??A;
  if(!A||!/^\d{4}-\d{2}$/.test(key)||!form.isConnected)return;
  const label=form.elements.folder.value.trim().slice(0,48);
- A.focusFolderNames={...A.focusFolderNames,[key]:label};
+ study.focusFolderNames={...study.focusFolderNames,[key]:label};
  form.closest('details').querySelector('.folder-label').textContent=label||form.elements.folder.placeholder;
  form.elements.folder.value=label;
  save();
 }
-function focusHistoryCard(){
+function focusHistoryCard(){const study=globalThis.IYE?.scope(A)??A;
   const now=istanbulDayKey(),month=now.slice(0,7)+'-01',week=insightWeek(now);
-  const data=insightData(A,now);
-  if(!Object.keys(data).length&&!Object.keys(A.pomoInsightNotes||{}).some(id=>noteList(id).length))return '<section class="card focus-history"><h2>'+(tr()?'Pomodoro çalışma analizi':'Pomodoro focus analysis')+'</h2><p class="mut" role="status">'+(tr()?'Henüz bir veri görünmüyor. Görünmesi için başlayabilirsin.':'No data yet. Start a session to see your analysis here.')+'</p></section>';
+  const data=insightData(study,now);
+  if(!Object.keys(data).length&&!Object.keys(study.pomoInsightNotes||{}).some(id=>noteList(id).length))return '<section class="card focus-history"><h2>'+(tr()?'Pomodoro çalışma analizi':'Pomodoro focus analysis')+'</h2><p class="mut" role="status">'+(tr()?'Henüz bir veri görünmüyor. Görünmesi için başlayabilirsin.':'No data yet. Start a session to see your analysis here.')+'</p></section>';
   const entries=new Map(Object.entries(data).filter(([day,entry])=>entry.focus>0||entry.sessions>0||noteList('day:'+day).length).map(([day,entry])=>[day,{seconds:entry.focus,sessions:entry.sessions}]));
   const totalSince=start=>{
     const total={seconds:0,sessions:0};
@@ -6336,16 +6352,16 @@ function focusHistoryCard(){
   }
   const folders=[...months].map(([key,items])=>{
    const title=key===now.slice(0,7)?(tr()?'Bu ay':'This month'):new Date(key+'-15T12:00:00Z').toLocaleDateString(tr()?'tr-TR':'en-US',{month:'long',year:'numeric'});
-   return `<details class="iy-folder"><summary><span class="folder-label">${esc(A.focusFolderNames?.[key]||title)}</span> · ${items.length}</summary>
+   return `<details class="iy-folder"><summary><span class="folder-label">${esc(study.focusFolderNames?.[key]||title)}</span> · ${items.length}</summary>
    <form class="row" onsubmit="event.preventDefault();renameFocusFolder(this,'${key}')">
-   <input name="folder" maxlength="48" aria-label="${tr()?'Klasör adı':'Folder name'}" placeholder="${esc(title)}" value="${esc(A.focusFolderNames?.[key]||'')}">
+   <input name="folder" maxlength="48" aria-label="${tr()?'Klasör adı':'Folder name'}" placeholder="${esc(title)}" value="${esc(study.focusFolderNames?.[key]||'')}">
    <button type="submit" class="g s">${tr()?'Adı değiştir':'Rename'}</button></form><div class="focus-history-older">${items.join('')}</div></details>`;
   }).join('');
   return `<section class="card focus-history"><h2>${tr()?'Pomodoro çalışma analizi':'Pomodoro focus analysis'}</h2>
     <p class="mut">${tr()?'Tamamladığın odak seansları ve çalışma süren.':'Your completed focus sessions and time spent focusing.'}</p>
     <div class="focus-history-totals"><button class="g insight-total" onclick="openPomoInsight('week')"><small>${tr()?'Bu hafta':'This week'}</small><b>${time(w.seconds)}</b><span>${w.sessions} ${tr()?'tamamlanan seans':'completed sessions'}</span></button>
     <button class="g insight-total" onclick="openPomoInsight('month')"><small>${tr()?'Bu ay':'This month'}</small><b>${time(m.seconds)}</b><span>${m.sessions} ${tr()?'tamamlanan seans':'completed sessions'}</span></button></div>
-    ${focusPatternCard()}<h3>${tr()?'Gün gün':'Day by day'}</h3>
+    ${globalThis.IYE?.focusBreakdown()||''}${focusPatternCard()}<h3>${tr()?'Gün gün':'Day by day'}</h3>
     ${folders|| (rows.length?rows.slice(0,3).join(''):`<p class="mut">${tr()?'Henüz tamamlanmış odak seansı yok.':'No completed focus sessions yet.'}</p>`)}
     ${!folders&&older.length?`<details class="focus-history-details"><summary><span class="expand">${tr()?'Daha fazlası':'More details'}</span><span class="collapse">${tr()?'Daha az göster':'Show less'}</span> <small>(${older.length})</small></summary><div class="focus-history-older" tabindex="0" role="region" aria-label="${tr()?'Önceki odak günleri':'Earlier focus days'}">${older.join('')}</div></details>`:''}
     <div class="insight-actions"><button class="g s" onclick="askAnalysisReset()">${tr()?'Analizi sıfırla':'Reset analysis'}</button><div class="insight-link"><button class="g s" onclick="openPomoInsight('overview')">${tr()?'İçgörülerini gör':'See your insight'} →</button></div></div>
@@ -6361,7 +6377,7 @@ const insightDay=at=>istanbulDayKey(new Date(at));
 function insightAddDay(day,amount){const d=new Date(day+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+amount);return d.toISOString().slice(0,10)}
 function insightWeek(day){return insightAddDay(day,-((new Date(day+'T00:00:00Z').getUTCDay()+6)%7))}
 function insightMonthEnd(key){const d=new Date(key+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+1,0);return d.toISOString().slice(0,10)}
-function insightData(account,now=istanbulDayKey()){
+function insightData(account,now=istanbulDayKey()){const study=globalThis.IYE?.scope(A)??A;
  const since=Number.isFinite(account?.pomoAnalysisResetAt)?account.pomoAnalysisResetAt:0;
  const perDay={};
  const row=day=>perDay[day]||=( {focus:0,sessions:0,rest:0,missed:0,breakCount:0,missedCount:0} );
@@ -6388,7 +6404,7 @@ function insightData(account,now=istanbulDayKey()){
   const target=row(day);for(const field of ['rest','missed','breakCount','missedCount'])target[field]+=values[field];
  }
  // Notes outlive individual timer records. Keep their periods accessible.
- if(account===A)for(const id of Object.keys(account.pomoInsightNotes||{})){
+ if(account===study)for(const id of Object.keys(account.pomoInsightNotes||{})){
   if(!/^(day|week):\d{4}-\d{2}-\d{2}$|^month:\d{4}-\d{2}$/.test(id)||!noteList(id).length)continue;
   const [kind,key]=id.split(':'),day=kind==='month'?key+'-01':key;
   if(kind==='day'&&day<=now&&Number.isFinite(Date.parse(day)))row(day);
@@ -6443,11 +6459,11 @@ function insightAdvice(total,previous,complete){
  if((complete&&previous?.sessions&&total.sessions>previous.sessions)||(!previous?.sessions&&total.sessions>0&&total.missedCount===0))return {tone:'positive',text:previous?.sessions?(tr()?'Önceki tamamlanmış döneme göre daha fazla seans tamamladın. Sana iyi gelen ritmi koruyabilirsin.':'You completed more sessions than in the previous finished period. Keep a rhythm that works for you.'):(tr()?'Tamamladığın seansların var. Sana uygun ritmi ve molalarını koruyabilirsin.':'You have completed sessions. Keep a rhythm and breaks that suit you.')};
  return {tone:'neutral',text:tr()?'Kaydedilen seanslarını gözden geçir. Bir sonraki dönem için gerçekçi bir hedef ve yeterli mola seç.':'Review your recorded sessions. Choose a realistic goal and enough breaks for the next period.'};
 }
-function recordPomoInsightEvent(kind,at,seconds){
+function recordPomoInsightEvent(kind,at,seconds){const study=globalThis.IYE?.scope(A)??A;
  if(!A||!['break','missed'].includes(kind)||!Number.isFinite(at)||!Number.isFinite(seconds)||seconds<=0||seconds>36000)return false;
- const next=IYProfileMerge.appendInsightEvent(A.pomoInsightEvents,kind,at,seconds);
+ const next=IYProfileMerge.appendInsightEvent(study.pomoInsightEvents,kind,at,seconds);
  if(!next)return false;
- A.pomoInsightEvents=next;return true;
+ study.pomoInsightEvents=next;return true;
 }
 function recordPomoBreak(at){
  if(!A||pm.ph!=='b'||!pm.run||!pm.segmentStart)return false;
@@ -6490,10 +6506,10 @@ function closePomoInsight(){
  if(insightOrigin?.owner===A&&history.state?.mode&&history.state.insightVisit===insightOrigin.id){history.back();return}
  restoreInsightOrigin();
 }
-function noteList(id){
- const n=A.pomoInsightNotes?.[id];
+function noteList(id){const study=globalThis.IYE?.scope(A)??A;
+ const n=study.pomoInsightNotes?.[id];
  if(!n)return [];
- return [n,...(Array.isArray(n.history)?n.history:[])].filter(v=>v?.text&&v.updatedAt>(A.pomoAnalysisResetAt||0)&&Number.isFinite(new Date(v.updatedAt).getTime()));
+ return [n,...(Array.isArray(n.history)?n.history:[])].filter(v=>v?.text&&v.updatedAt>(study.pomoAnalysisResetAt||0)&&Number.isFinite(new Date(v.updatedAt).getTime()));
 }
 function noteStamp(at){
  const parts=new Intl.DateTimeFormat(tr()?'tr-TR':'en-GB',{timeZone:'Europe/Istanbul',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(at));
@@ -6542,7 +6558,7 @@ function refreshInsightFolders(box,kind,key,folder){
  group.open=true;
  return group.querySelector('summary');
 }
-function changeInsightNote(id,index,action,value){
+function changeInsightNote(id,index,action,value){const study=globalThis.IYE?.scope(A)??A;
  const list=noteList(id),note=list[index];
  if(!note)return false;
  if(action==='edit'){
@@ -6554,15 +6570,15 @@ function changeInsightNote(id,index,action,value){
  else if(action==='restore'&&note.archivedAt){list[index]={...note};delete list[index].archivedAt}
  else if(action==='delete'&&note.archivedAt)list.splice(index,1);
  else return false;
- storeInsightNotes(A,id,list);
+ storeInsightNotes(study,id,list);
  return true;
 }
 function manageInsightNote(button,index){
- const owner=A,state=pomoInsightView;
+ const owner=A,state=pomoInsightView,notesOwner=globalThis.IYE?.scope(A)??A;
  if(!owner||owner!==pomoInsightOwner||pg!=='pomo'||!state||!button.isConnected)return;
  const {mode,key}=state,id=mode+':'+key,action=button.dataset.noteAction;
  const box=button.closest('.iy-note-folders'),tile=button.closest('article'),folder=button.closest('details').dataset.noteFolder;
- const entry=noteList(id)[index],before=JSON.stringify(owner.pomoInsightNotes?.[id]);
+ const entry=noteList(id)[index],before=JSON.stringify(notesOwner.pomoInsightNotes?.[id]);
  const stale=()=>toast(tr()?'Notlar değişti. Dönemi yeniden aç.':'Notes changed. Reopen the period.');
  if(!entry||Number(entry.updatedAt)!==Number(tile.dataset.stamp)||tile.querySelector('.iy-note-text').textContent!==entry.text||!!entry.archivedAt!==(folder==='archived'))return stale();
  const dialogId='insight-note-dialog',editing=action==='edit';
@@ -6582,7 +6598,7 @@ function manageInsightNote(button,index){
  dialog.querySelector('[data-yes]').onclick=()=>{
   if(!dialog.isConnected||dialog.classList.contains('is-closing'))return;
   if(A!==owner||pomoInsightOwner!==owner||state!==pomoInsightView||pg!=='pomo'||!button.isConnected){closeModal(dialogId);return}
-  if(before!==JSON.stringify(owner.pomoInsightNotes?.[id])||entry!==noteList(id)[index]){closeModal(dialogId);stale();return}
+  if(before!==JSON.stringify(notesOwner.pomoInsightNotes?.[id])||entry!==noteList(id)[index]){closeModal(dialogId);stale();return}
   if(editing&&!field.value.trim()){field.setAttribute('aria-invalid','true');dialog.querySelector('[role=alert]').hidden=false;field.focus();return}
   if(editing&&field.value.trim()===entry.text){closeModal(dialogId);return}
   if(!changeInsightNote(id,index,action,field?.value))return;
@@ -6593,30 +6609,30 @@ function manageInsightNote(button,index){
   if(ok===true)toast(t('saved'),null,false,'saved');
  };
 }
-function scorePanel(data,start,end,kind){
+function scorePanel(data,start,end,kind){const study=globalThis.IYE?.scope(A)??A;
  const seconds=insightTotals(data,start,end).focus;
  const days=1+Math.round((Date.parse(end)-Date.parse(start))/86400000);
- const goal=A.focusGoals?.[kind]||((A.focusGoals?.day||25)*days);
+ const goal=study.focusGoals?.[kind]||((study.focusGoals?.day||25)*days);
  const score=Math.min(10,Math.round(seconds/(goal*60)*100)/10);
  const yesterday=data[insightAddDay(end,-1)],minutes=Math.floor((yesterday?.focus||0)/60);
  const plan=minutes>=120?'25 + 10':minutes>=45?'25 + 5':minutes?'15 + 5':'10 + 5';
- return `<div class="note-tile"><b>${tr()?'Hedef skoru':'Goal score'} · ${score}/10</b><p class="mut">${tr()?'Odak süresi / hedef (dk)':'Focus / target (min)'} · ${Math.floor(seconds/60)} / ${goal} ${A.focusGoals?.[kind]?'':(tr()?'(günlük hedef veya 25 dk/gün)':'(daily target or 25 min/day)')}</p><p>${tr()?'Önceki gün':'Previous day'} · ${minutes} ${tr()?'dk':'min'}<br>${tr()?'Önerilen odak + mola':'Suggested focus + break'} · ${plan} ${tr()?'dk':'min'}</p></div>`;
+ return `<div class="note-tile"><b>${tr()?'Hedef skoru':'Goal score'} · ${score}/10</b><p class="mut">${tr()?'Odak süresi / hedef (dk)':'Focus / target (min)'} · ${Math.floor(seconds/60)} / ${goal} ${study.focusGoals?.[kind]?'':(tr()?'(günlük hedef veya 25 dk/gün)':'(daily target or 25 min/day)')}</p><p>${tr()?'Önceki gün':'Previous day'} · ${minutes} ${tr()?'dk':'min'}<br>${tr()?'Önerilen odak + mola':'Suggested focus + break'} · ${plan} ${tr()?'dk':'min'}</p></div>`;
 }
-function savePomoInsightNote(kind,key,control){
+function savePomoInsightNote(kind,key,control){const study=globalThis.IYE?.scope(A)??A;
  if(!A||A!==pomoInsightOwner||pomoInsightView?.mode!==kind||pomoInsightView?.key!==key||!control?.isConnected||!insightCanEdit(kind,key))return false;
  const field=$('#pomo-insight-note');if(!field)return false;
- if(!A.pomoInsightNotes||typeof A.pomoInsightNotes!=='object'||Array.isArray(A.pomoInsightNotes))A.pomoInsightNotes={};
+ if(!study.pomoInsightNotes||typeof study.pomoInsightNotes!=='object'||Array.isArray(study.pomoInsightNotes))study.pomoInsightNotes={};
  const text=String(field.value||'').trim().slice(0,500);
  if(!text){field.focus?.();return false}
  const id=kind+':'+key,updatedAt=Date.now();
  const history=noteList(id);
  if(!history[0]?.archivedAt&&history[0]?.text===text&&updatedAt-history[0].updatedAt<1000)return false;
- storeInsightNotes(A,id,[{text,updatedAt},...history]);
+ storeInsightNotes(study,id,[{text,updatedAt},...history]);
  if(field.closest){field.value='';refreshInsightFolders(field.closest('.insight-notes').querySelector('.iy-note-folders'),kind,key,'active')}
  const persisted=save();toast(t('saved'),null,false,persisted===true?'saved':undefined);return true;
 }
-function renderPomoInsight(){
- const now=istanbulDayKey(),data=insightData(A,now),state=pomoInsightView;
+function renderPomoInsight(){const study=globalThis.IYE?.scope(A)??A;
+ const now=istanbulDayKey(),data=insightData(study,now),state=pomoInsightView;
  const label=state.mode==='day'?(tr()?'Günlük analiz':'Daily analysis'):state.mode==='overview'?(tr()?'Odak içgörülerin':'Your insights'):state.mode==='week'?(tr()?'Haftalık analiz':'Weekly analysis'):(tr()?'Aylık analiz':'Monthly analysis');
  const heading='<div class="card row insight-heading"><h2 tabindex="-1">'+label+'</h2><button class="g s" onclick="closePomoInsight()">← '+t('back')+'</button></div>';
  const metric=(name,value)=>'<div class="insight-metric"><small>'+name+'</small><b>'+value+'</b></div>';
@@ -6633,15 +6649,15 @@ function renderPomoInsight(){
   const key=state.key;
   if(!Object.hasOwn(data,key)){M(heading);return}
   const d=data[key],avg=d.sessions?insightTime(d.focus/d.sessions):'—';
-  const times=(A.focusHistory||[]).filter(r=>r.completed&&r.at>(A.pomoAnalysisResetAt||0)&&insightDay(r.at)===key).map(r=>r.at).sort((a,b)=>a-b);
+  const times=(study.focusHistory||[]).filter(r=>r.completed&&r.at>(study.pomoAnalysisResetAt||0)&&insightDay(r.at)===key).map(r=>r.at).sort((a,b)=>a-b);
   const rhythm=times.length>1?insightTime((times.at(-1)-times[0])/1000/(times.length-1)):'—';
   const advice=d.missedCount>d.sessions?(tr()?'Sık sık yarıda kaldın. Daha kısa bir odak bloğu dene.':'Frequent interruptions today. Try a shorter focus block.'):
    d.sessions>1&&!d.rest?(tr()?'Mola kaydı yok. Arka arkaya çalışırken kısa molalar planla.':'No breaks recorded. Plan short breaks between sessions.'):
    d.sessions?(tr()?'Bir sonraki çalışmanda bu seansların ritmini koruyup sonuna kısa bir değerlendirme ekle.':'Keep this pace and finish with a short review.'):(tr()?'Kısa bir hedef seçerek başla.':'Start with a small goal.');
-  M(heading+`<section class="card"><h3>${esc(key.split('-').reverse().join('.'))}</h3><div class="insight-grid">${metric(tr()?'Odak':'Focus',insightTime(d.focus))}${metric(tr()?'Tamamlanan seans':'Sessions',d.sessions)}${metric(tr()?'Mola süresi':'Break time',d.rest?insightTime(d.rest):'—')}${metric(tr()?'Mola kaydı':'Break records',d.breakCount)}${metric(tr()?'Seans başına odak':'Focus per session',avg)}${metric(tr()?'Seans bitişleri arası ortalama':'Average between finishes',rhythm)}</div><p>${times.map(at=>noteStamp(at).time).join(' · ')}</p><p>${advice}</p>${insightNotes('day',key,now)}</section>`);return;
+  M(heading+`<section class="card"><h3>${esc(key.split('-').reverse().join('.'))}</h3><div class="insight-grid">${metric(tr()?'Odak':'Focus',insightTime(d.focus))}${metric(tr()?'Tamamlanan seans':'Sessions',d.sessions)}${metric(tr()?'Mola süresi':'Break time',d.rest?insightTime(d.rest):'—')}${metric(tr()?'Mola kaydı':'Break records',d.breakCount)}${metric(tr()?'Seans başına odak':'Focus per session',avg)}${metric(tr()?'Seans bitişleri arası ortalama':'Average between finishes',rhythm)}</div><p>${times.map(at=>noteStamp(at).time).join(' · ')}</p><p>${advice}</p>${globalThis.IYE?.focusBreakdown(key,key)||''}${insightNotes('day',key,now)}</section>`);return;
  }
  const periodDays={...data};
- for(const id of Object.keys(A.pomoInsightNotes||{})){
+ for(const id of Object.keys(study.pomoInsightNotes||{})){
   if(!id.startsWith(state.mode+':')||!noteList(id).length)continue;
   const first=id.split(':')[1]+(state.mode==='month'?'-01':'');
   if(/^\d{4}-\d{2}-\d{2}$/.test(first)&&Number.isFinite(Date.parse(first))&&first<=now)periodDays[first]??={};
@@ -6670,32 +6686,32 @@ function renderPomoInsight(){
  const advice=insightAdvice(total,previous,complete);
  const nextAdvice=complete&&later?insightAdvice(later,total,true):null;
  const status=tr()?{positive:'Olumlu',neutral:'Nötr',negative:'Geliştirilebilir'}:{positive:'Positive',neutral:'Neutral',negative:'Needs adjustment'};
- const noteMarkup=(state.mode==='month'?scorePanel(data,p.start,complete?p.end:now,'month'):'')+insightNotes(state.mode,p.key,now);
+ const noteMarkup=(globalThis.IYE?.focusBreakdown(p.start,p.end)||'')+(state.mode==='month'?scorePanel(data,p.start,complete?p.end:now,'month'):'')+insightNotes(state.mode,p.key,now);
  M(heading+'<section class="card"><div class="row"><h3>'+esc(insightPeriodLabel(state.mode,p))+'</h3><button class="g s" onclick="openPomoInsight(\''+state.mode+'\')">'+(tr()?'Tüm dönemler':'All periods')+'</button></div><p class="mut">'+(complete?(tr()?'Tamamlanmış dönem':'Finished period'):(tr()?'Devam eden dönem':'Current period'))+'</p><div class="insight-grid">'+
  metric(tr()?'Odak süresi':'Focus time',insightTime(total.focus))+metric(tr()?'Tamamlanan seans':'Completed sessions',total.sessions)+metric(tr()?'Kaydedilen mola':'Recorded break time',total.rest>0?insightTime(total.rest):unknown)+metric(tr()?'Sıfırlanan odak süresi (kalan)':'Reset focus time (remaining)',total.missedCount?insightTime(total.missed):unknown)+metric(tr()?'En çok odaklanılan gün':'Most focused day',most?esc(most.day)+' · '+insightTime(most.focus):unknown)+metric(tr()?'En az odaklanılan kayıtlı gün':'Least focused recorded day',least?esc(least.day)+' · '+insightTime(least.focus):unknown)+metric(tr()?'En sık seans tamamlanan gün':'Most frequent session day',frequent?esc(frequent.day)+' · '+frequent.sessions:unknown)+metric(tr()?'En az seans tamamlanan kayıtlı gün':'Least frequent recorded session day',rare?esc(rare.day)+' · '+rare.sessions:unknown)+'</div><small class="mut">'+(tr()?'Ölçülmeyen mola ve boş zamanlar tahmin edilmez. Yalnızca sıfırlama anındaki kalan odak süresi kaydedilir.':'Unrecorded breaks and idle time are not estimated. Only remaining focus time at an explicit reset is recorded.')+'</small></section>'+
  '<section class="card"><h3>'+(tr()?'Günlük ayrıntılar':'Daily details')+'</h3>'+total.days.map(day=>'<div class="task insight-day"><time>'+esc(day.day)+'</time><span>'+insightTime(day.focus)+' · '+day.sessions+' '+(tr()?'seans':'sessions')+'</span></div>').join('')+'</section>'+
  '<section class="card"><h3>'+(tr()?'Dönem karşılaştırması':'Period comparison')+'</h3><p>'+(tr()?'Önceki dönem: ':'Previous period: ')+(previous?insightTime(previous.focus)+' · '+previous.sessions:unknown)+'</p><p>'+(tr()?'Sonraki tamamlanmış dönem: ':'Next finished period: ')+(later?insightTime(later.focus)+' · '+later.sessions:unknown)+'</p><h3>'+(tr()?'Tavsiye':'Advice')+' · '+status[advice.tone]+'</h3><p>'+advice.text+'</p>'+(nextAdvice?'<h3>'+(tr()?'Sonraki tamamlanmış dönemin tavsiyesi':'Advice for the next finished period')+' · '+status[nextAdvice.tone]+'</h3><p>'+nextAdvice.text+'</p>':'')+noteMarkup+'</section>');
 }
 
-function persistPomodoroState(){
+function persistPomodoroState(){const study=globalThis.IYE?.scope(A)??A;
   if(!A)return;
-  A.pomo={
+  study.pomo={
     w:pm.w,b:pm.b,ph:pm.ph,
     left:pm.run?Math.max(0,Math.ceil((pm.end-Date.now())/1000)):pm.left,
     paused:!!pm.paused,run:!!pm.run,end:pm.run?pm.end:0,n:pm.n,lg:pm.lg,noticeFive:!!pm.noticeFive,segmentStart:pm.segmentStart||0,focusParts:pm.focusParts||[],updatedAt:Date.now()
   };
   save();
 }
-function restorePomodoroState(){
+function restorePomodoroState(){const study=globalThis.IYE?.scope(A)??A;
   if(pomoPipWindow&&pomoPipOwner!==A)closePomoPip();
   if(pm.iv)clearInterval(pm.iv);
   pm.iv=0;
-  const saved=A&&A.pomo;
-  const first=(A&&Array.isArray(A.presets)&&A.presets.length)?A.presets[0]:{w:25,b:5};
+  const saved=A&&study.pomo;
+  const first=(A&&Array.isArray(study.presets)&&study.presets.length)?study.presets[0]:{w:25,b:5};
   const defaultW=Number(first.w)>0&&Number(first.w)<=600?Number(first.w):25;
   const defaultB=Number(first.b)>0&&Number(first.b)<=600?Number(first.b):5;
   if(!saved||typeof saved!=='object'){
-    if(A?.stopwatch?.running){clearInterval(pm.swI);pm.swI=setInterval(swRender,40)}
+    if(study?.stopwatch?.running){clearInterval(pm.swI);pm.swI=setInterval(swRender,40)}
     pm={...pm,paused:false,w:defaultW,b:defaultB,ph:'w',left:defaultW*60,run:0,end:0,n:0,lg:0,focusParts:[],segmentStart:0,noticeFive:false,iv:0};
     return;
   }
@@ -6710,7 +6726,7 @@ function restorePomodoroState(){
     n:Number.isFinite(Number(saved.n))?Math.max(0,Math.floor(Number(saved.n))):0,
     lg:saved.lg?1:0,noticeFive:!!saved.noticeFive,segmentStart:Number(saved.segmentStart)||0,focusParts:Array.isArray(saved.focusParts)?saved.focusParts:[],iv:0
   };
-  if(A?.stopwatch?.running){clearInterval(pm.swI);pm.swI=setInterval(swRender,40)}
+  if(study?.stopwatch?.running){clearInterval(pm.swI);pm.swI=setInterval(swRender,40)}
   if(pm.run&&pm.end){
     pTick(true);
     if(pm.run)pm.iv=setInterval(pTick,500);
@@ -6730,10 +6746,10 @@ function formatPomoClock(seconds,phaseMinutes){
     ? `${h} sa ${pad(m)} dk ${pad(s)} sn`
     : `${h} h ${pad(m)} min ${pad(s)} sec`;
 }
-function pomoPhaseMinutes(){
+function pomoPhaseMinutes(){const study=globalThis.IYE?.scope(A)??A;
   if(pm.ph==='w')return pm.w;
   if(!pm.lg)return pm.b;
-  const breaks=Array.isArray(A?.presets)?A.presets.map(p=>Number(p.b)||0):[];
+  const breaks=Array.isArray(study?.presets)?study.presets.map(p=>Number(p.b)||0):[];
   return Math.max(pm.b,...breaks);
 }
 function pomoClock(){return formatPomoClock(pm.left,pomoPhaseMinutes())}
@@ -6768,7 +6784,7 @@ function beep(phase){
     }
   }catch(_){}
 }
-function pomoPhaseLabel(){return pm.ph==='w'?(tr()?'Odak zamanı':'Focus time'):(pm.lg?t('longBreak'):t('break'))}
+function pomoPhaseLabel(){if(globalThis.IYE?.focusName()&&pm.ph==='w')return IYE.focusName()+' · '+(pm.n%5+1)+'/5';return pm.ph==='w'?(tr()?'Odak zamanı':'Focus time'):(pm.lg?t('longBreak'):t('break'))}
 function closePomoOverlay(){
  const el=$('#pomo-overlay');if(!el||el.classList.contains('pomo-exit'))return;
  el.classList.add('pomo-exit');
@@ -6777,9 +6793,9 @@ function closePomoOverlay(){
  const fallback=setTimeout(cleanup,uiMotionTime('--entry-fade-ms',180)+50);
  el.addEventListener('animationend',event=>{if(event.target===el&&event.animationName==='surfaceFadeOut')cleanup()});
 }
-function updatePomoOverlay(){
+function updatePomoOverlay(){const study=globalThis.IYE?.scope(A)??A;
   const el=$('#pomo-overlay');if(!el){updatePomoPip();return}
-  const total=Math.max(1,(pm.ph==='w'?pm.w:(pm.lg?Math.max(pm.b,...(A?.presets||[]).map(p=>Number(p.b)||0)):pm.b))*60);
+  const total=Math.max(1,(pm.ph==='w'?pm.w:(pm.lg?Math.max(pm.b,...(study?.presets||[]).map(p=>Number(p.b)||0)):pm.b))*60);
   const pctRemain=Math.min(100,Math.max(0,pm.left/total*100));
   const ring=$('#pomo-ring');if(ring){ring.style.setProperty('--ring',pctRemain+'%');if(typeof iyvPipRing==='function')iyvPipRing(document,ring)}
   const value=$('#pomo-overlay-time');if(value){if(typeof iyCounter==='function')iyCounter(value,pomoClock());else value.textContent=pomoClock();value.classList.toggle('pomo-long-clock',pomoPhaseMinutes()>=60)}
@@ -6816,7 +6832,7 @@ function updatePomoPip(){
   const time=doc.getElementById('pip-time'),phase=doc.getElementById('pip-phase'),toggle=doc.getElementById('pip-toggle');
   syncPomoPipAppearance(doc);
   if(time){const compact=iyPipCompact(pm.left);iyCounter(time,compact.value);time.setAttribute('aria-label',pomoClock());time.title=pomoClock();time.classList.toggle('long-clock',compact.value.length>2);const unit=doc.getElementById('pip-unit');if(unit)unit.textContent=tr()?compact.tr:compact.en}
-  if(phase)phase.textContent=pomoPhaseLabel();
+  if(phase){phase.textContent=pomoPhaseLabel();if(globalThis.IYE?.active()&&phase.style)phase.style.cssText='font-size:13px;line-height:1.16;max-width:145px;white-space:normal'}
   const ring=doc.querySelector?.('.ring');if(ring&&typeof iyRemain==='function'){ring.style.setProperty('--iy-remaining',iyRemain()+'%');if(typeof iyvPipRing==='function')iyvPipRing(doc,ring)}
   const reset=doc.getElementById('pip-reset');if(reset)reset.textContent=t('reset');
   if(toggle&&toggle.textContent!==focusAction())toggle.textContent=focusAction();
@@ -6844,11 +6860,11 @@ async function openPomoPip(){
   if(!api?.requestWindow){toast(tr()?'Bu tarayıcı pencere içinde pencere modunu desteklemiyor. Odak ekranını kullanabilirsin.':'Picture-in-Picture is unavailable here. Use Focus screen instead.');openPomoOverlay();return}
   try{
     if(pomoPipWindow&&!pomoPipWindow.closed){pomoPipWindow.focus();return}
-    const owner=A,win=await api.requestWindow({width:360,height:300});
-    if(A!==owner){win.close();return}
+    const owner=A,sourceStudy=globalThis.IYE?.scope(A)??A,win=await api.requestWindow({width:360,height:300});
+    if(A!==owner||sourceStudy!==(globalThis.IYE?.scope(A)??A)){win.close();return}
     pomoPipWindow=win;pomoPipOwner=owner;
     win.addEventListener('pagehide',()=>clearPomoPip(win));
-    const doc=win.document;doc.title='Improvin’ your day · Pomodoro';
+    const doc=win.document;doc.title=globalThis.IYE?.active()?'Improvin’ your english · Pomodoro':'Improvin’ your day · Pomodoro';
     // PiP is a separate document: copy only the public font stylesheet, never credentials.
     for(const link of document.querySelectorAll('link[rel="stylesheet"]')){
       if(link.href.startsWith('https://fonts.googleapis.com/'))doc.head.appendChild(link.cloneNode(true));
@@ -6873,8 +6889,8 @@ async function pomoFullscreen(){
   catch(_){toast(tr()?'Bu cihaz tam ekran modunu desteklemiyor.':'Fullscreen is unavailable on this device.')}
 }
 let stopwatchView='timer',swTouchX=null,swLapFlashUntil=0;
-function swElapsed(){
-  const st=A?.stopwatch||{elapsed:0,started:0,running:false};
+function swElapsed(){const study=globalThis.IYE?.scope(A)??A;
+  const st=study?.stopwatch||{elapsed:0,started:0,running:false};
   return Math.max(0,Number(st.elapsed)||0)+(st.running?Math.max(0,Date.now()-Number(st.started||Date.now())):0);
 }
 function swRender(){
@@ -6919,26 +6935,26 @@ function swMode(mode){
 }
 function swTouchStart(ev){swTouchX=null;if(ev.target.closest('button,input,textarea'))return;swTouchX=ev.touches?.[0]?.clientX??null}
 function swTouchEnd(ev){if(swTouchX==null)return;const delta=(ev.changedTouches?.[0]?.clientX??swTouchX)-swTouchX;swTouchX=null;if(delta>43)swMode('timer');else if(delta< -43)swMode('clock')}
-function lap(){
-  if(!A?.stopwatch?.running)return;
-  if(!Array.isArray(A.laps))A.laps=[];
-  A.laps.push(swElapsed());A.laps=A.laps.slice(-100);swLapFlashUntil=Date.now()+820;save();P.pomo();
+function lap(){const study=globalThis.IYE?.scope(A)??A;
+  if(!study?.stopwatch?.running)return;
+  if(!Array.isArray(study.laps))study.laps=[];
+  study.laps.push(swElapsed());study.laps=study.laps.slice(-100);swLapFlashUntil=Date.now()+820;save();P.pomo();
 }
-function pomoPresetRows(){
-  return A.presets.map((p,i)=>`<div data-preset-index="${i}" class="tag orderable-row ${pm.w===p.w&&pm.b===p.b?'on':''}"><button type="button" class="g s preset-grip" aria-label="${tr()?'Süreyi taşı':'Reorder duration'}" title="${tr()?'Sürükle veya ok tuşlarını kullan':'Drag or use arrow keys'}" onpointerdown="startRowReorder(event,${i},presetReorderList)" onpointermove="previewRowReorder(event)" onpointerup="finishRowReorder(event)" onpointercancel="cancelRowReorder(event)" onlostpointercapture="cancelRowReorder(event)" onkeydown="rowReorderKey(event,${i},presetReorderList)">☰</button><button type="button" class="g preset-select" onclick="setP(${Number(p.w)},${Number(p.b)})"><b>${fmtDuration(p.w)}</b> ${t('focus')} / <b>${fmtDuration(p.b)}</b> ${t('break')}</button><span class="row"><button class="g s" onclick="editP(${i})">${tr()?'Düzenle':'Edit'}</button><button class="g s d" onclick="delP(${i})">${t('delete')}</button></span></div>`).join('');
+function pomoPresetRows(){const study=globalThis.IYE?.scope(A)??A;
+  return study.presets.map((p,i)=>`<div data-preset-index="${i}" class="tag orderable-row ${pm.w===p.w&&pm.b===p.b?'on':''}"><button type="button" class="g s preset-grip" aria-label="${tr()?'Süreyi taşı':'Reorder duration'}" title="${tr()?'Sürükle veya ok tuşlarını kullan':'Drag or use arrow keys'}" onpointerdown="startRowReorder(event,${i},presetReorderList)" onpointermove="previewRowReorder(event)" onpointerup="finishRowReorder(event)" onpointercancel="cancelRowReorder(event)" onlostpointercapture="cancelRowReorder(event)" onkeydown="rowReorderKey(event,${i},presetReorderList)">☰</button><button type="button" class="g preset-select" onclick="setP(${Number(p.w)},${Number(p.b)})"><b>${fmtDuration(p.w)}</b> ${t('focus')} / <b>${fmtDuration(p.b)}</b> ${t('break')}</button><span class="row"><button class="g s" onclick="editP(${i})">${tr()?'Düzenle':'Edit'}</button><button class="g s d" onclick="delP(${i})">${t('delete')}</button></span></div>`).join('');
 }
-P.pomo=()=>{
+P.pomo=()=>{const study=globalThis.IYE?.scope(A)??A;
   if(pomoInsightView&&pomoInsightOwner===A){renderPomoInsight();return}
   pomoInsightView=null;pomoInsightOwner=null;
   editIdx=-1;
-  if(!A.stopwatch||typeof A.stopwatch!=='object')A.stopwatch={elapsed:0,started:0,running:false};
+  if(!study.stopwatch||typeof study.stopwatch!=='object')study.stopwatch={elapsed:0,started:0,running:false};
   const pr=pomoPresetRows();
-  const laps=(A.laps||[]).map((x,i)=>`<div class="lap-row"><span>Lap ${i+1}</span><b>${stopwatchFormat(x)}</b></div>`).reverse().join('');
-  M(`<div class="card"><div class="mut" style="text-align:center" id="pl"></div><div class="tm ${pomoPhaseMinutes()>=60?'pomo-long-clock':''}" id="pt">${pomoClock()}</div><div class="row" style="justify-content:center"><button id="focus-toggle" onclick="pS()">${focusAction()}</button><button class="g" onclick="pR()">${t('reset')}</button><button class="g" onclick="openPomoOverlay()">${tr()?'Odak ekranı':'Focus screen'}</button><button class="g" onclick="openPomoPip()">PiP</button><button class="g" onclick="pomoFullscreen()">${tr()?'Tam ekran':'Fullscreen'}</button></div><p id="pi" class="mut" style="text-align:center"></p><div class="row" style="justify-content:center"><button type="button" class="g s" onclick="iyOpenGoals()">${tr()?'Odak hedefleri':'Focus goals'}</button></div></div>
+  const laps=(study.laps||[]).map((x,i)=>`<div class="lap-row"><span>Lap ${i+1}</span><b>${stopwatchFormat(x)}</b></div>`).reverse().join('');
+  M(`<div class="card">${globalThis.IYE?.tensePicker()||''}<div class="mut" style="text-align:center" id="pl"></div><div class="tm ${pomoPhaseMinutes()>=60?'pomo-long-clock':''}" id="pt">${pomoClock()}</div><div class="row" style="justify-content:center"><button id="focus-toggle" onclick="pS()">${focusAction()}</button><button class="g" onclick="pR()">${t('reset')}</button><button class="g" onclick="openPomoOverlay()">${tr()?'Odak ekranı':'Focus screen'}</button><button class="g" onclick="openPomoPip()">PiP</button><button class="g" onclick="pomoFullscreen()">${tr()?'Tam ekran':'Fullscreen'}</button></div><p id="pi" class="mut" style="text-align:center"></p><div class="row" style="justify-content:center"><button type="button" class="g s" onclick="iyOpenGoals()">${tr()?'Odak hedefleri':'Focus goals'}</button></div></div>
   <div class="card"><h2>${t('focusAndBreak')}</h2><div id="pomo-presets">${pr||'<p class="mut">'+t('addLength')+'</p>'}</div><form class="row" novalidate onsubmit="event.preventDefault();addP()"><input id="cw" type="number" min="1" max="600" step="1" required aria-describedby="pomo-input-error" oninput="clearInputError(this,'pomo-input-error')" aria-label="${t('focus')} (${t('minutes')})" placeholder="${t('focus')} (${t('minutes')})"><input id="cb" type="number" min="1" max="600" step="1" required aria-describedby="pomo-input-error" oninput="clearInputError(this,'pomo-input-error')" aria-label="${t('break')} (${t('minutes')})" placeholder="${t('break')} (${t('minutes')})"><button type="submit">${tr()?'Ekle / Güncelle':'Add / Update'}</button></form><p id="pomo-input-error" class="report-field-error pomo-entry-error" role="status" aria-live="polite"></p><p class="mut">${t('afterFive')}</p></div>
   <div class="card stopwatch-card" data-swipe-stopwatch="true" ontouchstart="swTouchStart(event)" ontouchend="swTouchEnd(event)"><h2>${t('stopwatch')}</h2><div class="row sw-mode-controls" style="justify-content:center"><button class="${stopwatchView==='timer'?'':'g'} s" data-stopwatch-mode="timer" aria-pressed="${stopwatchView==='timer'}" onclick="swMode('timer')">${tr()?'Kronometre':'Stopwatch'}</button><button class="${stopwatchView==='clock'?'':'g'} s" data-stopwatch-mode="clock" aria-pressed="${stopwatchView==='clock'}" onclick="swMode('clock')">${tr()?'Saat':'Clock'}</button></div>
   <div class="stopwatch-face">${stopwatchFace()}</div>
-  <div class="row stopwatch-actions"><button onclick="swStart()" ${A.stopwatch.running?'disabled':''}>${tr()?'Başlat':'Start'}</button><button class="g" onclick="swStop()" ${A.stopwatch.running?'':'disabled'}>${tr()?'Durdur':'Stop'}</button><button class="g" onclick="lap()" ${A.stopwatch.running?'':'disabled'}>Lap</button><button class="g" onclick="swR()">${t('reset')}</button></div><div class="laps">${laps}</div>
+  <div class="row stopwatch-actions"><button onclick="swStart()" ${study.stopwatch.running?'disabled':''}>${tr()?'Başlat':'Start'}</button><button class="g" onclick="swStop()" ${study.stopwatch.running?'':'disabled'}>${tr()?'Durdur':'Stop'}</button><button class="g" onclick="lap()" ${study.stopwatch.running?'':'disabled'}>Lap</button><button class="g" onclick="swR()">${t('reset')}</button></div><div class="laps">${laps}</div>
   <p class="mut" style="text-align:center">${tr()?'Sağa/sola kaydırarak kronometre ile saat arasında geçebilirsin.':'Swipe horizontally to switch between stopwatch and clock.'}</p></div>`);
   document.getElementById('mn')?.insertAdjacentHTML('beforeend',focusHistoryCard());
   if(typeof iyGlassFocusSummary==='function')document.querySelectorAll('.focus-history').forEach(iyGlassFocusSummary);
@@ -6948,21 +6964,22 @@ P.pomo=()=>{
 
 function focusAction(){return pm.run?(tr()?'Duraklat':'Pause'):pm.paused||pomoInProgress()?(tr()?'Devam et':'Resume'):(tr()?'Başlat':'Start')}
 function pi(){
+  const picker=$('#iye-tense');if(picker)picker.disabled=pomoInProgress();
   const toggle=$('#focus-toggle');if(toggle&&toggle.textContent!==focusAction())toggle.textContent=focusAction();
   const e=$('#pi'),l=$('#pl');
   if(e&&l){
-    l.textContent=pm.ph==='w'?`${t('session')} ${pm.n%5+1}/5 · ${fmtDuration(pm.w)}`:(pm.lg?t('longBreak'):t('break'));
+    l.textContent=pm.ph==='w'?`${globalThis.IYE?.focusName()||t('session')} ${pm.n%5+1}/5 · ${fmtDuration(pm.w)}`:(pm.lg?t('longBreak'):t('break'));
     e.textContent=pm.run?`${t('pomoEnds')}: ${clk(pm.left*1000)}`:(pm.w>60&&pm.ph==='w'?`${pm.w} ${t('minutes')} · ${t('alreadyEnds')} ${clk(pm.left*1000)}`:'');
   }
   updatePomoOverlay();
 }
 function pomoInProgress(){return !!(pm.run||pm.paused||pm.ph==='b'||pm.n||pm.left!==pm.w*60||pm.focusParts?.length)}
-function movePreset(from,to){
- if(!A||!Array.isArray(A.presets)||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=A.presets.length||to>=A.presets.length||from===to)return false;
- const edited=A.presets[editIdx];
- const [item]=A.presets.splice(from,1);
- A.presets.splice(to,0,item);
- if(edited)editIdx=A.presets.indexOf(edited);
+function movePreset(from,to){const study=globalThis.IYE?.scope(A)??A;
+ if(!A||!Array.isArray(study.presets)||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=study.presets.length||to>=study.presets.length||from===to)return false;
+ const edited=study.presets[editIdx];
+ const [item]=study.presets.splice(from,1);
+ study.presets.splice(to,0,item);
+ if(edited)editIdx=study.presets.indexOf(edited);
  save();
  const list=$('#pomo-presets');
  if(list)list.innerHTML=pomoPresetRows();
@@ -6970,17 +6987,17 @@ function movePreset(from,to){
 }
 function setP(w,b){if(pm.w===w&&pm.b===b)return false;if(pomoInProgress()){toast(tr()?'Aktif Pomodoro korunuyor. Yeni süre için önce sıfırla.':'Your current Pomodoro is preserved. Reset it before choosing a new duration.');return false}clearInterval(pm.iv);pm={...pm,w,b,ph:'w',left:w*60,run:0,end:0,n:0,lg:0,segmentStart:0,focusParts:[],noticeFive:false,iv:0};persistPomodoroState();document.title=TITLE;closePomoOverlay();P.pomo();return true}
 let editIdx=-1;
-function editP(i){const p=A.presets[i];$('#cw').value=p.w;$('#cb').value=p.b;editIdx=i}
-function delP(i){A.presets.splice(i,1);save();P.pomo()}
-function addP(){
+function editP(i){const study=globalThis.IYE?.scope(A)??A;const p=study.presets[i];$('#cw').value=p.w;$('#cb').value=p.b;editIdx=i}
+function delP(i){const study=globalThis.IYE?.scope(A)??A;study.presets.splice(i,1);save();P.pomo()}
+function addP(){const study=globalThis.IYE?.scope(A)??A;
   const work=$('#cw'),rest=$('#cb'),w=Number(work?.value),b=Number(rest?.value);
   const valid=n=>Number.isInteger(n)&&n>=1&&n<=600;
   if(!valid(w)||!valid(b)){
    showInputErrors([!valid(w)?work:null,!valid(b)?rest:null],$('#pomo-input-error'),!w||!b?(tr()?'Lütfen bu alanları doldur.':'Please fill in these fields.'):(tr()?'1–600 arasında tam dakika gir.':'Enter whole minutes between 1 and 600.'));return;
   }
-  if(editIdx>=0){A.presets[editIdx]={w,b};editIdx=-1}else A.presets.push({w,b});const persisted=save();if(!setP(w,b))P.pomo();if(persisted===true&&typeof toast==='function')toast(tr()?'Pomodoro süreleri güncellendi.':'Pomodoro durations updated.',null,true,'saved')
+  if(editIdx>=0){study.presets[editIdx]={w,b};editIdx=-1}else study.presets.push({w,b});const persisted=save();if(!setP(w,b))P.pomo();if(persisted===true&&typeof toast==='function')toast(tr()?'Pomodoro süreleri güncellendi.':'Pomodoro durations updated.',null,true,'saved')
 }
-function pTick(silent=false){
+function pTick(silent=false){const study=globalThis.IYE?.scope(A)??A;
   if(!A||!pm.run||!pm.end)return;
   const now=Date.now();let transitions=0,changed=false;
   while(pm.end<=now&&transitions<10000){
@@ -6988,7 +7005,7 @@ function pTick(silent=false){
     if(pm.ph==='w'){
       logFocusSegment(pm.end,pm.segmentStart||pm.end-pm.w*60000,true,pm.focusParts||[],pm.w*60);pm.focusParts=[];
       pm.n++;pm.ph='b';pm.lg=pm.n%5===0?1:0;
-      const breaks=Array.isArray(A&&A.presets)?A.presets.map(p=>Number(p.b)).filter(v=>Number.isFinite(v)&&v>0):[];
+      const breaks=Array.isArray(A&&study.presets)?study.presets.map(p=>Number(p.b)).filter(v=>Number.isFinite(v)&&v>0):[];
       nextMinutes=pm.lg?Math.max(pm.b,...breaks):pm.b;
     }else{
       recordPomoBreak(pm.end);
@@ -7016,7 +7033,7 @@ function pTick(silent=false){
   }
   if(A&&pm.ph==='w'&&pm.w>5&&pm.left>0&&pm.left<=300&&!pm.noticeFive){pm.noticeFive=true;changed=true;if(ensureNoticeState().notificationPrefs.pomo!==false)addNotification('pomo-five:'+pm.end,'pomo-five')}
   const t2=$('#pt');if(t2){if(typeof iyCounter==='function')iyCounter(t2,pomoClock());else t2.textContent=pomoClock();t2.classList.toggle('pomo-long-clock',pomoPhaseMinutes()>=60)}
-  if(A)document.title=pomoClock()+' · '+TITLE;
+  if(A)document.title=pomoClock()+' · '+(globalThis.IYE?.active()?'Improvin’ your english.':TITLE);
   if(changed){
     persistPomodoroState();
     const card=pg==='pomo'?document.querySelector('.focus-history'):null;
@@ -7026,6 +7043,7 @@ function pTick(silent=false){
 }
 function pS(){
   if(!A)return;
+  if(globalThis.IYE?.active()&&!pm.run&&!IYE.focusName()){toast(tr()?'Önce çalışacağın zamanı seç.':'Choose a tense before starting.');$('#iye-tense')?.focus();return}
   const audioReady=prepareAudio();
   if(pm.run){
     pTick(true);
@@ -7053,17 +7071,17 @@ function pR(){
   pm={...pm,paused:false,run:0,ph:'w',left:pm.w*60,end:0,n:0,lg:0,noticeFive:false,segmentStart:0,focusParts:[],iv:0};
   persistPomodoroState();document.title=TITLE;closePomoOverlay();if(pg==='pomo')P.pomo();else updatePomoPip();
 }
-function swS(){
-  if(!A.stopwatch||typeof A.stopwatch!=='object')A.stopwatch={elapsed:0,started:0,running:false};
-  const sw=A.stopwatch;
+function swS(){const study=globalThis.IYE?.scope(A)??A;
+  if(!study.stopwatch||typeof study.stopwatch!=='object')study.stopwatch={elapsed:0,started:0,running:false};
+  const sw=study.stopwatch;
   if(sw.running){sw.elapsed=swElapsed();sw.started=0;sw.running=false;clearInterval(pm.swI);pm.swI=0}
   else{sw.started=Date.now();sw.running=true;clearInterval(pm.swI);pm.swI=setInterval(swRender,40);recordActivity()}
   save();if(pg==='pomo')P.pomo();
 }
-function swStart(){if(!A?.stopwatch?.running)swS()}
-function swStop(){if(A?.stopwatch?.running)swS()}
-function swR(){
-  clearInterval(pm.swI);pm.swI=0;A.stopwatch={elapsed:0,started:0,running:false};A.laps=[];save();if(pg==='pomo')P.pomo();
+function swStart(){const study=globalThis.IYE?.scope(A)??A;if(!study?.stopwatch?.running)swS()}
+function swStop(){const study=globalThis.IYE?.scope(A)??A;if(study?.stopwatch?.running)swS()}
+function swR(){const study=globalThis.IYE?.scope(A)??A;
+  clearInterval(pm.swI);pm.swI=0;study.stopwatch={elapsed:0,started:0,running:false};study.laps=[];save();if(pg==='pomo')P.pomo();
 }
 
 const left=k=>{const n=Date.now();A[k]=(A[k]||[]).filter(t=>n-t<15*864e5);return 5-A[k].length};
@@ -7103,6 +7121,7 @@ function accountRemovalButtonLabel(account=A){
 }
 
 P.set=()=>{
+  if(globalThis.IYE?.route('set'))return;
   const keys=Object.keys(DB.accounts).filter(u=>DB.accounts[u]&&u!==A.u);
   const ac=keys.map(u=>{
     const cloud=!!DB.accounts[u]?.authUid;
@@ -7149,7 +7168,7 @@ function confirmForgetKnownProfile(name){
 
 /* oturum kapaninca sayac ve kronometre durur, sonraki kullaniciya gecmez */
 function stopTimers(){closePomoPip();try{clearInterval(pm.iv);clearInterval(pm.swI);pm={...pm,paused:false,run:0,end:0,iv:0,sw:0,swI:0,swT:0,ph:'w',left:pm.w*60,n:0,lg:0,noticeFive:false,segmentStart:0,focusParts:[]};persistPomodoroState();document.title=TITLE}catch(e){}}
-function goLogin(){window.IYQuickSession?.forget(sbSession()?.user?.id);pendingDeleteUid=null;stopTimers();sbClear();A=null;loginDat={u:'',p:''};goTo('login','home')}
+function goLogin(){globalThis.IYE?.clear();window.IYQuickSession?.forget(sbSession()?.user?.id);pendingDeleteUid=null;stopTimers();sbClear();A=null;loginDat={u:'',p:''};goTo('login','home')}
 async function chg(k){
   if(!A||!['u','n'].includes(k))return;
   const field=$(k==='u'?'#su':'#sn'),v=String(field?.value||'').trim(),error=$(k==='u'?'#su-error':'#sn-error');
@@ -7304,7 +7323,7 @@ async function chPw(scope='settings'){
 }
 function resetSys(){if(A)selectRecords(false)}
 function selectRecords(analysis){
- const owner=A,page=pg,id=analysis?'analysis-reset':'reset-modal';
+ const owner=globalThis.IYE?.scope(A)??A,page=pg,id=analysis?'analysis-reset':'reset-modal';
  if(!owner||document.getElementById(id))return;
  const lang=(a,b)=>tr()?a:b,groups=new Map(),rows=[];
  const add=(group,label,apply)=>{
@@ -7385,12 +7404,12 @@ function selectRecords(analysis){
   box.innerHTML=`<h2>${lang('Emin misin?','Are you sure?')}</h2><p>${desc}</p><div class="row"><button data-yes>${t('yes')}</button><button class="iy-no" data-no>${t('no')}</button></div>`;
   box.querySelector('[data-no]').onclick=cancel;box.querySelector('[data-no]').focus();
   box.querySelector('[data-yes]').onclick=()=>{
-   if(A!==owner||pg!==page||view!=='app'||!modal.isConnected||modal.classList.contains('is-closing'))return;
+   if((globalThis.IYE?.scope(A)??A)!==owner||pg!==page||view!=='app'||!modal.isConnected||modal.classList.contains('is-closing'))return;
    if([...fields].some(k=>JSON.stringify(owner[k])!==before[k])){
     cancel();toast(lang('Kayıtlar değişti. Yeniden seç.','Records changed. Please select again.'));return;
    }
    if(full&&!analysis){confirmReset();return}
-   if(full)A.pomoAnalysisResetAt=Math.max(Date.now(),cutoff);
+   if(full)owner.pomoAnalysisResetAt=Math.max(Date.now(),cutoff);
    else{
     const draft=structuredClone(owner),ids=[];
     for(const i of indices)rows[i].apply(draft,ids);
@@ -7411,6 +7430,7 @@ function confirmReset(){
   clearInterval(pm.iv);clearInterval(pm.swI);
   const anchor=reportAvailability('week',istanbulDayKey()).since;
   const fresh=newAcc(safe.u,safe.nick,safe.bio,safe.pw,safe.email,safe.phone);
+  if(A.english)fresh.english=A.english;
   fresh.reportStart=anchor;fresh.reportJoinedAt=A.reportJoinedAt;
   for(const key of ['qs','ql','planningQs','planningLocks','annualReports','annualDrafts'])if(A[key])fresh[key]=A[key];
   if(A.reportCalendarRule)fresh.reportCalendarRule=A.reportCalendarRule;else delete fresh.reportCalendarRule;
@@ -8226,14 +8246,15 @@ function iyGoalPeriods(account,now){
   return {key,label,seconds,goal:iyGoalValue(account,key)};
  });
 }
-function iyOpenGoals(){
+function iyOpenGoals(){const study=globalThis.IYE?.scope(A)??A;
  if(!A||pg!=='pomo'||document.querySelector('#pomo-goal-drawer:not(.is-closing)'))return;
- const owner=A,periods=iyGoalPeriods(owner,istanbulDayKey());
+ const owner=study,periods=iyGoalPeriods(owner,istanbulDayKey());
  const rows=periods.map(({key,label,seconds,goal})=>'<div class="iy-goal-row"><div><b>'+label+'</b><div class="mut">'+esc(insightTime(seconds))+'</div></div><label><small>'+(tr()?'Hedef (dk)':'Goal (min)')+'</small><input id="iy-goal-'+key+'" type="number" min="1" max="'+IY_GOAL_LIMITS[key]+'" step="1" value="'+(goal??'')+'" data-goal="'+key+'" data-seconds="'+seconds+'" aria-label="'+label+' '+(tr()?'hedef dakika':'goal minutes')+'" aria-describedby="iy-goal-error" oninput="iyGoalPreview(this)"></label><progress max="100" value="'+(goal?Math.min(100,seconds/60/goal*100):0)+'" aria-label="'+label+'"></progress><output class="iy-goal-progress mut" aria-live="polite"></output></div>').join('');
  openModal('pomo-goal-drawer','<div class="iy-goal-handle" aria-hidden="true"></div><h2>'+(tr()?'Odak hedefleri':'Focus goals')+'</h2><p class="mut">'+(tr()?'Her gün, hafta ve ay için hedef belirle. Hedefler dönemler boyunca tekrar kullanılır; ilerleme yeni dönemde gerçek odak kayıtlarına göre hesaplanır. Boş alanları doldur veya ilgili hedef için Hedef yok seçeneğini kullan.':'Set recurring daily, weekly and monthly goals. Progress is calculated from recorded focus sessions in each new period. Fill blank fields or explicitly select No goal for that period.')+'</p><form id="iy-goals-form" novalidate onsubmit="event.preventDefault();iySaveGoals(this)">'+rows+'<p id="iy-goal-error" class="report-field-error" role="alert"></p><div class="row" style="justify-content:flex-end;margin-top:1rem"><button type="button" class="g" onclick="closeModal(&quot;pomo-goal-drawer&quot;)">'+(tr()?'Kapat':'Close')+'</button><button type="submit">'+t('save')+'</button></div></form>');
  const dialog=document.getElementById('pomo-goal-drawer');
  const day=istanbulDayKey();
  dialog.querySelector('h2').insertAdjacentHTML('afterend',scorePanel(iyGoalData(owner,day),day,day,'day'));
+ if(globalThis.IYE?.active())dialog.querySelector('h2').insertAdjacentHTML('afterend',IYE.focusBreakdown(day,day));
  dialog._goalOwner=owner;
  dialog._goalInitial=Object.fromEntries(periods.map(p=>[p.key,p.goal]));
  // Build controls before the first paint so editing never races DOM reparenting.
@@ -8247,9 +8268,9 @@ function iyGoalPreview(input){
  output.textContent=valid?(Math.floor(seconds/60)+' / '+goal+(tr()?' dk':' min')+' · %'+percent):(tr()?'Hedef belirlenmedi':'No goal set');
  if(!input.validity.badInput&&(valid||input.dataset.goalClear==='1')){input.removeAttribute('aria-invalid');input.classList.remove('report-nudge-repeat');const error=document.getElementById('iy-goal-error');if(error&&!input.closest('form').querySelector('[aria-invalid="true"]'))error.textContent=''}
 }
-function iySaveGoals(form){
+function iySaveGoals(form){const study=globalThis.IYE?.scope(A)??A;
  const dialog=form?.closest('#pomo-goal-drawer'),error=form?.querySelector('#iy-goal-error');
- if(!dialog||!A||dialog._goalOwner!==A||view!=='app'||pg!=='pomo'||dialog.classList.contains('is-closing'))return false;
+ if(!dialog||!A||dialog._goalOwner!==study||view!=='app'||pg!=='pomo'||dialog.classList.contains('is-closing'))return false;
  const inputs=[...form.querySelectorAll('input[data-goal]')],values={};
  if(inputs.length!==3)return false;
  for(const input of inputs){
@@ -8261,14 +8282,14 @@ function iySaveGoals(form){
  }
  const invalid=inputs.filter(input=>values[input.dataset.goal]===undefined);
  if(invalid.length){showInputErrors(invalid,error,tr()?'Hedef boş bırakılamaz. Geçerli dakika gir veya Hedef yok seçeneğini kullan.':'A goal cannot be blank. Enter valid minutes or select No goal.');return false}
- const result=iyGoalPatch(A,dialog._goalInitial,values);
+ const result=iyGoalPatch(study,dialog._goalInitial,values);
  if(result.error){showInputErrors([inputs.find(input=>input.dataset.goal===result.key)],error,tr()?'Hedef başka bir oturumda değişmiş. Kapatıp yeniden aç ve tekrar dene.':'The goal changed in another session. Reopen and try again.');return false}
- if(Object.keys(result.patch).length){A.focusGoals={...(A.focusGoals||{}),...result.patch}}
+ if(Object.keys(result.patch).length){study.focusGoals={...(study.focusGoals||{}),...result.patch}}
  // Use the existing account snapshot/outbox path. Keep values visible on write failure.
  const persisted=save();
  if(!persisted){if(error)error.textContent=tr()?'Cihaza kaydedilemedi. Bu sekmeyi açık tut ve yeniden dene.':'Could not save on this device. Keep this tab open and retry.';return false}
  dialog._goalInitial={...values};closeModal('pomo-goal-drawer');
- toast(A.authUid?(tr()?'Odak hedefleri cihazda kaydedildi; eşitleme bekleniyor.':'Focus goals saved on this device; sync pending.'):(tr()?'Odak hedefleri kaydedildi.':'Focus goals saved.'),null,true,'saved');return true;
+ toast(study.authUid?(tr()?'Odak hedefleri cihazda kaydedildi; eşitleme bekleniyor.':'Focus goals saved on this device; sync pending.'):(tr()?'Odak hedefleri kaydedildi.':'Focus goals saved.'),null,true,'saved');return true;
 }
 /* END SAVED FOCUS GOALS */
 if(typeof MutationObserver==='function')iyInstallEnhancements();
@@ -8346,6 +8367,7 @@ function iyvLens(){
  const selected=nav.querySelector('a[data-k].on');if(selected)iyvPositionLens(lens,selected);
 }
 function iyvSubnav(){
+ if(globalThis.IYE?.active()&&pg!=='pomo'&&pg!=='todo')return;
  const main=document.getElementById('mn');if(!main||!A||view!=='app'||main.querySelector(':scope > .iyv-subnav'))return;
  const label=(a,b)=>tr()?a:b,scroll=selector=>{const el=main.querySelector(selector);if(el)(el.closest('.card')||el).scrollIntoView({block:'start',behavior:iyReduced()?'instant':'smooth'})};
  const opts={home:[[label('Alıntı','Quote'),'.iy-quote'],[label('Günlük','Journal'),'.iy-journal'],[label('Projeler','Projects'),'.project-add']],pomo:[['Pomodoro','#cw'],[label('Kronometre','Stopwatch'),'.stopwatch-card'],[label('Analiz','Analysis'),'.focus-history'],[label('Odak hedefleri','Focus goals'),()=>iyOpenGoals()]],todo:[[label('Bugünkü görevler','Today’s tasks'),'#nt'],[label('Yarın için plan','Tomorrow’s plan'),'#tomorrow-plans']],pc:[[label('Takvim','Calendar'),'.calendar-panel'],[label('Geleceğe notlar','Future notes'),'#fn-text']],rep:[[label('Geçmiş özetler','Past summaries'),()=>showReportDetail('summary')],[label('Günlük arşivi','Journal archive'),()=>showReportDetail('journals')],[label('Yanıt arşivi','Answer archive'),()=>showReportDetail('answers')]],set:[[label('Hesap','Account'),()=>openProfile()],[label('Tema','Theme'),'.settings-theme']]}[pg];
@@ -8454,13 +8476,13 @@ function iyArchiveTurn(control,delta){
  if(delta===0||control.disabled)forward.focus();
 }
 
-function iyvGoalControls(dialog){
- const now=istanbulDayKey(),data=iyGoalData(A,now),days=Object.keys(data).filter(d=>d<=now).sort();
+function iyvGoalControls(dialog){const study=globalThis.IYE?.scope(A)??A;
+ const now=istanbulDayKey(),data=iyGoalData(study,now),days=Object.keys(data).filter(d=>d<=now).sort();
  [...dialog.querySelectorAll('.iy-goal-row')].forEach((row,i)=>{const input=row.querySelector('input');if(!input)return;const steps=iyvNode('div','iyv-goal-steps'),max=IY_GOAL_LIMITS[input.dataset.goal];input.max=String(max);
  const change=delta=>{const current=Number(input.value)||0;input.value=String(Math.max(1,Math.min(max,Math.round(current)+delta)));input.dispatchEvent(new Event('input',{bubbles:true}))};
  const minus=iyvButton('−',()=>change(-5)),plus=iyvButton('+',()=>change(5));minus.setAttribute('aria-label',tr()?'Hedefi azalt':'Decrease goal');plus.setAttribute('aria-label',tr()?'Hedefi artır':'Increase goal');
  const old=input.parentElement;input.remove();steps.append(minus,input,plus);old.replaceWith(steps);
- const clear=iyvButton(tr()?'Hedef yok':'No goal',()=>{const selected=input.dataset.goalClear==='1';if(selected){delete input.dataset.goalClear;input.disabled=false;minus.disabled=false;plus.disabled=false;clear.setAttribute('aria-pressed','false');input.focus()}else{input.value='';input.dataset.goalClear='1';input.disabled=true;minus.disabled=true;plus.disabled=true;clear.setAttribute('aria-pressed','true');iyGoalPreview(input)}},'g s iy-goal-clear');clear.setAttribute('aria-pressed','false');clear.setAttribute('aria-label',(input.getAttribute('aria-label')||'')+' · '+(tr()?'Hedef yok':'No goal'));row.append(clear);if(Object.hasOwn(A.focusGoals||{},input.dataset.goal)&&A.focusGoals[input.dataset.goal]===null)clear.click();
+ const clear=iyvButton(tr()?'Hedef yok':'No goal',()=>{const selected=input.dataset.goalClear==='1';if(selected){delete input.dataset.goalClear;input.disabled=false;minus.disabled=false;plus.disabled=false;clear.setAttribute('aria-pressed','false');input.focus()}else{input.value='';input.dataset.goalClear='1';input.disabled=true;minus.disabled=true;plus.disabled=true;clear.setAttribute('aria-pressed','true');iyGoalPreview(input)}},'g s iy-goal-clear');clear.setAttribute('aria-pressed','false');clear.setAttribute('aria-label',(input.getAttribute('aria-label')||'')+' · '+(tr()?'Hedef yok':'No goal'));row.append(clear);if(Object.hasOwn(study.focusGoals||{},input.dataset.goal)&&study.focusGoals[input.dataset.goal]===null)clear.click();
  const from=i===0?addD(now,-13):i===1?insightWeek(now):now.slice(0,7)+'-01',values=days.filter(d=>d>=from&&Number(data[d]?.focus)>0).map(d=>({day:d,seconds:Math.max(0,Number(data[d]?.focus)||0)})),highest=Math.max(1,...values.map(v=>v.seconds)),chart=iyvNode('div','iyv-goal-chart');chart.setAttribute('role','group');chart.setAttribute('aria-label',tr()?'Kayıtlı odak süreleri':'Recorded focus durations');
  const tip=iyvNode('output','iy-goal-tip',values.length?(tr()?'Bir güne dokun veya üzerine gel.':'Tap or hover a day.'):'');tip.setAttribute('aria-live','polite');
  for(const v of values){const label=fmt(v.day)+' · '+insightTime(v.seconds),show=()=>{tip.textContent=label};const bar=iyvButton('',show,'iy-goal-bar');bar.setAttribute('aria-label',label);bar.title=label;bar.style.setProperty('--iyv-bar',(100*v.seconds/highest)+'%');bar.addEventListener('pointerenter',show);bar.addEventListener('focus',show);chart.append(bar)}row.append(iyvNode('small','iyv-goal-chart-label',values.length?(tr()?'Kayıtlı odak süreleri':'Recorded focus durations'):(tr()?'Henüz kayıt yok.':'No recorded sessions yet.')),chart,tip)})
@@ -8613,6 +8635,11 @@ function iyGlassSearchEntries(owner){
  const menu=iyGlassText('Menüler','Menus'),journal=iyGlassText('Günlük','Journal'),task=iyGlassText('Görevler','Tasks'),notes=iyGlassText('Notlar','Notes'),projects=iyGlassText('Projeler','Projects');
  function nav(key,selector){reportDetail='';goTo('app',key);if(selector){setTimeout(()=>{if(A!==owner||pg!==key)return;document.querySelector(selector)?.scrollIntoView({block:'center',behavior:iyReduced()?'instant':'smooth'})},120)}}
  for(const [key] of NAV)add(menu,navLabel(key),navLabel(key)+' '+navShortLabel(key),()=>nav(key));
+ if(globalThis.IYE?.active()){
+  for(const row of owner.english.tasks)add(task,iyGlassText('Bugün','Today'),row.t,()=>nav('todo'));
+  for(const [i,topic] of EnglishBank.topics.entries())add(menu,'English',topic[0],()=>IYE.go('topic',i));
+  return results;
+ }
  const submenus=[['home',iyGlassText('Günlük','Daily journal'),'#journal-input'],['home',iyGlassText('Proje hatırlatmaları','Project reminders'),'#pn'],['pomo',iyGlassText('Pomodoro analizi','Pomodoro analysis'),'.focus-history'],['todo',iyGlassText('Yarın için planla','Plan tomorrow'),'#tomorrow-plans'],['pc',iyGlassText('Geleceğe notlar','Future notes'),'#fn-text'],['pc',iyGlassText('Takvim','Calendar'),'.calendar-panel'],['rep',iyGlassText('Haftalık aylık yıllık rapor','Weekly monthly annual report'),'.iy-report-overview'],['set',iyGlassText('Tema','Theme'),'.settings-theme']];
  for(const [key,title,selector] of submenus)add(menu,title,title,()=>nav(key,selector));
  add(menu,iyGlassText('Kronometre','Stopwatch'),'Kronometre Stopwatch',()=>nav('pomo','.stopwatch-card'));
@@ -8661,7 +8688,7 @@ function iyOpenSearch(){
  modal.querySelector('[data-search-close]').onclick=()=>closeModal(modalId);render();requestAnimationFrame(()=>field.focus({preventScroll:true}));
 }
 function iyGlassPeriodSummary(card,kind){
- const owner=A,now=istanbulDayKey(),periods=['week','month','year'],starts=[insightWeek(now),now.slice(0,7)+'-01',now.slice(0,4)+'-01'];
+ const owner=globalThis.IYE?.scope(A)??A,now=istanbulDayKey(),periods=['week','month','year'],starts=[insightWeek(now),now.slice(0,7)+'-01',now.slice(0,4)+'-01'];
  const labels=[iyGlassText('Haftalık','Weekly'),iyGlassText('Aylık','Monthly'),iyGlassText('Yıllık','Yearly')];
  const data=kind==='focus'?insightData(owner,now):iyGoalData(owner,now);
  const goalData=kind==='focus'?iyGoalData(owner,now):data;
@@ -8679,7 +8706,7 @@ function iyGlassPeriodSummary(card,kind){
   metric.append(iyvNode('small','',suffix));oldNumber=text;
  }
  function show(index,animate){
-  if(A!==owner)return;
+  if((globalThis.IYE?.scope(A)??A)!==owner)return;
   selectedIndex=index;tabs.style.setProperty('--iy-tab',index);[...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
   const start=starts[index],total=insightTotals(data,start,now);
   if(kind==='focus'){
@@ -8717,6 +8744,7 @@ function iyGlassFocusSummary(card){
  details.append(title,body);card.append(details);
 }
 function iyGlassReportSummary(main){
+ if(globalThis.IYE?.active())return;
  if(main.querySelector('.iy-report-overview')||!A||pg!=='rep'||reportDetail)return;
  const card=iyvNode('section','card iy-report-overview');card.append(iyvNode('h2','',iyGlassText('Dönem özeti','Period overview')),iyGlassPeriodSummary(card,'report'));
  const sections=main.querySelector('.iyv-subnav');

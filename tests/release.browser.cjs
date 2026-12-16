@@ -54,6 +54,46 @@ function exercise(){
  check(!pm.run&&pm.n===0&&pm.left===pm.w*60&&pm.ph==='w'&&!A.pomo.run,'fifth break');
  return true;
 }
+function englishExercise(){
+ const check=(value,msg)=>{if(!value)throw Error('English '+msg)};
+ const one=s=>document.querySelector(s);
+ const click=s=>{const el=one(s);check(el,'missing '+s);el.click()};
+ const act=(a,v)=>click('[data-en="'+a+'"]'+(v!==undefined?'[data-value="'+v+'"]':''));
+ const preserved=()=>JSON.stringify([A.tasks,A.plans,A.activeDays,A.journal,A.pomo,A.presets,A.focusGoals,A.focusHistory,A.pomoInsightNotes,A.qs,A.annualReports]);
+ const before=preserved();
+ click('.iye-launch button');check(IYE.active(),'launch');
+ check(one('.top-brand').textContent.includes('english'),'header');
+ const w=A.english;
+ act('start','level');check(w.run.ids.length===20,'placement');
+ const answerAll=()=>{
+  const count=w.run.ids.length;
+  for(let i=0;i<count;i++){act('answer',0);if(i+1<count)act('jump',i+1)}
+  act('submit');
+ };
+ answerAll();check(w.level==='B2','placement score');
+ act('screen','home');act('start','lesson');answerAll();
+ check(Number.isInteger(w.completed[istanbulDayKey()]),'daily completion');
+ act('screen','coach');
+ const form=one('form[data-english="reply"]');
+ form.querySelector('textarea').value='I has an appointment.';
+ form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+ check(Object.values(w.dialogues)[0]?.status==='grammar','coaching');
+ act('screen','exam');act('exam',6);check(w.run.ids.includes('c0-0'),'memory');answerAll();
+ pg='todo';P.todo();one('#nt').value='Private English task';addT();
+ check(w.tasks[0]?.t==='Private English task','tasks');
+ pg='pomo';P.pomo();check(one('#iye-tense'),'picker');
+ IYE.chooseTopic(4);const now=Date.parse('2026-12-20T12:00Z');
+ logFocusSegment(now,now-1500000,true);persistPomodoroState();P.pomo();
+ check(w.focusHistory[0]?.topic===4&&one('.iye-focus').textContent.includes('Present Perfect'),'focus history');
+ click('.focus-day');one('#pomo-insight-note').value='Only English';click('#pomo-insight-save');
+ check(Object.keys(w.pomoInsightNotes).length===1,'notes');
+ restoreInsightOrigin();pg='rep';P.rep();check(one('.iye')&&!one('.iy-report-overview'),'reports');
+ check(before===preserved(),'Day isolation');
+ IYE.switchTo(false);check(!IYE.active()&&before===preserved(),'return');
+ IYE.switchTo(true);check(A.english===w&&w.tasks[0].t==='Private English task','resume');
+ return true;
+}
+
 async function verify(browser,name,root){
  const page=await browser.newPage({reducedMotion:'reduce',serviceWorkers:'block'});
  try{
@@ -147,7 +187,17 @@ async function verify(browser,name,root){
     box.querySelector('[data-next]').click();box.querySelector('[data-yes]').click();
     return !A.journal['2026-12-17']&&A.journal['2026-12-18'].text==='keep';
   }),true);
+  await visit('home');
+  assert.equal(await page.evaluate(englishExercise),true);
+  for(const [width,height] of sizes){
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>document.fonts.ready.then(()=>true));
+   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+   assert.ok(overflow<=1,name+' English layout '+width+' extra '+overflow);
+  }
+  await page.evaluate(()=>IYE.switchTo(false));
+  console.log('PASS',name,'English placement, course, coach, exams, Pomodoro, notes, Day isolation, eight layouts');
   console.log('PASS',name,'focus days, note editing, archive, restore, deletion, resets, fifth break, backlog, quiz and eight layouts');
  }finally{await page.close()}
 }
-module.exports={verify,exercise,sizes};
+module.exports={verify,exercise,sizes,englishExercise};
