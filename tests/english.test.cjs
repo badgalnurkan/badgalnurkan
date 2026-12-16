@@ -33,7 +33,7 @@ test('conversation, exam errors and placement feed later tests without duplicate
  for(const n of [6,20,80]){
   const items=choose(w,'exam',null,n);
   assert.equal(new Set(items).size,n);
-  assert.ok(items.includes('c1-1')&&items.includes('g5'));assert.ok(items.some(id=>id.startsWith('r')));
+  assert.ok(items.includes('xc1-1'));assert.ok(items.every(id=>id.startsWith('x')));assert.ok(items.some(id=>id.startsWith('xr')));
  }
  for(const id of choose(w,'level'))assert.ok(bank.find(q=>q.id===id));
  assert.equal(choose(w,'lesson',1).length,5);
@@ -53,4 +53,16 @@ test('English drafts and Day changes merge independently. One account cannot mix
  assert.deepEqual(m.conflicts,[]);assert.deepEqual(m.merged.tasks,b.tasks);assert.deepEqual(m.merged.english.tasks,a.english.tasks);
  a.english.run={ids:['g0'],answers:{0:1}};b.english.run={ids:['g2'],answers:{0:3}};
  const r=merge(base,a,b);assert.ok(r.conflicts.includes('english.run'));assert.deepEqual(r.merged.english.run,b.english.run);
+});
+test('Dedicated exams, Turkish PDF, score and target durations',()=>{
+ const e=require('../english-exams.js');
+ assert.equal(new Set([...bank,...e.bank].map(q=>q.prompt)).size,new Set(bank.map(q=>q.prompt)).size+e.bank.length);
+ for(const q of e.bank){assert.equal(new Set(q.options).size,5);assert.ok(q.why)}
+ const r={ids:e.bank.slice(0,80).map(q=>q.id),answers:Object.fromEntries(Array.from({length:76},(_,i)=>[i,i<60?0:2])),order:e.bank.map(()=>[3,1,0,2,4]),target:'YDT',code:'TEST'};
+ assert.deepEqual(e.score(r),{right:60,blank:4,wrong:16,net:56,points:null});
+ assert.equal(e.minutes('YDT',80),120);
+ for(const target of ['YDS','YÖKDİL']){
+  r.target=target;assert.equal(e.minutes(target,80),180);assert.equal(e.score(r).points,75);
+  const pdf=e.pdf(r);assert.ok(pdf.startsWith('%PDF-1.4'));assert.equal(pdf.slice(Number(pdf.split('startxref\n')[1].split('\n')[0]),Number(pdf.split('startxref\n')[1].split('\n')[0])+4),'xref');
+ }
 });

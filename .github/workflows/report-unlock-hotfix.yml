@@ -108,7 +108,7 @@ jobs:
           const fs=require('node:fs'),crypto=require('node:crypto');
           const digest=buffer=>crypto.createHash('sha256').update(buffer).digest('hex');
           const files=[['index.html','/'],['verification.html','/verification.html'],['recovery-browser.js','/recovery-browser.js'],['browser-verification.js','/browser-verification.js'],['turnstile-auth.js','/turnstile-auth.js'],['quick-session.js','/quick-session.js'],['account-security.js','/account-security.js'],['account-security.css','/account-security.css'],['cookies.html','/cookies.html'],['account-close.html','/account-close.html'],['account-close.js','/account-close.js']];
-          for(const name of ['english-bank.js','english.js','english.css','cloud-reconcile.js','profile-merge.js','sw.js','offline-pad.js','offline.html','daily-facts.js','growing-text.js'])files.push([name,'/'+name]);
+          for(const name of ['english-exams.js','english-bank.js','english.js','english.css','cloud-reconcile.js','profile-merge.js','sw.js','offline-pad.js','offline.html','daily-facts.js','growing-text.js'])files.push([name,'/'+name]);
           const expected=files.map(([filename,path])=>({filename,path,hash:digest(fs.readFileSync(filename))}));
           const base='https://badgalnurkan.com';
           const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));

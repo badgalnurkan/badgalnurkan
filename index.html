@@ -2364,6 +2364,7 @@ body.theme-preview :is(.welcome-copy,.welcome-copy h1,.welcome-lead,.welcome-des
 <script src="/offline-pad.js"></script>
 <script src="/cloud-reconcile.js"></script>
 <script src="/growing-text.js"></script>
+<script src="/english-exams.js"></script>
 <script src="/english-bank.js"></script>
 <script src="/english.js"></script>
 <script>
@@ -4030,7 +4031,7 @@ function renderAppOrAuth(){
   document.title=TITLE;
   if(view==='app')view=Object.keys(DB.accounts).length?'login':'welcome';
   let h='';
-  if(view==='welcome'){globalThis.IYE?.clear();h=welcomeScreen()}
+  if(view==='welcome'){globalThis.IYE?.welcome();h=welcomeScreen()}
   else if(view==='login'){
     const rem=(skipRem?null:rememberedUser()),others=Object.keys(DB.accounts).filter(k=>k!==rem);
     if(!loginDat.u&&rem)loginDat.u=rem;
@@ -4964,7 +4965,7 @@ function shell(animatePage=true){
   const firstShell=!document.querySelector('.shell aside');
   document.querySelectorAll('body > #mini-cal').forEach(el=>el.remove());
   const oldBackdrop=document.getElementById('mini-backdrop');if(oldBackdrop)oldBackdrop.remove();
-  $('#app').innerHTML=`<header class="top"><button type="button" class="brand-logo-trigger" onclick="goHome()" title="${tr()?'Karşılama ekranına dön':'Back to welcome'}" aria-label="${tr()?'Karşılama ekranına dön':'Back to welcome'}"><img class="brand-mark" src="${BRAND_LOGO}" alt="Bad Gal Nurkan" decoding="async"></button><div class="header-title-group"><button type="button" class="top-brand" onclick="globalThis.IYE?.resetStage();reportDetail='';goTo('app','home')" title="${tr()?'Ana sayfaya dön':'Go to home'}">Improvin' your day.</button><span class="brand-credit">made by bad gal nurkan.</span></div><div class="top-tools"><span class="top-clock" aria-label="${tr()?'Türkiye saati':'Türkiye time'}"><span id="istanbul-clock">${istanbulTime()}</span><button type="button" class="clock-lang" aria-label="${tr()?'Switch to English':'Türkçe kullan'}" onclick="switchHeaderLang()">${DB.lang==='tr'?'TR':'EN'}</button></span><button id="top-date-trigger" class="g s" data-day="${headerDay}" onclick="toggleMiniCal(event)" aria-expanded="false" aria-controls="mini-cal" title="${t('calendar')}">${fmt(headerDay)}</button>${notificationButton()}<button class="account-chip" onclick="openProfile()" aria-label="${tr()?'Hesabı düzenle':'Edit profile'}"><span class="avatar">${esc((A.u||'?').charAt(0).toLocaleUpperCase('tr-TR'))}</span><span class="account-name">${esc(A.nick||A.u)}<small style="display:block">@${esc(A.u)}</small></span></button></div><div id="mini-cal" class="mini-popup" role="dialog" aria-label="${t('calendar')}" aria-hidden="true"><div class="iy-mini-header"><button class="g s" type="button" onclick="iyMiniStep(-1)" aria-label="${tr()?'Önceki ay':'Previous month'}">‹</button><b class="mini-month-title" aria-live="polite">${monthName(mo)} ${y}</b><button class="g s" type="button" onclick="iyMiniStep(1)" aria-label="${tr()?'Sonraki ay':'Next month'}">›</button></div><div class="mini-cal-grid">${mc}</div></div></header><div class="shell"><div class="nav-shell"><aside id="nav-aside" class="${firstShell?'intro':''}" style="--nav-indicator-x:${Math.max(0,NAV.findIndex(([k])=>k===pg))*100}%" role="navigation" aria-label="${tr()?'Ana menü':'Main navigation'}" onkeydown="navKeydown(event)"><div class="lg" role="button" tabindex="0" onclick="openProfile()"><small>${t('welcomeBack')}</small>${esc(A.nick||A.u)}</div>${NAV.map(([k])=>`<a role="button" tabindex="0" data-k="${k}" class="${pg===k?'on':''}" ${pg===k?'aria-current="page"':''} onclick="navGo(this,'app','${k}')" aria-label="${esc(navLabel(k))}" title="${esc(navLabel(k))}">${navIcon(k)}<span class="nav-label">${navLabel(k)}</span><span class="nav-label-mobile" aria-hidden="true">${navShortLabel(k)}</span></a>`).join('')}</aside><button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" onclick="openNavMenu()" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-menu" aria-hidden="true" aria-label="${tr()?'Tüm sayfaları aç':'Open all pages'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="15" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/></svg><span>${tr()?'Menü':'Menu'}</span></button></div><main id="mn" tabindex="-1" aria-label="${navLabel(pg)}"></main></div><footer><div class="mut" style="font-size:.75rem">© 2026 nurkancanbulat — All rights reserved.</div></footer>`;
+  $('#app').innerHTML=`<header class="top"><button type="button" class="brand-logo-trigger" onclick="goHome()" title="${tr()?'Karşılama ekranına dön':'Back to welcome'}" aria-label="${tr()?'Karşılama ekranına dön':'Back to welcome'}"><img class="brand-mark" src="${BRAND_LOGO}" alt="Bad Gal Nurkan" decoding="async"></button><div class="header-title-group"><button type="button" class="top-brand" onclick="globalThis.IYE?.resetStage();reportDetail='';goTo('app','home')" title="${tr()?'Ana sayfaya dön':'Go to home'}">Improvin' your day.</button><span class="brand-credit">made by bad gal nurkan.</span><button type="button" class="iye-switch" onclick="IYE.confirmSwitch()">${globalThis.IYE?.active()?'Switch to Day':'Switch to English version'} ↗</button></div><div class="top-tools"><span class="top-clock" aria-label="${tr()?'Türkiye saati':'Türkiye time'}"><span id="istanbul-clock">${istanbulTime()}</span><button type="button" class="clock-lang" aria-label="${tr()?'Switch to English':'Türkçe kullan'}" onclick="switchHeaderLang()">${DB.lang==='tr'?'TR':'EN'}</button></span><button id="top-date-trigger" class="g s" data-day="${headerDay}" onclick="toggleMiniCal(event)" aria-expanded="false" aria-controls="mini-cal" title="${t('calendar')}">${fmt(headerDay)}</button>${notificationButton()}<button class="account-chip" onclick="openProfile()" aria-label="${tr()?'Hesabı düzenle':'Edit profile'}"><span class="avatar">${esc((A.u||'?').charAt(0).toLocaleUpperCase('tr-TR'))}</span><span class="account-name">${esc(A.nick||A.u)}<small style="display:block">@${esc(A.u)}</small></span></button></div><div id="mini-cal" class="mini-popup" role="dialog" aria-label="${t('calendar')}" aria-hidden="true"><div class="iy-mini-header"><button class="g s" type="button" onclick="iyMiniStep(-1)" aria-label="${tr()?'Önceki ay':'Previous month'}">‹</button><b class="mini-month-title" aria-live="polite">${monthName(mo)} ${y}</b><button class="g s" type="button" onclick="iyMiniStep(1)" aria-label="${tr()?'Sonraki ay':'Next month'}">›</button></div><div class="mini-cal-grid">${mc}</div></div></header><div class="shell"><div class="nav-shell"><aside id="nav-aside" class="${firstShell?'intro':''}" style="--nav-indicator-x:${Math.max(0,NAV.findIndex(([k])=>k===pg))*100}%" role="navigation" aria-label="${tr()?'Ana menü':'Main navigation'}" onkeydown="navKeydown(event)"><div class="lg" role="button" tabindex="0" onclick="openProfile()"><small>${t('welcomeBack')}</small>${esc(A.nick||A.u)}</div>${NAV.map(([k])=>`<a role="button" tabindex="0" data-k="${k}" class="${pg===k?'on':''}" ${pg===k?'aria-current="page"':''} onclick="navGo(this,'app','${k}')" aria-label="${esc(navLabel(k))}" title="${esc(navLabel(k))}">${navIcon(k)}<span class="nav-label">${navLabel(k)}</span><span class="nav-label-mobile" aria-hidden="true">${navShortLabel(k)}</span></a>`).join('')}</aside><button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" onclick="openNavMenu()" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-menu" aria-hidden="true" aria-label="${tr()?'Tüm sayfaları aç':'Open all pages'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="15" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/></svg><span>${tr()?'Menü':'Menu'}</span></button></div><main id="mn" tabindex="-1" aria-label="${navLabel(pg)}"></main></div><footer><div class="mut" style="font-size:.75rem">© 2026 nurkancanbulat — All rights reserved.</div></footer>`;
   if(pg!=='pomo'||!pm.run)document.title=globalThis.IYE?.active()?'Improvin’ your english.':TITLE;
   globalThis.IYE?.header();renderPage(animatePage);setTimeout(checkAppReminders,0);
   requestAnimationFrame(()=>{centerNav(true);resetMobileDockForPage()});
@@ -5471,7 +5472,7 @@ function suggestRandomTask(){
  const next=addD(today(),1),existing=finished?(study.plans[next]||[]):(study.tasks||[]).map(task=>task.t);
  const lang=tr()?'tr':'en',normalize=value=>String(value||'').trim().toLocaleLowerCase(lang);
  const current=new Set(existing.map(normalize));
- const pool=(globalThis.IYE?.active()?IYE.suggestions():TASK_SUGGESTIONS[lang]).filter(task=>!current.has(normalize(task)));
+ const pool=(globalThis.IYE?.active()?IYE.suggestions():TASK_SUGGESTIONS[lang]).filter(task=>!current.has(normalize(task))&&task!==study.lastSuggestedTask);
  if(!pool.length){toast(tr()?'Tüm önerileri zaten ekledin.':'You have already added every suggestion.');return false}
  const recent=recentTaskSuggestions.get(study)||[];
  const cutoff=addD(study.day,-14),past=new Set();
@@ -5490,6 +5491,7 @@ function suggestRandomTask(){
   if(study.plans[next].length>=100){toast(tr()?'Yarın için en fazla 100 plan.':'Up to 100 plans for tomorrow.');return false}
   study.plans[next].push(text);
  }else study.tasks.push({id:rndHex(16),t:text,s:'',createdAt:Date.now()});
+ study.lastSuggestedTask=text;
  recentTaskSuggestions.set(study,[...recent.filter(task=>task!==text),text]);
  recordActivity();P.todo();return true;
 }
@@ -5530,7 +5532,7 @@ function futureNoteCountdown(key){
 }
 P.pc=()=>{
   if(globalThis.IYE?.route('pc'))return;
-  expireTimedRecords();
+  const english=globalThis.IYE?.active();if(!english)expireTimedRecords();
   const n=new Date(today()+'T12:00'),mn=(2026-n.getFullYear())*12+10-n.getMonth(),mx=(9999-n.getFullYear())*12+11-n.getMonth();
   calOff=Math.max(mn,Math.min(mx,calOff));
   const base=new Date(n.getFullYear(),n.getMonth()+calOff,1),y=base.getFullYear(),mo=base.getMonth(),days=new Date(y,mo+1,0).getDate();
@@ -5541,17 +5543,19 @@ P.pc=()=>{
     const k=`${y}-${pad(mo+1)}-${pad(d)}`,its=items(k),future=k>today();
     let cls=future?'future':(dayFog(k)?'fog':'');
     if(!future&&its.length>0)cls=its.every(x=>x.done)?'ok':its.some(x=>taskStatus(x)==='miss')?'miss-dot':'pending-dot';
-    if(hasNote(k))cls+=' note';
-    const dp=(!future&&its.length)?Math.round(its.filter(x=>x.done).length/its.length*100):null;
-    c+=`<button class="dot ${cls} ${k==today()?'td':''}" title="${fmt(k)}${dp!==null?' — %'+dp:''}" type="button" data-day="${k}" aria-pressed="${k===selDay}" onmouseenter="fadeDot(this,1)" onmouseleave="fadeDot(this,0)" ${k<today()&&!A.fog?'disabled aria-disabled="true"':''} onclick="selectProgressDay(this)"><span>${d}</span><em class="dpct">${dp!==null?'%'+dp:'&nbsp;'}</em></button>`;
+    if(english){cls=future?'future':A.english.studyDays[k]?'ok':''}
+    if(english?A.english.reflections[k]:hasNote(k))cls+=' note';
+    const dp=(!english&&!future&&its.length)?Math.round(its.filter(x=>x.done).length/its.length*100):null;
+    c+=`<button class="dot ${cls} ${k==today()?'td':''}" title="${fmt(k)}${dp!==null?' — %'+dp:''}" type="button" data-day="${k}" aria-pressed="${k===selDay}" onmouseenter="fadeDot(this,1)" onmouseleave="fadeDot(this,0)" ${!english&&k<today()&&!A.fog?'disabled aria-disabled="true"':''} onclick="selectProgressDay(this)"><span>${d}</span><em class="dpct">${dp!==null?'%'+dp:'&nbsp;'}</em></button>`;
   }
   const monthKey=`${y}-${pad(mo+1)}`;
   const previousGrid=document.querySelector('.progress-calendar');
   const previousMonth=previousGrid?.dataset.iyMonth;
   const collapsed=!!previousGrid?.closest('.calendar-fold')?.inert;
   const selected=selDay?fmt(selDay):(tr()?'Takvim':'Calendar');
-  const noteList=Object.keys(A.future||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k.slice(0,7)===monthKey).sort().map(k=>`<article class="note-tile future-note-tile"><b class="note-date">${fmt(k)}<small class="note-countdown">${futureNoteCountdown(k)}</small></b>${A.futureMeta?.[k]?.editedAt?`<small class="mut">${tr()?'Düzenlendi:':'Edited:'} ${journalDate(A.futureMeta[k].editedAt)}</small>`:''}<p>${esc(A.future[k])}</p><div class="row"><button class="g s" onclick="openDay('${k}',false,true)">${t('editNote')}</button><button class="g s" onclick="delNote('${k}')">${t('delete')}</button></div></article>`).join('');
-  M(`<div class="card"><div class="row" style="align-items:baseline;gap:1.2rem"><span class="pct-big">%${pct()}</span><span class="mut" style="font-size:1rem">${fmt(today())}</span></div><p class="mut" style="margin:.4rem 0 0;font-size:.82rem">${t('pctTitle')}<small class="mut" style="display:block;margin-top:.35rem;line-height:1.6">${t('pctHint')}</small></p><div class="row" style="margin-top:.8rem"><button class="g s ${A.fog?'':'on'}" onclick="A.fog=!A.fog;save();shell()">${t('fogToggle')}: ${A.fog?t('on'):t('off')}</button><button class="g s" onclick="toggleBeige()">${tr()?'Bej görünüm':'Beige look'}: ${DB.beige?t('on'):t('off')}</button></div></div><div class="card calendar-panel"><button type="button" class="g calendar-disclosure" aria-expanded="${!collapsed}" aria-controls="progress-calendar-fold" onclick="toggleProgressCalendar(this)"><span class="calendar-selection">${selected}</span><span class="calendar-chevron" aria-hidden="true">⌄</span></button><div class="calendar-fold" id="progress-calendar-fold" ${collapsed?'inert':''}><div class="calendar-fold-clip"><div class="calendar-fold-body"><div class="row month-nav"><button class="g" ${calOff<=mn?'disabled':''} aria-label="${tr()?'Önceki ay':'Previous month'}" data-step="-1" onclick="stepProgressMonth(-1)">‹</button><button type="button" class="g month-title progress-month-trigger" onclick="openProgressMonth(${y},${mo})" aria-haspopup="dialog" aria-label="${tr()?'Ay ve yıl seç':'Choose month and year'}">${monthName(mo)} ${y} ▾</button><button class="g" ${calOff>=mx?'disabled':''} aria-label="${tr()?'Sonraki ay':'Next month'}" data-step="1" onclick="stepProgressMonth(1)">›</button></div><div class="progress-today"><button type="button" class="g s" onclick="jumpProgressToday()">${tr()?'Bugün':'Today'}</button></div><div class="cal progress-calendar" data-iy-month="${monthKey}">${c}</div><p class="mut" style="font-size:.82rem;margin:.8rem 0 0">${t('pastDaysFog')} ${t('futureDays')}</p></div></div></div></div><div class="card"><div class="row"><h2>${t('futureNotes')}</h2><button type="button" class="g s" id="timed-archive-notes-trigger" data-timed-archive-trigger onclick="showTimedArchive('notes')">${timedArchiveButtonText('notes')}</button></div><p class="mut">${t('futureNoteHint')}</p><div class="note-grid">${noteList||'<p class="mut">'+t('noNote')+'</p>'}</div><div class="future-add-row"><label for="fnd">${tr()?'Not tarihi seç':'Choose a note date'}</label><div class="future-fields"><div class="validation-field"><input id="fnd" type="date" aria-describedby="future-date-error" oninput="clearInputError(this,'future-date-error')" aria-label="${tr()?'Not tarihi':'Note date'}"><p id="future-date-error" class="report-field-error" role="status" aria-live="polite"></p></div><div class="future-note-compose"><div class="validation-field"><textarea id="fn-text" aria-describedby="future-note-error" oninput="clearInputError(this,'future-note-error')" rows="1" maxlength="500" autocomplete="off" aria-label="${tr()?'Geleceğe not metni':'Future note text'}" placeholder="${tr()?'Notunuzu buraya yazabilirsiniz':'Write your note here'}"></textarea><p id="future-note-error" class="report-field-error" role="status" aria-live="polite"></p></div><button type="button" onclick="newNote()">${t('addFutureNote')}</button></div></div></div></div>`);
+  const noteList=Object.keys(english?{}:A.future||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k.slice(0,7)===monthKey).sort().map(k=>`<article class="note-tile future-note-tile"><b class="note-date">${fmt(k)}<small class="note-countdown">${futureNoteCountdown(k)}</small></b>${A.futureMeta?.[k]?.editedAt?`<small class="mut">${tr()?'Düzenlendi:':'Edited:'} ${journalDate(A.futureMeta[k].editedAt)}</small>`:''}<p>${esc(A.future[k])}</p><div class="row"><button class="g s" onclick="openDay('${k}',false,true)">${t('editNote')}</button><button class="g s" onclick="delNote('${k}')">${t('delete')}</button></div></article>`).join('');
+  const calendar=`<div class="card calendar-panel"><button type="button" class="g calendar-disclosure" aria-expanded="${!collapsed}" aria-controls="progress-calendar-fold" onclick="toggleProgressCalendar(this)"><span class="calendar-selection">${selected}</span><span class="calendar-chevron" aria-hidden="true">⌄</span></button><div class="calendar-fold" id="progress-calendar-fold" ${collapsed?'inert':''}><div class="calendar-fold-clip"><div class="calendar-fold-body"><div class="row month-nav"><button class="g" ${calOff<=mn?'disabled':''} aria-label="${tr()?'Önceki ay':'Previous month'}" data-step="-1" onclick="stepProgressMonth(-1)">‹</button><button type="button" class="g month-title progress-month-trigger" onclick="openProgressMonth(${y},${mo})" aria-haspopup="dialog" aria-label="${tr()?'Ay ve yıl seç':'Choose month and year'}">${monthName(mo)} ${y} ▾</button><button class="g" ${calOff>=mx?'disabled':''} aria-label="${tr()?'Sonraki ay':'Next month'}" data-step="1" onclick="stepProgressMonth(1)">›</button></div><div class="progress-today"><button type="button" class="g s" onclick="jumpProgressToday()">${tr()?'Bugün':'Today'}</button></div><div class="cal progress-calendar" data-iy-month="${monthKey}">${c}</div><p class="mut" style="font-size:.82rem;margin:.8rem 0 0">${english?(tr()?'İşaretli günlerde İngilizce çalıştın.':'Highlighted days show English activity.'):t('pastDaysFog')+' '+t('futureDays')}</p></div></div></div></div>`;
+  if(english)IYE.progress(calendar);else M(`<div class="card"><div class="row" style="align-items:baseline;gap:1.2rem"><span class="pct-big">%${pct()}</span><span class="mut" style="font-size:1rem">${fmt(today())}</span></div><p class="mut" style="margin:.4rem 0 0;font-size:.82rem">${t('pctTitle')}<small class="mut" style="display:block;margin-top:.35rem;line-height:1.6">${t('pctHint')}</small></p><div class="row" style="margin-top:.8rem"><button class="g s ${A.fog?'':'on'}" onclick="A.fog=!A.fog;save();shell()">${t('fogToggle')}: ${A.fog?t('on'):t('off')}</button><button class="g s" onclick="toggleBeige()">${tr()?'Bej görünüm':'Beige look'}: ${DB.beige?t('on'):t('off')}</button></div></div>${calendar}<div class="card"><div class="row"><h2>${t('futureNotes')}</h2><button type="button" class="g s" id="timed-archive-notes-trigger" data-timed-archive-trigger onclick="showTimedArchive('notes')">${timedArchiveButtonText('notes')}</button></div><p class="mut">${t('futureNoteHint')}</p><div class="note-grid">${noteList||'<p class="mut">'+t('noNote')+'</p>'}</div><div class="future-add-row"><label for="fnd">${tr()?'Not tarihi seç':'Choose a note date'}</label><div class="future-fields"><div class="validation-field"><input id="fnd" type="date" aria-describedby="future-date-error" oninput="clearInputError(this,'future-date-error')" aria-label="${tr()?'Not tarihi':'Note date'}"><p id="future-date-error" class="report-field-error" role="status" aria-live="polite"></p></div><div class="future-note-compose"><div class="validation-field"><textarea id="fn-text" aria-describedby="future-note-error" oninput="clearInputError(this,'future-note-error')" rows="1" maxlength="500" autocomplete="off" aria-label="${tr()?'Geleceğe not metni':'Future note text'}" placeholder="${tr()?'Notunuzu buraya yazabilirsiniz':'Write your note here'}"></textarea><p id="future-note-error" class="report-field-error" role="status" aria-live="polite"></p></div><button type="button" onclick="newNote()">${t('addFutureNote')}</button></div></div></div></div>`);
   if(typeof iyProgressMotion==='function')iyProgressMotion(previousMonth,monthKey);
 };
 function toggleProgressCalendar(button){
@@ -5572,6 +5576,7 @@ function selectProgressDay(button){
   panel.querySelector('.calendar-selection').textContent=fmt(key);
   iyReplay(button,'iy-day-select');
   button.focus({preventScroll:true});
+  if(globalThis.IYE?.active())return IYE.dateDetails(key);
   openDay(key);
   $('#day-modal')?.setAttribute('data-from-progress','');
 }
@@ -5687,13 +5692,15 @@ function periodDefaultQuestions(kind,key,scope='review'){
     :REPORT_QUESTION_BANKS['review.random.'+kind][lang];
   let seed=2166136261;
   for(const ch of key+'|'+kind+'|'+scope)seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0;
-  const mixed=pool.slice();
+  const previousRows=Object.entries(scope==='plan'?A.planningQs||{}:A.qs||{}).filter(([k])=>k.length===key.length&&k<key).sort(([a],[b])=>b.localeCompare(a))[0]?.[1]||[];
+  const fresh=list=>{const choices=list.filter(text=>!previousRows.some(row=>row.qid===reportQuestionId(text)||row.q===text));return choices.length?choices:list};
+  const mixed=fresh(pool).slice();
   for(let i=mixed.length-1;i>0;i--){
     seed=(Math.imul(seed,1664525)+1013904223)>>>0;
     const j=seed%(i+1);[mixed[i],mixed[j]]=[mixed[j],mixed[i]];
   }
   if(scope==='review'){
-    const previous=REPORT_QUESTION_BANKS['previous.'+kind][lang],ahead=REPORT_QUESTION_BANKS['ahead.'+kind][lang];
+    const previous=fresh(REPORT_QUESTION_BANKS['previous.'+kind][lang]),ahead=fresh(REPORT_QUESTION_BANKS['ahead.'+kind][lang]);
     return [mixed[0],ahead[(seed>>>8)%ahead.length],previous[(seed>>>16)%previous.length]].map(q=>makeReportQuestion(q));
   }
   return mixed.slice(0,3).map(q=>makeReportQuestion(q));
@@ -5956,7 +5963,10 @@ function addRandQ(k,scope='review',formPeriod){
  const ids=scope==='plan'?[bankId]:[bankId,'previous.'+kind,'ahead.'+kind];
  const options=ids.flatMap(id=>REPORT_QUESTION_BANKS[id][tr()?'tr':'en'].filter((text,i)=>!used.has(id+':'+i)&&!rows.some(q=>q.q===text)));
  if(!options.length){toast(tr()?'Bu dönem için tüm önerileri ekledin.':'You have added all suggestions for this period.');return}
- rows.push(makeReportQuestion(options[Math.floor(Math.random()*options.length)]));save();P.rep();
+ const key=scope+kind,last=A.lastQuestion?.[key],choices=options.filter(q=>reportQuestionId(q)!==last);
+ if(!choices.length)return;
+ const q=makeReportQuestion(choices[Math.floor(Math.random()*choices.length)]);
+ (A.lastQuestion||={})[key]=q.qid;rows.push(q);save();P.rep();
 }
 function addQ(k,scope='review'){if(!canAnswerReport(k,scope)||reportGroupLocked(scope,k))return;const e=$('#nq-'+k),v=String(e?.value||'').trim().slice(0,150);if(v){(reportQuestionStore(scope)[k]||=[]).push(makeReportQuestion(v,true));save();P.rep()}}
 function reportDateLabel(day,monthOnly=false){
@@ -7186,7 +7196,7 @@ P.set=()=>{
   }).join('');
   M(`${m()}<div class="card"><h2>${t('account')}</h2><p class="mut">${tr()?'Üstteki yuvarlak profil düğmesinden de düzenleyebilirsin.':'You can also edit your profile in the top-right account menu.'}</p><label>${t('username')}</label><div class="row"><input id="su" aria-describedby="settings-name-hint su-error" value="${esc(A.u)}" maxlength="20" oninput="clearInputError(this,'su-error');profileUsernameHint(this.value,'settings-name-hint')"><div id="settings-name-hint" aria-live="polite" style="flex-basis:100%"></div><button onclick="chg('u')">${t('change')}</button></div><p id="su-error" class="report-field-error" role="status" aria-live="polite"></p><label>${t('displayName')}</label><div class="row"><textarea id="sn" aria-describedby="sn-error" oninput="clearInputError(this,'sn-error')" rows="1" maxlength="30">${esc(A.nick||'')}</textarea><button onclick="chg('n')">${t('change')}</button></div><p id="sn-error" class="report-field-error" role="status" aria-live="polite"></p><label>${t('bio')}</label><textarea id="sb" maxlength="160" rows="3" onchange="A.bio=this.value.slice(0,160);save()">${esc(A.bio||'')}</textarea><p class="mut">${t('email')}: <b>${A.authUid?IYAccount.emailMarkup():esc(A.email||'')}</b></p>${profilePasswordLink()}</div>
   <div class="card settings-theme"><h2>${t('theme')}</h2>${themePick(false,false)}</div>
-  <div class="card"><h2>${t('lang')}</h2>${langBtns()}</div>
+  <div class="card"><h2>${t('lang')}</h2>${langBtns()}</div>${globalThis.IYE?.active()?IYE.targetPanel():''}
   ${!A.authUid?`<div class="card"><h2>${t('password')}</h2><label>${t('currentPassword')}</label><input id="op" type="password" autocomplete="current-password"><label>${t('newPassword')}</label><input id="np" type="password" autocomplete="new-password"><button onclick="chPw()">${t('changePassword')}</button></div>`:''}
   <div class="card"><h2>${tr()?'Gizlilik ve veri saklama':'Privacy and storage'}</h2><p class="mut">${tr()?'Uygulama giriş ve tercih verilerini bu tarayıcıda saklar. Bulut hesaplarının görev ve notları Supabase ile eşitlenir. Reddet düğmesiyle kapatılabilecek bir izleme çerezi kullanılmıyor; gerekli depolama çalışmaya devam eder.':'The app stores necessary session and preference data in this browser. Cloud account tasks and notes are synced with Supabase. This notice is not an opt-in for analytics cookies.'}</p><p class="mut">${accountConnection(A)==='cloud'?(tr()?'Bulut profiline bağlı oturum var; sunucu işlemi ayrıca doğrular.':'Cloud session is present; the server separately verifies protected actions.'):accountConnection(A)==='local'?(tr()?'Eski yerel profil: başka cihazlarla eşitlenmez.':'Legacy local profile: no cross-device sync.'):(tr()?'Bu profilin bulut bağlantısı doğrulanamadı.':'Cloud connection for this profile has not been verified.')}</p><p class="legal-intro">${tr()?'Ayrıntılı bilgilendirme ve hakların:':'Full notices and your rights:'}</p>${legalLinks()}</div>
   ${ac?`<div class="card"><h2>${tr()?'Bu cihazdaki diğer profiller':'Other profiles on this device'}</h2>${ac}</div>`:''}
@@ -7391,7 +7401,7 @@ function selectRecords(analysis){
   const items=track(key);
   if(Array.isArray(items))items.forEach((v,i)=>add(label,(i+1)+' · '+describe(v),a=>a[key].splice(i,1)));
   else for(const [k,v] of Object.entries(items||{})){
-   const detail=Array.isArray(v)?v.map(x=>x?.a||x?.q||describe(x)).join(' · '):v?.answers?.join(' · ')||describe(v);
+   const detail=Array.isArray(v)?v.map(x=>x?.a||x?.q||describe(x)).join(' · '):v?.answers?.join?.(' · ')||v?.value||(v?.ids?stamp(v.at)+' · '+v.kind+' · '+v.right+'/'+v.ids.length:describe(v));
    add(label,k+' · '+detail,a=>{delete a[key][k];if(remove)remove(a,k)});
   }
  };
@@ -7424,7 +7434,14 @@ function selectRecords(analysis){
   (track('timedArchive')?.notes||[]).forEach((n,i)=>add(lang('Not arşivi','Archived notes'),n.key+' · '+n.text,a=>a.timedArchive.notes.splice(i,1)));
   track('activeDays');track('progressState');track('pctFrom');
   const other=lang('Sayaçlar','Counters');
-  add(other,lang('İlerleme yüzdesi','Progress percentage'),a=>{a.activeDays={};a.pctFrom=today();a.progressState={version:3,base:1,through:today(),startedOn:''};a.progressReset=true});
+  if(globalThis.IYE?.active()){
+   for(const [k,trLabel,enLabel] of [['attempts','Test sonuçları','Test results'],['dialogues','Konuşmalar','Conversations'],['reflections','Ders günlükleri','Lesson journals'],['reviews','Raporlar','Reports'],['reminders','Deneme hatırlatmaları','Exam reminders'],['daily','Günün soruları','Daily questions'],['completed','Dersler','Lessons']])entries(k,lang(trLabel,enLabel));
+   for(const k of ['studyDays','turns','run','reviewDrafts','lesson'])track(k);
+   add(other,lang('Seri','Streak'),a=>a.studyDays={});
+   add(other,lang('Konuşma sırası','Dialogue position'),a=>a.turns={});
+   add(other,lang('Rapor taslakları','Review drafts'),a=>a.reviewDrafts={});
+   if(owner.run)add(other,lang('Açık test','Current test'),a=>delete a.run);
+  }else add(other,lang('İlerleme yüzdesi','Progress percentage'),a=>{a.activeDays={};a.pctFrom=today();a.progressState={version:3,base:1,through:today(),startedOn:''};a.progressReset=true});
   if(track('stopwatch'))add(other,lang('Kronometre','Stopwatch'),a=>a.stopwatch={elapsed:0,started:0,running:false});
   if(track('pomo'))add(other,lang('Pomodoro sayacı','Pomodoro timer'),a=>a.pomo=null);
  }
@@ -7479,6 +7496,7 @@ function selectRecords(analysis){
 }
 function confirmReset(){
   if(!A)return;
+  if(globalThis.IYE?.active())return IYE.reset();
   const safe={u:A.u,nick:A.nick,bio:A.bio,pw:A.pw||'',email:A.email,phone:A.phone,authUid:A.authUid,accountOrigin:A.accountOrigin,loginMethod:A.loginMethod,googleConnected:A.googleConnected,theme:A.theme};
   clearInterval(pm.iv);clearInterval(pm.swI);
   const anchor=reportAvailability('week',istanbulDayKey()).since;

@@ -83,7 +83,7 @@ function englishExercise(){
  form.querySelector('textarea').value='I has an appointment.';
  form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
  check(Object.values(w.dialogues)[0]?.status==='grammar','coaching');
- act('screen','exam');act('exam',6);check(w.run.ids.includes('c0-0'),'memory');answerAll();
+ act('screen','exam');act('exam',6);check(w.run.ids.includes('xc0-0'),'memory');answerAll();
  pg='todo';P.todo();one('#nt').value='Private English task';addT();
  check(w.tasks[0]?.t==='Private English task','tasks');
  pg='pomo';P.pomo();check(one('#iye-tense'),'picker');
@@ -93,6 +93,9 @@ function englishExercise(){
  click('.focus-day');one('#pomo-insight-note').value='Only English';click('#pomo-insight-save');
  check(Object.keys(w.pomoInsightNotes).length===1,'notes');
  restoreInsightOrigin();pg='rep';P.rep();check(one('.iye')&&!one('.iy-report-overview'),'reports');
+ pg='pc';P.pc();check(one('.progress-calendar')&&!one('#fn-text'),'study calendar');
+ pg='set';P.set();act('target','YDS');check(w.target==='YDS','goal');
+ resetSys();check(one('#reset-modal').textContent.includes('Only English'),'reset scope');closeModal('reset-modal');
  check(before===preserved(),'Day isolation');
  IYE.switchTo(false);check(!IYE.active()&&before===preserved(),'return');
  IYE.switchTo(true);check(A.english===w&&w.tasks[0].t==='Private English task','resume');
@@ -212,7 +215,12 @@ async function verify(browser,name,root){
   assert.ok(await page.evaluate(()=>{const user=A,before=JSON.stringify(A.pomo);goHome();return A===null&&user.english.pomo.w===32&&JSON.stringify(user.pomo)===before&&!IYE.active()&&!!document.querySelector('.iy-english-entry')}));
   await page.locator('.iy-english-entry').click();
   assert.equal(await page.evaluate(()=>sessionStorage.getItem('iye.open')),'requested');
-  await page.evaluate(()=>sessionStorage.removeItem('iye.open'));
+  // Only review-app accepts this synthetic login. No OAuth requests are sent.
+  await page.goto(root+'/review-app.html?lang=tr&page=welcome&date=2026-12-20#access_token=preview',{waitUntil:'domcontentloaded'});
+  await page.evaluate(()=>{history.replaceState(null,'',location.pathname+location.search);window.postMessage('preview-login',location.origin)});
+  await page.locator('[data-en="start"][data-value="level"]').waitFor({timeout:5000});
+  assert.equal(await page.evaluate(()=>IYE.active()),true);
+  await page.evaluate(()=>IYE.switchTo(false));
   await page.goto(root+'/review-app.html?lang=tr&page=home&date=2026-12-20',{waitUntil:'domcontentloaded'});
   assert.equal(await page.evaluate(englishExercise),true);
   await page.evaluate(()=>IYE.switchTo(false));
