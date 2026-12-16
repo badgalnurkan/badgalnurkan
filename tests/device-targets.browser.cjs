@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 module.exports=async function verifyTargets(browser,engine,root){
  const failures=[];
  for(const [mode,sizes] of [
-  ['touch',[[240,280,38],[280,320,38],[320,568,44],[375,812,44],[430,932,44],[480,840,44],[768,1024,44],[834,1194,44],[844,390,44]]],
+  ['touch',[[240,280,38],[280,320,38],[320,568,44],[375,812,44],[393,852,44],[430,932,44],[480,840,44],[768,1024,44],[834,1194,44],[844,390,44]]],
   ['mouse',[[1024,768,36],[1280,800,36],[1440,900,24],[1920,1080,24],[3840,2160,24]]],
   ['remote',[[1280,720,60],[1920,1080,60]]]
  ]){
@@ -46,9 +46,16 @@ module.exports=async function verifyTargets(browser,engine,root){
      measure('Day','.iye-launch button');
      IYE.switchTo(true);
      measure('English','[data-en],#iye-reminders button,#iye-journal button');
-     const field=document.querySelector('#iye-reminders input[type=date]'),card=document.querySelector('#iye-reminders');
-     if(!field||!card)errors.push('missing date field');else {const f=field.getBoundingClientRect(),c=card.getBoundingClientRect();if(f.left<c.left-1||f.right>c.right+1)errors.push('date escapes card '+f.right+' > '+c.right)}
-     pg='rep';P.rep();measure('archives','#iye-summary > summary,#iye-answers > summary,[data-en="journals"]');
+     const field=document.querySelector('#iye-reminders input[type=date]'),card=document.querySelector('#iye-reminders'),form=card?.querySelector('form'),trigger=form?.querySelector('.iy-date-trigger');
+     if(!field||!card||!form||!trigger)errors.push('missing date field');else {
+      const c=card.getBoundingClientRect(),style=getComputedStyle(card),left=c.left+parseFloat(style.paddingLeft)+parseFloat(style.borderLeftWidth),right=c.right-parseFloat(style.paddingRight)-parseFloat(style.borderRightWidth);
+      for(const el of [field,trigger,form,...form.querySelectorAll('.iye-reminder-field')]){const b=el.getBoundingClientRect();if(b.left<left-1||b.right>right+1)errors.push('reminder escapes content '+el.className+' '+b.left+'–'+b.right+' vs '+left+'–'+right)}
+      if(form.scrollWidth>form.clientWidth+1||card.scrollWidth>card.clientWidth+1)errors.push('reminder scroll overflow');
+      if(getComputedStyle(field).opacity!=='0'||form.querySelectorAll('.iy-date-trigger').length!==1)errors.push('duplicate native date UI');
+     }
+     pg='rep';P.rep();measure('archives','.report-archives .row > button');
+     if(document.querySelectorAll('.report-archives .row > button').length!==3)errors.push('missing archive');
+     document.querySelector('#iye-journals').click();measure('archive back','[data-en="archive-back"]');
      pg='home';P.home();
      measure('navigation','#nav-aside a[data-k]');
      measure('header','header.top button:not(.mini-dot)');

@@ -134,8 +134,6 @@ function nav(){
 function mount(html){
  const root=document.querySelector('#mn');if(!root||!active())return;
  root.innerHTML=`<div class="iye">${nav()}${html}</div>`;root.querySelectorAll('form[data-english]').forEach(formReady);fitTextFields(root);header();iyvSubnav();iyGlassDecorate(root);
- const archive=root.querySelector('#iye-reminder-archive'),trigger=root.querySelector('[data-en="reminder-archive"]');
- if(archive&&trigger)archive.addEventListener('toggle',()=>trigger.setAttribute('aria-expanded',String(archive.open)));
 }
 function go(key,value=0){
  if(!active())return;
@@ -181,10 +179,13 @@ function formReady(form){
 }
 function validate(form){
  const errors=[];
+ const date=form.querySelector('.iye-reminder-field input[type=date]');
+ if(date)date.min=day();
  for(const field of form.querySelectorAll('[required]')){
   const slot=document.getElementById(field.id+'-error');
   let error='';
-  if(!field.value.trim())error=lang('Bu alan boş bırakılamaz.','This field cannot be empty.');
+  if(!field.value.trim()&&field.type==='date')error=lang('Lütfen bir tarih seç.','Please select a date.');
+  else if(!field.value.trim())error=lang('Bu alan boş bırakılamaz.','This field cannot be empty.');
   else if(field.maxLength>0&&field.value.length>field.maxLength)error=lang('Karakter sınırını aştın.','Character limit exceeded.');
   else if(!field.validity.valid)error=field.type==='date'?lang('Bugünü veya ilerideki bir tarihi seç.','Select today or a future date.'):lang('Geçerli bir değer gir.','Enter a valid value.');
   if(error)errors.push([field,slot,error]);else clearFieldFeedback(field,slot);
@@ -197,6 +198,8 @@ function showDialog(title,body,accept,onConfirm){
  openModal(id,`<form id="iye-confirm" novalidate><h2>${esc(title)}</h2>${body}<div class="row"><button type="submit">${esc(accept)}</button><button type="button" class="iy-no" data-cancel>${t('no')}</button></div></form>`);
  const form=document.querySelector('#iye-confirm');
  formReady(form);
+ const date=form.querySelector('.iye-reminder-field input[type=date]');
+ if(date)iyReminderDateControl(date);
  form.querySelector('[data-cancel]').onclick=()=>closeModal(id);
  form.onsubmit=e=>{
   e.preventDefault();
@@ -205,15 +208,39 @@ function showDialog(title,body,accept,onConfirm){
   if(onConfirm(new FormData(form))!==false){closeModal(id);save();toast(t('saved'))}
  };
 }
+function examTime(r){
+ return /^([01]\d|2[0-3]):[0-5]\d$/.test(r.time)?r.time:'09:00';
+}
+function examDue(r){
+ return projectReminderTime({d:r.date,reminderAt:r.date+'T'+examTime(r)+':00+03:00'});
+}
 function reminderFields(r={}){
+ const dateId='iye-date-'+uid();
  return `<div class="iye-reminder-field"><label>${lang('Deneme adı','Exam name')}<input name="label" maxlength="100" required value="${esc(r.text||'')}"></label></div>
- <div class="iye-reminder-field"><label>${lang('Tarih','Date')}<input name="date" type="date" required min="${day()}" value="${r.date>=day()?esc(r.date):day()}"></label></div>`;
+ <div class="iye-reminder-field"><label for="${dateId}">${lang('Deneme tarihi','Exam date')}</label><input id="${dateId}" name="date" type="date" required min="${day()}" value="${r.date>=day()?esc(r.date):''}"></div>
+ ${r.text?`<div class="iye-reminder-field"><label>${lang('Hatırlatma saati · Türkiye','Reminder time · Türkiye')}<input name="time" type="time" required value="${examTime(r)}"></label></div>`:''}`;
 }
 function reminderRow([id,r]){
  const status=r.status==='done'?'done':r.status==='miss'?'miss':'';
- return `<div class="task project-task ${status}" data-reminder="${esc(id)}"><span>${esc(r.text)}<small class="mut"> · ${fmt(r.date)}${r.archivedAt?' · '+stamp(r.archivedAt):!status&&r.date<=day()?' · '+lang('Vakti geldi','Due now'):''}</small></span>
- <div class="row">${r.archivedAt?button('restore',lang('Geri getir','Restore'),id)+button('erase',lang('Kalıcı sil','Delete permanently'),id,'iy-no s'):button('edit',lang('Düzenle','Edit'),id)+button('archive',lang('Arşive taşı','Archive'),id)}
+ const when=r.archivedAt?stamp(r.archivedAt):lang('Hatırlatma','Reminder')+' · '+fmt(r.date)+' · '+examTime(r);
+ return `<div class="task project-task ${status}" data-reminder="${esc(id)}"><span>${esc(r.text)} · <time datetime="${esc(r.date)}">${iyArchiveDate(r.date)}</time>${!r.archivedAt&&r.date===day()?' · '+lang('Bugün','Today'):''}<small class="mut">${when}${!r.archivedAt&&!status&&examDue(r)<=Date.now()?' · '+lang('Vakti geldi','Due now'):''}</small></span>
+ <div class="row">${r.archivedAt?button('restore',lang('Geri getir','Restore'),id)+button('erase',lang('Kalıcı sil','Delete permanently'),id,'iy-no s'):button('edit',lang('Düzenle','Edit'),id)+button('archive',lang('Arşivle','Archive'),id)}
  ${r.archivedAt?'':button('done','✓ '+lang('Yapıldı','Done'),id,status==='done'?'s':'g s')+button('miss','✕ '+lang('Yapılmadı','Not done'),id,status==='miss'?'s iy-no':'g s')}</div></div>`;
+}
+function reminderArchive(){
+ const w=data(),id='iye-reminder-archive';
+ const past=Object.entries(w.reminders).filter(([,r])=>r.archivedAt).sort((a,b)=>b[1].archivedAt-a[1].archivedAt);
+ openModal(id,`<h2>${lang('Deneme hatırlatmaları arşivi','Exam reminders archive')} (${past.length})</h2>
+ <div class="note-grid">${past.map(reminderRow).join('')||t('noRecords')}</div>
+ <button class="g" type="button" data-close>${lang('Kapat','Close')}</button>`);
+ const modal=document.getElementById(id);
+ iyGlassDecorate(modal);
+ modal.onclick=e=>{
+  if(e.target.closest('[data-close]'))return closeModal(id);
+  const b=e.target.closest('button[data-en]');
+  if(!b||!active()||data()!==w||modal.classList.contains('is-closing'))return;
+  if(['restore','erase'].includes(b.dataset.en))reminderAction(b.dataset.en,b.dataset.value);
+ };
 }
 function reminderAction(action,id){
  const w=data(),item=w.reminders[id];if(!item)return;
@@ -223,15 +250,16 @@ function reminderAction(action,id){
  showDialog(title,edit||restore?reminderFields(item):`<p>${esc(item.text)} · ${fmt(item.date)}</p>`,edit||restore?t('save'):t('yes'),fields=>{
   if(w.reminders[id]!==item)return;
   if(edit||restore){
-   Object.assign(item,{text:fields.get('label').trim(),date:fields.get('date'),updatedAt:Date.now()});
+   Object.assign(item,{text:fields.get('label').trim(),date:fields.get('date'),time:fields.get('time'),updatedAt:Date.now()});
    if(restore){delete item.archivedAt;item.status=''}
   }else if(erase)delete w.reminders[id];
   else item.archivedAt=Date.now();
   const key='english:'+id;
   if(w.noticeDelivered)delete w.noticeDelivered[key];
   if(w.notifications)w.notifications=w.notifications.filter(x=>x.id!==key);
+  if(erase||restore)closeModal('iye-reminder-archive');
   home();reminders();
-  if(erase||action==='archive')document.querySelector('#iye-reminder-archive').open=true;
+  if(action==='archive'||erase&&Object.values(w.reminders).some(r=>r.archivedAt))reminderArchive();
  });
 }
 let draft=null;
@@ -257,10 +285,10 @@ function dashboard(w){
  const list=Object.entries(w.reminders).sort((a,b)=>a[1].date.localeCompare(b[1].date)),past=list.filter(([,r])=>r.archivedAt);
  const {missed}=metrics(w),weak=[...new Set(missed.map(id=>byId.get(id)?.name).filter(Boolean))].slice(0,3);
  const review=weak.length?`<section class="card"><h2>${lang('Sana özel tekrar','Your review')}</h2><p>${weak.join(' · ')}</p>${button('review',lang('Yanlışlarımı çalış','Practise mistakes'))}</section>`:'';
- return (w.level?hero(w):levelCard())+recallBook(w)+review+`<section class="card" id="iye-reminders"><div class="iye-between iye-reminder-heading"><h2>${lang('Deneme hatırlatmaları','Exam reminders')}</h2><button type="button" class="g iy-glass-control" data-en="reminder-archive" aria-controls="iye-reminder-archive" aria-expanded="false">${lang('Arşiv','Archive')} (${past.length})</button></div>
+ return (w.level?hero(w):levelCard())+recallBook(w)+review+journal(w)+`<section class="card" id="iye-reminders"><div class="iye-between iye-reminder-heading"><h2>${lang('Deneme hatırlatmaları','Exam reminders')}</h2><button type="button" class="g iy-glass-control" data-en="reminder-archive" aria-haspopup="dialog">${lang('Arşiv','Archive')} (${past.length})</button></div>
  ${list.filter(([,r])=>!r.archivedAt).map(reminderRow).join('')}
  <form data-english="reminder" class="iye-form-grid">${reminderFields()}<button type="submit" class="iy-glass-control iy-action">${t('add')}</button></form>
- <details id="iye-reminder-archive" class="iye-archive"><summary>${lang('Deneme arşivi','Exam archive')} · ${past.length}</summary>${past.map(reminderRow).join('')||t('noRecords')}</details></section>`+journal(w);
+ <p class="mut">${lang('Varsayılan hatırlatma deneme günü Türkiye saatiyle 09.00’da gelir. Saati Düzenle ile değiştirebilirsin.','The default reminder is at 09:00 Türkiye time on the exam date. Choose Edit to change it.')}</p></section>`;
 }
 function insights(){
  const w=data(),s=study.insights(w.studyDays,day(),w.streakGoal||7);
@@ -272,9 +300,9 @@ function insights(){
 }
 function submenus(){
  const label=lang,open=selector=>()=>{if(pg==='rep'&&!document.querySelector(selector))reports();const el=document.querySelector(selector);if(el){el.open=true;el.scrollIntoView({block:'start',behavior:iyReduced()?'instant':'smooth'})}};
- return {home:[[label('Günün konusu','Daily topic'),'.iye-hero'],[label('Denemeler','Reminders'),'#iye-reminders'],[label('Ders günlüğü','Lesson journal'),'#iye-journal'],[label('Dersler','Lessons'),()=>go('library')],[label('Deneme salonu','Exam room'),()=>go('exam')],[label('Konuşma koçu','Speaking coach'),()=>go('coach')]],
+ return {home:[[label('Günün konusu','Daily topic'),'.iye-hero'],[label('Ders günlüğü','Lesson journal'),'#iye-journal'],[label('Denemeler','Reminders'),'#iye-reminders'],[label('Dersler','Lessons'),()=>go('library')],[label('Deneme salonu','Exam room'),()=>go('exam')],[label('Konuşma koçu','Speaking coach'),()=>go('coach')]],
  pc:[[label('Takvim','Calendar'),'.calendar-panel'],[label('Sınavlar','Exams'),'#iye-countdown'],[label('Tamamlananlar','Completed'),open('#iye-completed')]],
- rep:[[label('Geçmiş özetler','Past summaries'),open('#iye-summary')],[label('Yanıt arşivi','Answer archive'),open('#iye-answers')],[label('Ders günlüğü','Lesson journal'),'#iye-lessons'],[label('Konuşmalar','Conversations'),open('#iye-conversations')]],
+ rep:[[label('Geçmiş özetler','Past summaries'),()=>reportArchive('summary')],[label('Yanıt arşivi','Answer archive'),()=>reportArchive('answers')],[label('Ders günlüğü','Lesson journal'),()=>reportArchive('journals')],[label('Konuşmalar','Conversations'),open('#iye-conversations')]],
  set:[[label('Hesap','Account'),()=>openProfile()],[label('Tema','Theme'),'.settings-theme'],[label('Çalışma hedefi','Study goal'),'#iye-target']]}[pg];
 }
 
@@ -494,13 +522,35 @@ function reviewForm(w,kind){
  <form data-english="review" data-kind="${kind}" data-key="${p.key}">${d.ids.map((id,i)=>`<label>${lang(...prompts[kind][id])}<textarea name="a${i}" required maxlength="1500">${esc(d.answers[i]||'')}</textarea></label>`).join('')}<div class="row">${!d.editing&&d.ids.length<pool.length?button('random',lang('Rastgele soru','Random question'),kind):''}<button>${d.editing?t('save'):lang('Gönder','Submit')}</button></div></form></section>`);
  iyReplay(document.querySelector('#mn'),'an');window.scrollTo(0,0);
 }
+function englishAnswersOpen(now){return now.endsWith('-12-31')||now.endsWith('-01-01')}
+function archiveTitle(kind){
+ return kind==='summary'?lang('Geçmiş özetler','Past summaries'):kind==='journals'?lang('Günlükler','Journals'):lang('Yanıt arşivi','Answer archive');
+}
 function archive(w){
- const days=[...new Set([...Object.keys(w.studyDays),...Object.keys(w.reflections),...Object.keys(w.hist)])].sort().reverse();
- const now=day(),cutoff=now.endsWith('12-31')?Number(now.slice(0,4)):now.endsWith('01-01')?Number(now.slice(0,4))-1:null;
- const visible=Object.values(w.reviews||{}).filter(x=>cutoff&&(answerArchiveUnlocked(now,x.key)||Number(x.key.slice(0,4))<cutoff));
- return Object.keys(prompts).map(k=>reflectionCard(w,k)).join('')+`<section class="card report-archives"><h2>${lang('Arşivlerin','Your archives')}</h2><details id="iye-summary" class="iye-archive"><summary>${lang('Geçmiş özetler','Past summaries')}</summary>${days.map(d=>button('history',fmt(d)+' · '+(topics[w.completed[d]]?.[0]||lang('Gün özeti','Daily summary')),d)).join('')||t('noRecords')}</details>
- <button type="button" class="g iy-glass-control iye-archive-link" data-en="journals">${lang('Günlükler','Journals')}</button>
- <details id="iye-answers" class="iye-archive"><summary>${lang('Yanıt arşivi','Answer archive')}${cutoff?'':' 🔒'}</summary>${!cutoff?lang('31 Aralık ve 1 Ocak’ta açılır.','Opens on 31 December and 1 January.'):visible.sort((a,b)=>b.at-a.at).map(x=>`<details><summary>${periodName(x.kind)} · ${stamp(x.at)}</summary>${x.ids.map((id,i)=>`<p>${lang(...prompts[x.kind][id])}</p><b>${esc(x.answers[i])}</b>`).join('')}</details>`).join('')||t('noRecords')}</details></section>`;
+ const links=['summary','journals','answers'].map(k=>`<button type="button" class="g" id="iye-${k}" data-en="${k}">${archiveTitle(k)}${k==='answers'&&!englishAnswersOpen(day())?' 🔒':''}</button>`).join('');
+ return Object.keys(prompts).map(k=>reflectionCard(w,k)).join('')+`<section class="card report-archives"><h2>${lang('Arşivlerin','Your archives')}</h2><div class="row">${links}</div></section>`;
+}
+function archivedAnswers(w){
+ const now=day();
+ if(!englishAnswersOpen(now))return lang('31 Aralık ve 1 Ocak’ta açılır.','Opens on 31 December and 1 January.');
+ const cutoff=Number(now.slice(0,4))-(now.endsWith('01-01')?1:0);
+ const visible=Object.values(w.reviews||{}).filter(x=>answerArchiveUnlocked(now,x.key)||Number(x.key.slice(0,4))<cutoff);
+ return visible.sort((a,b)=>b.at-a.at).map(x=>`<details><summary>${periodName(x.kind)} · ${stamp(x.at)}</summary>${x.ids.map((id,i)=>`<p>${lang(...prompts[x.kind][id])}</p><b>${esc(x.answers[i])}</b>`).join('')}</details>`).join('')||t('noRecords');
+}
+function reportArchive(kind){
+ if(!active()||pg!=='rep')return;
+ const w=data();
+ let body;
+ if(kind==='journals')body=lessonBook(w);
+ else if(kind==='answers')body=archivedAnswers(w);
+ else{
+  const days=[...new Set([...Object.keys(w.studyDays),...Object.keys(w.reflections),...Object.keys(w.hist)])].sort().reverse();
+  body=days.map(d=>button('history',fmt(d)+' · '+(topics[w.completed[d]]?.[0]||lang('Gün özeti','Daily summary')),d)).join('')||t('noRecords');
+ }
+ mount(`<section class="card"><div class="row report-heading"><h2>${archiveTitle(kind)}</h2>${button('archive-back','← '+t('back'),kind)}</div></section>
+ <section class="card iye-archive" id="iye-archive-page">${body}</section>`);
+ iyReplay(document.querySelector('#mn'),'an');
+ window.scrollTo({top:0,behavior:iyReduced()?'instant':'smooth'});
 }
 let cardIndex=0;
 function notebook(w){
@@ -654,7 +704,6 @@ function reports(){
  reportRenderedDay=day();const w=data(),runs=Object.entries(w.attempts).sort((a,b)=>b[1].at-a[1].at);
  mount(`<section class="card" id="iye-overview"><h2>${lang('İngilizce raporları','English reports')}</h2></section>
  ${archive(w)}${recallBook(w)}${notebook(w)}<section class="card"><h2>${lang('Sonuçlar ve çözümler','Results and review')}</h2><div class="iye-choices">${runs.map(([id,r])=>button('result',stamp(r.at)+' · '+names(r.kind)+' · '+r.right+'/'+r.ids.length,id)).join('')}</div></section>
- <section class="card" id="iye-lessons"><h2>${lang('Ders günlüğü','Lesson journal')}</h2>${lessonBook(w)}</section>
  <details class="card iye-archive" id="iye-conversations"><summary>${lang('Konuşma geçmişi','Conversation history')}</summary><div class="iye-log">${Object.values(w.dialogues).sort((a,b)=>b.at-a.at).map(dialogueEntry).join('')||t('noRecords')}</div></details>`);
  const overview=document.querySelector('#iye-overview');
  overview.append(iyGlassPeriodSummary(overview,'english'));
@@ -680,8 +729,15 @@ function click(event){
   case 'clock':return examClock(n);
   case 'insights':return insights();
   case 'rename':return renameTopic(n);
-  case 'reminder-archive':{const archive=document.querySelector('#iye-reminder-archive');if(!archive)return;archive.open=!archive.open;if(archive.open)archive.scrollIntoView({block:'nearest',behavior:iyReduced()?'instant':'smooth'});return;}
-  case 'journals':document.querySelector('#iye-lessons')?.scrollIntoView({block:'start',behavior:iyReduced()?'instant':'smooth'});return;
+  case 'reminder-archive':return reminderArchive();
+  case 'journals':case 'summary':case 'answers':return reportArchive(action);
+  case 'archive-back':{
+   reports();
+   const trigger=document.querySelector('.report-archives [data-en="'+v+'"]');
+   trigger?.focus({preventScroll:true});
+   trigger?.scrollIntoView({block:'center',behavior:iyReduced()?'instant':'smooth'});
+   return;
+  }
   case 'archive':case 'restore':case 'erase':case 'edit':return reminderAction(action,v);
   case 'unknown-reply':return reply(b.form,'');
   case 'history':return dateDetails(v);
@@ -784,7 +840,7 @@ function suggestions(){return topics.map(t=>t[0]+lang(' ile üç cümle yaz',' �
 function reminders(){
  if(!active()||view!=='app'||document.visibilityState!=='visible')return;
  const w=data();
- for(const [id,r] of Object.entries(w.reminders))if(!r.archivedAt&&!r.status&&r.date<=day())addNotification('english:'+id,'project',{english:true,name:r.text});
+ for(const [id,r] of Object.entries(w.reminders))if(!r.archivedAt&&!r.status&&examDue(r)<=Date.now())addNotification('english:'+id,'project',{english:true,name:r.text});
 }
 function adopt(prev,next){
  if(prev!==owner||!prev||!next)return;
