@@ -1584,7 +1584,7 @@ body{font-size:1rem!important}
 @media(hover:hover) and (pointer:fine){.tomorrow-plan-add textarea:disabled,.tomorrow-plan-add button:disabled{cursor:not-allowed;pointer-events:auto}}
 .todo-entry-error,.pomo-entry-error{margin-block:.25rem .45rem}
 
-textarea[aria-invalid="true"],input[aria-invalid="true"].shared-validation{outline:2px solid #d44650;outline-offset:1px}
+select[aria-invalid="true"].shared-validation,textarea[aria-invalid="true"],input[aria-invalid="true"].shared-validation{outline:2px solid #d44650;outline-offset:1px}
 @media(prefers-reduced-motion:no-preference){
  textarea[aria-invalid="true"],input[aria-invalid="true"].shared-validation{animation:report-nudge .19s ease-in-out}
  .report-nudge-repeat{animation:report-nudge .19s ease-in-out!important}
@@ -4741,7 +4741,7 @@ async function fSend(k){
   const email=String($('#u')?.value||'').trim().toLowerCase();
   const feedback=$('#fz');
   const inform=text=>{msg=text;if(feedback)feedback.textContent=text;else renderAppOrAuth()};
-  if(!emailPattern.test(email)){inform(t('emailInvalid'));return}
+  if(!emailPattern.test(email)){globalThis.iyRequiredFeedback?.('u');inform(t('emailInvalid'));return}
   if(Date.now()<recoveryMailRetryAfter){
     inform(tr()?'Yeni bağlantı istemeden önce biraz bekle. Önceki e-postanı da kontrol edebilirsin.':'Please wait before requesting another link. You can check your previous email.');
     return;
@@ -5369,7 +5369,7 @@ function saveTaskEdit(){
   const study=globalThis.IYE?.scope(A)??A;
   const context=taskEditContext,value=String(document.getElementById('task-edit-text')?.value||'').trim().slice(0,120);
   if(!context||A!==context.owner||!study.tasks.includes(context.task)){closeModal('task-edit-modal');return}
-  if(!value){toast(tr()?'Görev boş olamaz.':'Task cannot be empty.');return}
+  if(!value){globalThis.iyRequiredFeedback?.('task-edit-text');toast(tr()?'Görev boş olamaz.':'Task cannot be empty.');return}
   if(value!==context.task.t){context.task.t=value;recordActivity()}
   taskEditContext=null;closeModal('task-edit-modal');P.todo();
 }
@@ -5869,6 +5869,24 @@ function clearInputError(field,errorId){
 function clearFieldFeedback(field,error){
  field?.removeAttribute('aria-invalid');field?.classList?.remove('report-nudge-repeat');
  if(error)error.textContent='';
+}
+function iyRequiredFeedback(...ids){
+ const errors=[];
+ for(const id of ids){
+  const field=document.getElementById(id);
+  if(!field||field.disabled||String(field.value||'').trim())continue;
+  const key=id+'-required';
+  let slot=document.getElementById(key);
+  if(!slot){
+   slot=document.createElement('p');slot.id=key;slot.className='report-field-error';slot.setAttribute('role','alert');
+   field.setAttribute('aria-describedby',((field.getAttribute('aria-describedby')||'')+' '+key).trim());
+   field.after(slot);
+   field.addEventListener('input',()=>{if(field.value.trim())clearFieldFeedback(field,slot)});
+  }
+  errors.push([field,slot,tr()?'Bu alan boş bırakılamaz.':'This field cannot be empty.']);
+ }
+ if(errors.length)showFieldErrors(errors);
+ return errors.length>0;
 }
 function showFieldErrors(entries){
  for(const [,error,message] of entries)if(error)error.textContent=message;
@@ -6649,7 +6667,7 @@ function manageInsightNote(button,index){
   if(!dialog.isConnected||dialog.classList.contains('is-closing'))return;
   if(A!==owner||pomoInsightOwner!==owner||state!==pomoInsightView||pg!=='pomo'||!button.isConnected){closeModal(dialogId);return}
   if(before!==JSON.stringify(notesOwner.pomoInsightNotes?.[id])||entry!==noteList(id)[index]){closeModal(dialogId);stale();return}
-  if(editing&&!field.value.trim()){field.setAttribute('aria-invalid','true');dialog.querySelector('[role=alert]').hidden=false;field.focus();return}
+  if(editing&&!field.value.trim()){showInputErrors([field],null,'');dialog.querySelector('[role=alert]').hidden=false;return}
   if(editing&&field.value.trim()===entry.text){closeModal(dialogId);return}
   if(!changeInsightNote(id,index,action,field?.value))return;
   const ok=save();
@@ -6675,7 +6693,7 @@ function savePomoInsightNote(kind,key,control){
  const field=$('#pomo-insight-note');if(!field)return false;
  if(!study.pomoInsightNotes||typeof study.pomoInsightNotes!=='object'||Array.isArray(study.pomoInsightNotes))study.pomoInsightNotes={};
  const text=String(field.value||'').trim().slice(0,500);
- if(!text){field.focus?.();return false}
+ if(!text){globalThis.iyRequiredFeedback?.('pomo-insight-note');field.focus?.();return false}
  const id=kind+':'+key,updatedAt=Date.now();
  const history=noteList(id);
  if(!history[0]?.archivedAt&&history[0]?.text===text&&updatedAt-history[0].updatedAt<1000)return false;
@@ -7288,6 +7306,7 @@ async function requestMyEmailChange(){
     const target=document.getElementById('security-message');if(target)target.textContent=text;
     toast(text);
   };
+  if(globalThis.iyRequiredFeedback?.('change-email-input'))return;
   if(!emailPattern.test(email))return feedback(tr()?'Geçerli bir e-posta adresi gir.':'Enter a valid email.');
   pendingEmailChangeOwner=owner;if(button)button.disabled=true;
   try{
@@ -7313,6 +7332,7 @@ function openPasswordRecoveryModal(){
 }
 async function completePasswordRecovery(){
   if(!A?.authUid)return;
+  if(globalThis.iyRequiredFeedback?.('recover-pass-a','recover-pass-b'))return;
   const a=String(document.getElementById('recover-pass-a')?.value||'');
   const b=String(document.getElementById('recover-pass-b')?.value||'');
   const error=pwOk(a,A.u);if(error)return toast(error);
@@ -7332,6 +7352,7 @@ let settingGooglePassword=false;
 async function setGoogleAccountPassword(scope='settings'){
   if(settingGooglePassword||!A?.authUid||A.loginMethod!=='google')return;
   const prefix=scope==='profile'?'prof-':'';
+  if(globalThis.iyRequiredFeedback?.(prefix+'google-app-pass',prefix+'google-app-pass-confirm'))return;
   const passEl=document.getElementById(prefix+'google-app-pass');
   const confirmEl=document.getElementById(prefix+'google-app-pass-confirm');
   const password=String(passEl?.value||''),confirm=String(confirmEl?.value||'');
@@ -8719,6 +8740,11 @@ function iyGlassSearchEntries(owner){
  function nav(key,selector){reportDetail='';goTo('app',key);if(selector){setTimeout(()=>{if(A!==owner||pg!==key)return;document.querySelector(selector)?.scrollIntoView({block:'center',behavior:iyReduced()?'instant':'smooth'})},120)}}
  for(const [key] of NAV)add(menu,navLabel(key),navLabel(key)+' '+navShortLabel(key),()=>nav(key));
  if(globalThis.IYE?.active()){
+  const en=owner.english;
+  for(const [key,label] of [['library',iyGlassText('Dersler','Lessons')],['coach',iyGlassText('Konuşma koçu','Speaking coach')],['exam',iyGlassText('Denemeler','Exams')]])add(menu,label,label,()=>IYE.go(key));
+  for(const [key,entry] of Object.entries(en.reflections))add(iyGlassText('Ders günlüğü','Lesson journal'),iyArchiveDate(key),entry.text,()=>IYE.dateDetails(key));
+  for(const entry of Object.values(en.reminders))if(!entry.archivedAt)add(iyGlassText('Deneme hatırlatmaları','Exam reminders'),iyArchiveDate(entry.date),entry.text,()=>{IYE.resetStage();nav('home','#iye-reminders')});
+  for(const row of en.backlog)add(task,iyGlassText('Birikim','Backlog'),row,()=>nav('todo'));
   for(const row of owner.english.tasks)add(task,iyGlassText('Bugün','Today'),row.t,()=>nav('todo'));
   for(const [i,topic] of EnglishBank.topics.entries())add(menu,'English',topic[0],()=>IYE.go('topic',i));
   return results;
@@ -8771,14 +8797,14 @@ function iyOpenSearch(){
  modal.querySelector('[data-search-close]').onclick=()=>closeModal(modalId);render();requestAnimationFrame(()=>field.focus({preventScroll:true}));
 }
 function iyGlassPeriodSummary(card,kind){
- const owner=globalThis.IYE?.scope(A)??A,now=istanbulDayKey(),periods=['week','month','year'],starts=[insightWeek(now),now.slice(0,7)+'-01',now.slice(0,4)+'-01'];
+ const owner=globalThis.IYE?.scope(A)??A,now=istanbulDayKey(),periods=['week','month','year'],starts=[insightWeek(now),now.slice(0,7)+'-01',now.slice(0,4)+'-01-01'];
  const labels=[iyGlassText('Haftalık','Weekly'),iyGlassText('Aylık','Monthly'),iyGlassText('Yıllık','Yearly')];
- const data=kind==='focus'?insightData(owner,now):iyGoalData(owner,now);
+ const data=kind==='report'?iyGoalData(owner,now):insightData(owner,now);
  const goalData=kind==='focus'?iyGoalData(owner,now):data;
  const section=iyvNode('div','iy-glass-summary'),metric=iyvNode('div','iy-glass-metric'),desc=iyvNode('p','mut'),tabs=iyvNode('div','iy-glass-tabs');let reportDetails=null;
  metric.setAttribute('aria-live','polite');tabs.setAttribute('role','group');tabs.setAttribute('aria-label',iyGlassText('Dönem','Period'));
  section.append(metric,desc,tabs);
- if(kind==='report'){
+ if(kind==='report'||kind==='english'){
   const details=iyvNode('details','iy-glass-details'),label=iyvNode('summary','',iyGlassText('Daha fazla ayrıntı','More details'));reportDetails=iyvNode('div','report-stats');details.append(label,reportDetails);section.append(details);
  }
  let oldNumber='',selectedIndex=0;
@@ -8796,6 +8822,14 @@ function iyGlassPeriodSummary(card,kind){
    const minutes=Math.floor(total.focus/60),goal=index<2?iyGoalValue(owner,periods[index]):null;
    number(minutes,' '+iyGlassText('dk','min'),animate);
    desc.textContent=total.sessions+' '+iyGlassText('tamamlanan seans','completed sessions')+(goal?' · '+Math.round(insightTotals(goalData,start,now).focus/(goal*60)*100)+'% '+iyGlassText('hedef','goal'):'');
+  }else if(kind==='english'){
+   const practice=IYE.reportMetrics(owner,start,now,total);
+   number(practice.right,' / '+practice.count,animate);
+   desc.textContent=practice.caption;
+   reportDetails.replaceChildren();
+   for(const [title,count] of practice.rows){
+    const item=iyvNode('div');item.append(iyvNode('strong','',count),iyvNode('span','',title));reportDetails.append(item);
+   }
   }else{
    const stats=st(start,now),journals=Object.entries(owner.journal||{}).filter(([day,entry])=>day>=start&&day<=now&&String(entry?.text||'').trim()).length;
    number(stats.d,' / '+stats.t,animate);

@@ -142,10 +142,63 @@ const variants=[
 ];
 variants.forEach(([prompt,...options],i)=>bank.push({id:'x'+('c'+Math.floor(i/3)+'-'+i%3),name:'Dialogue',prompt,options,why:['I + have + a singular countable noun.','Use at with a precise time.','How long + will + subject + base verb?','Use am with I, and a before new.','Look for means try to find.','Does takes the base verb.','Would like + to + verb.','Go to + destination.','How much + does + subject + cost?'][i]}));
 
+// A new context per coach turn. These IDs also identify downloaded booklets.
+const dialoguePractice=[
+ [ // Café
+  'I would like ___ glass of lemonade, please.|a|an|many|any|two|Glass is a singular countable noun here.',
+  'You prefer black coffee. What do you say? ___|No cream, please.|Extra cream, please.|Only cream, thanks.|Could I have some cream?|More cream, please.|Black coffee has no milk or cream.',
+  'You want to eat in the café. You say, “I will have it ___.”|here|to go|on the way home|on the train|outside the café|Here refers to your present location.'
+ ],[ // Station
+  'The express train goes ___ Bristol.|to|at|on|of|by|Use to for a destination.',
+  'You plan to come back by train on the same ticket. Ask for a ___ ticket.|return|single|one-way|bus|cinema|A return ticket covers both directions.',
+  'Which platform ___ the Leeds train leave from?|does|is|has|are|do|A present simple question with train needs does.'
+ ],[ // Library
+  'May I ___ this dictionary until Tuesday?|borrow|lend|borrowing|borrowed|to borrow|Borrow means take temporarily. Use a base verb after may.',
+  'Do you have a student card? Yes, I ___.|do|am|did|was|does|Match the auxiliary in the question.',
+  'A library notice says “Due on Friday.” What must happen by Friday?|Return the book.|Buy a ticket.|Join the library.|Read one chapter.|Choose another book.|Due marks the deadline for returning an item.'
+ ],[ // Supermarket
+  'Excuse me, where ___ the oranges?|are|is|does|has|am|Oranges is plural.',
+  'How ___ pears would you like? Just two.|many|much|long|often|far|Use how many with a plural countable noun.',
+  'No bag, thanks. I brought ___ own.|my|mine|me|myself|I|Use the possessive determiner before own.'
+ ],[ // Hotel
+  'I booked a room online. My reservation is ___ the name Baker.|under|into|by way of|over|during|A reservation is under a name.',
+  'We are staying ___ three nights.|for|since|during of|on|until to|For introduces a duration.',
+  'What time ___ the hotel serve lunch?|does|is|are|do|has|Use does with a singular subject and a base verb.'
+ ],[ // Museum
+  'Could we have two adult ___, please?|tickets|ticket|ticketing|a ticket|a tickets|Two requires a plural countable noun.',
+  'Are you a university student? Yes, I ___.|am|do|was|does|have|Answer a present form of be with a present form of be.',
+  'Which question asks for permission at a gallery?|May I sketch this painting?|Who painted this?|How old is this painting?|Where is the exit?|How much is a ticket?|May I asks for permission.'
+ ],[ // Restaurant
+  'We would like a table ___ six, please.|for|since|over to|of to|with at|For introduces the number of guests.',
+  'Could I have ___ water with my meal?|some|many|a few|an|several|Some works with uncountable water.',
+  'You have finished eating and want to pay. Which item do you request?|The bill.|The menu.|A starter.|Another dessert.|A larger table.|The bill shows the amount to pay.'
+ ],[ // Bus
+  'Are you waiting ___ the airport shuttle?|for|to|into|from|of|We wait for a person or a vehicle.',
+  'I need ___ to the station before six.|to get|getting to|to getting|got|get|Need takes a to-infinitive here.',
+  'When ___ the last bus arrive?|does|has|are|is|do|For a timetable use the present simple.'
+ ],[ // Gym
+  'I have not joined the club ___.|yet|ago|last week|yesterday|two days ago|Yet is common in negative present perfect sentences.',
+  'Would you like to try a class? Yes, I ___.|would|did|do|am|will have|Repeat would in this short answer.',
+  'The membership costs ten euros per month. How often do you pay?|Monthly.|Daily.|Weekly.|Yearly.|Only once ever.|Per month means every month.'
+ ],[ // Cinema
+  'The evening performance begins ___ eight.|at|in|on|to|of|Use at with a clock time.',
+  'Which seat is furthest from a cinema screen at the front?|One in the back row.|One in the front row.|One by the screen.|One in the second row.|One in the middle row.|The back row is opposite the front.',
+  'Can I pay ___ card at the box office?|by|over|on to|of|from|By card is a common payment expression.'
+ ],[ // Bakery
+  'Two ___ of bread, please.|loaves|loafs|loaf|loafes|a loaf|The plural of loaf is loaves.',
+  'Would you like your bread ___ before I wrap it?|sliced|slice|slices|to slicing|is sliced|Use the past participle to describe the desired result.',
+  'The clerk asks “Anything else?” You have everything you want. What do you say?|That is all, thanks.|Two more rolls, please.|A cake as well.|Another loaf, please.|And a croissant.|That is all means no further items.'
+ ]
+];
+dialoguePractice.forEach((rows,i)=>rows.forEach((line,n)=>{
+ const [prompt,answer,b,c,d,e,why]=line.split('|');
+ bank.push({id:'xc'+(i+3)+'-'+n,name:'Dialogue',prompt,options:[answer,b,c,d,e],why});
+}));
+
 function pdf(run,questions=bank,worksheet=null){
  const objects=['','<< /Type /Catalog /Pages 2 0 R >>','','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding << /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [128 /Gbreve /gbreve /Idotaccent /dotlessi /Scedilla /scedilla] >> >>'];
  const pages=[];
- const encode=s=>[...s.replace(/[“”]/g,'"').replace(/[’]/g,"'")].map(c=>{const i='ĞğİıŞş'.indexOf(c);return (i>=0?128+i:c.charCodeAt(0)).toString(16).padStart(2,'0')}).join('');
+ const encode=s=>[...s.replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/[’]/g,"'")].map(c=>{const i='ĞğİıŞş'.indexOf(c);return (i>=0?128+i:c.charCodeAt(0)).toString(16).padStart(2,'0')}).join('');
  const lines=(s,n=79)=>s.split(' ').reduce((a,w)=>{if(a.at(-1).length+w.length>=n)a.push(w);else a[a.length-1]+=(a.at(-1)?' ':'')+w;return a},['']);
  let y,body;
  function put(s,size=11,x=46){body+='BT /F '+size+' Tf '+x+' '+y+' Td <'+encode(s)+'> Tj ET\n';y-=16}

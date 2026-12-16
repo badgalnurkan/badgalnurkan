@@ -269,7 +269,7 @@ function insights(){
  <p>${value}</p><progress max="${s.goal}" value="${Math.min(s.current,s.goal)}"></progress><label>${lang('Seri hedefin (gün)','Streak goal (days)')}<input type="number" name="goal" required min="1" max="9007199254740991" step="1" value="${s.goal}"></label>`,t('save'),fields=>{w.streakGoal=Number(fields.get('goal'))});
 }
 function submenus(){
- const label=lang,open=selector=>()=>{const el=document.querySelector(selector);if(el){el.open=true;el.scrollIntoView({block:'start',behavior:iyReduced()?'instant':'smooth'})}};
+ const label=lang,open=selector=>()=>{if(pg==='rep'&&!document.querySelector(selector))reports();const el=document.querySelector(selector);if(el){el.open=true;el.scrollIntoView({block:'start',behavior:iyReduced()?'instant':'smooth'})}};
  return {home:[[label('Günün konusu','Daily topic'),'.iye-hero'],[label('Denemeler','Reminders'),'#iye-reminders'],[label('Ders günlüğü','Lesson journal'),'#iye-journal'],[label('Dersler','Lessons'),()=>go('library')],[label('Deneme salonu','Exam room'),()=>go('exam')],[label('Konuşma koçu','Speaking coach'),()=>go('coach')]],
  pc:[[label('Takvim','Calendar'),'.calendar-panel'],[label('Sınavlar','Exams'),'#iye-countdown'],[label('Tamamlananlar','Completed'),open('#iye-completed')]],
  rep:[[label('Geçmiş özetler','Past summaries'),open('#iye-summary')],[label('Yanıt arşivi','Answer archive'),open('#iye-answers')],[label('Ders günlüğü','Lesson journal'),'#iye-lessons'],[label('Konuşmalar','Conversations'),open('#iye-conversations')]],
@@ -335,7 +335,7 @@ function assessment(r){
  <div class="iye-form">${advice} ${s.blank?lang('Boşlar için ikinci turda '+s.blank+' soruya dön.','Reserve a second pass for '+s.blank+' blanks.'):''}</div>${button('pdf',r.code+' · PDF ↓')}`;
 }
 function countdown(){
- const w=data(),dates=exam.dates.map(([date,name],i)=>({date,name,i})).filter(x=>x.date>=day());
+ const dates=exam.dates.map(([date,name],i)=>({date,name,i})).filter(x=>x.date>=day());
  const title=lang('Sınavlara kalan süreyi gör','View exam countdowns');
  const groups=[];
  for(let i=0;i<dates.length;i+=7){
@@ -451,30 +451,51 @@ const prompts={
  ['Bu yıl hangi sınav stratejisi sana net kazandırdı?','What exam strategy improved your net this year?'],
  ['Bu yılki hatalarından hangisini artık yapmıyorsun?','Which mistake have you stopped making this year?']]
 };
-function period(kind){
- const now=day(),year=now.slice(0,4);
- return kind==='year'?{a:year+'-01-01',b:year+'-12-31',key:year}:calendarReportPeriod(kind,now);
+const periodName=k=>({week:lang('Haftalık','Weekly'),month:lang('Aylık','Monthly'),year:lang('Yıllık','Annual')})[k];
+function reviewPeriod(w,kind){
+ const now=day(),annual=annualReportPeriod(now);
+ const p=kind==='year'?{a:annual.start,b:annual.end,key:String(annual.year)}:calendarReportPeriod(kind,now);
+ const start=kind==='year'?p.a:reportActivityStart(p,now);
+ const eligible=!!start&&Object.keys(w.studyDays).some(d=>d>=start&&d<=p.b&&w.studyDays[d]);
+ const existing=w.reviews?.[p.key];
+ const open=eligible&&now===p.b&&!(kind==='year'&&existing);
+ const next=kind==='year'?(annual.year+1)+'-12-31':reportWindow(kind,now).next;
+ const unlock=kind==='year'?p.b:reportAvailability(kind,now).unlock;
+ const available=unlock>p.b?unlock:now===p.b&&!open?next:p.b;
+ return {p,open,available,existing};
 }
 function questions(w,kind){
- const p=period(kind),key=p.key;
+ const {p,open,existing}=reviewPeriod(w,kind),key=p.key;
+ if(!open)return {p,open:false};
  const last=Object.values(w.reviews||{}).filter(x=>x.kind===kind&&x.key<key).sort((a,b)=>b.key.localeCompare(a.key))[0];
  const ids=prompts[kind].map((_,i)=>i);
- const open=p.b===day()&&Object.keys(w.studyDays).some(d=>d>=p.a&&d<=p.b);
  const pool=ids.filter(i=>!last?.ids.includes(i));
- if(!open||w.reviews?.[key])return {p,open:false};
  const drafts=w.reviewDrafts||={};
- if(!drafts[key]){drafts[key]={kind,key,ids:shuffle(pool).slice(0,3),answers:[]};save()}
+ if(!drafts[key]){
+  drafts[key]=existing?{kind,key,ids:[...existing.ids],answers:[...existing.answers],editing:existing.at}:{kind,key,ids:shuffle(pool.length>=3?pool:ids).slice(0,3),answers:[]};
+  save();
+ }
  return {p,open:true,d:drafts[key],pool};
 }
-const periodName=k=>({week:lang('Haftalık','Weekly'),month:lang('Aylık','Monthly'),year:lang('Yıllık','Annual')})[k];
 function reflectionCard(w,kind){
+ const {p,open,available,existing}=reviewPeriod(w,kind);
+ const title=periodName(kind)+' · '+fmt(p.b);
+ if(!open)return pendingReportCard(title,p.a,available)+(existing?'✓ '+lang('Gönderildi','Submitted'):'');
+ return `<section class="card report-summary"><h2>${title}</h2><p>${fmt(p.a)} – ${fmt(p.b)}</p>${button('review-form',existing?lang('Yanıtları düzenle','Edit answers'):lang('Soruları aç','Open questions'),kind,'g report-more')}</section>`;
+}
+function reviewForm(w,kind){
  const {p,open,d,pool}=questions(w,kind);
- return `<section class="card"><h2>${periodName(kind)}</h2><p>${fmt(p.a)} – ${fmt(p.b)}</p>${open?`<form data-english="review" data-kind="${kind}" data-key="${p.key}">${d.ids.map((id,i)=>`<label>${lang(...prompts[kind][id])}<textarea name="a${i}" required maxlength="1500">${esc(d.answers[i]||'')}</textarea></label>`).join('')}<div class="row">${d.ids.length<pool.length?button('random',lang('Rastgele soru','Random question'),kind):''}<button>${lang('Gönder','Submit')}</button></div></form>`:w.reviews?.[p.key]?'✓ '+lang('Gönderildi','Submitted'):lang('Bu dönemde çalışanlara açılış günü','Opens for active learners on')+' · '+fmt(p.b)}</section>`;
+ if(!open)return reports();
+ mount(`<section class="card report-summary"><div class="row report-heading"><h2>${periodName(kind)} · ${fmt(p.b)}</h2>${button('reports',t('back'))}</div>
+ <form data-english="review" data-kind="${kind}" data-key="${p.key}">${d.ids.map((id,i)=>`<label>${lang(...prompts[kind][id])}<textarea name="a${i}" required maxlength="1500">${esc(d.answers[i]||'')}</textarea></label>`).join('')}<div class="row">${!d.editing&&d.ids.length<pool.length?button('random',lang('Rastgele soru','Random question'),kind):''}<button>${d.editing?t('save'):lang('Gönder','Submit')}</button></div></form></section>`);
+ iyReplay(document.querySelector('#mn'),'an');window.scrollTo(0,0);
 }
 function archive(w){
  const days=[...new Set([...Object.keys(w.studyDays),...Object.keys(w.reflections),...Object.keys(w.hist)])].sort().reverse();
- return Object.keys(prompts).map(k=>reflectionCard(w,k)).join('')+`<section class="card"><details id="iye-summary"><summary>${lang('Geçmiş özetler','Past summaries')}</summary>${days.map(d=>button('history',fmt(d)+' · '+(topics[w.completed[d]]?.[0]||lang('Gün özeti','Daily summary')),d)).join('')||t('noRecords')}</details>
- <details id="iye-answers"><summary>${lang('Yanıt arşivi','Answer archive')}</summary>${Object.values(w.reviews||{}).sort((a,b)=>b.at-a.at).map(x=>`<details><summary>${periodName(x.kind)} · ${stamp(x.at)}</summary>${x.ids.map((id,i)=>`<p>${lang(...prompts[x.kind][id])}</p><b>${esc(x.answers[i])}</b>`).join('')}</details>`).join('')||t('noRecords')}</details></section>`;
+ const now=day(),cutoff=now.endsWith('12-31')?Number(now.slice(0,4)):now.endsWith('01-01')?Number(now.slice(0,4))-1:null;
+ const visible=Object.values(w.reviews||{}).filter(x=>cutoff&&(answerArchiveUnlocked(now,x.key)||Number(x.key.slice(0,4))<cutoff));
+ return Object.keys(prompts).map(k=>reflectionCard(w,k)).join('')+`<section class="card report-archives"><h2>${lang('Arşivlerin','Your archives')}</h2><details id="iye-summary"><summary>${lang('Geçmiş özetler','Past summaries')}</summary>${days.map(d=>button('history',fmt(d)+' · '+(topics[w.completed[d]]?.[0]||lang('Gün özeti','Daily summary')),d)).join('')||t('noRecords')}</details>
+ <details id="iye-answers"><summary>${lang('Yanıt arşivi','Answer archive')}</summary>${!cutoff?lang('31 Aralık ve 1 Ocak’ta açılır.','Opens on 31 December and 1 January.'):visible.sort((a,b)=>b.at-a.at).map(x=>`<details><summary>${periodName(x.kind)} · ${stamp(x.at)}</summary>${x.ids.map((id,i)=>`<p>${lang(...prompts[x.kind][id])}</p><b>${esc(x.answers[i])}</b>`).join('')}</details>`).join('')||t('noRecords')}</details></section>`;
 }
 let cardIndex=0;
 function notebook(w){
@@ -615,17 +636,23 @@ function home(){
  }
 }
 
+function reportMetrics(w,start,now,total){
+ const list=Object.values(w.attempts).filter(r=>r.day>=start&&r.day<=now);
+ const right=list.reduce((n,v)=>n+v.right,0),count=list.reduce((n,v)=>n+v.ids.length,0);
+ const days=collection=>Object.keys(collection).filter(d=>d>=start&&d<=now).length;
+ const lessons=days(w.completed),minutes=Math.floor(total.focus/60);
+ const caption=lang('Doğru yanıt','Correct answers')+' · '+lessons+' '+lang('ders','lessons')+' · '+minutes+' '+lang('dk odak','min focus');
+ const rows=[[lang('Çalışılan gün','Study days'),days(w.studyDays)],[lang('Tamamlanan ders','Lessons'),lessons],[lang('Deneme','Exams'),list.filter(r=>r.code).length],[lang('Ders günlüğü','Lesson entries'),days(w.reflections)],[lang('Odak seansı','Focus sessions'),total.sessions],[lang('Odak (dk)','Focus (min)'),minutes]];
+ return {right,count,caption,rows};
+}
 function reports(){
  reportRenderedDay=day();const w=data(),runs=Object.entries(w.attempts).sort((a,b)=>b[1].at-a[1].at);
- const period=(label,start)=>{
-  const list=runs.map(([,v])=>v).filter(v=>v.day>=start&&v.day<=day());
-  const correct=list.reduce((n,v)=>n+v.right,0),count=list.reduce((n,v)=>n+v.ids.length,0);
-  return `<article class="note-tile"><b>${label}</b><p>${correct}/${count} ${lang('doğru','correct')}</p><small>${Object.keys(w.completed).filter(d=>d>=start&&d<=day()).length} ${lang('ders','lessons')} · ${Math.floor(insightTotals(insightData(w,day()),start,day()).focus/60)} ${lang('dk odak','min focus')}</small></article>`;
- };
- mount(`<section class="card"><h2>${lang('İngilizce raporları','English reports')}</h2><div class="iye-grid">${period(lang('Bu hafta','This week'),insightWeek(day()))}${period(lang('Bu ay','This month'),day().slice(0,7)+'-01')}${period(lang('Bu yıl','This year'),day().slice(0,4)+'-01-01')}</div></section>
+ mount(`<section class="card" id="iye-overview"><h2>${lang('İngilizce raporları','English reports')}</h2></section>
  ${archive(w)}${recallBook(w)}${notebook(w)}<section class="card"><h2>${lang('Sonuçlar ve çözümler','Results and review')}</h2><div class="iye-choices">${runs.map(([id,r])=>button('result',stamp(r.at)+' · '+names(r.kind)+' · '+r.right+'/'+r.ids.length,id)).join('')}</div></section>
  <section class="card" id="iye-lessons"><h2>${lang('Ders günlüğü','Lesson journal')}</h2>${lessonBook(w)}</section>
  <details class="card" id="iye-conversations"><summary>${lang('Konuşma geçmişi','Conversation history')}</summary><div class="iye-log">${Object.values(w.dialogues).sort((a,b)=>b.at-a.at).map(dialogueEntry).join('')||t('noRecords')}</div></details>`);
+ const overview=document.querySelector('#iye-overview');
+ overview.append(iyGlassPeriodSummary(overview,'english'));
 }
 function lessonBook(w){
  const pages=Object.entries(w.reflections).sort(([a],[b])=>b.localeCompare(a)).map(([d,r])=>`<h3>${fmt(d)}</h3><small>${stamp(r.at)}</small><p>${esc(r.text)}</p>`);
@@ -652,10 +679,12 @@ function click(event){
   case 'unknown-reply':return reply(b.form,'');
   case 'history':return dateDetails(v);
   case 'flip':cardIndex+=n;document.querySelector('#iye-errors').outerHTML=notebook(w);return;
+  case 'review-form':return reviewForm(w,v);
+  case 'reports':return reports();
   case 'random':{
    const {d,pool}=questions(w,v);if(!d)return;
    const next=shuffle(pool.filter(i=>!d.ids.includes(i)))[0];if(next!=null)d.ids.push(next);
-   save();return reports();
+   save();return reviewForm(w,v);
   }
   case 'target':if(!v||exam.targets.includes(v)){w.target=v;save();if(pg==='set')P.set();else home()}return;
   case 'paper':return start('paper',null,n);
@@ -700,10 +729,10 @@ function submit(event){
  event.preventDefault();if(!validate(form))return;const fields=new FormData(form),w=data(),value=String(fields.get('text')||fields.get('label')||'').trim();
  if(form.dataset.english==='review'){
   const {d}=questions(w,form.dataset.kind);
-  if(!d||d.key!==form.dataset.key)return reports();
+  if(!d||d.key!==form.dataset.key||d.editing!==w.reviews?.[d.key]?.at)return reports();
   d.answers=d.ids.map((_,i)=>fields.get('a'+i)?.trim());
   if(d.answers.some(a=>!a))return msg('Yanıtları tamamla.','Complete your answers.');
-  (w.reviews||={})[d.key]={...d,at:Date.now()};delete w.reviewDrafts[d.key];record();return reports();
+  (w.reviews||={})[d.key]={kind:d.kind,key:d.key,answers:d.answers,ids:d.ids,at:Date.now()};delete w.reviewDrafts[d.key];record();return reports();
  }
  if(!value){msg('Bu alan boş bırakılamaz.','Enter a value.');return}
  const at=Date.now();
@@ -756,5 +785,5 @@ function adopt(prev,next){
  if(!next.english)next.english=initial(today());
  owner=next;
 }
-global.IYE={...pure,submenus,progress,reset,confirmSwitch,targetPanel,resetStage:()=>{stage='home'},go,suggestions,adopt,reminders,active,scope,request,switchTo,clear,welcome,beforeShell,header,launch,route,record,nav,chooseTopic,tensePicker,focusName,focusBreakdown,dateDetails};
+global.IYE={...pure,reportMetrics,submenus,progress,reset,confirmSwitch,targetPanel,resetStage:()=>{stage='home'},go,suggestions,adopt,reminders,active,scope,request,switchTo,clear,welcome,beforeShell,header,launch,route,record,nav,chooseTopic,tensePicker,focusName,focusBreakdown,dateDetails};
 })(globalThis,typeof module!=='undefined'?require('./english-bank.js'):globalThis.EnglishBank);

@@ -122,3 +122,13 @@ test('Word 97 worksheets are binary and PDF worksheets share the saved option or
   assert.ok(pdf.includes(Buffer.from('E) '+bank.find(q=>q.id===ids[0]).options[0]).toString('hex')));
  }
 });
+
+test('every coach response has a distinct transfer question in the mock exam',()=>{
+ const w=initial(day);
+ scenes.forEach((scene,i)=>scene[2].forEach((turn,j)=>{
+  const id='c'+i+'-'+j;
+  w.dialogues={a:{id,at:1}};
+  assert.ok(choose(w,'exam',null,6).includes('x'+id));
+  assert.notEqual(exam.bank.find(q=>q.id==='x'+id).prompt,turn[0]);
+ }));
+});
