@@ -8770,7 +8770,8 @@ function iyGlassDecorate(root){
   if(input.dataset.iyGlassReel)continue;input.dataset.iyGlassReel='1';
   const trigger=iyvButton(iyGlassText('Tarih seçici ↕','Date reel ↕'),()=>iyOpenDateReel(input),'g s iy-reel-trigger');
   trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-label',input.getAttribute('aria-label')||iyGlassText('Tarih seçici','Date reel'));
-  input.insertAdjacentElement('afterend',trigger);
+  const anchor=input.closest('.iye-reminder-field label')||input;
+  anchor.insertAdjacentElement('afterend',trigger);
  }
 }
 function iyGlassTrackAction(event){
