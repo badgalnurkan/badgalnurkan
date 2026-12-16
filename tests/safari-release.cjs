@@ -74,21 +74,27 @@ async function run(){
     const done=arguments[arguments.length-1],frame=document.createElement('iframe');
     frame.style.cssText='border:0;width:${width}px;height:${height}px';
     frame.onload=()=>{
-     const doc=frame.contentDocument,win=frame.contentWindow,until=Date.now()+8000;
+     const doc=frame.contentDocument,win=frame.contentWindow,until=Date.now()+12000;
+     // Same-origin frames share the tab's English-mode sessionStorage. A later
+     // frame can already be in English; do not wait for a Day-only launch button.
      const check=()=>{
       const launch=doc.querySelector('.iye-launch button');
-      if(!launch){if(Date.now()<until)return setTimeout(check,60);frame.remove();return done({error:'missing English launch'})}
-      launch.click();
+      if(!doc.querySelector('#iye-reminders')&&launch)launch.click();
       const card=doc.querySelector('#iye-reminders'),form=card?.querySelector('form'),trigger=form?.querySelector('.iy-date-trigger');
-      if(!card||!form||!trigger){frame.remove();return done({error:'missing exam reminder'})}
+      if(!card||!form||!trigger){
+       if(Date.now()<until)return setTimeout(check,60);
+       const detail={problem:'missing exam reminder',ready:doc.readyState,english:win.IYE?.active(),text:doc.querySelector('#mn')?.textContent.slice(0,160)};
+       frame.remove();return done(detail);
+      }
       const c=card.getBoundingClientRect(),style=win.getComputedStyle(card),left=c.left+parseFloat(style.paddingLeft)+parseFloat(style.borderLeftWidth),right=c.right-parseFloat(style.paddingRight)-parseFloat(style.borderRightWidth);
       const fields=[form,trigger,...form.querySelectorAll('.iye-reminder-field,input[type=date]')];
       const outside=fields.map(e=>({name:e.className||e.name,left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right})).filter(b=>b.left<left-1||b.right>right+1);
       const output={outside,formOverflow:form.scrollWidth>form.clientWidth+1,cardOverflow:card.scrollWidth>card.clientWidth+1,documentOverflow:doc.documentElement.scrollWidth>win.innerWidth+1,dateCount:form.querySelectorAll('.iy-date-trigger').length};
+      if(win.IYE?.active())win.IYE.switchTo(false);
       frame.remove();done(output);
      };check();
     };
-    frame.src='/review-app.html?lang=en&page=home&date=2026-12-20';document.body.append(frame);`,args:[]});
+    frame.src='/review-app.html?lang=en&page=home&date=2026-12-20&rev=safari-reminder-${width}-${height}';document.body.append(frame);`,args:[]});
    assert.deepEqual(reminder,{outside:[],formOverflow:false,cardOverflow:false,documentOverflow:false,dateCount:1},'Safari exam reminder '+width+' '+JSON.stringify(reminder));console.log('PASS Safari exam reminder bounds',width,height);
   }
  }finally{if(path)await request('').catch(()=>{});driver.kill();server.kill()}
