@@ -1,5 +1,5 @@
 'use strict';
-const {exercise,sizes,englishExercise}=require('./release.browser.cjs');
+const {exercise,sizes,englishExercise,dayReminderExercise}=require('./release.browser.cjs');
 const {spawn}=require('node:child_process');
 const assert=require('node:assert/strict');
 async function run(){
@@ -58,6 +58,8 @@ async function run(){
   }
   console.log('PASS Safari backlog and all eight tasks');
   await visit('home','tr');
+  assert.equal(await js('return ('+dayReminderExercise.toString()+')()'),true);
+  console.log('PASS Safari Day reminder date and dual validation');
   assert.equal(await js('return ('+englishExercise.toString()+')()'),true);
   console.log('PASS Safari English study and Day isolation');
   await js('IYE.switchTo(false);return true');
@@ -68,6 +70,26 @@ async function run(){
     frame.onload=()=>{const doc=frame.contentDocument;const ok=!!doc.querySelector('#mn')&&doc.documentElement.scrollWidth<=${width}+1;frame.remove();done(ok)};
     frame.src='/review-app.html?lang=en&page=pomo';document.body.append(frame);`,args:[]});
    assert.ok(result,'Safari viewport '+width);console.log('PASS Safari',width,height);
+   const reminder=await request('/execute/async',{script:`
+    const done=arguments[arguments.length-1],frame=document.createElement('iframe');
+    frame.style.cssText='border:0;width:${width}px;height:${height}px';
+    frame.onload=()=>{
+     const doc=frame.contentDocument,win=frame.contentWindow,until=Date.now()+8000;
+     const check=()=>{
+      const launch=doc.querySelector('.iye-launch button');
+      if(!launch){if(Date.now()<until)return setTimeout(check,60);frame.remove();return done({error:'missing English launch'})}
+      launch.click();
+      const card=doc.querySelector('#iye-reminders'),form=card?.querySelector('form'),trigger=form?.querySelector('.iy-date-trigger');
+      if(!card||!form||!trigger){frame.remove();return done({error:'missing exam reminder'})}
+      const c=card.getBoundingClientRect(),style=win.getComputedStyle(card),left=c.left+parseFloat(style.paddingLeft)+parseFloat(style.borderLeftWidth),right=c.right-parseFloat(style.paddingRight)-parseFloat(style.borderRightWidth);
+      const fields=[form,trigger,...form.querySelectorAll('.iye-reminder-field,input[type=date]')];
+      const outside=fields.map(e=>({name:e.className||e.name,left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right})).filter(b=>b.left<left-1||b.right>right+1);
+      const output={outside,formOverflow:form.scrollWidth>form.clientWidth+1,cardOverflow:card.scrollWidth>card.clientWidth+1,documentOverflow:doc.documentElement.scrollWidth>win.innerWidth+1,dateCount:form.querySelectorAll('.iy-date-trigger').length};
+      frame.remove();done(output);
+     };check();
+    };
+    frame.src='/review-app.html?lang=en&page=home&date=2026-12-20';document.body.append(frame);`,args:[]});
+   assert.deepEqual(reminder,{outside:[],formOverflow:false,cardOverflow:false,documentOverflow:false,dateCount:1},'Safari exam reminder '+width+' '+JSON.stringify(reminder));console.log('PASS Safari exam reminder bounds',width,height);
   }
  }finally{if(path)await request('').catch(()=>{});driver.kill();server.kill()}
 }
