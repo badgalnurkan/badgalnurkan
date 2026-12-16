@@ -2384,9 +2384,19 @@ body :is(#app,.modal,#mini-cal,#storage-notice,.mobile-menu,.notification-banner
 body #app #mn .calendar-panel .progress-calendar button.dot,
 body #mini-cal .mini-cal-grid button.mini-dot,
 body #app .shell .nav-shell #nav-aside a[data-k]{
- box-sizing:border-box;min-inline-size:var(--iy-target)!important;min-block-size:var(--iy-target)!important;scroll-margin:1rem;
+ box-sizing:border-box;min-inline-size:var(--iy-target)!important;min-block-size:var(--iy-target)!important;
 }
-body :is(#app,.modal,#storage-notice) :is(a[href],a[role=button],label:has(>input:is([type=checkbox],[type=radio]))){
+/* Preserve the larger intrinsic targets on Day when the device minimum is smaller. */
+body #app :is(.welcome-identity-choices,.iy-language-switch,.login-top .themebar)>button,
+body #app #mn button.iyv-quote-tab,
+body #app .shell .nav-shell #nav-aside a[data-k]{
+ min-block-size:max(44px,var(--iy-target))!important
+}
+body #app #mn button.iyv-quote-tab:is(:hover,:active){transform:none!important;scale:1!important}
+@media (max-width:650px){
+ body #app #mn button.iyv-quote-tab[aria-expanded=true]{min-block-size:max(7rem,var(--iy-target))!important}
+}
+body :is(#app,.modal,#storage-notice) :is(a[href],a[role=button]:not([data-k]),label:has(>input:is([type=checkbox],[type=radio]))){
  display:inline-flex;align-items:center;min-block-size:var(--iy-target);min-inline-size:var(--iy-target);max-width:100%;overflow-wrap:anywhere
 }
 body :is(#app,.modal) summary{box-sizing:border-box;align-content:center}
@@ -2677,7 +2687,7 @@ function swapPage(){
     centerNav();
   };
   if(main&&!reduced){
-    main.classList.remove('an');main.classList.add('swap');
+    main.classList.remove('an');main.classList.add('swap');void main.offsetWidth;
     pageSwapTimer=setTimeout(finish,uiMotionTime('--menu-out-ms',100));
   }else{finish()}
 }
@@ -5140,7 +5150,7 @@ function renderPage(animate=true){
     console.error('Render error',err);
     if(mn)mn.innerHTML=`<div class="card"><p>${tr()?'Sayfa yüklenemedi, verilerin silinmedi. Tekrar dene.':'Page failed to load. Your data was not erased.'}</p><button onclick="renderPage()">${tr()?'Yeniden dene':'Retry'}</button></div>`;
   }
-  if(mn&&animate)mn.classList.add('an');
+  if(mn&&animate){void mn.offsetWidth;mn.classList.add('an')}
 }
 
 let reportRenderedDay='';
