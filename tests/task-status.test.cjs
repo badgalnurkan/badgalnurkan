@@ -57,7 +57,7 @@ test('date-dialog task names stay escaped for every status',()=>{
  const {f}=fixture();const row=f.dayTaskRow({t:'<img src=x onerror=alert(1)>',s:''});assert.ok(row.includes('&lt;img'));assert.ok(!row.includes('<img'));
 });
 
-test('tomorrow plans require every task to be done, survive today, and promote only once',()=>{
+test('tomorrow plans require five completions across batches, survive today, and promote only once',()=>{
  const {f,context}=fixture();
  context.addD=(value,n)=>new Date(Date.parse(value+'T12:00Z')+n*864e5).toISOString().slice(0,10);
  context.$=()=>({value:'',focus(){}});
@@ -65,7 +65,10 @@ test('tomorrow plans require every task to be done, survive today, and promote o
  context.A.tasks=[{t:'A',s:''},{t:'B',s:''}];
  assert.equal(context.addTomorrowPlan('Too early'),false);
  f.mk(0,'done');f.mk(1,'miss');assert.equal(context.addTomorrowPlan('Still early'),false);
- f.mk(1,'done');assert.equal(context.addTomorrowPlan('Çalış'),true);
+ f.mk(1,'done');assert.equal(context.addTomorrowPlan('Still early'),false);
+ context.A.tasks=['C','D','E'].map(t=>({t,s:''}));
+ f.mk(0,'done');f.mk(1,'done');assert.equal(context.pushTomorrowPlan('Only four'),false);
+ f.mk(2,'done');assert.equal(context.addTomorrowPlan('Çalış'),true);
  context.$=()=>({value:'Ara',focus(){}});context.addT();
  context.toggleTaskAlphabetical();assert.deepEqual(Array.from(context.A.plans['2026-11-16']),['Çalış','Ara'],'display sorting must not change saved plan order');
  f.roll();assert.equal(context.A.tasks.length,0);
@@ -81,9 +84,24 @@ test('returning late preserves unvisited plans on their actual date',()=>{
  assert.deepEqual(Array.from(context.A.plans['2026-11-19']),['Future']);
 });
 
-test('removing the last pending item unlocks planning only if other tasks are actually completed',()=>{
+test('deleting a task after a single completion does not unlock tomorrow',()=>{
  const {f,context}=fixture();vm.runInContext(extract('function allTodayTasksArchived()', '/* sis:'),context);
  context.A.tasks=[{t:'Unused',s:''}];context.delT(0);assert.equal(context.allTodayTasksArchived(),false);
  context.A.tasks=[{t:'Finished',s:'done'},{t:'Unneeded',s:''}];context.delT(1);
- assert.equal(context.allTodayTasksArchived(),true);assert.equal(f.items(context.current)[0].s,'done');
+ assert.equal(context.allTodayTasksArchived(),false);assert.equal(f.items(context.current)[0].s,'done');
+});
+
+test('five checks unlock tomorrow with unfinished tasks, undoing a check preserves saved plans',()=>{
+ const {context:c,f}=fixture();
+ c.addD=()=> '2026-11-16';
+ c.$=()=>null;
+ vm.runInContext(extract('function allTodayTasksArchived()', '/* sis:'),c);
+ c.A.completedBatches[c.current]=[{t:'First',done:true}];
+ c.A.tasks=['B','C','D','E','F'].map(t=>({t,s:''}));
+ for(let i=0;i<3;i++)f.mk(i,'done');
+ f.mk(4,'miss');assert.equal(c.addTomorrowPlan('Early'),false);
+ f.mk(3,'done');assert.equal(c.addTomorrowPlan('Plan'),true);
+ assert.equal(c.allTodayTasksArchived(),false);
+ f.mk(3,'done');assert.equal(c.addTomorrowPlan('Locked again'),false);
+ assert.deepEqual(Array.from(c.A.plans['2026-11-16']),['Plan']);
 });

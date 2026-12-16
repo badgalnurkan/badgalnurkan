@@ -1,3 +1,9 @@
+# 16 Aralık 2026 — v1.3.16
+
+Ana Birikim ve Birikim arşivi bağımsız taşınır. Yarın için planlama bugün tamamlanan beş görevle açılır. Testler tek tek tamamlanan görevleri, listede kalan işleri, gün değişimini ve işaretin geri alınmasını kapsar.
+
+Odak notlarında ilk kayıt ve son düzenleme tarihleri Türkiye saatine göre ayrı gösterilir. Arşivleme, geri getirme ve metin değişmeden kaydetme, düzenleme zamanını değiştirmez. Yeni notlar için dönem kısıtları sürer. Mevcut kayıtlar düzenlenebilir, arşivlenebilir, geri getirilebilir ve arşivden onayla silinebilir. Aynı dönemde çakışan cihaz değişiklikleri karşılaştırmaya gider. Tarayıcı senaryoları örnek hesap ve sanal ekran ölçüleri kullanır.
+
 # 16 Aralık 2026 — v1.3.15
 
 469 yerel test ve önizleme derlemesi geçti. Yeni tarayıcı kontrolleri izole örnek hesapta seans ve not geçmişini, seçili silmeyi, beşinci molayı, toplu taşımayı ve haber yokken bilgi yarışmasını kapsar. Ekran boyutları simüle edilir. Kimlik ve tarih denetimlerinde üretim hesapları değiştirilmez.

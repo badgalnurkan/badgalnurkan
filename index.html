@@ -1751,6 +1751,8 @@ main#mn.an{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
 #signup-terms:checked::after{content:'';width:.65rem;height:.32rem;border:solid var(--on-acc);border-width:0 0 2px 2px;transform:translateY(-.08rem) rotate(-45deg)}
 .entry-confirmed{display:block;font:600 .85rem/1.4 system-ui;margin-top:.45rem}
 .preset-grip{touch-action:none;cursor:grab;flex:none}.preset-grip:active{cursor:grabbing}.preset-select{flex:1;min-width:0;text-align:start;box-shadow:none;white-space:normal}.progress-month-trigger{flex:1;min-width:0;font-family:var(--fs);font-weight:700;box-shadow:none}
+.backlog-active .move-all-today{display:block;margin:.85rem auto 0;max-width:100%;white-space:normal}
+.backlog-active .move-all-today:disabled{opacity:.5;cursor:not-allowed}
 .backlog-archive summary{cursor:pointer;font-weight:700;color:var(--acc);padding:.4rem 0}.backlog-archive-list{margin-top:.7rem}.backlog-archive-list .task>span{overflow-wrap:anywhere;min-width:0}
 .sync-home button{max-width:100%;white-space:normal}
 #signup-code-status:not(:empty),#browser-verify-message:not(:empty){padding:.8rem 1rem;background:var(--card);border:1px solid var(--acc);border-radius:14px;color:var(--ink);font-weight:700;overflow-wrap:anywhere}
@@ -1867,6 +1869,13 @@ body :is(button.iy-miss,.iy-quiz .iy-miss,.iy-no,.xx.on){background:#ad2539!impo
 .iy-stamp{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
 .insight-notes{margin-top:1rem}.insight-notes details{margin-top:.8rem}.insight-notes p{white-space:pre-wrap;overflow-wrap:anywhere}
 #pomo-insight-save[hidden],#pomo-insight-edit-notice[hidden]{display:none!important}
+.insight-notes .iy-note-edited{display:block;font-size:.82rem;line-height:1.5;overflow-wrap:anywhere}
+.insight-notes .note-tile{display:block;margin-top:.7rem;min-width:0}
+.insight-notes .iy-folder summary{overflow-wrap:anywhere}
+.iy-note-actions{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.7rem}
+.iy-note-actions button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+#insight-note-dialog p{overflow-wrap:anywhere;white-space:pre-wrap}
+#insight-note-dialog textarea{width:100%;min-height:7rem}
 #pomo-insight-note[readonly]{cursor:not-allowed;opacity:.65}
 .iy-archive-spread{cursor:pointer}
 .iy-wait{position:relative}.iy-wait .security-form{opacity:.45;filter:grayscale(1);pointer-events:none}
@@ -3265,9 +3274,14 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.3.15';
-const SITE_RELEASE='2026-12-16-v1315-focus-days';
+const SITE_VERSION='1.3.16';
+const SITE_RELEASE='2026-12-16-v1316-insight-notes';
 const SITE_CHANGES=[
+ {date:'2026-12-16',trTitle:'Odak notları ve görevler',enTitle:'Focus notes and tasks',items:[
+ ['Günlük, haftalık ve aylık odak notlarını düzenleyebilir, arşive taşıyabilir, geri getirebilir veya arşivden kalıcı olarak silebilirsin. İlk kayıt ve son düzenleme zamanı ayrı gösterilir.','Edit daily, weekly and monthly focus notes, archive them, restore them or permanently delete them from the archive. Original and last edit times are shown separately.'],
+ ['Bugün beş görev tamamladığında yarın için planlama açılır. İlk dört görevden sonra bugüne görev eklemeye devam edebilirsin.','Planning for tomorrow opens after you finish five tasks today. You can keep adding tasks for today after the first four.'],
+ ['Birikim listesinin altındaki “Hepsini bugüne taşı” düğmesiyle tüm görevlerini tek seferde bugüne ekleyebilirsin. Birikim arşivin ayrı kalır.','Use “Move all to today” below your backlog to move every task in one go. Archived tasks stay separate.']
+ ]},
  {date:'2026-12-16',trTitle:'Günlük odak ve raporlar',enTitle:'Daily focus and reports',items:[
  ['Odak günlerini aç, dönem notlarını incele ve sıfırlanacak kayıtları seç. Beşinci molanın ardından sayaç durur.','Open focus days, review period notes and select records to reset. The timer stops after the fifth break.'],
  ['Yeni rapor sorularını keşfet. Arşivdeki görevleri birlikte taşı, günlüğü dokunarak çevir ve haber yoksa günün sorusunu yanıtla.','Explore new prompts, move archived tasks together, tap journal pages and try a daily quiz when news is unavailable.']
@@ -5150,15 +5164,23 @@ P.todo=()=>{
   const bl=A.backlog.map((bt,i)=>`<div class="task"><span>${esc(bt)}</span><button class="g s" onclick="fromBack(${i})">${t('addToToday')}</button><button class="g s d" onclick="A.backlog.splice(${i},1);save();P.todo()">${t('delete')}</button></div>`).join('');
 
   const archivedBacklog=(A.backlogArchive||[]).map((bt,i)=>({bt,i})).reverse().map(({bt,i})=>`<div class="task"><span>${esc(bt)}</span><button class="g s" onclick="fromBack(${i},true)">${t('addToToday')}</button></div>`).join('');
-  const dayFinished=allTodayTasksArchived();
+  const {done,minimum,unlocked}=tomorrowPlanning();
+  const dayFinished=unlocked&&A.tasks.length===0;
+  const planHint=unlocked
+    ?(tr()?'Yarın için planlama açık. Eklediğin görevler yarın görünecek.':'Planning is open. These tasks will appear tomorrow.')
+    :(tr()?`Yarını planlamak için bugün ${minimum} görev tamamla. Şu an ${done}/${minimum}.`:`Complete ${minimum} tasks today to plan for tomorrow. Progress ${done}/${minimum}.`);
   const renderedTodayTasks=sortedTaskEntries.map(({task,index})=>tk(task,index)).join('');
   const emptyTodayText=dayFinished
     ?(tr()?'Bugünkü görevlerin raporlara kaydedildi. Bundan sonraki yeni görevler yarına eklenir.':'Today is completed and archived. New tasks will be planned for tomorrow.')
     :t('addTask');
   const todayTasksMarkup=renderedTodayTasks||`<p class="mut">${esc(emptyTodayText)}</p>`;
   M(`<div class="card"><h2>${t('today')} — ${fmt(today())}</h2><div class="task-sort-control"><label for="task-sort-mode">${tr()?'Sıralama':'Sort by'}</label><select id="task-sort-mode" class="task-sort-select" onchange="setTaskOrder(this.value)"><option value="manual" ${taskSortMode()==='manual'?'selected':''}>${tr()?'Manuel':'Manual'}</option><option value="alpha" ${taskSortMode()==='alpha'?'selected':''}>${tr()?'Alfabetik (A–Z)':'Alphabetical (A–Z)'}</option><option value="newest" ${taskSortMode()==='newest'?'selected':''}>${tr()?'En yeni eklenen':'Newest added'}</option><option value="reverse" ${taskSortMode()==='reverse'?'selected':''}>${tr()?'En sondan başa':'Last to first'}</option></select></div><div id="tl">${todayTasksMarkup}</div><div class="row" style="margin-top:.8rem"><textarea rows="1" class="task-compose" id="nt" aria-describedby="nt-error" oninput="clearInputError(this,'nt-error')" maxlength="120" aria-label="${dayFinished?(tr()?'Yarın için yeni görev':'New task for tomorrow'):t('newTask')}" placeholder="${dayFinished?(tr()?'Yarın için yeni görev':'New task for tomorrow'):t('newTask')}" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();addT()}"></textarea><button onclick="addT()">${dayFinished?(tr()?'Yarına ekle':'Add tomorrow'):t('add')}</button><button type="button" class="g s" onclick="suggestRandomTask()">${tr()?'Rastgele görev öner':'Suggest random task'}</button></div><p id="nt-error" class="report-field-error todo-entry-error" role="status" aria-live="polite"></p></div>
-  <div class="card"><h2>${tr()?'Yarın için planlama':'Plan for tomorrow'} · ${fmt(next)}</h2><p class="mut">${tr()?'Bugünkü tüm görevleri tamamladığında buraya yazdıkların yarın açılır.':'Complete all of today\'s tasks to unlock tomorrow\'s list.'}</p><div id="tomorrow-plans">${planned||'<p class="mut">'+(tr()?'Henüz plan yok.':'No plans yet.')+'</p>'}</div><div class="tomorrow-plan-add"><textarea rows="1" class="task-compose" id="plan-input" aria-describedby="plan-input-error" oninput="clearInputError(this,'plan-input-error')" ${dayFinished?'':'disabled'} maxlength="120" placeholder="${tr()?'Yarın ne yapacaksın?':'Tomorrow\'s task'}" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();addTomorrowPlan()}"></textarea><button onclick="addTomorrowPlan()" ${dayFinished?'':'disabled'}>${tr()?'Yarına ekle':'Add tomorrow'}</button></div><p id="plan-input-error" class="report-field-error" role="status" aria-live="polite"></p>${dayFinished?'':`<small class="mut">${tr()?'Önce bugünkü görevlerin tümünü tamamla.':'Complete all of today\'s tasks first.'}</small>`}</div>
-  <div class="card"><h2>${t('backlog')} (${A.backlog.length}/10)</h2>${bl||'<p class="mut">'+t('noRecords')+'</p>'}</div><section class="card backlog-archive"><details class="${A.backlogArchive?.length?'iy-folder':''}"><summary>${tr()?'Birikim arşivi':'Backlog archive'} · ${(A.backlogArchive||[]).length}</summary><div class="backlog-archive-list">${archivedBacklog||'<p class="mut">'+t('noRecords')+'</p>'}</div>${archivedBacklog?`<button class="g s" onclick="moveArchiveToday()">${tr()?'Hepsini bugüne taşı':'Move all to today'}</button>`:''}</details></section>`);
+  <div class="card"><h2>${tr()?'Yarın için planlama':'Plan for tomorrow'} · ${fmt(next)}</h2><p class="mut" id="tomorrow-hint">${planHint}</p><div id="tomorrow-plans">${planned||'<p class="mut">'+(tr()?'Henüz plan yok.':'No plans yet.')+'</p>'}</div><div class="tomorrow-plan-add"><textarea rows="1" class="task-compose" id="plan-input" aria-describedby="tomorrow-hint plan-input-error" oninput="clearInputError(this,'plan-input-error')" ${unlocked?'':'disabled'} maxlength="120" placeholder="${tr()?'Yarın ne yapacaksın?':'Tomorrow\'s task'}" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();addTomorrowPlan()}"></textarea><button onclick="addTomorrowPlan()" ${unlocked?'':'disabled'}>${tr()?'Yarına ekle':'Add tomorrow'}</button></div><p id="plan-input-error" class="report-field-error" role="status" aria-live="polite"></p></div>
+  <div class="card backlog-active"><h2>${t('backlog')} (${A.backlog.length}/10)</h2>
+    ${bl||'<p class="mut">'+t('noRecords')+'</p>'}
+    <button type="button" class="s move-all-today" onclick="moveBacklogToday()" ${bl?'':'disabled'}>${tr()?'Hepsini bugüne taşı':'Move all to today'}</button>
+  </div>
+  <section class="card backlog-archive"><details class="${A.backlogArchive?.length?'iy-folder':''}"><summary>${tr()?'Birikim arşivi':'Backlog archive'} · ${(A.backlogArchive||[]).length}</summary><div class="backlog-archive-list">${archivedBacklog||'<p class="mut">'+t('noRecords')+'</p>'}</div>${archivedBacklog?`<button class="g s" onclick="moveBacklogToday(true)">${tr()?'Hepsini bugüne taşı':'Move all to today'}</button>`:''}</details></section>`);
 };
 function vibrateTask(){try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}}
 const tk=(x,i)=>`<div class="task orderable-row ${x.s}" id="t${i}" data-task-index="${i}"><button type="button" class="g s task-grip" ${taskSortMode()!=='manual'?'disabled aria-disabled="true"':''} aria-label="${tr()?'Görevi taşı':'Reorder task'}" title="${tr()?'Sürükle veya ok tuşlarını kullan':'Drag or use arrow keys'}" onpointerdown="startRowReorder(event,${i},taskReorderList)" onpointermove="previewRowReorder(event)" onpointerup="finishRowReorder(event)" onpointercancel="cancelRowReorder(event)" onlostpointercapture="cancelRowReorder(event)" onkeydown="rowReorderKey(event,${i},taskReorderList)">☰</button><span class="task-label">${esc(x.t)}</span><button class="ck ${x.s==='done'?'on':''}" aria-label="${t('done')}" onclick="mk(${i},'done')">✓</button><button class="xx ${x.s==='miss'?'on':''}" aria-label="${t('notDone')}" onclick="mk(${i},'miss')">✕</button><button class="g s" onclick="editTask(${i})">${tr()?'Düzenle':'Edit'}</button><button class="g s d" onclick="delT(${i})">${t('delete')}</button></div>`;
@@ -5314,14 +5336,25 @@ function saveTaskEdit(){
   taskEditContext=null;closeModal('task-edit-modal');P.todo();
 }
 function allTodayTasksArchived(){
-  return A && A.day===today() && A.tasks.length===0 &&
-    Array.isArray(A.completedBatches?.[today()]) && A.completedBatches[today()].length>0;
+  return A && A.tasks.length===0 && tomorrowPlanning().unlocked;
 }
-function moveArchiveToday(){
- if(!A||pg!=='todo'||!A.backlogArchive?.length)return;
+function tomorrowPlanning(){
+  const day=today(),minimum=5;
+  // Include earlier batches from the same day. Pending and crossed-out tasks never qualify.
+  const done=A&&A.day===day?items(day).filter(task=>task.done).length:0;
+  return {done,minimum,unlocked:done>=minimum};
+}
+function moveBacklogToday(archived=false){
+ const key=archived?'backlogArchive':'backlog';
+ if(!A||pg!=='todo'||!Array.isArray(A[key])||!A[key].length)return;
  if(A.day!==today()){roll();P.todo();return}
- const tasks=A.backlogArchive.map((t,i)=>({id:rndHex(16),t,s:'',createdAt:Date.now()+i}));
- A.tasks=A.tasks.concat(tasks);A.backlogArchive=[];recordActivity();P.todo();
+ const now=Date.now();
+ const tasks=A[key].map((t,i)=>({id:rndHex(16),t,s:'',createdAt:now+i}));
+ A.tasks=A.tasks.concat(tasks);
+ A[key]=[];
+ const saved=recordActivity();
+ P.todo();
+ if(saved===true)toast(tr()?tasks.length+' görev bugüne taşındı.':'Moved to today · '+tasks.length,null,true,'saved');
 }
 function fromBack(i,archived=false){
   const list=archived?A?.backlogArchive:A?.backlog;if(!Array.isArray(list)||!Number.isInteger(i)||!list[i])return;
@@ -5352,7 +5385,7 @@ function mk(i,status){
   const allDone=archiveFinishedTasks();
   vibrateTask();recordActivity();P.todo();
   if(status==='miss'&&typeof document!=='undefined')document.getElementById('t'+i)?.classList.add('iy-pulse');
-  if(allDone)toast(tr()?'Bugünkü görevler Raporlar’a kaydedildi. Yeni görevler yarına planlanacak.':'Today’s tasks were saved to Reports. New tasks will go to tomorrow.',null,true);else if(typeof toast==='function')toast(tr()?'Görev durumu güncellendi.':'Task status updated.',null,true);
+  if(allDone)toast(tr()?'Tamamlanan görevler Raporlar’a kaydedildi.':'Completed tasks were saved to Reports.',null,true);else if(typeof toast==='function')toast(tr()?'Görev durumu güncellendi.':'Task status updated.',null,true);
 }
 function archiveFinishedTasks(){
   if(A.day!==today()||!A.tasks.length||!A.tasks.every(task=>taskStatus(task)==='done'))return false;
@@ -5364,7 +5397,7 @@ function archiveFinishedTasks(){
 }
 function ensurePlans(){if(!A.plans||typeof A.plans!=='object')A.plans={}}
 function pushTomorrowPlan(value){
-  if(!allTodayTasksArchived())return false;
+  if(!tomorrowPlanning().unlocked)return false;
   const v=String(value||'').trim().slice(0,120);if(!v)return false;
   ensurePlans();const next=addD(today(),1);
   if(!Array.isArray(A.plans[next]))A.plans[next]=[];
@@ -5373,7 +5406,7 @@ function pushTomorrowPlan(value){
 }
 function addTomorrowPlan(text){
   if(A.day!==today()){shell();return false}
-  if(!allTodayTasksArchived())return false;
+  if(!tomorrowPlanning().unlocked)return false;
   const field=$('#plan-input'),v=String(text||field?.value||'').trim().slice(0,120);
   if(!v){showInputErrors([field],$('#plan-input-error'),tr()?'Lütfen bir görev yaz.':'Please enter a task.');return false}
   if(!pushTomorrowPlan(v))return false;
@@ -6387,7 +6420,7 @@ function insightCanEdit(kind,key,day=istanbulDayKey()){
  return false;
 }
 function insightEditNotice(kind){
- return kind==='month'?(tr()?'Notlar yalnızca ilgili ayın son günü, Türkiye saatiyle 00.00–24.00 arasında düzenlenebilir.':'Notes can be edited only on the last day of the relevant month (Türkiye time).'):(tr()?'Notlar yalnızca ilgili haftanın cumartesi ve pazar günleri, pazartesi 00.00’a kadar düzenlenebilir.':'Notes can be edited only on Saturday and Sunday of the relevant week, until Monday 00:00 Türkiye time.');
+ return kind==='month'?(tr()?'Yeni notlar yalnızca ilgili ayın son günü eklenebilir (Türkiye saati).':'New notes can be added only on the last day of that month (Türkiye time).'):(tr()?'Yeni notlar yalnızca ilgili haftanın cumartesi ve pazar günleri eklenebilir (Türkiye saati).':'New notes can be added only on Saturday and Sunday of that week (Türkiye time).');
 }
 function updatePomoInsightEditWindow(){
  if(!pomoInsightView||pomoInsightOwner!==A)return;
@@ -6459,19 +6492,100 @@ function noteList(id){
 function noteStamp(at){
  const parts=new Intl.DateTimeFormat(tr()?'tr-TR':'en-GB',{timeZone:'Europe/Istanbul',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(at));
  const p=Object.fromEntries(parts.map(v=>[v.type,v.value]));
- return {date:[p.day,p.month,p.year].join('.'),time:p.hour+':'+p.minute};
+ return {date:[p.day,p.month,p.year].join(' '),time:p.hour+':'+p.minute};
+}
+function storeInsightNotes(account,id,rows){
+ if(!rows.length){delete account.pomoInsightNotes[id];return}
+ // Keep the original timestamp and all per-note metadata when the newest note changes.
+ const [first,...history]=rows.map(({history:ignored,...entry})=>entry);
+ account.pomoInsightNotes[id]={...first,history};
+}
+function insightNoteStamp(at){
+ const stamp=noteStamp(at);
+ return {...stamp,time:tr()?stamp.time.replace(':','.'):stamp.time};
+}
+function insightNoteFolders(kind,key){
+ const notes=noteList(kind+':'+key);
+ const label=kind==='day'?(tr()?'Gün notlarını gör':'View daily notes'):kind==='week'?(tr()?'Haftalık notlarını gör':'View weekly notes'):(tr()?'Aylık notlarını gör':'View monthly notes');
+ const groups={active:[],archived:[]};
+ for(const [i,n] of notes.entries()){
+  const stamp=insightNoteStamp(n.updatedAt);
+  const edited=n.editedAt>0&&Number.isFinite(new Date(n.editedAt).getTime())?insightNoteStamp(n.editedAt):null;
+  const button=(action,text)=>`<button type="button" class="g s ${action==='delete'?'d':''}" data-note-action="${action}" onclick="manageInsightNote(this,${i})">${text}</button>`;
+  groups[n.archivedAt?'archived':'active'].push(`<article class="note-tile" data-stamp="${Number(n.updatedAt)}">
+   <small class="iy-stamp"><span>${stamp.date}</span><span>${stamp.time}</span></small>
+   <p class="iy-note-text">${esc(n.text)}</p>${edited?`<small class="mut iy-note-edited">${tr()?'Son düzenleme':'Last edited'} · <time datetime="${new Date(n.editedAt).toISOString()}">${edited.date} · ${edited.time}</time></small>`:''}
+   <div class="iy-note-actions">${button('edit',tr()?'Düzenle':'Edit')}${n.archivedAt?
+    button('restore',tr()?'Geri getir':'Restore')+button('delete',tr()?'Kalıcı olarak sil':'Delete permanently'):
+    button('archive',tr()?'Arşive taşı':'Archive')}</div></article>`);
+ }
+ const folder=(name,title)=>`<details class="iy-folder" data-note-folder="${name}"><summary>${title} · ${groups[name].length}</summary>${groups[name].join('')||'<p class="mut">'+t('noRecords')+'</p>'}</details>`;
+ return folder('active',label)+folder('archived',tr()?'Not arşivi':'Note archive');
 }
 function insightNotes(kind,key,now){
- const notes=noteList(kind+':'+key),editable=insightCanEdit(kind,key,now);
- const label=kind==='day'?(tr()?'Gün notlarını gör':'View daily notes'):kind==='week'?(tr()?'Haftalık notlarını gör':'View weekly notes'):(tr()?'Aylık notlarını gör':'View monthly notes');
+ const editable=insightCanEdit(kind,key,now);
  return `<section class="insight-notes"><label for="pomo-insight-note">${tr()?'Yeni not':'New note'}</label>
  <textarea id="pomo-insight-note" maxlength="500" rows="3" ${editable?'':'readonly'}></textarea>
  <button id="pomo-insight-save" ${editable?'':'hidden'} onclick="savePomoInsightNote('${kind}','${key}',this)">${t('save')}</button>
  <p id="pomo-insight-edit-notice" class="mut" ${editable?'hidden':''}>${insightEditNotice(kind)}</p>
- <details class="iy-folder"><summary>${label} · ${notes.length}</summary>${notes.map(n=>{
- const stamp=noteStamp(n.updatedAt);
- return `<article class="note-tile"><small class="iy-stamp"><span>${stamp.date}</span><span>${stamp.time}</span></small><p>${esc(n.text)}</p></article>`
- }).join('')}</details></section>`;
+ <div class="iy-note-folders">${insightNoteFolders(kind,key)}</div></section>`;
+}
+function refreshInsightFolders(box,kind,key,folder){
+ box.innerHTML=insightNoteFolders(kind,key);
+ const group=box.querySelector('[data-note-folder="'+folder+'"]');
+ group.open=true;
+ return group.querySelector('summary');
+}
+function changeInsightNote(id,index,action,value){
+ const list=noteList(id),note=list[index];
+ if(!note)return false;
+ if(action==='edit'){
+  const text=String(value||'').trim();
+  if(!text||text.length>500)return false;
+  if(text===note.text)return true;
+  list[index]={...note,text,editedAt:Date.now()};
+ }else if(action==='archive'&&!note.archivedAt)list[index]={...note,archivedAt:Date.now()};
+ else if(action==='restore'&&note.archivedAt){list[index]={...note};delete list[index].archivedAt}
+ else if(action==='delete'&&note.archivedAt)list.splice(index,1);
+ else return false;
+ storeInsightNotes(A,id,list);
+ return true;
+}
+function manageInsightNote(button,index){
+ const owner=A,state=pomoInsightView;
+ if(!owner||owner!==pomoInsightOwner||pg!=='pomo'||!state||!button.isConnected)return;
+ const {mode,key}=state,id=mode+':'+key,action=button.dataset.noteAction;
+ const box=button.closest('.iy-note-folders'),tile=button.closest('article'),folder=button.closest('details').dataset.noteFolder;
+ const entry=noteList(id)[index],before=JSON.stringify(owner.pomoInsightNotes?.[id]);
+ const stale=()=>toast(tr()?'Notlar değişti. Dönemi yeniden aç.':'Notes changed. Reopen the period.');
+ if(!entry||Number(entry.updatedAt)!==Number(tile.dataset.stamp)||tile.querySelector('.iy-note-text').textContent!==entry.text||!!entry.archivedAt!==(folder==='archived'))return stale();
+ const dialogId='insight-note-dialog',editing=action==='edit';
+ const title={
+  edit:tr()?'Notu düzenle':'Edit note',
+  archive:tr()?'Notu arşive taşımak istiyor musun?':'Move this note to the archive?',
+  restore:tr()?'Notu geri getirmek istiyor musun?':'Restore this note?',
+  delete:tr()?'Not kalıcı olarak silinsin mi?':'Delete this note permanently?'
+ }[action];
+ if(!title||document.querySelector('#insight-note-dialog:not(.is-closing)'))return;
+ const body=editing?`<textarea id="insight-note-edit" aria-label="${title}" maxlength="500"></textarea><small role="alert" hidden>${tr()?'Not boş bırakılamaz.':'Enter a note.'}</small>`:`<p>${esc(entry.text)}</p>`;
+ openModal(dialogId,`<h2>${title}</h2>${body}${action==='delete'?'<p class="mut">'+(tr()?'Bu işlem geri alınamaz.':'This cannot be undone.')+'</p>':''}
+  <div class="iy-note-actions"><button type="button" data-yes>${editing?t('save'):t('yes')}</button><button type="button" data-no class="${editing?'g':'iy-no'}">${editing?(tr()?'İptal':'Cancel'):t('no')}</button></div>`);
+ const dialog=document.getElementById(dialogId),field=dialog.querySelector('textarea'),cancel=dialog.querySelector('[data-no]');
+ cancel.onclick=()=>closeModal(dialogId);
+ if(field){field.value=entry.text;field.focus()}else cancel.focus();
+ dialog.querySelector('[data-yes]').onclick=()=>{
+  if(!dialog.isConnected||dialog.classList.contains('is-closing'))return;
+  if(A!==owner||pomoInsightOwner!==owner||state!==pomoInsightView||pg!=='pomo'||!button.isConnected){closeModal(dialogId);return}
+  if(before!==JSON.stringify(owner.pomoInsightNotes?.[id])||entry!==noteList(id)[index]){closeModal(dialogId);stale();return}
+  if(editing&&!field.value.trim()){field.setAttribute('aria-invalid','true');dialog.querySelector('[role=alert]').hidden=false;field.focus();return}
+  if(editing&&field.value.trim()===entry.text){closeModal(dialogId);return}
+  if(!changeInsightNote(id,index,action,field?.value))return;
+  const ok=save();
+  const destination=action==='archive'?'archived':action==='restore'?'active':folder;
+  dialog._returnFocus=refreshInsightFolders(box,mode,key,destination);
+  closeModal(dialogId);
+  if(ok===true)toast(t('saved'),null,false,'saved');
+ };
 }
 function scorePanel(data,start,end,kind){
  const seconds=insightTotals(data,start,end).focus;
@@ -6490,9 +6604,9 @@ function savePomoInsightNote(kind,key,control){
  if(!text){field.focus?.();return false}
  const id=kind+':'+key,updatedAt=Date.now();
  const history=noteList(id);
- if(history[0]?.text===text&&updatedAt-history[0].updatedAt<1000)return false;
- A.pomoInsightNotes[id]={text,updatedAt,history:history.map(({text,updatedAt})=>({text,updatedAt}))};
- if(field.closest){field.value='';field.closest('.insight-notes').outerHTML=insightNotes(kind,key,istanbulDayKey())}
+ if(!history[0]?.archivedAt&&history[0]?.text===text&&updatedAt-history[0].updatedAt<1000)return false;
+ storeInsightNotes(A,id,[{text,updatedAt},...history]);
+ if(field.closest){field.value='';refreshInsightFolders(field.closest('.insight-notes').querySelector('.iy-note-folders'),kind,key,'active')}
  const persisted=save();toast(t('saved'),null,false,persisted===true?'saved':undefined);return true;
 }
 function renderPomoInsight(){
@@ -7213,11 +7327,10 @@ function selectRecords(analysis){
  for(const e of events)if(e.at>cutoff)add(e.kind==='break'?lang('Molalar','Breaks'):lang('Yarım kalanlar','Interrupted sessions'),stamp(e.at)+' · '+insightTime(e.seconds),(a,ids)=>ids.push(e.id));
  for(const [key,n] of Object.entries(track('pomoInsightNotes')||{})){
   [n,...(n.history||[])].forEach((v,i)=>{
-   if(v?.updatedAt>cutoff)add(lang('Odak notları','Focus notes'),key+' · '+stamp(v.updatedAt)+' · '+v.text,a=>{
+   if(v?.updatedAt>cutoff)add(v.archivedAt?lang('Arşivlenmiş odak notları','Archived focus notes'):lang('Odak notları','Focus notes'),key+' · '+stamp(v.updatedAt)+' · '+v.text,a=>{
     const item=a.pomoInsightNotes[key],list=[item,...(item.history||[])];
     list.splice(i,1);
-    if(!list.length)delete a.pomoInsightNotes[key];
-    else a.pomoInsightNotes[key]={text:list[0].text,updatedAt:list[0].updatedAt,history:list.slice(1)};
+    storeInsightNotes(a,key,list);
    });
   });
  }

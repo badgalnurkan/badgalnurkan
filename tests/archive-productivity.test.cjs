@@ -170,3 +170,16 @@ test('concurrent backlog/archive movements require a single decision rather than
  const result=merge(base,local,remote,true);assert.ok(result.conflicts.includes('backlog'));assert.ok(result.conflicts.includes('backlogArchive'));
  assert.deepEqual(result.merged.backlog,local.backlog);assert.deepEqual(result.merged.backlogArchive,local.backlogArchive);
 });
+test('bulk move keeps duplicate titles, existing tasks, tomorrow and the archive independent',()=>{
+ const A={day,tasks:[{t:'Keep',s:'done'}],plans:{tomorrow:['Later']},backlog:['A','B','A'],backlogArchive:['Older']};
+ let saves=0,ids=0,rolls=0;
+ const c={A,pg:'todo',today:()=>day,roll(){rolls++},P:{todo(){}},rndHex:()=>String(++ids),recordActivity(){saves++}};
+ vm.createContext(c);vm.runInContext(extract('function moveBacklogToday(','function fromBack('),c);
+ c.moveBacklogToday();c.moveBacklogToday();
+ assert.deepEqual(A.tasks.map(t=>t.t),['Keep','A','B','A']);
+ assert.equal(A.tasks[0].s,'done');assert.equal(new Set(A.tasks.slice(1).map(t=>t.id)).size,3);
+ assert.deepEqual(A.plans.tomorrow,['Later']);assert.deepEqual(A.backlogArchive,['Older']);
+ assert.equal(A.backlog.length,0);assert.equal(saves,1);
+ A.day='2026-11-23';c.moveBacklogToday(true);
+ assert.equal(rolls,1);assert.deepEqual(A.backlogArchive,['Older']);assert.equal(saves,1);
+});

@@ -15,6 +15,33 @@ function exercise(){
   one('#pomo-insight-note').value=text;one('#pomo-insight-save').click();
  }
  check(one('.insight-notes details').textContent.includes('<first>')&&document.querySelectorAll('.iy-stamp').length===2,'saved notes');
+ const action=(name,confirm=true,edit='')=>{
+  one('[data-note-action="'+name+'"]').click();
+  const modal=one('#insight-note-dialog:not(.is-closing)');
+  check(modal,'dialog '+name);
+  if(name==='edit')modal.querySelector('textarea').value=edit;
+  modal.querySelector(confirm?'[data-yes]':'[data-no]').click();
+ };
+ const active='[data-note-folder="active"]',archived='[data-note-folder="archived"]';
+ const original=one('.iy-stamp').textContent;
+ one('#pomo-insight-note').value='draft';
+ action('edit',true,'updated <note>');
+ check(one('.iy-stamp').textContent===original&&one('.iy-note-text').textContent==='updated <note>','edit with original date');
+ const edited=one('.iy-note-edited time').textContent;
+ check(edited.includes(' · ')&&one('.iy-note-edited time').dateTime,'last edit stamp');
+ action('archive',false);check(!one(archived+' article'),'cancel archive');
+ action('archive');check(one(archived+' .iy-note-text').textContent==='updated <note>','archive');
+ action('restore');check(one(active+' .iy-note-text').textContent==='updated <note>','restore');
+ check(one('.iy-note-edited time').textContent===edited,'preserved edit stamp');
+ action('archive');action('delete',false);check(one(archived+' article'),'cancel permanent delete');
+ action('delete');check(!one(archived+' article')&&one(active+' .iy-note-text').textContent==='<first>','delete one');
+ check(one('#pomo-insight-note').value==='draft','draft preserved');
+ for(const [kind,key] of [['week','2026-12-14'],['month','2026-12']]){
+  A.pomoInsightNotes[kind+':'+key]={text:kind,updatedAt:at};
+  openPomoInsight(kind,key);
+  action('edit',true,kind+' changed');action('archive');action('restore');
+  check(one(active+' .iy-note-text').textContent===kind+' changed',kind+' restore');
+ }
  check(insightCanEdit('month','2028-02','2028-02-29')&&!insightCanEdit('month','2028-02','2028-02-28'),'leap month');
  check(insightCanEdit('week','2026-12-14','2026-12-19')&&!insightCanEdit('week','2026-12-14','2026-12-21'),'week boundary');
  restoreInsightOrigin();
@@ -37,6 +64,7 @@ async function verify(browser,name,root){
   assert.equal(await page.evaluate(exercise),true);
   await page.locator('#analysis-reset').waitFor({state:'detached'});
   await page.evaluate(()=>openPomoInsight('day','2026-12-20'));
+  await page.locator('[data-note-folder="active"] summary').click();
   for(const [width,height] of sizes){
    await page.setViewportSize({width,height});
    await page.evaluate(()=>document.fonts.ready.then(()=>true));
@@ -53,10 +81,32 @@ async function verify(browser,name,root){
    assert.equal(await page.locator('.iy-archive-book').getAttribute('data-index'),expected);
   }
   await visit('todo');
-  await page.evaluate(()=>{A.backlogArchive=['a','b','a'];P.todo()});
+  await page.evaluate(()=>{A.backlog=['Read','Walk','Read'];A.backlogArchive=['a','b','a'];P.todo()});
+  const move=page.locator('.backlog-active').getByRole('button',{name:'Move all to today',exact:true});
+  for(const [width,height] of sizes){
+   await page.setViewportSize({width,height});
+   const rect=await move.boundingBox();
+   assert.ok(rect&&rect.width>0&&rect.x>=-1&&rect.x+rect.width<=width+1,name+' backlog button '+width);
+  }
+  await page.setViewportSize({width:320,height:568});
+  await move.click();
+  assert.deepEqual(await page.evaluate(()=>[A.backlog,A.backlogArchive,A.tasks.slice(-3).map(t=>t.t)]),[[],['a','b','a'],['Read','Walk','Read']]);
+  assert.ok(await move.isDisabled());
   await page.locator('.backlog-archive summary').click();
-  await page.getByText('Move all to today',{exact:true}).click();
+  await page.locator('.backlog-archive').getByText('Move all to today',{exact:true}).click();
   assert.deepEqual(await page.evaluate(()=>[A.backlogArchive.length,...A.tasks.slice(-3).map(x=>x.t)]),[0,'a','b','a']);
+  await page.evaluate(()=>{A.tasks=[];A.completedBatches={};A.plans={};P.todo()});
+  for(let n=1;n<=5;n++){
+   await page.locator('#nt').fill('Task '+n);
+   await page.locator('button[onclick="addT()"]').click();
+   await page.locator('#tl .ck').click();
+   assert.equal(await page.locator('#plan-input').isEnabled(),n===5);
+   assert.equal(await page.locator('.tomorrow-plan-add button').isEnabled(),n===5);
+  }
+  await page.locator('#plan-input').fill('Tomorrow');
+  await page.locator('.tomorrow-plan-add button').click();
+  assert.equal(await page.locator('#tomorrow-plans .task span').textContent(),'Tomorrow');
+  console.log('PASS',name,'five completed tasks unlock tomorrow');
   await visit('home');
   await page.locator('.iy-quiz button').first().click({timeout:10000});
   assert.equal(await page.locator('.iy-quiz .iy-right').count(),1);
@@ -69,7 +119,7 @@ async function verify(browser,name,root){
     box.querySelector('[data-next]').click();box.querySelector('[data-yes]').click();
     return !A.journal['2026-12-17']&&A.journal['2026-12-18'].text==='keep';
   }),true);
-  console.log('PASS',name,'focus days, notes, resets, fifth break, backlog, quiz and eight layouts');
+  console.log('PASS',name,'focus days, note editing, archive, restore, deletion, resets, fifth break, backlog, quiz and eight layouts');
  }finally{await page.close()}
 }
 module.exports={verify,exercise,sizes};
