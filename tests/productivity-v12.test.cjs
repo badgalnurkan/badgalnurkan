@@ -104,9 +104,11 @@ test('new account percentage requires activity and resets after a seven-day gap'
  vm.runInContext(extract('function activityBasedProgressPercent(', 'function accountProgressPercent(')+'\nthis.activityProgress=activityBasedProgressPercent',context);
  const pct=context.activityProgress;
  assert.equal(pct({activeDays:{}},'2026-11-18'),1);
- assert.equal(pct({activeDays:{'2026-11-15':true}},'2026-11-18'),1);
- assert.equal(pct({activeDays:{'2026-11-15':true,'2026-11-18':true}},'2026-11-18'),2);
+ assert.equal(pct({activeDays:{'2026-11-15':true}},'2026-11-18'),4);
+ assert.equal(pct({activeDays:{'2026-11-15':true,'2026-11-18':true}},'2026-11-18'),4);
  assert.equal(pct({activeDays:{'2026-11-01':true,'2026-11-18':true}},'2026-11-18'),1);
+ const first={activeDays:{'2026-11-15':true}};
+ for(let i=0;i<=8;i++)assert.equal(pct(first,'2026-11-'+(15+i)),i<7?i+1:1);
  const many={};
  for(let i=0;i<101;i++)many[new Date(Date.parse('2026-05-01T00:00:00Z')+i*86400000).toISOString().slice(0,10)]=true;
  assert.equal(pct({activeDays:many},'2026-08-09'),1);

@@ -68,8 +68,9 @@ module.exports=async function verifyReportsAndReminders(browser){
   assert.equal(await archiveDate.innerText(),'31.01.27');
   assert.equal(await archiveDate.getAttribute('datetime'),'2027-01-31');
   const archiveBefore=await page.evaluate(()=>JSON.stringify(A));
-  const previousPage=archive.getByRole('button',{name:'Önceki sayfa',exact:true}),nextPage=archive.getByRole('button',{name:'Sonraki sayfa',exact:true});
-  assert.equal(await previousPage.isDisabled(),true);
+  const nextPage=archive.getByRole('button',{name:'Sonraki sayfa',exact:true});
+  await archive.getByRole('button',{name:'Ön kapağa dön'}).click();
+  await archive.getByRole('button',{name:'Günlük kitabını aç',exact:true}).click();
   const pageCount=await archive.locator('.iy-archive-page').count();
   for(let i=1;i<pageCount;i++)await nextPage.click();
   assert.equal(await archive.locator('.iy-archive-page:visible').count(),1);
@@ -219,6 +220,7 @@ module.exports=async function verifyReportsAndReminders(browser){
   await page.locator('#analysis-reset').waitFor({state:'detached'});
   assert.match(await page.locator('.focus-history-totals').innerText(),/25 dk/);
   await page.getByRole('button',{name:'Analizi sıfırla'}).click();
+  await page.locator('#analysis-reset [data-full]').click();
   await page.getByRole('button',{name:'Evet',exact:true}).click();
   await page.getByText('Henüz bir veri görünmüyor. Görünmesi için başlayabilirsin.').waitFor();
   assert.equal(await page.locator('.insight-total,.focus-day').count(),0);

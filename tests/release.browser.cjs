@@ -1,0 +1,75 @@
+'use strict';
+const assert=require('node:assert/strict');
+const sizes=[[320,568],[375,812],[430,932],[844,390],[768,1024],[1440,900],[1920,1080],[3840,2160]];
+function exercise(){
+ const check=(ok,where)=>{if(!ok)throw Error(where)};
+ const one=s=>document.querySelector(s);
+ const at=Date.parse('2026-12-20T12:00Z');
+ A.focusHistory=[{at,seconds:1500,completed:true},{at:at-3600000,seconds:1200,completed:true}];
+ A.pomoInsightEvents=IYProfileMerge.appendInsightEvent({},'break',at+300000,300);
+ P.pomo();
+ one('.focus-day').click();
+ check(one('.insight-grid').textContent.includes('45m'),'combined day');
+ check(one('.insight-grid').textContent.includes('5m'),'break');
+ for(const text of ['<first>','second']){
+  one('#pomo-insight-note').value=text;one('#pomo-insight-save').click();
+ }
+ check(one('.insight-notes details').textContent.includes('<first>')&&document.querySelectorAll('.iy-stamp').length===2,'saved notes');
+ check(insightCanEdit('month','2028-02','2028-02-29')&&!insightCanEdit('month','2028-02','2028-02-28'),'leap month');
+ check(insightCanEdit('week','2026-12-14','2026-12-19')&&!insightCanEdit('week','2026-12-14','2026-12-21'),'week boundary');
+ restoreInsightOrigin();
+ askAnalysisReset();
+ one('#analysis-reset [data-index]').click();one('#analysis-reset [data-next]').click();one('#analysis-reset [data-yes]').click();
+ check(A.focusHistory.length===1&&A.focusHistory[0].seconds===1200,'selective reset');
+ check(insightData(A,'2026-12-20')['2026-12-20'].rest===300,'kept break');
+ Object.assign(pm,{run:1,ph:'b',n:5,lg:1,end:Date.now()-1000,segmentStart:Date.now()-61000});
+ pTick(true);
+ check(!pm.run&&pm.n===0&&pm.left===pm.w*60&&pm.ph==='w'&&!A.pomo.run,'fifth break');
+ return true;
+}
+async function verify(browser,name,root){
+ const page=await browser.newPage({reducedMotion:'reduce',serviceWorkers:'block'});
+ try{
+  await page.addInitScript(()=>localStorage.setItem('iydu.storage-notice.v1','test'));
+  await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+  const visit=key=>page.goto(root+'/review-app.html?lang=en&page='+key+'&date=2026-12-20',{waitUntil:'domcontentloaded'});
+  await visit('pomo');
+  assert.equal(await page.evaluate(exercise),true);
+  await page.locator('#analysis-reset').waitFor({state:'detached'});
+  await page.evaluate(()=>openPomoInsight('day','2026-12-20'));
+  for(const [width,height] of sizes){
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>document.fonts.ready.then(()=>true));
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' day overflow '+width);
+  }
+  await page.setViewportSize({width:320,height:568});
+  await visit('rep');
+  await page.evaluate(()=>M(iyArchiveMarkup([['2026-12-20',{text:'A'}],['2026-12-19',{text:'B'}]])));
+  await page.locator('.iy-archive-cover').click();
+  const panel=page.locator('.iy-archive-spread');
+  const width=(await panel.boundingBox()).width;
+  for(const [x,expected] of [[width-12,'1'],[12,'0']]){
+   await panel.click({position:{x,y:12}});
+   assert.equal(await page.locator('.iy-archive-book').getAttribute('data-index'),expected);
+  }
+  await visit('todo');
+  await page.evaluate(()=>{A.backlogArchive=['a','b','a'];P.todo()});
+  await page.locator('.backlog-archive summary').click();
+  await page.getByText('Move all to today',{exact:true}).click();
+  assert.deepEqual(await page.evaluate(()=>[A.backlogArchive.length,...A.tasks.slice(-3).map(x=>x.t)]),[0,'a','b','a']);
+  await visit('home');
+  await page.locator('.iy-quiz button').first().click({timeout:10000});
+  assert.equal(await page.locator('.iy-quiz .iy-right').count(),1);
+  await page.evaluate(()=>{A.journal={'2026-12-18':{text:'keep'},'2026-12-17':{text:'remove'}};goTo('app','set')});
+  await page.locator('#mn').waitFor();
+  assert.equal(await page.evaluate(()=>{
+    resetSys();
+    const box=document.querySelector('#reset-modal');
+    [...box.querySelectorAll('label')].find(x=>x.textContent.includes('2026-12-17')).querySelector('input').click();
+    box.querySelector('[data-next]').click();box.querySelector('[data-yes]').click();
+    return !A.journal['2026-12-17']&&A.journal['2026-12-18'].text==='keep';
+  }),true);
+  console.log('PASS',name,'focus days, notes, resets, fifth break, backlog, quiz and eight layouts');
+ }finally{await page.close()}
+}
+module.exports={verify,exercise,sizes};

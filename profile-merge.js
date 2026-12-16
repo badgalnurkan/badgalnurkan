@@ -250,6 +250,16 @@ const IYProfileMerge=(()=>{
     return { merged, conflicts };
   }
 
-  return {merge,equal,appendInsightEvent,insightEventDays};
+  function eventList(events){
+    const ids=insightTokenSet(events);
+    return ids?[...ids].map(id=>({id,...insightDecode(id)})):[];
+  }
+  function removeEvents(events,ids){
+    const current=insightTokenSet(events);
+    if(!current||ids.some(id=>!current.has(id)))throw Error('SYNC_INVALID_INSIGHT_EVENT');
+    for(const id of ids)current.delete(id);
+    return insightPack(current);
+  }
+  return {merge,equal,appendInsightEvent,insightEventDays,eventList,removeEvents};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=IYProfileMerge;

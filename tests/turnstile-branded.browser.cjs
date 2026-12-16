@@ -22,7 +22,7 @@ async function main(){
  let standaloneLoads=0;
  const server=createServer(async(req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
-  const type=path==='/'||path==='/verification.html'?mime['index.html']:mime[path.slice(path.lastIndexOf('.'))];
+  const type=path==='/'||path==='/verification.html'||path==='/review-app.html'?mime['index.html']:mime[path.slice(path.lastIndexOf('.'))];
   try{
    if(!type||req.method!=='GET'||(path!=='/'&&!/^\/[a-z.-]+$/.test(path)))throw Error('Not a test asset');
    if(path==='/verification.html')standaloneLoads++;
@@ -119,6 +119,7 @@ async function main(){
   assert.equal(await page.locator('#p').inputValue(),'test-placeholder-only');
   assert.ok(await page.evaluate(()=>IYTurnstile.ready()));
   console.log('PASS',browserName,'stalled inline check recovered via standalone test widget');
+  await require('./release.browser.cjs').verify(browser,browserName,appUrl.slice(0,-1));
  }finally{
   await browser?.close();
   server.close();

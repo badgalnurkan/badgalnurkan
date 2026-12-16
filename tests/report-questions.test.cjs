@@ -159,8 +159,9 @@ test('period suggestions have distinct wording and exhaust without duplicates af
   const bank=f.banks['review.random.'+kind];assert.ok(bank.tr.length>=12);
   assert.ok(bank.tr.every(text=>text.startsWith(kind==='week'?'Bu hafta':'Bu ay')));
   context.DB.lang='tr';
-  for(let i=0;i<=bank.tr.length;i++)f.addRandQ(key);
-  const rows=context.A.qs[key];assert.equal(rows.length,bank.tr.length);
+  const size=bank.tr.length+f.banks["previous."+kind].tr.length+f.banks["ahead."+kind].tr.length;
+  for(let i=0;i<=size;i++)f.addRandQ(key);
+  const rows=context.A.qs[key];assert.equal(rows.length,size);assert.match(rows[1].qid,/^ahead\./);assert.match(rows[2].qid,/^previous\./);
   assert.equal(new Set(rows.map(q=>q.qid)).size,rows.length);
  }
 });

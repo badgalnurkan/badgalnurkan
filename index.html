@@ -1858,6 +1858,24 @@ main#mn.an{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
  #mn .row:has(#su,#sn)>*{width:100%!important;min-width:0;grid-column:1}
  #app .welcome-identity-choices{min-width:min(100%,7.6rem)}
 }
+@keyframes iy-no-shake{25%{transform:translateX(-3px)}55%{transform:translateX(3px)}80%{transform:translateX(-1px)}}
+@media(prefers-reduced-motion:no-preference){.iy-pulse{animation:iy-no-shake .29s ease-out!important}}
+body :is(button.iy-miss,.iy-quiz .iy-miss,.iy-no,.xx.on){background:#ad2539!important;border-color:#ad2539!important;color:white!important;opacity:1!important}
+.iy-quiz .iy-right{background:#14683c!important;color:white!important;opacity:1!important}
+.iy-quiz{display:grid;gap:.5rem;margin-top:.7rem;color:var(--ink)}
+.iy-quiz button,.focus-history .focus-day{width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.iy-stamp{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.insight-notes{margin-top:1rem}.insight-notes details{margin-top:.8rem}.insight-notes p{white-space:pre-wrap;overflow-wrap:anywhere}
+#pomo-insight-save[hidden],#pomo-insight-edit-notice[hidden]{display:none!important}
+#pomo-insight-note[readonly]{cursor:not-allowed;opacity:.65}
+.iy-archive-spread{cursor:pointer}
+.iy-wait{position:relative}.iy-wait .security-form{opacity:.45;filter:grayscale(1);pointer-events:none}
+#account-password-form .iy-wait-hit{position:absolute;inset:0;width:100%;height:100%;background:transparent!important;box-shadow:none!important;border:none!important;cursor:not-allowed;transform:none!important;scale:1!important}
+.iy-select label{display:flex;align-items:center;gap:.65rem;overflow-wrap:anywhere;min-height:44px;cursor:pointer}
+.iy-select input[type=checkbox]{width:1.2rem;height:1.2rem;flex:none;accent-color:var(--acc);appearance:auto}
+.iy-select summary{padding:.7rem 0;cursor:pointer;font-weight:bold}
+.iy-select details{border-bottom:1px solid var(--ln)}
+.iy-select .row{margin-top:1rem;flex-wrap:wrap}
 </style>
 <link rel="stylesheet" href="/account-security.css">
 <meta name="referrer" content="no-referrer">
@@ -2666,6 +2684,7 @@ const PLANQ_TR={week:["Gelecek hafta öncelikli hedefin ne?","Bu hedef için han
 const PLAN_RQ_EN={"week": ["What will you say no to next week to protect your focus?", "Which small task will you finish first next week?", "What might interrupt your plan next week, and what is your backup?", "How will you make room for rest next week?", "Whose feedback will you ask for first next week?", "Which day will you set aside for a difficult task next week?", "Which meeting or task could you shorten next week?", "What would you like to try for the first time next week?", "What could you prepare in advance to make next week easier?", "How will you decide when to ask for help next week?"], "month": ["Which milestone will you aim for by the middle of next month?", "What resource or support will you need next month?", "Which commitment will you simplify next month?", "What reward will help you stay consistent next month?", "What will you try delegating next month?", "When will you review your progress next month?", "Which skill will you make time to practice next month?", "Which project decision do you need to make early next month?", "What will count as enough progress on one goal next month?", "Which commitment could you take off your calendar next month?"]};
 const PLAN_RQ_TR={"week": ["Gelecek hafta odağını korumak için neye hayır diyeceksin?", "Gelecek hafta ilk olarak hangi küçük işi tamamlayacaksın?", "Gelecek hafta planını ne aksatabilir ve yedek planın ne?", "Gelecek hafta dinlenmeye nasıl yer açacaksın?", "Gelecek hafta önce kimden geri bildirim isteyeceksin?", "Gelecek hafta zor bir iş için hangi günü ayıracaksın?", "Gelecek hafta hangi toplantı veya işi kısaltabilirsin?", "Gelecek hafta neyi ilk kez denemek istersin?", "Gelecek hafta hangi hazırlığı önceden yapmak işini kolaylaştırır?", "Gelecek hafta ne zaman yardım istemeye karar vereceksin?"], "month": ["Gelecek ayın ortasına kadar hangi aşamaya ulaşmayı hedefliyorsun?", "Gelecek ay hangi kaynağa veya desteğe ihtiyacın olacak?", "Gelecek ay hangi sorumluluğunu sadeleştireceksin?", "Gelecek ay düzenini korumak için kendine nasıl bir ödül vereceksin?", "Gelecek ay hangi işi devretmeyi deneyeceksin?", "Gelecek ay ilerlemeni hangi tarihte gözden geçireceksin?", "Gelecek ay hangi beceriyi uygulamak için fırsat yaratacaksın?", "Gelecek ay bir projen için hangi kararı erkenden vermen gerekiyor?", "Gelecek ay bir hedef için yeterli ilerleme nasıl görünecek?", "Gelecek ay hangi işi programından çıkarabilirsin?"]};
 const REPORT_QUESTION_BANKS={
+"previous.week": {"tr": ["Geçen hafta seni en çok hangi olay etkiledi?", "Geçen hafta öğrendiğin hangi şeyi bu hafta kullandın?", "Geçen hafta verdiğin hangi kararın etkisini hâlâ hissediyorsun?", "Geçen hafta kimin desteği aklında kaldı?"], "en": ["Which event affected you most last week?", "What did you learn last week and use this week?", "Which decision from last week still affects you?", "Whose support stood out last week?"]}, "ahead.week": {"tr": ["Gelecek hafta en çok neyi bekliyorsun?", "Gelecek hafta kendine nasıl zaman ayıracaksın?", "Gelecek hafta neyi farklı denemek istersin?", "Gelecek hafta hangi hedefle başlayacak?"], "en": ["What are you looking forward to next week?", "How will you make time for yourself next week?", "What would you like to try differently next week?", "Which goal will you start next week with?"]}, "previous.month": {"tr": ["Geçen ay seni en çok hangi olay etkiledi?", "Geçen ay öğrendiğin hangi şeyi bu ay kullandın?", "Geçen ay verdiğin hangi kararın etkisini hâlâ hissediyorsun?", "Geçen ay kimin desteği aklında kaldı?"], "en": ["Which event affected you most last month?", "What did you learn last month and use this month?", "Which decision from last month still affects you?", "Whose support stood out last month?"]}, "ahead.month": {"tr": ["Gelecek ay en çok neyi bekliyorsun?", "Gelecek ay kendine nasıl zaman ayıracaksın?", "Gelecek ay neyi farklı denemek istersin?", "Gelecek ay hangi hedefle başlayacak?"], "en": ["What are you looking forward to next month?", "How will you make time for yourself next month?", "What would you like to try differently next month?", "Which goal will you start next month with?"]},
   'review.random.week':{
   "tr": [
     "Bu hafta hangi işi bitirmek sana rahat bir nefes aldırdı?",
@@ -2883,7 +2902,7 @@ function ensureProgressState(account,asOf){
  const day=validProgressDate(asOf)?asOf:new Date().toISOString().slice(0,10),state=account.progressState;
  const valid=state&&Number.isFinite(state.base)&&state.base>=1&&validProgressDate(state.through);
  if(valid&&state.version===3&&(state.startedOn===''||validProgressDate(state.startedOn))){
-  if(!state.startedOn&&hasProgressActivity(account,day)){
+  if(!account.progressReset&&!state.startedOn&&hasProgressActivity(account,day)){
    state.startedOn=progressFirstActivityDay(account,day);state.base=1;state.through=progressPreviousDay(state.startedOn);
   }
   return state;
@@ -2911,12 +2930,10 @@ function activityBasedProgressPercent(account,asOf){
   const dates=Object.entries(account?.activeDays||{}).filter(([day,active])=>active===true&&validProgressDate(day)&&day<=asOf)
     .map(([day])=>day).sort();
   if(!dates.length||progressDayDistance(dates[dates.length-1],asOf)>=7)return 1;
-  let previous='',count=0;
-  for(const date of dates){
-    if(previous&&progressDayDistance(previous,date)>=7)count=0;
-    count++;previous=date;
-  }
-  return ((Math.max(1,count)-1)%100)+1;
+  let start=dates.length-1;
+  while(start>0&&progressDayDistance(dates[start-1],dates[start])<7)start--;
+  return 1+progressDayDistance(dates[start],asOf)%100;
+
 }
 function accountProgressPercent(account,asOf){
   if(!account||typeof account!=='object')return 1;
@@ -2966,12 +2983,12 @@ function usernameSuggestions(name,used=[]){
 function recordActivity(){
   if(!A)return;
   if(!A.activeDays||typeof A.activeDays!=='object')A.activeDays={};
-  const day=today(),state=ensureProgressState(A,day);
+  const day=A.progressPolicy==='activity-7d-v1'&&typeof istanbulDayKey==='function'?istanbulDayKey():today(),state=ensureProgressState(A,day);
   if(!state.startedOn){state.startedOn=day;state.base=1;state.through=progressPreviousDay(day)}
-  A.activeDays[day]=true;
+  delete A.progressReset;A.activeDays[day]=true;
   return save();
 }
-const pct=()=>accountProgressPercent(A,today());
+const pct=()=>accountProgressPercent(A,A?.progressPolicy==='activity-7d-v1'?istanbulDayKey():today());
 const dayCount=pct;
 const pctStart=()=>A&&A.pctFrom||today();
 const startDay=pctStart;
@@ -3248,9 +3265,13 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.3.14';
-const SITE_RELEASE='2026-12-15-v1314-standalone-verification';
+const SITE_VERSION='1.3.15';
+const SITE_RELEASE='2026-12-16-v1315-focus-days';
 const SITE_CHANGES=[
+ {date:'2026-12-16',trTitle:'Günlük odak ve raporlar',enTitle:'Daily focus and reports',items:[
+ ['Odak günlerini aç, dönem notlarını incele ve sıfırlanacak kayıtları seç. Beşinci molanın ardından sayaç durur.','Open focus days, review period notes and select records to reset. The timer stops after the fifth break.'],
+ ['Yeni rapor sorularını keşfet. Arşivdeki görevleri birlikte taşı, günlüğü dokunarak çevir ve haber yoksa günün sorusunu yanıtla.','Explore new prompts, move archived tasks together, tap journal pages and try a daily quiz when news is unavailable.']
+ ]},
  {date:'2026-12-15',trTitle:'Giriş doğrulaması',enTitle:'Sign-in verification',items:[
  ['Cloudflare zaman aşımı veya kutu yükleme hatası bildirdiğinde kontrol bir kez daha denenir.','The security check retries once if Cloudflare reports a timeout or a frame loading error.'],
  ['Robot kontrolü takılırsa “Ayrı pencerede doğrula” seçeneğini kullanabilirsin. Yazdıkların giriş formunda kalır.','If the security check stalls, choose “Verify in a separate window”. Your input stays on the original form.']
@@ -3648,6 +3669,7 @@ function reviewArchivedProject(button,index,done){
  if(!item||!item.archivedAt||projectReminderDeleted(item)||String(item.archivedAt)!==button.dataset.archived)return;
  item.completedReminder=done;
  save();refreshTimedArchive('projects');
+ if(!done){vibrateTask();document.querySelector('.iy-miss[data-archived="'+Number(item.archivedAt)+'"]')?.classList.add('iy-pulse')}
 }
 function timedArchiveRecords(kind){
  const records=kind==='notes'?ensureTimedArchive().notes.map((item,index)=>
@@ -3657,7 +3679,7 @@ function timedArchiveRecords(kind){
   +'<button type="button" class="g s" onclick="confirmDeleteTimedArchiveNote('+index+')">'+t('delete')+'</button></div></article>'):
   archivedProjectReminders().map(({project,index})=>
   '<article class="note-tile"><b>'+esc(project.reminderLabel||project.n)+'</b><p>'+esc(project.d)+(typeof project.completedReminder==='boolean'?(project.completedReminder?(tr()?' · Tamamlandı':' · Completed'):(tr()?' · Tamamlanmadı':' · Not completed')):'')+'</p><div class="row">'
-  +[true,false].map(done=>`<button type="button" class="g s" data-archived="${esc(String(project.archivedAt))}" aria-pressed="${project.completedReminder===done}" onclick="reviewArchivedProject(this,${index},${done})">${done?(tr()?'Yapıldı':'Done'):(tr()?'Yapılmadı':'Not done')}</button>`).join('')
+  +[true,false].map(done=>`<button type="button" class="g s ${!done&&project.completedReminder===false?'iy-miss':''}" data-archived="${esc(String(project.archivedAt))}" aria-pressed="${project.completedReminder===done}" onclick="reviewArchivedProject(this,${index},${done})">${done?(tr()?'Yapıldı':'Done'):(tr()?'Yapılmadı':'Not done')}</button>`).join('')
   +'<button type="button" class="g s" onclick="restoreTimedArchiveProject('+index+')">'+(tr()?'Düzenle / geri yükle':'Edit / restore')+'</button>'
   +'<button type="button" class="g s" onclick="confirmDeleteTimedArchiveProject('+index+')">'+t('delete')+'</button></div></article>');
  return records.join('')||'<p class="mut">'+t('noRecords')+'</p>';
@@ -4980,6 +5002,11 @@ setInterval(()=>{if(A&&A.day!==today())shell();if(A&&view==='app'&&pg==='rep'&&r
  if(A&&pg==='pomo'&&view==='app')updatePomoInsightEditWindow();},1000);
 // Daily content has an independent lifecycle: no account writes or full-page rerender.
 function refreshDailyContent(){
+ if(A&&view==='app'&&A.progressPolicy==='activity-7d-v1'){
+  const el=document.querySelector('[data-progress-number],.pct-big');
+  const day=istanbulDayKey();
+  if(el&&el.dataset.day!==day){el.dataset.day=day;el.textContent='%'+pct()}
+ }
  if(!A||view!=='app'||pg!=='home')return;
  const day=istanbulDayKey(),lang=DB.lang==='tr'?'tr':'en';
  const fact=document.getElementById('daily-fact');
@@ -5034,7 +5061,7 @@ P.home=()=>{
     return`<div class="task project-task"><span>${esc(p.reminderLabel||p.n)}${display?' · '+display:''}${custom}${p.reviewDueAt?'<small class="mut">'+(tr()?' · Tamamlandı mı?':' · Completed?')+'</small>':''}</span><button class="g s" onclick="editProjectReminder(${i})">${tr()?'Düzenle':'Edit'}</button><button class="g s" onclick="confirmArchiveProject(${i})">${tr()?'Arşivle':'Archive'}</button></div>`;
   }).join('');
   M(`<div class="card iy-quote" data-day="${istanbulDayKey()}" data-lang="${tr()?'tr':'en'}"><div class="mut">${t('quoteOfTheDay')}</div><h2>“${esc(q)}”</h2></div>
-  ${dailyFactCard()}${A.authUid?`<div class="card sync-home"><button type="button" class="g" onclick="IYReconcile.show()">${tr()?'Bekleyen kayıtları incele':'Review pending entries'}</button></div>`:''}<div class="card"><h2>${t('dailyReport')} — ${fmt(today())}</h2><p>${dn}/${it.length} ${t('tasksDone')} · ${t('total')} <b>%${pct()}</b></p><div class="bar"><i style="width:${it.length?dn/it.length*100:0}%"></i></div><p class="mut">${t('pctHint')}</p></div>
+  ${dailyFactCard()}${A.authUid?`<div class="card sync-home"><button type="button" class="g" onclick="IYReconcile.show()">${tr()?'Bekleyen kayıtları incele':'Review pending entries'}</button></div>`:''}<div class="card"><h2>${t('dailyReport')} — ${fmt(today())}</h2><p>${dn}/${it.length} ${t('tasksDone')} · ${t('total')} <b data-progress-number>%${pct()}</b></p><div class="bar"><i style="width:${it.length?dn/it.length*100:0}%"></i></div><p class="mut">${A.progressPolicy==='activity-7d-v1'?(tr()?'İlk gün %1. Her gün bir puan artar. Yedi gün etkinlik olmayınca veya %100’den sonra %1’e döner.':'Start at 1% and gain one point each day. Reset to 1% after seven days without activity or after 100%.'):t('pctHint')}</p></div>
   <div class="card iy-journal"><h2>${tr()?'Kısa günlük':'Daily journal'}</h2><p class="mut">${tr()?'Bugünün kısa notu; Raporlar → Geçmiş özet bölümünde saklanır.':'Today\'s note appears in Reports → Past summary.'}</p><textarea id="journal-input" rows="4" maxlength="2000" aria-describedby="journal-input-error" oninput="updateJournalCounter(this);clearInputError(this,'journal-input-error')" placeholder="${tr()?'Bugün neler oldu?':'How was your day?'}"></textarea><p id="journal-input-error" class="report-field-error" role="status" aria-live="polite"></p><div class="row"><button onclick="saveJournal()">${t('save')}</button><span class="mut" id="journal-counter" aria-live="polite">0/2000</span></div></div>
   <div class="card"><div class="row"><h2>${t('projectReminders')}</h2><button type="button" class="g s" id="timed-archive-projects-trigger" data-timed-archive-trigger onclick="showTimedArchive('projects')">${timedArchiveButtonText('projects')}</button></div>${reminderDeadline()}${pr||'<p class="mut">'+t('noProjects')+'</p>'}<form class="project-add" novalidate onsubmit="event.preventDefault();addProj()"><div class="validation-field"><textarea id="pn" rows="1" maxlength="40" oninput="clearInputError(this,'project-add-error')" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();this.form.requestSubmit()}" aria-label="${t('projectName')}" aria-describedby="project-add-error" placeholder="${t('projectName')}" required></textarea><p id="project-add-error" class="project-add-error report-field-error" role="status" aria-live="polite"></p></div><div class="project-date-field"><label for="pd">${tr()?'Proje tarihi':'Project date'}</label><input id="pd" type="date" oninput="clearInputError(this,'project-date-error')" min="${today()}" aria-label="${tr()?'Proje tarihi':'Project date'}" aria-describedby="project-date-error" required><p id="project-date-error" class="report-field-error" role="status" aria-live="polite"></p></div><button type="submit">${t('add')}</button></form><p class="mut reminder-help">${tr()?'Varsayılan hatırlatma: proje günü Türkiye saatiyle 09.00. Her projenin Hatırlatma düğmesinden saati değiştirebilirsin.':'Default reminder: 09:00 Türkiye time on the project date. Use each project’s Reminder button to change it.'}</p></div>`);
   if(typeof IYFacts!=='undefined')IYFacts.refresh(istanbulDayKey(),tr());
@@ -5131,7 +5158,7 @@ P.todo=()=>{
   const todayTasksMarkup=renderedTodayTasks||`<p class="mut">${esc(emptyTodayText)}</p>`;
   M(`<div class="card"><h2>${t('today')} — ${fmt(today())}</h2><div class="task-sort-control"><label for="task-sort-mode">${tr()?'Sıralama':'Sort by'}</label><select id="task-sort-mode" class="task-sort-select" onchange="setTaskOrder(this.value)"><option value="manual" ${taskSortMode()==='manual'?'selected':''}>${tr()?'Manuel':'Manual'}</option><option value="alpha" ${taskSortMode()==='alpha'?'selected':''}>${tr()?'Alfabetik (A–Z)':'Alphabetical (A–Z)'}</option><option value="newest" ${taskSortMode()==='newest'?'selected':''}>${tr()?'En yeni eklenen':'Newest added'}</option><option value="reverse" ${taskSortMode()==='reverse'?'selected':''}>${tr()?'En sondan başa':'Last to first'}</option></select></div><div id="tl">${todayTasksMarkup}</div><div class="row" style="margin-top:.8rem"><textarea rows="1" class="task-compose" id="nt" aria-describedby="nt-error" oninput="clearInputError(this,'nt-error')" maxlength="120" aria-label="${dayFinished?(tr()?'Yarın için yeni görev':'New task for tomorrow'):t('newTask')}" placeholder="${dayFinished?(tr()?'Yarın için yeni görev':'New task for tomorrow'):t('newTask')}" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();addT()}"></textarea><button onclick="addT()">${dayFinished?(tr()?'Yarına ekle':'Add tomorrow'):t('add')}</button><button type="button" class="g s" onclick="suggestRandomTask()">${tr()?'Rastgele görev öner':'Suggest random task'}</button></div><p id="nt-error" class="report-field-error todo-entry-error" role="status" aria-live="polite"></p></div>
   <div class="card"><h2>${tr()?'Yarın için planlama':'Plan for tomorrow'} · ${fmt(next)}</h2><p class="mut">${tr()?'Bugünkü tüm görevleri tamamladığında buraya yazdıkların yarın açılır.':'Complete all of today\'s tasks to unlock tomorrow\'s list.'}</p><div id="tomorrow-plans">${planned||'<p class="mut">'+(tr()?'Henüz plan yok.':'No plans yet.')+'</p>'}</div><div class="tomorrow-plan-add"><textarea rows="1" class="task-compose" id="plan-input" aria-describedby="plan-input-error" oninput="clearInputError(this,'plan-input-error')" ${dayFinished?'':'disabled'} maxlength="120" placeholder="${tr()?'Yarın ne yapacaksın?':'Tomorrow\'s task'}" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();addTomorrowPlan()}"></textarea><button onclick="addTomorrowPlan()" ${dayFinished?'':'disabled'}>${tr()?'Yarına ekle':'Add tomorrow'}</button></div><p id="plan-input-error" class="report-field-error" role="status" aria-live="polite"></p>${dayFinished?'':`<small class="mut">${tr()?'Önce bugünkü görevlerin tümünü tamamla.':'Complete all of today\'s tasks first.'}</small>`}</div>
-  <div class="card"><h2>${t('backlog')} (${A.backlog.length}/10)</h2>${bl||'<p class="mut">'+t('noRecords')+'</p>'}</div><section class="card backlog-archive"><details class="${A.backlogArchive?.length?'iy-folder':''}"><summary>${tr()?'Birikim arşivi':'Backlog archive'} · ${(A.backlogArchive||[]).length}</summary><div class="backlog-archive-list">${archivedBacklog||'<p class="mut">'+t('noRecords')+'</p>'}</div></details></section>`);
+  <div class="card"><h2>${t('backlog')} (${A.backlog.length}/10)</h2>${bl||'<p class="mut">'+t('noRecords')+'</p>'}</div><section class="card backlog-archive"><details class="${A.backlogArchive?.length?'iy-folder':''}"><summary>${tr()?'Birikim arşivi':'Backlog archive'} · ${(A.backlogArchive||[]).length}</summary><div class="backlog-archive-list">${archivedBacklog||'<p class="mut">'+t('noRecords')+'</p>'}</div>${archivedBacklog?`<button class="g s" onclick="moveArchiveToday()">${tr()?'Hepsini bugüne taşı':'Move all to today'}</button>`:''}</details></section>`);
 };
 function vibrateTask(){try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}}
 const tk=(x,i)=>`<div class="task orderable-row ${x.s}" id="t${i}" data-task-index="${i}"><button type="button" class="g s task-grip" ${taskSortMode()!=='manual'?'disabled aria-disabled="true"':''} aria-label="${tr()?'Görevi taşı':'Reorder task'}" title="${tr()?'Sürükle veya ok tuşlarını kullan':'Drag or use arrow keys'}" onpointerdown="startRowReorder(event,${i},taskReorderList)" onpointermove="previewRowReorder(event)" onpointerup="finishRowReorder(event)" onpointercancel="cancelRowReorder(event)" onlostpointercapture="cancelRowReorder(event)" onkeydown="rowReorderKey(event,${i},taskReorderList)">☰</button><span class="task-label">${esc(x.t)}</span><button class="ck ${x.s==='done'?'on':''}" aria-label="${t('done')}" onclick="mk(${i},'done')">✓</button><button class="xx ${x.s==='miss'?'on':''}" aria-label="${t('notDone')}" onclick="mk(${i},'miss')">✕</button><button class="g s" onclick="editTask(${i})">${tr()?'Düzenle':'Edit'}</button><button class="g s d" onclick="delT(${i})">${t('delete')}</button></div>`;
@@ -5290,6 +5317,12 @@ function allTodayTasksArchived(){
   return A && A.day===today() && A.tasks.length===0 &&
     Array.isArray(A.completedBatches?.[today()]) && A.completedBatches[today()].length>0;
 }
+function moveArchiveToday(){
+ if(!A||pg!=='todo'||!A.backlogArchive?.length)return;
+ if(A.day!==today()){roll();P.todo();return}
+ const tasks=A.backlogArchive.map((t,i)=>({id:rndHex(16),t,s:'',createdAt:Date.now()+i}));
+ A.tasks=A.tasks.concat(tasks);A.backlogArchive=[];recordActivity();P.todo();
+}
 function fromBack(i,archived=false){
   const list=archived?A?.backlogArchive:A?.backlog;if(!Array.isArray(list)||!Number.isInteger(i)||!list[i])return;
   if(allTodayTasksArchived()){
@@ -5318,6 +5351,7 @@ function mk(i,status){
   x.s=x.s===status?'':status;
   const allDone=archiveFinishedTasks();
   vibrateTask();recordActivity();P.todo();
+  if(status==='miss'&&typeof document!=='undefined')document.getElementById('t'+i)?.classList.add('iy-pulse');
   if(allDone)toast(tr()?'Bugünkü görevler Raporlar’a kaydedildi. Yeni görevler yarına planlanacak.':'Today’s tasks were saved to Reports. New tasks will go to tomorrow.',null,true);else if(typeof toast==='function')toast(tr()?'Görev durumu güncellendi.':'Task status updated.',null,true);
 }
 function archiveFinishedTasks(){
@@ -5485,7 +5519,7 @@ let archiveRequest=null;
 function confirmArchiveProject(index){
  const item=A?.projects?.[index];if(!item||item.archivedAt||projectReminderDeleted(item))return;
  archiveRequest={owner:A,item,index,kind:'project'};
- openModal('archive-confirm',`<h2>${tr()?'Projeyi tamamladın mı?':'Did you complete the project?'}</h2><p>${esc(item.reminderLabel||item.n)}</p><p class="mut">${tr()?'Her iki yanıt da hatırlatmayı arşivler.':'Either answer archives this reminder.'}</p><div class="row"><label class="review-choice"><input type="checkbox" onchange="if(this.checked)applyArchiveRequest(true)">${t('yes')}</label><label class="review-choice"><input type="checkbox" onchange="if(this.checked)applyArchiveRequest(false)">${t('no')}</label><button class="g" onclick="cancelArchiveRequest()">${tr()?'Vazgeç':'Cancel'}</button></div>`);
+ openModal('archive-confirm',`<h2>${tr()?'Projeyi tamamladın mı?':'Did you complete the project?'}</h2><p>${esc(item.reminderLabel||item.n)}</p><p class="mut">${tr()?'Her iki yanıt da hatırlatmayı arşivler.':'Either answer archives this reminder.'}</p><div class="row"><label class="review-choice"><input type="checkbox" onchange="if(this.checked)applyArchiveRequest(true)">${t('yes')}</label><label class="review-choice iy-no"><input type="checkbox" onchange="if(this.checked)applyArchiveRequest(false)">${t('no')}</label><button class="g" onclick="cancelArchiveRequest()">${tr()?'Vazgeç':'Cancel'}</button></div>`);
 }
 function delNote(k){
  const value=A?.future?.[k];if(!value)return;
@@ -5503,12 +5537,18 @@ function applyArchiveRequest(completed){
   const due=item.reviewDueAt||projectReminderTime(item);delete item.reviewDueAt;
   item.completedReminder=completed===true;item.archivedAt=now;if(Number.isFinite(due))item.reminderArchivedAt=due;item.reminderEnabled=false;delete item.reminderAt;
   reviewReminderBatches(now);
+  if(!completed)vibrateTask();
  }else{
   if(A.future?.[req.key]!==req.value||A.futureMeta?.[req.key]!==req.meta)return false;
   ensureTimedArchive().notes.push({key:req.key,text:String(req.value),meta:{...req.meta},archivedAt:now});
   delete A.future[req.key];if(A.futureMeta)delete A.futureMeta[req.key];
  }
- save();toast(tr()?'Arşive taşındı.':'Moved to archive.');if(pg==='pc')P.pc();else P.home();return true;
+ save();toast(tr()?'Arşive taşındı.':'Moved to archive.');
+ if(completed===false&&typeof document!=='undefined'){
+  const feedback=document.querySelector('#archive-confirm .iy-no');
+  feedback?.classList.add('iy-pulse');
+ }
+ if(pg==='pc')P.pc();else P.home();return true;
 }
 function openProgressMonth(y,mo){
  openModal('progress-month-picker',`<h2>${tr()?'Ay ve yıl seç':'Choose month and year'}</h2><form onsubmit="event.preventDefault();jumpProgressMonth()">
@@ -5573,6 +5613,10 @@ function periodDefaultQuestions(kind,key,scope='review'){
   for(let i=mixed.length-1;i>0;i--){
     seed=(Math.imul(seed,1664525)+1013904223)>>>0;
     const j=seed%(i+1);[mixed[i],mixed[j]]=[mixed[j],mixed[i]];
+  }
+  if(scope==='review'){
+    const previous=REPORT_QUESTION_BANKS['previous.'+kind][lang],ahead=REPORT_QUESTION_BANKS['ahead.'+kind][lang];
+    return [mixed[0],ahead[(seed>>>8)%ahead.length],previous[(seed>>>16)%previous.length]].map(q=>makeReportQuestion(q));
   }
   return mixed.slice(0,3).map(q=>makeReportQuestion(q));
 }
@@ -5831,7 +5875,8 @@ function addRandQ(k,scope='review',formPeriod){
  const bankId=(scope==='plan'?'plan.random.':'review.random.')+kind;
  const rows=reportQuestionStore(scope)[k]||=[];
  const used=new Set(rows.map(q=>q.qid||reportQuestionId(q.q)));
- const options=REPORT_QUESTION_BANKS[bankId][tr()?'tr':'en'].filter((text,i)=>!used.has(bankId+':'+i)&&!rows.some(q=>q.q===text));
+ const ids=scope==='plan'?[bankId]:[bankId,'previous.'+kind,'ahead.'+kind];
+ const options=ids.flatMap(id=>REPORT_QUESTION_BANKS[id][tr()?'tr':'en'].filter((text,i)=>!used.has(id+':'+i)&&!rows.some(q=>q.q===text)));
  if(!options.length){toast(tr()?'Bu dönem için tüm önerileri ekledin.':'You have added all suggestions for this period.');return}
  rows.push(makeReportQuestion(options[Math.floor(Math.random()*options.length)]));save();P.rep();
 }
@@ -5873,7 +5918,8 @@ function periodReportForm(kind,key,next){
   if(!A.qs[next])A.qs[next]=periodDefaultQuestions(kind,next,'review');
   const fields=groups.map(([scope,k,title])=>{
     const records=reportQuestionStore(scope);
-    if(!Array.isArray(records[k]))records[k]=periodDefaultQuestions(kind,k,scope);
+    const unusedReview=scope==='review'&&records[k]?.length===3&&Array.isArray(records[k])&&records[k].every(q=>q?.qid?.startsWith('review.random.'+kind+':')&&!String(q.a||'').trim());
+    if(!Array.isArray(records[k])||unusedReview)records[k]=periodDefaultQuestions(kind,k,scope);
     const locked=reportGroupLocked(scope,k);
     const body=locked?reportLockedNotice():qb(k,records[k],false,scope,key)+`<button type="button" class="g s" onclick="if(currentReportForm(this))addRandQ('${k}','${scope}','${key}')">${t('randomQuestion')}</button>`;
     return `<section class="${scope==='plan'?'report-plan-period':'report-review-period'}" id="report-group-${scope}-${k}"><h3>${title}</h3>${body}</section>`;
@@ -5935,7 +5981,7 @@ function reportDetailView(){
         const submitted=A.annualReports?.[k]?.answers;
         const answers=submitted||A.annualDrafts?.[k]?.answers||[];
         const title=submitted?(tr()?'Yıllık özet':'Annual summary'):(tr()?'Yıllık özet (tamamlanmadı)':'Annual summary (not completed)');
-        return `<article class="note-tile"><b>${title} · ${esc(k)}</b>${ANNUAL_QUESTIONS.map((question,i)=>`<div><b>${question[tr()?0:1]}</b><p>${esc(answers[i]||'')}</p></div>`).join('')}</article>`;
+        return `<article class="note-tile"><b>${title} · ${esc(k)}</b>${annualPrompts(k,A.annualReports?.[k]||A.annualDrafts?.[k]).map((question,i)=>`<div><b>${question[tr()?0:1]}</b><p>${esc(answers[i]||'')}</p></div>`).join('')}</article>`;
       }
       const qs=A.ql?.[k]&&Array.isArray(A.qs[k])?A.qs[k]:[];
       const plans=(A.planningLocks?.[k]||A.ql?.[k])&&Array.isArray(A.planningQs?.[k])?A.planningQs[k]:[];
@@ -6032,6 +6078,14 @@ const ANNUAL_QUESTIONS=[
  ['Geride kalan yılda öğrendiğin hangi şeyi sürdürmek istiyorsun?','What did you learn this year that you want to carry forward?'],
  ['Başlayan yılda neye öncelik vermek istiyorsun?','What do you want to prioritize in the year ahead?']
 ];
+function annualPrompts(year,record){
+ if(record&&!record.promptSet)return ANNUAL_QUESTIONS;
+ const sets={"previous.year": {"tr": ["Geçen yıl seni en çok hangi olay etkiledi?", "Geçen yıl öğrendiğin hangi şeyi bu yıl kullandın?", "Geçen yıl verdiğin hangi kararın etkisini hâlâ hissediyorsun?", "Geçen yıl kimin desteği aklında kaldı?"], "en": ["Which event affected you most last year?", "What did you learn last year and use this year?", "Which decision from last year still affects you?", "Whose support stood out last year?"]}, "ahead.year": {"tr": ["Gelecek yıl en çok neyi bekliyorsun?", "Gelecek yıl kendine nasıl zaman ayıracaksın?", "Gelecek yıl neyi farklı denemek istersin?", "Gelecek yıl hangi hedefle başlayacak?"], "en": ["What are you looking forward to next year?", "How will you make time for yourself next year?", "What would you like to try differently next year?", "Which goal will you start next year with?"]}, "current.year": {"tr": ["Bu yıl nasıl geçti?", "Bu yıl hangi başarını kutlamak istersin?", "Bu yıl kendinle ilgili ne öğrendin?", "Bu yıl seni en çok ne şaşırttı?"], "en": ["How did this year go?", "Which achievement would you celebrate this year?", "What did you learn about yourself this year?", "What surprised you most this year?"]}};
+ return ['current.year','ahead.year','previous.year'].map((k,i)=>{
+  const n=(Number(year)+i+2)%4;
+  return [sets[k].tr[n],sets[k].en[n]];
+ });
+}
 function annualReportPeriod(day=istanbulDayKey()){
  const year=Number(day.slice(0,4));
  return {year,start:year+'-01-01',end:year+'-12-31',opens:year+'-12-31',closes:(year+1)+'-01-01'};
@@ -6055,7 +6109,7 @@ function submitAnnualReport(form){
  if(answers.some(answer=>!answer)){
   showReportErrors(answers.flatMap((answer,i)=>answer?[]:[form.elements['annual-answer-'+i]]));return false;
  }
- (A.annualReports||={})[year]={answers,submittedAt:new Date().toISOString()};
+ (A.annualReports||={})[year]={answers,promptSet:A.annualDrafts?.[year]?.promptSet??(A.annualDrafts?.[year]?0:1),submittedAt:new Date().toISOString()};
  if(A.annualDrafts)delete A.annualDrafts[year];
  const persisted=save();P.rep();if(persisted&&typeof toast==='function')toast(A.authUid?(tr()?'Yıllık rapor cihazda kaydedildi; eşitleme bekleniyor.':'Annual report saved on this device; sync pending.'):(tr()?'Yıllık rapor kaydedildi.':'Annual report saved.'),null,true,'saved');return persisted;
 }
@@ -6069,7 +6123,7 @@ function annualReportCard(){
  const next=(period.year+1)+'-12-31';
  if(submitted)return `<section class="card annual-report"><h2>🔒 ${heading}</h2>${reportLockedNotice()}<p class="mut">${tr()?'Sonraki yıllık özet':'Next annual summary'} · <time datetime="${next}">${reportDateLabel(next)}</time></p></section>`;
 const draft=A.annualDrafts?.[String(period.year)];
-const questions=ANNUAL_QUESTIONS.map((question,i)=>`<label for="annual-answer-${i}">${question[tr()?0:1]}</label><textarea id="annual-answer-${i}" name="annual-answer-${i}" rows="2" maxlength="400" required aria-describedby="annual-answer-${i}-error" oninput="if(currentAnnualForm(this)){clearReportError(this);saveAnnualDraft(this.form)}">${esc(draft?.answers?.[i]||'')}</textarea>${reportErrorSlot('annual-answer-'+i)}`).join('');
+const questions=annualPrompts(period.year,draft).map((question,i)=>`<label for="annual-answer-${i}">${question[tr()?0:1]}</label><textarea id="annual-answer-${i}" name="annual-answer-${i}" rows="2" maxlength="400" required aria-describedby="annual-answer-${i}-error" oninput="if(currentAnnualForm(this)){clearReportError(this);saveAnnualDraft(this.form)}">${esc(draft?.answers?.[i]||'')}</textarea>${reportErrorSlot('annual-answer-'+i)}`).join('');
  return `<section class="card annual-report"><h2>${heading}</h2><p>${reportActivityLine(period.start,period.end)}</p><p class="mut">${tr()?'Türkiye saatiyle 1 Ocak 00.00’da kapanır. Gönderdiğinde yanıtların kilitlenir.':'Closes on January 1st at 00:00 Türkiye time. Answers lock on submission.'}</p><form class="annual-questionnaire" novalidate data-year="${period.year}" data-report-owner="${esc(A.authUid||A.u||'')}" onsubmit="event.preventDefault();submitAnnualReport(this)">${questions}<button type="submit">${tr()?'Gönder':'Submit'}</button></form></section>`;
 }
 function reportPlanningOverview(){
@@ -6096,7 +6150,7 @@ function saveAnnualDraft(form){
  if(!draft||!A||!annualReportOpen()||draft.year!==String(annualReportPeriod().year)||A.annualReports?.[draft.year])return false;
  if(String(form.dataset?.reportOwner||'')!==String(A.authUid||A.u||''))return false;
  if(!A.annualDrafts||typeof A.annualDrafts!=='object'||Array.isArray(A.annualDrafts))A.annualDrafts={};
- A.annualDrafts[draft.year]={answers:draft.answers,updatedAt:Date.now()};
+ A.annualDrafts[draft.year]={promptSet:A.annualDrafts[draft.year]?.promptSet??(A.annualDrafts[draft.year]?0:1),answers:draft.answers,updatedAt:Date.now()};
  save();return true;
 }
 function finishPendingAnnual(){
@@ -6112,7 +6166,7 @@ function finishPendingAnnual(){
   const answers=draft.answers.map(value=>String(value||'').trim().slice(0,400));
   if(answers.length===ANNUAL_QUESTIONS.length&&answers.every(Boolean)){
    if(!A.annualReports||typeof A.annualReports!=='object')A.annualReports={};
-   A.annualReports[year]={answers,submittedAt:new Date().toISOString(),autoArchived:true};
+   A.annualReports[year]={answers,promptSet:draft.promptSet||0,submittedAt:new Date().toISOString(),autoArchived:true};
    delete drafts[year];changed=true;
   }
  }
@@ -6221,8 +6275,8 @@ function renameFocusFolder(form,key){
 function focusHistoryCard(){
   const now=istanbulDayKey(),month=now.slice(0,7)+'-01',week=insightWeek(now);
   const data=insightData(A,now);
-  if(!Object.keys(data).length)return '<section class="card focus-history"><h2>'+(tr()?'Pomodoro çalışma analizi':'Pomodoro focus analysis')+'</h2><p class="mut" role="status">'+(tr()?'Henüz bir veri görünmüyor. Görünmesi için başlayabilirsin.':'No data yet. Start a session to see your analysis here.')+'</p></section>';
-  const entries=new Map(Object.entries(data).filter(([,entry])=>entry.focus>0||entry.sessions>0).map(([day,entry])=>[day,{seconds:entry.focus,sessions:entry.sessions}]));
+  if(!Object.keys(data).length&&!Object.keys(A.pomoInsightNotes||{}).some(id=>noteList(id).length))return '<section class="card focus-history"><h2>'+(tr()?'Pomodoro çalışma analizi':'Pomodoro focus analysis')+'</h2><p class="mut" role="status">'+(tr()?'Henüz bir veri görünmüyor. Görünmesi için başlayabilirsin.':'No data yet. Start a session to see your analysis here.')+'</p></section>';
+  const entries=new Map(Object.entries(data).filter(([day,entry])=>entry.focus>0||entry.sessions>0||noteList('day:'+day).length).map(([day,entry])=>[day,{seconds:entry.focus,sessions:entry.sessions}]));
   const totalSince=start=>{
     const total={seconds:0,sessions:0};
     for(const [date,entry] of entries)if(date>=start){total.seconds+=entry.seconds;total.sessions+=entry.sessions}
@@ -6232,7 +6286,7 @@ function focusHistoryCard(){
   const time=insightTime;
   const ordered=[...entries].sort(([a],[b])=>b.localeCompare(a));
   const rows=ordered.map(([date,entry])=>
-    `<div class="task focus-day" data-focus-day="${date}"><time datetime="${date}">${fmt(date)}${date.slice(0,4)===now.slice(0,4)?'':'.'+date.slice(0,4)}</time><b>${time(entry.seconds)} · ${entry.sessions} ${tr()?'seans':'sessions'}</b></div>`);
+    `<button type="button" class="g task focus-day" data-focus-day="${date}" onclick="openPomoInsight('day',this.dataset.focusDay)"><time datetime="${date}">${fmt(date)}${date.slice(0,4)===now.slice(0,4)?'':'.'+date.slice(0,4)}</time><b>${time(entry.seconds)} · ${entry.sessions} ${tr()?'seans':'sessions'}</b></button>`);
   const older=rows.slice(3);
   const months=new Map();
   if(rows.length>10||ordered.reduce((n,[,e])=>n+e.sessions,0)>10){
@@ -6262,16 +6316,7 @@ function focusHistoryCard(){
 /* Pomodoro insights: derive from real records; never infer historical breaks or idle time. */
 let pomoInsightView=null,pomoInsightOwner=null,insightOrigin=null;
 function askAnalysisReset(){
- const owner=A;if(!owner||pg!=='pomo')return;
- openModal('analysis-reset','<h2>'+(tr()?'Analizi sıfırlamak istediğine emin misin?':'Reset your analysis?')+'</h2><p>'+(tr()?'Günlük, haftalık ve aylık analiz yeni kayıtlarla başlar. Sayacın ve kayıtlı sürelerin korunur.':'Daily, weekly and monthly analysis will start with new records. Your timer and presets are kept.')+'</p><div class="row"><button class="g" onclick="closeModal(&quot;analysis-reset&quot;)">'+(tr()?'Hayır':'No')+'</button><button data-reset-confirm>'+(tr()?'Evet':'Yes')+'</button></div>');
- const dialog=document.getElementById('analysis-reset');
- dialog.querySelector('[data-reset-confirm]').onclick=()=>{
-  closeModal('analysis-reset');
-  if(A!==owner||view!=='app'||pg!=='pomo')return;
-  A.pomoAnalysisResetAt=Math.max(Date.now(),A.pomoAnalysisResetAt||0);
-  save();P.pomo();document.querySelector('.focus-history')?.scrollIntoView({block:'nearest'});
-  toast(tr()?'Analiz başarıyla sıfırlandı.':'Analysis reset successfully.');
- };
+ if(A&&pg==='pomo')selectRecords(true);
 }
 const insightDay=at=>istanbulDayKey(new Date(at));
 function insightAddDay(day,amount){const d=new Date(day+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+amount);return d.toISOString().slice(0,10)}
@@ -6303,6 +6348,12 @@ function insightData(account,now=istanbulDayKey()){
  for(const [day,values] of Object.entries(IYProfileMerge.insightEventDays(account?.pomoInsightEvents,now,since))){
   const target=row(day);for(const field of ['rest','missed','breakCount','missedCount'])target[field]+=values[field];
  }
+ // Notes outlive individual timer records. Keep their periods accessible.
+ if(account===A)for(const id of Object.keys(account.pomoInsightNotes||{})){
+  if(!/^(day|week):\d{4}-\d{2}-\d{2}$|^month:\d{4}-\d{2}$/.test(id)||!noteList(id).length)continue;
+  const [kind,key]=id.split(':'),day=kind==='month'?key+'-01':key;
+  if(kind==='day'&&day<=now&&Number.isFinite(Date.parse(day)))row(day);
+ }
  return perDay;
 }
 function insightTotals(data,start='',end='9999-12-31'){
@@ -6330,6 +6381,7 @@ function insightCanEdit(kind,key,day=istanbulDayKey()){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;
  const date=new Date(day+'T00:00Z');
  if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==day)return false;
+ if(kind==='day')return /^\d{4}-\d{2}-\d{2}$/.test(key)&&key<=day;
  if(kind==='month')return key===day.slice(0,7)&&day===insightMonthEnd(key);
  if(kind==='week'){const dow=date.getUTCDay();return (dow===0||dow===6)&&key===insightWeek(day)}
  return false;
@@ -6363,11 +6415,11 @@ function recordPomoBreak(at){
  return recordPomoInsightEvent('break',at,Math.floor((at-pm.segmentStart)/1000));
 }
 function openPomoInsight(mode,key=''){
- if(!A||pg!=='pomo'||!['overview','week','month'].includes(mode))return;
+ if(!A||pg!=='pomo'||!['overview','week','month','day'].includes(mode))return;
  if(typeof history!=='undefined'){
   if(!pomoInsightView){
    const card=document.querySelector('.focus-history');
-   insightOrigin={owner:A,id:crypto.randomUUID(),offset:card?.getBoundingClientRect().top||0,expanded:!!card?.querySelector('details')?.open};
+   insightOrigin={owner:A,id:crypto.randomUUID(),offset:card?.getBoundingClientRect().top||0,expanded:[...(card?.querySelectorAll('details')||[])].map(el=>el.open)};
    history.replaceState({v:'app',p:'pomo',insightVisit:insightOrigin.id},'','');
    history.pushState({v:'app',p:'pomo',insightVisit:insightOrigin.id,mode,key},'','');
   }else if(insightOrigin)history.replaceState({...history.state,mode,key},'','');
@@ -6386,7 +6438,7 @@ function restoreInsightOrigin(){
  pomoInsightOwner=null;pomoInsightView=null;P.pomo();
  if(!origin||origin.owner!==A)return;
  const card=document.querySelector('.focus-history'),details=card?.querySelector('details');
- if(details)details.open=origin.expanded;
+ if(details)card.querySelectorAll('details').forEach((el,i)=>el.open=!!origin.expanded[i]);
  if(!card)return;
  const restore=()=>{
   if(!card.isConnected||pomoInsightView||origin.owner!==A)return;
@@ -6399,16 +6451,53 @@ function closePomoInsight(){
  if(insightOrigin?.owner===A&&history.state?.mode&&history.state.insightVisit===insightOrigin.id){history.back();return}
  restoreInsightOrigin();
 }
+function noteList(id){
+ const n=A.pomoInsightNotes?.[id];
+ if(!n)return [];
+ return [n,...(Array.isArray(n.history)?n.history:[])].filter(v=>v?.text&&v.updatedAt>(A.pomoAnalysisResetAt||0)&&Number.isFinite(new Date(v.updatedAt).getTime()));
+}
+function noteStamp(at){
+ const parts=new Intl.DateTimeFormat(tr()?'tr-TR':'en-GB',{timeZone:'Europe/Istanbul',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(at));
+ const p=Object.fromEntries(parts.map(v=>[v.type,v.value]));
+ return {date:[p.day,p.month,p.year].join('.'),time:p.hour+':'+p.minute};
+}
+function insightNotes(kind,key,now){
+ const notes=noteList(kind+':'+key),editable=insightCanEdit(kind,key,now);
+ const label=kind==='day'?(tr()?'Gün notlarını gör':'View daily notes'):kind==='week'?(tr()?'Haftalık notlarını gör':'View weekly notes'):(tr()?'Aylık notlarını gör':'View monthly notes');
+ return `<section class="insight-notes"><label for="pomo-insight-note">${tr()?'Yeni not':'New note'}</label>
+ <textarea id="pomo-insight-note" maxlength="500" rows="3" ${editable?'':'readonly'}></textarea>
+ <button id="pomo-insight-save" ${editable?'':'hidden'} onclick="savePomoInsightNote('${kind}','${key}',this)">${t('save')}</button>
+ <p id="pomo-insight-edit-notice" class="mut" ${editable?'hidden':''}>${insightEditNotice(kind)}</p>
+ <details class="iy-folder"><summary>${label} · ${notes.length}</summary>${notes.map(n=>{
+ const stamp=noteStamp(n.updatedAt);
+ return `<article class="note-tile"><small class="iy-stamp"><span>${stamp.date}</span><span>${stamp.time}</span></small><p>${esc(n.text)}</p></article>`
+ }).join('')}</details></section>`;
+}
+function scorePanel(data,start,end,kind){
+ const seconds=insightTotals(data,start,end).focus;
+ const days=1+Math.round((Date.parse(end)-Date.parse(start))/86400000);
+ const goal=A.focusGoals?.[kind]||((A.focusGoals?.day||25)*days);
+ const score=Math.min(10,Math.round(seconds/(goal*60)*100)/10);
+ const yesterday=data[insightAddDay(end,-1)],minutes=Math.floor((yesterday?.focus||0)/60);
+ const plan=minutes>=120?'25 + 10':minutes>=45?'25 + 5':minutes?'15 + 5':'10 + 5';
+ return `<div class="note-tile"><b>${tr()?'Hedef skoru':'Goal score'} · ${score}/10</b><p class="mut">${tr()?'Odak süresi / hedef (dk)':'Focus / target (min)'} · ${Math.floor(seconds/60)} / ${goal} ${A.focusGoals?.[kind]?'':(tr()?'(günlük hedef veya 25 dk/gün)':'(daily target or 25 min/day)')}</p><p>${tr()?'Önceki gün':'Previous day'} · ${minutes} ${tr()?'dk':'min'}<br>${tr()?'Önerilen odak + mola':'Suggested focus + break'} · ${plan} ${tr()?'dk':'min'}</p></div>`;
+}
 function savePomoInsightNote(kind,key,control){
  if(!A||A!==pomoInsightOwner||pomoInsightView?.mode!==kind||pomoInsightView?.key!==key||!control?.isConnected||!insightCanEdit(kind,key))return false;
  const field=$('#pomo-insight-note');if(!field)return false;
  if(!A.pomoInsightNotes||typeof A.pomoInsightNotes!=='object'||Array.isArray(A.pomoInsightNotes))A.pomoInsightNotes={};
- A.pomoInsightNotes[kind+':'+key]={text:String(field.value||'').slice(0,500),updatedAt:Date.now()};
+ const text=String(field.value||'').trim().slice(0,500);
+ if(!text){field.focus?.();return false}
+ const id=kind+':'+key,updatedAt=Date.now();
+ const history=noteList(id);
+ if(history[0]?.text===text&&updatedAt-history[0].updatedAt<1000)return false;
+ A.pomoInsightNotes[id]={text,updatedAt,history:history.map(({text,updatedAt})=>({text,updatedAt}))};
+ if(field.closest){field.value='';field.closest('.insight-notes').outerHTML=insightNotes(kind,key,istanbulDayKey())}
  const persisted=save();toast(t('saved'),null,false,persisted===true?'saved':undefined);return true;
 }
 function renderPomoInsight(){
  const now=istanbulDayKey(),data=insightData(A,now),state=pomoInsightView;
- const label=state.mode==='overview'?(tr()?'Odak içgörülerin':'Your insights'):state.mode==='week'?(tr()?'Haftalık analiz':'Weekly analysis'):(tr()?'Aylık analiz':'Monthly analysis');
+ const label=state.mode==='day'?(tr()?'Günlük analiz':'Daily analysis'):state.mode==='overview'?(tr()?'Odak içgörülerin':'Your insights'):state.mode==='week'?(tr()?'Haftalık analiz':'Weekly analysis'):(tr()?'Aylık analiz':'Monthly analysis');
  const heading='<div class="card row insight-heading"><h2 tabindex="-1">'+label+'</h2><button class="g s" onclick="closePomoInsight()">← '+t('back')+'</button></div>';
  const metric=(name,value)=>'<div class="insight-metric"><small>'+name+'</small><b>'+value+'</b></div>';
  if(state.mode==='overview'){
@@ -6420,7 +6509,24 @@ function renderPomoInsight(){
   }).join('');
   M(heading+'<div class="card insight-grid">'+metric(tr()?'Toplam odak süresi':'Total Focus Time',insightTime(total.focus))+metric(tr()?'Toplam seans':'Total Sessions',total.sessions)+'</div><div class="card"><h3>'+(tr()?'Son 7 gün':'Last 7 Days')+'</h3><div class="insight-chart">'+bars+'</div></div>');return;
  }
- const periods=insightPeriods(data,state.mode);
+ if(state.mode==='day'){
+  const key=state.key;
+  if(!Object.hasOwn(data,key)){M(heading);return}
+  const d=data[key],avg=d.sessions?insightTime(d.focus/d.sessions):'—';
+  const times=(A.focusHistory||[]).filter(r=>r.completed&&r.at>(A.pomoAnalysisResetAt||0)&&insightDay(r.at)===key).map(r=>r.at).sort((a,b)=>a-b);
+  const rhythm=times.length>1?insightTime((times.at(-1)-times[0])/1000/(times.length-1)):'—';
+  const advice=d.missedCount>d.sessions?(tr()?'Sık sık yarıda kaldın. Daha kısa bir odak bloğu dene.':'Frequent interruptions today. Try a shorter focus block.'):
+   d.sessions>1&&!d.rest?(tr()?'Mola kaydı yok. Arka arkaya çalışırken kısa molalar planla.':'No breaks recorded. Plan short breaks between sessions.'):
+   d.sessions?(tr()?'Bir sonraki çalışmanda bu seansların ritmini koruyup sonuna kısa bir değerlendirme ekle.':'Keep this pace and finish with a short review.'):(tr()?'Kısa bir hedef seçerek başla.':'Start with a small goal.');
+  M(heading+`<section class="card"><h3>${esc(key.split('-').reverse().join('.'))}</h3><div class="insight-grid">${metric(tr()?'Odak':'Focus',insightTime(d.focus))}${metric(tr()?'Tamamlanan seans':'Sessions',d.sessions)}${metric(tr()?'Mola süresi':'Break time',d.rest?insightTime(d.rest):'—')}${metric(tr()?'Mola kaydı':'Break records',d.breakCount)}${metric(tr()?'Seans başına odak':'Focus per session',avg)}${metric(tr()?'Seans bitişleri arası ortalama':'Average between finishes',rhythm)}</div><p>${times.map(at=>noteStamp(at).time).join(' · ')}</p><p>${advice}</p>${insightNotes('day',key,now)}</section>`);return;
+ }
+ const periodDays={...data};
+ for(const id of Object.keys(A.pomoInsightNotes||{})){
+  if(!id.startsWith(state.mode+':')||!noteList(id).length)continue;
+  const first=id.split(':')[1]+(state.mode==='month'?'-01':'');
+  if(/^\d{4}-\d{2}-\d{2}$/.test(first)&&Number.isFinite(Date.parse(first))&&first<=now)periodDays[first]??={};
+ }
+ const periods=insightPeriods(periodDays,state.mode);
  const p=periods.find(x=>x.key===state.key);
  if(!p){
   const groups=new Map();
@@ -6444,10 +6550,7 @@ function renderPomoInsight(){
  const advice=insightAdvice(total,previous,complete);
  const nextAdvice=complete&&later?insightAdvice(later,total,true):null;
  const status=tr()?{positive:'Olumlu',neutral:'Nötr',negative:'Geliştirilebilir'}:{positive:'Positive',neutral:'Neutral',negative:'Needs adjustment'};
- const savedNote=A.pomoInsightNotes?.[state.mode+':'+p.key];
- const note=savedNote&&(!A.pomoAnalysisResetAt||savedNote.updatedAt>A.pomoAnalysisResetAt)?savedNote.text:'';
- const editable=insightCanEdit(state.mode,p.key,now);
- const noteMarkup='<label for="pomo-insight-note">'+(tr()?'Bir sonraki dönem için notun':'Your note for the next period')+'</label><textarea id="pomo-insight-note" maxlength="500" rows="3" '+(editable?'':'readonly')+'>'+esc(note)+'</textarea><button id="pomo-insight-save" '+(editable?'':'hidden')+' onclick="savePomoInsightNote(\''+state.mode+'\',\''+p.key+'\',this)">'+t('save')+'</button><p id="pomo-insight-edit-notice" class="mut" '+(editable?'hidden':'')+'>'+insightEditNotice(state.mode)+'</p>';
+ const noteMarkup=(state.mode==='month'?scorePanel(data,p.start,complete?p.end:now,'month'):'')+insightNotes(state.mode,p.key,now);
  M(heading+'<section class="card"><div class="row"><h3>'+esc(insightPeriodLabel(state.mode,p))+'</h3><button class="g s" onclick="openPomoInsight(\''+state.mode+'\')">'+(tr()?'Tüm dönemler':'All periods')+'</button></div><p class="mut">'+(complete?(tr()?'Tamamlanmış dönem':'Finished period'):(tr()?'Devam eden dönem':'Current period'))+'</p><div class="insight-grid">'+
  metric(tr()?'Odak süresi':'Focus time',insightTime(total.focus))+metric(tr()?'Tamamlanan seans':'Completed sessions',total.sessions)+metric(tr()?'Kaydedilen mola':'Recorded break time',total.rest>0?insightTime(total.rest):unknown)+metric(tr()?'Sıfırlanan odak süresi (kalan)':'Reset focus time (remaining)',total.missedCount?insightTime(total.missed):unknown)+metric(tr()?'En çok odaklanılan gün':'Most focused day',most?esc(most.day)+' · '+insightTime(most.focus):unknown)+metric(tr()?'En az odaklanılan kayıtlı gün':'Least focused recorded day',least?esc(least.day)+' · '+insightTime(least.focus):unknown)+metric(tr()?'En sık seans tamamlanan gün':'Most frequent session day',frequent?esc(frequent.day)+' · '+frequent.sessions:unknown)+metric(tr()?'En az seans tamamlanan kayıtlı gün':'Least frequent recorded session day',rare?esc(rare.day)+' · '+rare.sessions:unknown)+'</div><small class="mut">'+(tr()?'Ölçülmeyen mola ve boş zamanlar tahmin edilmez. Yalnızca sıfırlama anındaki kalan odak süresi kaydedilir.':'Unrecorded breaks and idle time are not estimated. Only remaining focus time at an explicit reset is recorded.')+'</small></section>'+
  '<section class="card"><h3>'+(tr()?'Günlük ayrıntılar':'Daily details')+'</h3>'+total.days.map(day=>'<div class="task insight-day"><time>'+esc(day.day)+'</time><span>'+insightTime(day.focus)+' · '+day.sessions+' '+(tr()?'seans':'sessions')+'</span></div>').join('')+'</section>'+
@@ -6769,6 +6872,15 @@ function pTick(silent=false){
       nextMinutes=pm.lg?Math.max(pm.b,...breaks):pm.b;
     }else{
       recordPomoBreak(pm.end);
+      if(pm.lg&&pm.n>=5){
+        clearInterval(pm.iv);
+        Object.assign(pm,{ph:'w',n:0,lg:0,run:0,end:0,left:pm.w*60,iv:0,paused:false,segmentStart:0,focusParts:[],noticeFive:false});
+        persistPomodoroState();
+        if(!silent)beep('w');
+        document.title=TITLE;closePomoOverlay();updatePomoPip();
+        if(pg==='pomo'&&!pomoInsightView)P.pomo();
+        return;
+      }
       pm.ph='w';pm.lg=0;nextMinutes=pm.w;
     }
     pm.segmentStart=pm.end;
@@ -6797,6 +6909,7 @@ function pS(){
   const audioReady=prepareAudio();
   if(pm.run){
     pTick(true);
+    if(!pm.run)return;
     if(pm.ph==='b')recordPomoBreak(Date.now());
     if(pm.ph==='w'&&pm.segmentStart){
       const at=Date.now(),seconds=Math.max(0,Math.floor((at-pm.segmentStart)/1000));
@@ -7069,8 +7182,109 @@ async function chPw(scope='settings'){
   }
   notify(t('pwChanged'));
 }
-function resetSys(){
-  openModal('reset-modal',`<h2>${tr()?'Her şeyi sıfırlamak istiyor musun?':'Reset all progress?'}</h2><p class="mut">${tr()?'Notlar, görevler, günlükler ve ilerleme geri alınamaz. Hesabın korunur.':'Tasks, journals, and progress will be erased. Account remains.'}</p><div class="row"><button style="background:var(--no)" onclick="confirmReset()">${t('yes')}</button><button class="g" onclick="closeModal('reset-modal')">${t('no')}</button></div>`);
+function resetSys(){if(A)selectRecords(false)}
+function selectRecords(analysis){
+ const owner=A,page=pg,id=analysis?'analysis-reset':'reset-modal';
+ if(!owner||document.getElementById(id))return;
+ const lang=(a,b)=>tr()?a:b,groups=new Map(),rows=[];
+ const add=(group,label,apply)=>{
+  if(!groups.has(group))groups.set(group,[]);
+  groups.get(group).push(rows.length);
+  rows.push({label:String(label).slice(0,160),apply});
+ };
+ const fields=new Set();
+ const track=key=>{fields.add(key);return owner[key]};
+ const describe=v=>typeof v!=='object'?String(v):String(v?.t||v?.text||v?.reminderLabel||v?.n||v?.title||v?.type||(v?.w?v.w+' + '+v.b+' min':v?.ms?stopwatchFormat(v.ms):'—'));
+ const entries=(key,label,remove)=>{
+  const items=track(key);
+  if(Array.isArray(items))items.forEach((v,i)=>add(label,(i+1)+' · '+describe(v),a=>a[key].splice(i,1)));
+  else for(const [k,v] of Object.entries(items||{})){
+   const detail=Array.isArray(v)?v.map(x=>x?.a||x?.q||describe(x)).join(' · '):v?.answers?.join(' · ')||describe(v);
+   add(label,k+' · '+detail,a=>{delete a[key][k];if(remove)remove(a,k)});
+  }
+ };
+ const cutoff=analysis?(owner.pomoAnalysisResetAt||0):0;
+ track('pomoAnalysisResetAt');
+ const stamp=at=>{const n=noteStamp(at);return n.date+' · '+n.time};
+ (track('focusHistory')||[]).forEach((r,i)=>{
+  if(r?.at>cutoff&&Number.isFinite(new Date(r.at).getTime()))add(lang('Odak seansları','Focus sessions'),stamp(r.at)+' · '+insightTime(r.seconds),a=>a.focusHistory.splice(i,1));
+ });
+ const events=IYProfileMerge.eventList(track('pomoInsightEvents'));
+ for(const e of events)if(e.at>cutoff)add(e.kind==='break'?lang('Molalar','Breaks'):lang('Yarım kalanlar','Interrupted sessions'),stamp(e.at)+' · '+insightTime(e.seconds),(a,ids)=>ids.push(e.id));
+ for(const [key,n] of Object.entries(track('pomoInsightNotes')||{})){
+  [n,...(n.history||[])].forEach((v,i)=>{
+   if(v?.updatedAt>cutoff)add(lang('Odak notları','Focus notes'),key+' · '+stamp(v.updatedAt)+' · '+v.text,a=>{
+    const item=a.pomoInsightNotes[key],list=[item,...(item.history||[])];
+    list.splice(i,1);
+    if(!list.length)delete a.pomoInsightNotes[key];
+    else a.pomoInsightNotes[key]={text:list[0].text,updatedAt:list[0].updatedAt,history:list.slice(1)};
+   });
+  });
+ }
+ if(!analysis){
+  for(const [key,trName,enName] of [
+   ['tasks','Görevler','Tasks'],['completedBatches','Tamamlananlar','Completed tasks'],['hist','Geçmiş görevler','Task history'],['plans','Planlar','Plans'],
+   ['backlog','Birikim','Backlog'],['backlogArchive','Birikim arşivi','Backlog archive'],['projects','Projeler ve alt görevleri','Projects and their subtasks'],
+   ['journal','Günlük','Journal'],['presets','Kayıtlı süreler','Presets'],['focusGoals','Odak hedefleri','Focus goals'],['focusFolderNames','Klasör adları','Folder names'],
+   ['laps','Turlar','Laps'],['notifications','Bildirimler','Notifications'],['qs','Rapor yanıtları','Reviews'],['planningQs','Rapor planları','Report plans'],
+   ['annualReports','Yıllık raporlar','Annual reports'],['annualDrafts','Yıllık taslaklar','Annual drafts']
+  ])entries(key,lang(trName,enName));
+  track('futureMeta');entries('future',lang('Geleceğe notlar','Future notes'),(a,k)=>{if(a.futureMeta)delete a.futureMeta[k]});
+  (track('timedArchive')?.notes||[]).forEach((n,i)=>add(lang('Not arşivi','Archived notes'),n.key+' · '+n.text,a=>a.timedArchive.notes.splice(i,1)));
+  track('activeDays');track('progressState');track('pctFrom');
+  const other=lang('Sayaçlar','Counters');
+  add(other,lang('İlerleme yüzdesi','Progress percentage'),a=>{a.activeDays={};a.pctFrom=today();a.progressState={version:3,base:1,through:today(),startedOn:''};a.progressReset=true});
+  if(track('stopwatch'))add(other,lang('Kronometre','Stopwatch'),a=>a.stopwatch={elapsed:0,started:0,running:false});
+  if(track('pomo'))add(other,lang('Pomodoro sayacı','Pomodoro timer'),a=>a.pomo=null);
+ }
+ const before=Object.fromEntries([...fields].map(k=>[k,JSON.stringify(owner[k])]));
+ const lists=[...groups].map(([group,indices])=>`<details><summary>${group} · ${indices.length}</summary>
+ <label><input type="checkbox" data-group>${lang('Grubu seç','Select group')}</label>
+ ${indices.map(i=>`<label><input type="checkbox" data-index="${i}">${esc(rows[i].label)}</label>`).join('')}</details>`).join('');
+ openModal(id,`<div class="iy-select"><h2>${analysis?lang('Analiz kayıtları','Analysis records'):lang('Kayıtları seç','Select records')}</h2>
+ <p class="mut">${lang('Seçilen kayıtlar kalıcı olarak silinir. Hesabın korunur.','Selected records will be permanently deleted. Your account is kept.')}</p>
+ ${lists}<div class="row"><button data-next disabled>${lang('Seçilenleri sil','Delete selected')}</button><button class="g s" data-full>${analysis?lang('Tüm analizi sıfırla','Reset all analysis'):lang('Tüm ilerlemeyi sıfırla','Reset all progress')}</button>
+ <button class="g iy-no" data-cancel>${t('no')}</button></div></div>`);
+ const modal=document.getElementById(id),box=modal.querySelector('.iy-select');
+ const chosen=()=>[...box.querySelectorAll('[data-index]:checked')].map(el=>Number(el.dataset.index));
+ const next=box.querySelector('[data-next]');
+ box.onchange=e=>{
+  const group=e.target.closest('details');
+  if(!group)return;
+  const items=[...group.querySelectorAll('[data-index]')],all=group.querySelector('[data-group]');
+  if(e.target===all)items.forEach(i=>i.checked=all.checked);
+  all.checked=items.every(i=>i.checked);all.indeterminate=!all.checked&&items.some(i=>i.checked);
+  next.disabled=!chosen().length;
+  next.textContent=lang('Seçilenleri sil','Delete selected')+' ('+chosen().length+')';
+ };
+ const cancel=()=>closeModal(id);
+ box.querySelector('[data-cancel]').onclick=cancel;
+ function confirm(full){
+  const indices=chosen().reverse();
+  if(!full&&!indices.length)return;
+  const desc=full?(analysis?lang('Tüm analiz gizlenecek. Hedefler ve sayaç korunur.','All analysis will be hidden. Goals and timer are kept.'):lang('Görevler, notlar, günlükler, odak ve ilerleme silinir. Hesap ve dönem raporları korunur.','Tasks, notes, journals, focus history and progress will be erased. Account and period reports are kept.')):lang('Silinecek kayıt sayısı','Records to delete')+' · '+indices.length;
+  box.innerHTML=`<h2>${lang('Emin misin?','Are you sure?')}</h2><p>${desc}</p><div class="row"><button data-yes>${t('yes')}</button><button class="iy-no" data-no>${t('no')}</button></div>`;
+  box.querySelector('[data-no]').onclick=cancel;box.querySelector('[data-no]').focus();
+  box.querySelector('[data-yes]').onclick=()=>{
+   if(A!==owner||pg!==page||view!=='app'||!modal.isConnected||modal.classList.contains('is-closing'))return;
+   if([...fields].some(k=>JSON.stringify(owner[k])!==before[k])){
+    cancel();toast(lang('Kayıtlar değişti. Yeniden seç.','Records changed. Please select again.'));return;
+   }
+   if(full&&!analysis){confirmReset();return}
+   if(full)A.pomoAnalysisResetAt=Math.max(Date.now(),cutoff);
+   else{
+    const draft=structuredClone(owner),ids=[];
+    for(const i of indices)rows[i].apply(draft,ids);
+    if(ids.length)draft.pomoInsightEvents=IYProfileMerge.removeEvents(draft.pomoInsightEvents,ids);
+    const changed=[...fields,'progressReset'].filter(k=>JSON.stringify(draft[k])!==JSON.stringify(owner[k]));
+    for(const k of changed)owner[k]=draft[k];
+    if(changed.includes('pomo')){closePomoOverlay();restorePomodoroState()}
+    if(changed.includes('stopwatch')){clearInterval(pm.swI);Object.assign(pm,{sw:0,swT:0,swI:0,swMs:0})}
+   }
+   cancel();const ok=save();if(analysis)P.pomo();else shell();if(ok)toast(t('saved'));
+  };
+ }
+ next.onclick=()=>confirm(false);box.querySelector('[data-full]').onclick=()=>confirm(true);
 }
 function confirmReset(){
   if(!A)return;
@@ -7079,7 +7293,7 @@ function confirmReset(){
   const anchor=reportAvailability('week',istanbulDayKey()).since;
   const fresh=newAcc(safe.u,safe.nick,safe.bio,safe.pw,safe.email,safe.phone);
   fresh.reportStart=anchor;fresh.reportJoinedAt=A.reportJoinedAt;
-  for(const key of ['qs','ql','planningQs','planningLocks'])if(A[key])fresh[key]=A[key];
+  for(const key of ['qs','ql','planningQs','planningLocks','annualReports','annualDrafts'])if(A[key])fresh[key]=A[key];
   if(A.reportCalendarRule)fresh.reportCalendarRule=A.reportCalendarRule;else delete fresh.reportCalendarRule;
   for(const key of ['salt','pwAt','notificationPrefs','taskOrder'])if(A[key]!==undefined)fresh[key]=A[key];
   if(!A.progressPolicy)delete fresh.progressPolicy;else fresh.progressPolicy=A.progressPolicy;
@@ -7899,6 +8113,8 @@ function iyOpenGoals(){
  const rows=periods.map(({key,label,seconds,goal})=>'<div class="iy-goal-row"><div><b>'+label+'</b><div class="mut">'+esc(insightTime(seconds))+'</div></div><label><small>'+(tr()?'Hedef (dk)':'Goal (min)')+'</small><input id="iy-goal-'+key+'" type="number" min="1" max="'+IY_GOAL_LIMITS[key]+'" step="1" value="'+(goal??'')+'" data-goal="'+key+'" data-seconds="'+seconds+'" aria-label="'+label+' '+(tr()?'hedef dakika':'goal minutes')+'" aria-describedby="iy-goal-error" oninput="iyGoalPreview(this)"></label><progress max="100" value="'+(goal?Math.min(100,seconds/60/goal*100):0)+'" aria-label="'+label+'"></progress><output class="iy-goal-progress mut" aria-live="polite"></output></div>').join('');
  openModal('pomo-goal-drawer','<div class="iy-goal-handle" aria-hidden="true"></div><h2>'+(tr()?'Odak hedefleri':'Focus goals')+'</h2><p class="mut">'+(tr()?'Her gün, hafta ve ay için hedef belirle. Hedefler dönemler boyunca tekrar kullanılır; ilerleme yeni dönemde gerçek odak kayıtlarına göre hesaplanır. Boş alanları doldur veya ilgili hedef için Hedef yok seçeneğini kullan.':'Set recurring daily, weekly and monthly goals. Progress is calculated from recorded focus sessions in each new period. Fill blank fields or explicitly select No goal for that period.')+'</p><form id="iy-goals-form" novalidate onsubmit="event.preventDefault();iySaveGoals(this)">'+rows+'<p id="iy-goal-error" class="report-field-error" role="alert"></p><div class="row" style="justify-content:flex-end;margin-top:1rem"><button type="button" class="g" onclick="closeModal(&quot;pomo-goal-drawer&quot;)">'+(tr()?'Kapat':'Close')+'</button><button type="submit">'+t('save')+'</button></div></form>');
  const dialog=document.getElementById('pomo-goal-drawer');
+ const day=istanbulDayKey();
+ dialog.querySelector('h2').insertAdjacentHTML('afterend',scorePanel(iyGoalData(owner,day),day,day,'day'));
  dialog._goalOwner=owner;
  dialog._goalInitial=Object.fromEntries(periods.map(p=>[p.key,p.goal]));
  // Build controls before the first paint so editing never races DOM reparenting.
@@ -8079,10 +8295,15 @@ function iyArchiveMarkup(entries){
        <span class="iy-archive-count" aria-live="polite"></span>
        <button type="button" class="g s" onclick="iyArchiveTurn(this,1)" aria-label="${tr()?'Sonraki sayfa':'Next page'}">›</button>
      </div>
-     <div class="journal-grid iy-archive-spread">${pages}</div>
+     <div class="journal-grid iy-archive-spread" onclick="iyTapJournal(event,this)">${pages}</div>
      <button type="button" class="g s" onclick="iyArchiveTurn(this,2)">${tr()?'Kitabı kapat':'Close book'}</button>
    </div>
  </section>`;
+}
+function iyTapJournal(event,el){
+ if(event.target.closest('button,a,input,textarea')||window.getSelection()?.toString())return;
+ const rect=el.getBoundingClientRect();
+ iyArchiveTurn(el,event.clientX-rect.left<rect.width/2?-1:1);
 }
 function iyArchiveTurn(control,delta){
  const book=control.closest('.iy-archive-book');
@@ -8091,16 +8312,19 @@ function iyArchiveTurn(control,delta){
  const cover=book.querySelector('.iy-archive-cover'),count=book.querySelector('.iy-archive-count');
  const previous=book.querySelector('.iy-archive-controls button:first-child'),forward=book.querySelector('.iy-archive-controls button:last-child');
  const index=Number(book.dataset.index)||0,last=index===pages.length-1;
- if(delta===2||(delta===1&&last)){
-   cover.querySelector('.iy-archive-cover-label').textContent=last?(tr()?'Başa dön':'Back to the front'):(tr()?'Günlük kitabını aç':'Open journal book');
-   cover.toggleAttribute('data-back-cover',last);
+ if(delta===2||(delta===1&&last)||(delta===-1&&index===0)){
+   const backCover=last&&delta!==-1;
+   cover.querySelector('.iy-archive-cover-label').textContent=backCover?(tr()?'Başa dön':'Back to the front'):(tr()?'Günlük kitabını aç':'Open journal book');
+   cover.toggleAttribute('data-back-cover',backCover);
    open.hidden=true;cover.hidden=false;iyReplay(cover,'iy-archive-riffle');cover.focus();return;
  }
  if(open.hidden&&delta!==0)return;
  const next=delta===0?0:Math.max(0,index+delta);
  if(delta!==0&&next===index)return;
  book.dataset.index=String(next);cover.hidden=true;open.hidden=false;
- previous.disabled=next===0;
+ previous.disabled=false;
+ previous.textContent=next===0?'↩':'‹';
+ previous.setAttribute('aria-label',next===0?(tr()?'Ön kapağa dön':'Back to front cover'):(tr()?'Önceki sayfa':'Previous page'));
  const atEnd=next===pages.length-1;
  forward.textContent=atEnd?'↪':'›';
  forward.setAttribute('aria-label',atEnd?(tr()?'Arka kapağa geç':'Turn to back cover'):(tr()?'Sonraki sayfa':'Next page'));
