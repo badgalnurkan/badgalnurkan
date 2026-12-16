@@ -17,27 +17,47 @@ async function run(){
   const session=await request('/session',{capabilities:{alwaysMatch:{browserName:'safari'}}});
   path='/session/'+session.sessionId;
   console.log(session.capabilities.browserName,session.capabilities.browserVersion);
-  await request('/url',{url:'http://127.0.0.1:4173/review-app.html?lang=en&page=pomo&date=2026-12-20'});
   const js=script=>request('/execute/sync',{script,args:[]});
+  async function visit(page,lang){
+   const rev='safari-'+page;
+   await request('/url',{url:'http://127.0.0.1:4173/review-app.html?lang='+lang+'&page='+page+'&date=2026-12-20&rev='+rev});
+   const ready=await request('/execute/async',{script:`
+    const done=arguments[arguments.length-1],until=Date.now()+12000;
+    const check=()=>{
+     if(document.body?.dataset.previewReady===${JSON.stringify(rev)}&&typeof pg!=='undefined'&&pg===${JSON.stringify(page)}&&typeof A!=='undefined'&&A&&A.day===today())return done(true);
+     if(Date.now()>=until)return done(false);setTimeout(check,60)};
+    check();`,args:[]});
+   assert.ok(ready,'Safari fixture not ready: '+page);
+  }
+  await visit('pomo','en');
   assert.equal(await js('return ('+exercise.toString()+')()'),true);
   console.log('PASS Safari release interactions including Pomodoro note management');
-  await request('/url',{url:'http://127.0.0.1:4173/review-app.html?lang=tr&page=todo&date=2026-12-20'});
-  assert.equal(await js(`
+  await visit('todo','tr');
+  const backlog=await js(`
    A.tasks=[];A.completedBatches={};A.plans={};A.backlog=['A','B','C','D','E','F','G','H'];A.backlogArchive=['Keep'];P.todo();
+   const state=()=>({page:pg,day:A.day,today:today(),english:IYE.active(),backlog:A.backlog.slice(),archive:A.backlogArchive.slice(),tasks:A.tasks.map(t=>({t:t.t,s:t.s})),planning:tomorrowPlanning(),disabled:document.querySelector('#plan-input')?.disabled});
+   const before=state();
    document.querySelector('.backlog-active button.move-all-today').click();
-   if(A.backlog.length||A.backlogArchive[0]!=='Keep'||A.tasks.length!==8)return false;
+   const moved=state(),steps=[];
+   if(moved.backlog.length||moved.archive.join(',')!=='Keep'||moved.tasks.map(t=>t.t).join(',')!=='A,B,C,D,E,F,G,H'||moved.disabled!==true)return {before,moved,steps};
    for(let n=1;n<=8;n++){
-    document.querySelector('#tl .ck:not(.on)').click();
-    if(document.querySelector('#plan-input').disabled!==(n<8))return false;
+    const button=document.querySelector('#tl .ck:not(.on)');
+    if(!button)break;
+    button.click();steps.push(state());
    }
-   return true;`),true);
+   return {before,moved,steps};`);
+  assert.deepEqual(backlog.moved.backlog,[],JSON.stringify(backlog));
+  assert.deepEqual(backlog.moved.archive,['Keep'],JSON.stringify(backlog));
+  assert.deepEqual(backlog.moved.tasks.map(t=>t.t),['A','B','C','D','E','F','G','H'],JSON.stringify(backlog));
+  assert.equal(backlog.moved.disabled,true,JSON.stringify(backlog));
+  assert.equal(backlog.steps.length,8,JSON.stringify(backlog));
+  for(const [i,state] of backlog.steps.entries()){
+   assert.equal(state.planning.done,i+1,JSON.stringify(backlog));
+   assert.equal(state.planning.total,8,JSON.stringify(backlog));
+   assert.equal(state.disabled,i<7,JSON.stringify(backlog));
+  }
   console.log('PASS Safari backlog and all eight tasks');
-  await request('/url',{url:'http://127.0.0.1:4173/review-app.html?lang=tr&page=home&date=2026-12-20'});
-  assert.ok(await request('/execute/async',{script:`
-   const done=arguments[arguments.length-1],until=Date.now()+6000;
-   const check=()=>{if(location.search.includes('page=home')&&document.body.dataset.previewReady)return done(true);
-    if(Date.now()>=until)return done(false);setTimeout(check,60)};
-   check();`,args:[]}), 'Safari home loaded');
+  await visit('home','tr');
   assert.equal(await js('return ('+englishExercise.toString()+')()'),true);
   console.log('PASS Safari English study and Day isolation');
   await js('IYE.switchTo(false);return true');
