@@ -119,7 +119,7 @@ test('Word 97 worksheets are binary and PDF worksheets share the saved option or
   assert.ok(fields.slice(-5).every(x=>x.startsWith('E) ')));
   const pdf=exam.pdf(run,bank,topics[topic][0]);
   assert.ok(pdf.startsWith('%PDF-1.4'));
-  assert.ok(pdf.includes(Buffer.from('E) '+bank.find(q=>q.id===ids[0]).options[0]).toString('hex')));
+  assert.ok(pdf.includes(Buffer.from('E) '+require('../english-bank.js').practiceQuestion(ids[0]).options[0]).toString('hex')));
  }
 });
 
@@ -131,4 +131,55 @@ test('every coach response has a distinct transfer question in the mock exam',()
   assert.ok(choose(w,'exam',null,6).includes('x'+id));
   assert.notEqual(exam.bank.find(q=>q.id==='x'+id).prompt,turn[0]);
  }));
+});
+
+test('daily question changes on every Istanbul date independently of an unfinished lesson',()=>{
+ const {dailyQuestion}=require('../english.js');
+ const w=initial(day);w.lesson={day,topic:7,started:true};
+ const cycle=new Set();
+ for(let i=0;i<800;i++){
+  const q=dailyQuestion(date(i));assert.notEqual(q.topic,dailyQuestion(date(i+1)).topic);
+  if(i<12)cycle.add(q.topic);
+  w.daily[date(i)]={topic:q.topic,id:q.id,choice:-1};
+  assert.equal(plan(w,date(i)),7);
+ }
+ assert.equal(cycle.size,12);
+});
+test('all 600 worksheet editions have distinct prompts and fit Word and PDF templates',()=>{
+ const {practiceQuestion}=require('../english-bank.js'),word=require('../english-word.js');
+ const {nextForm}=require('../english.js'),seen=new Set();
+ for(let topic=0;topic<12;topic++){
+  const w=initial(day);
+  for(let form=1;form<=50;form++){
+   assert.equal(nextForm(w,'sheet',topic),form);
+   const ids=choose(w,'sheet',topic),order=ids.map(()=>[3,1,0,4,2]);
+   for(const id of ids){
+    const q=practiceQuestion(id);
+    assert.equal(q.topic,topic);assert.equal(new Set(q.options).size,5);
+    assert.ok(!seen.has(q.prompt));seen.add(q.prompt);
+   }
+   const run={ids,form,topic,order,at:form,kind:'sheet'};
+   w.attempts[form]=run;
+   assert.ok(word(study.worksheetFields(run)).length>0);
+   assert.ok(exam.pdf(run,bank,topics[topic][0]).startsWith('%PDF'));
+  }
+  assert.equal(nextForm(w,'sheet',topic),1);
+ }
+ assert.equal(seen.size,3000);
+});
+test('fifty exam forms per size, target and coach recall with printable answers',()=>{
+ const {practiceQuestion}=require('../english-bank.js');
+ for(const target of ['','YDS','YDT','YÖKDİL'])for(const n of [6,20,80]){
+  const w=initial(day),forms=new Set();w.target=target;w.dialogues.a={id:'c1-1',at:1};
+  for(let form=1;form<=50;form++){
+   const ids=choose(w,'exam',null,n),order=ids.map(()=>[0,1,2,3,4]);
+   assert.equal(new Set(ids).size,n);assert.ok(ids.includes('xc1-1'));
+   const newIds=ids.filter(id=>id.startsWith('xf'));
+   assert.ok(newIds.length>0);forms.add(newIds.sort().join(','));
+   for(const id of newIds)assert.equal(new Set(practiceQuestion(id).options).size,5);
+   const run={ids,order,answers:{},code:'TEST',at:form,form,target};w.attempts[form]=run;
+   if(form===50)assert.ok(exam.pdf(run).startsWith('%PDF'));
+  }
+  assert.equal(forms.size,50);
+ }
 });

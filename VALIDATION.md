@@ -1,3 +1,11 @@
+# 17 Aralık 2026 — v1.4.4
+
+Ders günlüklerinin aynı güne eklenmesi, düzenlenmesi, arşivlenmesi, geri yüklenmesi ve tek kayıt silme işlemi, Day verileri korunarak sınanır. Geleceğe notlar, sisli ve bej görünüm, deneme arşivinde durum değişimi ve Türkiye günü değiştiğinde taslağın korunması örnek ortamda doğrulanır. Gece yarısı, önizlemenin tarih seçeneğiyle benzetilir.
+
+12 zaman için 50’şer beş soruluk çalışma kâğıdı şablonlardan üretilir. Denemelerde 50 kitapçığa özel dilbilgisi soruları ve ortak soru havuzundan seviyeye, hedefe ve önceki çalışmaya göre seçilen maddeler kullanılır. Kitapçık numarası ile kullanıcının kaydedilen deneme kodu farklıdır. Aynı kitapçığın kayıtlı PDF’si özgün yanıt sırasını kullanır.
+
+Tarayıcı ve cihaz profilleri önceki sürümdeki gibi otomatik denetlenir. Test kayıtları ilgili GitHub Actions çalışmasındadır. Fiziksel mobil cihazlar ve TV sınanmadı.
+
 # 17 Aralık 2026 — v1.4.3
 
 Day ve English tarih alanlarında tek bir gg.aa.yy kontrolü ve eksik iki alanın aynı gönderimde işaretlenmesi sınanır. English deneme saati, düzenleme, arşiv, geri getirme ve silme işlemleri ile üç rapor arşivinde geri dönüş ayrı örnek hesapta kontrol edilir. English yanıtlarının yıl sonu kilidi Day kayıtlarına bağlı değildir.

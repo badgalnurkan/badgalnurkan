@@ -77,7 +77,7 @@ function englishExercise(){
  const one=s=>document.querySelector(s);
  const click=s=>{const el=one(s);check(el,'missing '+s);el.click()};
  const act=(a,v)=>click('[data-en="'+a+'"]'+(v!==undefined?'[data-value="'+v+'"]':''));
- const preserved=()=>JSON.stringify([A.tasks,A.plans,A.activeDays,A.journal,A.pomo,A.presets,A.focusGoals,A.focusHistory,A.pomoInsightNotes,A.qs,A.annualReports]);
+ const preserved=()=>JSON.stringify([A.tasks,A.plans,A.activeDays,A.journal,A.pomo,A.presets,A.focusGoals,A.focusHistory,A.pomoInsightNotes,A.qs,A.annualReports,A.future,A.futureMeta,A.timedArchive,A.fog,DB.beige]);
  const before=preserved();
  if(!one('.iye-launch button')){
   const context=[location.href,pg,typeof IYE,document.querySelector('#mn')?.innerText?.slice(0,75)];
@@ -120,12 +120,23 @@ function englishExercise(){
  one('#iye-confirm [name=time]').value='13:10';confirm();
  check(w.reminders[key].time==='13:10'&&one('#iye-reminders .project-task small').textContent.includes('13:10'),'reminder time');
  check(w.reminders[key].text==='Renamed','rename');
- act('miss',key);check(w.reminders[key].status==='miss','miss');act('done',key);
- act('archive',key);confirm();check(w.reminders[key].archivedAt,'archive');
- check(one('#iye-reminder-archive.modal [data-en=restore]'),'archive dialog');
- act('restore',key);check(one('#iye-confirm .iy-date-trigger')&&one('#iye-confirm [name=time]').value==='13:10','restore date and time');confirm();check(!w.reminders[key].archivedAt,'restore');
- act('archive',key);confirm();act('erase',key);confirm();check(!w.reminders[key],'permanent delete');
+ check(!one('#iye-reminders [data-en=miss]')&&one('#iye-reminders .project-task').querySelectorAll('button').length===2,'active reminder controls');
+ const move=()=>{act('archive',key);click('#archive-confirm input[value=done]');check(w.reminders[key].archivedAt,'archive');act('reminder-archive')};
+ move();check(one('#iye-reminder-archive.modal [data-en=restore]'),'archive dialog');
+ act('miss',key);check(w.reminders[key].status==='miss'&&one('#iye-reminder-archive .iy-miss.iy-pulse'),'miss');act('done',key);
+ act('restore',key);check(one('#iye-confirm .iy-date-trigger')&&one('#iye-confirm [name=time]').value==='13:10','restore date and time');
+ click('#iye-confirm .iy-date-trigger');click('#iy-date-reel .iy-reel-actions button:last-child');confirm();check(!w.reminders[key].archivedAt,'restore');
+ move();act('erase',key);confirm();check(!w.reminders[key],'permanent delete');
  click('#iye-journal button');check(w.reflections[istanbulDayKey()].text==='Draft','lesson saved');
+ check(!one('#iye-journal textarea').value&&one('#iye-journal output').textContent==='0/1000'&&one('.toast button'),'cleared journal and report action');
+ one('#iye-journal textarea').value='Second';click('#iye-journal button');
+ check(Object.keys(w.reflections).length===2,'same day entries preserved');
+ const todayKey=istanbulDayKey(),original=location.href;
+ const url=new URL(original);url.searchParams.set('date',addD(todayKey,1));
+ const oldQuestion=one('#iye-daily .iye-stem').textContent;
+ one('#iye-journal textarea').value='Unsaved';history.replaceState(null,'',url);refreshDailyContent();
+ check(one('#iye-daily .iye-stem').textContent!==oldQuestion&&one('#iye-journal textarea').value==='Unsaved','midnight refresh preserves drafts');
+ history.replaceState(null,'',original);refreshDailyContent();
  act('insights');one('#iye-confirm input').value='12';confirm();check(w.streakGoal===12,'goal');
  act('start','lesson');answerAll();
  check(Number.isInteger(w.completed[istanbulDayKey()]),'daily completion');
@@ -153,7 +164,15 @@ function englishExercise(){
  check(document.querySelectorAll('.report-archives .row > button.iy-glass-control').length===3,'Day-style archives');
  for(const kind of ['summary','journals','answers']){
   act(kind);check(one('#iye-archive-page')&&!one('.report-archives'),kind+' separate view');
-  if(kind==='journals')check(one('#iye-archive-page .iy-archive-cover'),'journal pages');
+  if(kind==='journals'){
+   click('#iye-archive-page .iy-archive-cover');
+   check(one('.iy-archive-page time')&&!one('.iy-archive-page small').textContent.includes('2026'),'single journal date');
+   act('journal-edit');one('#iye-confirm textarea').value='Edited';confirm();
+   act('journal-archive');confirm();check(Object.keys(w.lessonArchive).length===1,'journal archived');
+   act('journal-folder');act('journal-restore');confirm();check(Object.keys(w.reflections).length===2,'journal restored');
+   act('journal-archive');confirm();act('journal-folder');act('journal-delete');confirm();
+   check(!Object.keys(w.lessonArchive).length&&Object.keys(w.reflections).length===1,'permanent delete only selected');
+  }
   act('archive-back');check(one('.report-archives'),'back to archives');
  }
  const tabs=document.querySelectorAll('#iye-overview .iy-glass-tabs button');
@@ -168,7 +187,15 @@ function englishExercise(){
  act('answers');check(Object.values(w.reviews).length===1&&!one('#iye-archive-page').textContent.includes('English only'),'year-end lock');act('archive-back');
  act('review-form','week');check(one('[data-english="review"] textarea').value==='English only','edit in open period');act('reports');
  A.reportJoinedAt=joined;
- pg='pc';P.pc();check(one('.progress-calendar')&&!one('#fn-text'),'study calendar');
+ pg='pc';P.pc();check(one('.progress-calendar')&&one('#fn-text')&&one('#iye-tenses:not([open])'),'study calendar and compact tenses');
+ const originalFog=w.fog;toggleCalendarFog();check(w.fog!==originalFog,'fog');toggleCalendarFog();
+ toggleBeige();check(w.beige&&document.documentElement.dataset.beige==='true','beige');toggleBeige();
+ const noteDay=addD(istanbulDayKey(),2);
+ one('#fnd').value=noteDay;one('#fn-text').value='English future';newNote();saveNote(noteDay);
+ check(w.future[noteDay]==='English future','English future note');
+ delNote(noteDay);applyArchiveRequest();check(w.timedArchive.notes[0]?.text==='English future'&&!w.future[noteDay],'English future archive');
+ restoreTimedArchiveNote(0);one('#timed-restore-date').value=noteDay;saveRestoredTimedArchiveNote(0);
+ check(w.future[noteDay]==='English future'&&!w.timedArchive.notes.length,'restore English future note');
  check(one('#iye-completed .iye-review')&&one('#iye-countdown .iy-archive-cover'),'tense archive and calendar');
  click('#iye-countdown .iy-archive-cover');act('clock');check(one('#iye-clock-modal .iye-time strong'),'clock');closeModal('iye-clock-modal');
  act('rename');one('#iye-confirm input').value='My topic';confirm();check(Object.values(w.topicNames).includes('My topic'),'folder name');
@@ -177,7 +204,7 @@ function englishExercise(){
  check(before===preserved(),'Day isolation');
  IYE.switchTo(false);check(!IYE.active()&&before===preserved(),'return');
  IYE.switchTo(true);check(A.english===w&&w.tasks[0].t==='Private English task','resume');
- act('screen','exam');act('exam',20);act('answer',1);
+ act('screen','exam');check(one('#iye-form-20').options.length===50,'50 exam forms');one('#iye-form-20').value='49';act('exam',20);check(w.run.form===49,'exam form');act('answer',1);
  const examEnd=w.run.end;
  IYE.switchTo(false);check(before===preserved(),'Day unchanged while exam is suspended');
  IYE.switchTo(true);check(w.run?.answers[0]===1&&w.run.end===examEnd,'exam continuation');
@@ -305,9 +332,18 @@ async function verify(browser,name,root){
   assert.equal(await page.evaluate(()=>A.english.run.ids.length),25);
   await page.locator('[data-en="submit"]').click();
   assert.equal(await page.evaluate(()=>A.english.level),'A1');
+  await page.locator('[data-en="screen"][data-value="home"]').click();
+  await page.locator('#iye-journal textarea').fill('New lesson');
+  await page.locator('#iye-journal button').click();
+  await page.locator('.toast button').click({timeout:5000});
+  await page.locator('#iye-archive-page .iy-archive-cover').click({timeout:5000});
+  assert.equal(await page.locator('#iye-archive-page .iye-entry').first().textContent(),'New lesson');
   await page.locator('[data-en="screen"][data-value="library"]').click();
   await page.locator('[data-en="topic"][data-value="0"]').click();
+  assert.equal(await page.locator('#iye-form-sheet option').count(),50);
+  await page.locator('#iye-form-sheet').selectOption('50');
   await page.locator('[data-en="sheet"]').click();
+  assert.equal(await page.evaluate(()=>A.english.run.form),50);
   for(const [action,ext] of [['doc','.doc'],['sheet-pdf','.pdf']]){
    const [file]=await Promise.all([page.waitForEvent('download',{timeout:12000}),page.locator('[data-en="'+action+'"]').click()]);
    assert.ok(file.suggestedFilename().endsWith(ext));

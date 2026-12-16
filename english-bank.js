@@ -120,6 +120,51 @@ const passages=[
  ['“The lab had to put off the launch.” Which expression can replace “put off” here?', 'postpone|announce|prepare|fund|repeat', 'Put off means postpone in this context.']
 ];
 passages.forEach(([prompt,choices,why],i)=>bank.push({id:'r'+i,name:'Reading & usage',prompt,options:choices.split('|'),why}));
-const api={topics,scenes,bank};
+// IDs encode the topic, edition and position, so old downloads and paused work
+// can be recreated without storing question text or loading 4,200 items at login.
+const activities=[
+ ['write','short stories','lab reports'],['make','paper flowers','scale models'],
+ ['take','dance lessons','soil samples'],['paint','portraits','stage sets'],
+ ['teach','piano lessons','physics classes'],['build','birdhouses','test circuits'],
+ ['cook','meals for volunteers','meals for the crew'],['send','postcards','survey forms'],
+ ['study','local birds','trade patterns'],['play','chess','violin solos'],
+ ['train','young swimmers','new engineers'],['carry','boxes upstairs','supplies to camp'],
+ ['run','art workshops','safety checks'],['meet','new students','research partners'],
+ ['write','song lyrics','field notes'],['make','puppets','weather charts'],
+ ['take','photos of the sea','water samples'],['paint','garden fences','maps of the coast'],
+ ['teach','dance classes','coding workshops'],['build','wooden toys','solar ovens'],
+ ['cook','fresh pasta','rice for the team'],['send','letters to friends','reminders to staff'],
+ ['study','French poems','glacier movement'],['play','the drums','the flute'],
+ ['train','guide dogs','rescue teams']
+];
+const cues=[
+ ['Every Monday,','As a rule,','On most days,','Each spring,','As a habit,','Every winter,','Each weekend,','Most Fridays,','Every Tuesday,','On school days,'],
+ ['Right now,','At this moment,','Look!','At present,','Just now,','As we speak,','At the moment,','See for yourself!','Watch closely!','Right this minute,'],
+ ['Yesterday,','Last Friday,','Two days ago,','Last summer,','In 2019,','Last Sunday,','A week ago,','In March 2020,','Last winter,','A year ago,'],
+ ['At noon yesterday,','When I called yesterday,','At six last Friday,','As I walked in yesterday,','At this time last week,','When the bell rang,','At ten yesterday,','When the lights went out,','When I looked inside,','At nine last Monday,'],
+ ['So far this week,','Since May,','To date,','So far this term,','Until now,','Since last July,','Since 2020,','So far this month,','Since Monday,','So far today,'],
+ ['I think that|tomorrow','I predict that|next year','I expect that|next week','I am sure that|soon','I bet that|next month','I believe that|next term','I hope that|tomorrow','I expect that|next Friday','I predict that|next spring','I am sure that|next year'],
+ ['By noon yesterday,','By the time I arrived,','Before I called last night,','By last Friday,','By the end of 2019,','By then, back in 2020,','By the time we met,','By six yesterday,','By January 2018,','By that point in 2022,'],
+ ['|since dawn and is still busy','|for hours without a break so far','|all morning and is still busy','|since seven and is still busy','|since May and still does so','|all day and is still busy','|since noon and is still busy','|for weeks and is still busy','|since Monday and still does so','|for months and still does so'],
+ ['At noon tomorrow,','This time next week,','At six tomorrow,','At this time tomorrow,','At ten next Sunday,','At dawn tomorrow,','At five next Friday,','This time next month,','At nine tomorrow,','At four next Monday,'],
+ ['By next June,','By tomorrow,','By next Friday,','By the time we meet tomorrow,','By next week,','By next month,','By next year,','By noon tomorrow,','By next summer,','By next Monday,'],
+ ['By noon yesterday,|for hours','When I arrived,|since dawn','By six yesterday,|for an hour','When we met,|for years','By 2019,|for a decade','When I called,|since noon','By last May,|for months','When I arrived,|for weeks','By last July,|for years','By then, in 2020,|for months'],
+ ['By noon tomorrow,|for hours','By next June,|for a year','By next week,|for a month','By six tomorrow,|for hours','By next year,|for a decade','By next May,|for years','By tomorrow,|for weeks','By next Friday,|for months','By next term,|for a year','By next July,|for years']
+];
+const students=['Ada','Noah','Mina','Leo','Ella','Sam','Lina','Arda','Maya','Ali'];
+function practiceQuestion(id){
+ const match=/^(ws|xf)(\d+)-(\d+)-(\d+)$/.exec(id);
+ if(!match)return;
+ const [,type,t,f,p]=match,topic=+t,form=+f,slot=+p,exam=type==='xf';
+ if(topic>=12||form>=50||slot>=(exam?2:5))return;
+ const cue=(form+slot*3+topic)%10;
+ const index=(Math.floor(form/10)*5+slot+cue*7+topic*3)%activities.length;
+ const [verb,sheetObject,examObject]=activities[index],subject=students[(index+cue+slot*2)%10];
+ const [before,after]=cues[topic][cue].split('|');
+ const prompt=[before,subject,'___',exam?examObject:sheetObject,after].filter(Boolean).join(' ')+'.';
+ const [name,,why,tr,en]=topics[topic];
+ return {id,topic,name:exam?'Grammar':name,prompt,options:optionsFor(topic,verb),why:name+' · '+why,tr,en};
+}
+const api={topics,scenes,bank,practiceQuestion};
 if(typeof module!=='undefined')module.exports=api;else global.EnglishBank=api;
 })(globalThis);
