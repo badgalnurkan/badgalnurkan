@@ -2,6 +2,8 @@
 
 English sayfalarını açmak seriyi artırmaz. Seviye tespitinde yirmi temel soru ve zor bölümdeki hatalara göre en fazla beş orta düzey ek soru bulunur. “Bilmiyorum” denemelerde boş sayılır. Koç Türkiye gününe göre 14 ortam arasında döner. Deneme saatlerinin güncellenebildiği sayaçta 2027 başlangıç saatleri tahmin olarak etiketlenir. Seri hedefi varsayılan olarak 7 gündür.
 
+Ekran ve işaretçi sınamaları 240–3840 CSS pikseli aralığındadır. TV için işaretçi yokluğu ve yön tuşları tarayıcıda benzetilir. Testler iki bölümde açılış, başlık, menü, takvim ve çalışma kontrollerinin alanlarını ölçer. Fiziksel akıllı saat, telefon, tablet, TV ve konsol doğrulaması yapılmadı.
+
 Tarayıcı senaryoları örnek hesapta gezinmeyi, seviye tespitini, arşivleri, konu seçmeden odaklanmayı, ders günlüğünü ve dosya indirmeyi denetler. Word şablonu scripts/build-worksheet.py ile üretilir. On iki konu için .doc çıktıları LibreOffice ile açıldı ve iki sayfalık çıktı kontrol edildi. Fiziksel cihaz titreşimi, ses ve Microsoft Word ayrı cihazlarda doğrulanmadı.
 
 # 16 Aralık 2026 — v1.4.0

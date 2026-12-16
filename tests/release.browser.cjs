@@ -156,6 +156,7 @@ function englishExercise(){
 }
 
 async function verify(browser,name,root){
+ await require('./device-targets.browser.cjs')(browser,name,root);
  const page=await browser.newPage({reducedMotion:'reduce',serviceWorkers:'block'});
  try{
   await page.addInitScript(()=>localStorage.setItem('iydu.storage-notice.v1','test'));

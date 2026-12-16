@@ -2350,6 +2350,110 @@ body.theme-preview :is(.welcome-copy,.welcome-copy h1,.welcome-lead,.welcome-des
 @media(prefers-reduced-motion:no-preference){.iy-folder summary:hover{transform:translateY(-2px)}.iy-folder[open]>div{animation:iyv-sheet .26s var(--iyv-ease) both}}
 </style>
 <link rel="stylesheet" href="/english.css">
+<style id="iy-device-targets">
+/* Width is a fallback. A tablet with a mouse must still work with fingers. */
+:root{--iy-target:24px}
+@media (min-width:1440px) and (hover:hover) and (pointer:fine){
+ :root{--iy-target:24px}
+}
+@media (min-width:1024px) and (max-width:1280px) and (any-pointer:fine){
+ :root{--iy-target:36px}
+}
+@media (pointer:coarse),(any-pointer:coarse),(min-width:320px) and (max-width:480px),(min-width:768px) and (max-width:834px) and (any-pointer:coarse){
+ :root{--iy-target:44px}
+}
+@media (hover:none) and (pointer:coarse){
+ #app :is(button,a[role=button],summary){-webkit-tap-highlight-color:transparent}
+ #app :is(button,a[role=button],summary):active{filter:brightness(.92)}
+}
+@media (max-width:280px){
+ :root{--iy-target:38px}
+}
+@media (min-width:1280px) and (pointer:none){
+ :root{--iy-target:60px;font-size:clamp(19px,1.5vw,28px)}
+ html{scroll-padding-block:6vh}
+ #app header.top{grid-template-columns:auto minmax(0,1fr) auto!important}
+ #app header.top .top-tools{flex-wrap:wrap}
+ #app .shell{width:95%;max-width:80rem}
+ #app .shell .nav-shell aside{max-height:92vh;overflow-y:auto}
+ #app :is(.task,.row,.orderable-row){flex-wrap:wrap}
+ body :is(button,a,summary,input,textarea,select,[tabindex]):focus-visible{outline:4px solid var(--acc)!important;outline-offset:3px!important;box-shadow:0 0 0 3px var(--bg)!important}
+ #mini-cal{width:min(31rem,90vw)}
+}
+body :is(#app,.modal,#mini-cal,#storage-notice,.mobile-menu,.notification-banners) :is(button,select,textarea,input:not([type=hidden],[type=checkbox],[type=radio]),a[href],[role=button],summary),
+body #app #mn .calendar-panel .progress-calendar button.dot,
+body #mini-cal .mini-cal-grid button.mini-dot,
+body #app .shell .nav-shell #nav-aside a[data-k]{
+ box-sizing:border-box;min-inline-size:var(--iy-target)!important;min-block-size:var(--iy-target)!important;scroll-margin:1rem;
+}
+body :is(#app,.modal,#storage-notice) :is(a[href],a[role=button],label:has(>input:is([type=checkbox],[type=radio]))){
+ display:inline-flex;align-items:center;min-block-size:var(--iy-target);min-inline-size:var(--iy-target);max-width:100%;overflow-wrap:anywhere
+}
+body :is(#app,.modal) summary{box-sizing:border-box;align-content:center}
+body #app #mn .calendar-panel .progress-calendar,body #mini-cal .mini-cal-grid{
+ grid-template-columns:repeat(7,minmax(var(--iy-target),1fr))!important;
+ overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;
+ padding:3px;max-inline-size:100%;touch-action:pan-x pan-y pinch-zoom;
+}
+#mini-cal .mini-dot,#mn .progress-calendar .dot{scroll-snap-align:start}
+#app #mn .calendar-panel .progress-calendar .dot{touch-action:pan-x pan-y pinch-zoom}
+#app .iye-bubbles{grid-template-columns:1.25rem repeat(7,minmax(var(--iy-target),1fr));min-width:fit-content}
+#app .iye-gridbox{overflow:auto}
+#app .iye .task.project-task{flex-wrap:wrap}
+#app .iye .task.project-task>span{flex:1 1 12rem}
+#app .iye .task.project-task>.row{flex-wrap:wrap;max-width:100%}
+@media(max-width:600px){
+ #app .iye-bubbles{grid-template-columns:1.25rem repeat(4,minmax(var(--iy-target),1fr));min-width:0;gap:3px}
+ #app .iye-bubbles b{grid-row:span 2}
+ #app .iye-bubbles button{padding:.1rem}
+ #app .iye-bubbles button:last-child{grid-column:4/6}
+ #app .iye .iye-gridbox{padding-inline:0}
+ #app #mn .calendar-panel{padding-inline:.35rem}
+ #app #mn .calendar-panel .progress-calendar,#mini-cal .mini-cal-grid{column-gap:2px}
+ #mini-cal{width:min(23rem,calc(100vw - 16px));padding-inline:.35rem}
+ #app .task:not(button){flex-wrap:wrap}
+ #app .task:not(button)>span{flex-basis:6rem}
+ #app #mn .row{flex-wrap:wrap}
+}
+@media(max-width:340px){
+ #app header.top{padding-inline:.3rem;column-gap:.15rem}
+ #app header.top .top-clock{gap:.12rem;display:flex;flex-wrap:wrap}
+ #app header.top #top-date-trigger{padding-inline:.14rem;font-size:.7rem}
+ #app #mn .task:not(button)>span{flex:1 1 100%}
+ #app .iye-bubbles{grid-template-columns:repeat(4,minmax(var(--iy-target),1fr))}
+ #app .iye-bubbles b{grid-row:auto;grid-column:1/-1}
+ #app .iye-bubbles button:last-child{grid-column:3/5}
+ #app .iye .iye-paper{padding-inline:.45rem}
+ #app .iy-glass-tabs button{padding-inline:.08rem;font-size:.7rem}
+}
+@media(max-width:280px){
+ #app header.top{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:auto auto auto;position:relative;top:auto;gap:.15rem}
+ #app header.top .header-title-group{grid-column:1/-1;grid-row:1}
+ #app header.top .brand-logo-trigger{grid-column:1;grid-row:2}
+ #app header.top .account-chip{grid-column:4;grid-row:2}
+ #app header.top .top-clock{grid-column:2/4;grid-row:2;justify-self:center;justify-content:center}
+ #app header.top #iy-search-trigger{grid-column:1;grid-row:3;justify-self:center}
+ #app header.top #top-date-trigger{grid-column:2/4;grid-row:3;justify-self:center}
+ #app header.top #notification-toggle{grid-column:4;grid-row:3;justify-self:center}
+ #app .shell main,#app .shell main .card,#app .login-wrap,#app .login-wrap .box{min-width:0;max-width:100%;padding-inline:.4rem;overflow-wrap:anywhere}
+ #app .shell main .card button,#app .login-wrap button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+ #app .shell main .tm{font-size:clamp(1.65rem,14vw,2.4rem)}
+ #app .shell .nav-shell{left:3px;right:3px}
+ #app .shell .nav-shell:not(.is-collapsed) aside{grid-template-columns:repeat(6,minmax(var(--iy-target),1fr));overflow-x:auto!important;touch-action:pan-x pan-y pinch-zoom!important}
+ #app .shell .nav-shell aside::before{display:none}
+ #app .shell .nav-shell aside a[data-k].on{background:var(--acc)!important}
+ #app .shell #nav-aside a[data-k]{touch-action:pan-x pan-y pinch-zoom!important}
+ #app .iye .iye-dates,#app .iye-form-grid,#app .iyv-subnav-items{grid-template-columns:minmax(0,1fr)}
+ #app .login-top,#app .welcome-top,#app .row,#app .iye-tabs,#app .orderable-row{flex-wrap:wrap}
+ #app .welcome-refresh{padding-inline:.5rem}
+ .modal>.card{padding:.55rem}
+ #iye-confirm .iye-grid{grid-template-columns:1fr}
+}
+@media(max-width:220px){
+ #app .iye-bubbles{grid-template-columns:repeat(3,minmax(var(--iy-target),1fr))}
+ #app .iye-bubbles button:last-child{grid-column:auto}
+}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -3254,6 +3358,7 @@ function selectNavPage(key){
   }else resetMobileDockForPage();
 }
 function navKeydown(event){
+  if(typeof iyRemoteMode==='function'&&iyRemoteMode()&&['ArrowLeft','ArrowRight'].includes(event.key))return;
   if(event.altKey||event.ctrlKey||event.metaKey)return;
   const links=[...event.currentTarget.querySelectorAll('a[data-k]')],index=links.indexOf(event.target);
   if(index<0)return;
@@ -3288,7 +3393,8 @@ const SITE_VERSION='1.4.1';
 const SITE_RELEASE='2026-12-16-v141-english';
 const SITE_CHANGES=[
  {date:'2026-12-16',trTitle:'English · Günlük pratik',enTitle:'English · Daily practice',items:[
- ['Serbestçe gezin, testte bilmediğin soruları işaretle ve daha kolay sorularla tekrar dene.','Browse freely, flag unknown answers and try easier placement follow-ups.'],
+ ['Saat, telefon, tablet, bilgisayar ve TV için dokunma alanları ve kumanda odağı düzenlendi.','Updated control sizes across watches, phones, tablets, computers and TVs, with remote focus navigation.'],
+ ['Serbestçe gez, testte bilmediğin soruları işaretle ve daha kolay sorularla tekrar dene.','Browse freely, flag unknown answers and try easier placement follow-ups.'],
  ['Günlük konuşmalar, seri içgörüleri, deneme arşivi ve sınav sayaçları eklendi.','Explore daily conversations, streak insights, exam archives and countdowns.'],
  ['Çalışma kâğıtlarını Word veya PDF olarak indir. Pomodoro’da konu seçimi isteğe bağlı.','Download Word or PDF worksheets. Pomodoro tense selection is optional.']
  ]},
@@ -8988,7 +9094,7 @@ function bindGlassSlides(){
   const track=e.target.closest(selector),button=e.target.closest('button,a[data-k]');
   if(!track||!button||button.disabled||track.closest('header,.is-collapsed'))return;
   const nav=track.id==='nav-aside';
-  if(nav&&(innerWidth>900||!A||view!=='app'))return;
+  if(nav&&(innerWidth>900||track.scrollWidth>track.clientWidth+1||!A||view!=='app'))return;
   const items=[...track.querySelectorAll(nav?'a[data-k]':'button')],start=items.indexOf(button);
   if(start<0||items.length<2)return;
   const centers=items.map(el=>{const r=el.getBoundingClientRect();return r.left+r.width/2});
@@ -9055,6 +9161,38 @@ function bindGlassSlides(){
  document.addEventListener('click',e=>{if(e.detail&&blocked?.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();blocked=null}},true);
 }
 bindGlassSlides();
+// Directional navigation for remotes. Respect existing keyboard widgets and dialogs.
+function iyRemoteMode(){
+ return window.matchMedia?.('(min-width:1280px) and (pointer:none)').matches;
+}
+function iyRemoteKey(event){
+ if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||!iyRemoteMode())return;
+ const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+ const active=document.activeElement;
+ if(!direction||active?.closest('input,textarea,select,[contenteditable=true]'))return;
+ const root=Array.from(document.querySelectorAll('.modal:not(.is-closing),#mini-cal.open')).at(-1)||document;
+ const visible=[...root.querySelectorAll('button,a[href],summary,input,textarea,select,[tabindex]')].filter(el=>{
+  if(el.disabled||el.tabIndex<0||el.closest('[hidden],[inert],[aria-hidden=true]'))return false;
+  const style=getComputedStyle(el);
+  return el.getClientRects().length&&style.visibility==='visible'&&style.pointerEvents!=='none';
+ });
+ if(!visible.length)return;
+ let next=visible[0];
+ if(visible.includes(active)){
+  const from=active.getBoundingClientRect();
+  next=null;
+  let best=Infinity;
+  for(const el of visible){
+   const box=el.getBoundingClientRect(),dx=box.left+box.width/2-from.left-from.width/2,dy=box.top+box.height/2-from.top-from.height/2;
+   const ahead=dx*direction[0]+dy*direction[1];
+   if(ahead<=1)continue;
+   const offset=Math.abs(direction[0]?dy:dx),score=ahead+offset*2;
+   if(score<best){best=score;next=el}
+  }
+ }
+ if(next){event.preventDefault();next.focus({preventScroll:true});next.scrollIntoView({block:'nearest',inline:'nearest'})}
+}
+document.addEventListener('keydown',iyRemoteKey);
 
 // Start on welcome. Only Continue or an explicit authentication callback enters the app.
 view='welcome';pg='home';A=null;
