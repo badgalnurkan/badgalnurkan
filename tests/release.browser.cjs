@@ -54,6 +54,24 @@ function exercise(){
  check(!pm.run&&pm.n===0&&pm.left===pm.w*60&&pm.ph==='w'&&!A.pomo.run,'fifth break');
  return true;
 }
+function dayReminderExercise(){
+ const check=(ok,where)=>{if(!ok)throw Error('Day reminder '+where)};
+ const one=s=>document.querySelector(s),form=one('.project-add'),name=one('#pn'),date=one('#pd'),trigger=one('#pd-reel'),before=JSON.stringify(A.projects);
+ check(form&&name&&date&&trigger,'controls');
+ check(date.value===''&&trigger.querySelector('.iy-date-text').textContent==='dd.mm.yy','empty date display');
+ form.querySelector('button[type=submit]').click();
+ check(name.getAttribute('aria-invalid')==='true'&&date.getAttribute('aria-invalid')==='true'&&trigger.getAttribute('aria-invalid')==='true','both blank invalid');
+ check(one('#project-add-error').textContent.trim()&&one('#project-date-error').textContent.trim(),'both error messages');
+ check(JSON.stringify(A.projects)===before,'invalid submission preserves projects');
+ date.value=addD(today(),1);date.dispatchEvent(new Event('input',{bubbles:true}));date.dispatchEvent(new Event('change',{bubbles:true}));
+ check(trigger.querySelector('.iy-date-text').textContent===iyArchiveDate(date.value)&&!trigger.hasAttribute('aria-invalid'),'formatted date and cleared error');
+ check(!one('#project-date-error').textContent&&name.getAttribute('aria-invalid')==='true','independent validation');
+ name.value='Reminder verification';name.dispatchEvent(new Event('input',{bubbles:true}));
+ form.querySelector('button[type=submit]').click();
+ check(A.projects.some(p=>p.n==='Reminder verification'&&p.d===addD(today(),1)),'saved ISO date');
+ check(one('.project-task time[datetime="'+addD(today(),1)+'"]')?.textContent===iyArchiveDate(addD(today(),1)),'saved visible date');
+ return true;
+}
 function englishExercise(){
  const check=(value,msg)=>{if(!value)throw Error('English '+msg)};
  const one=s=>document.querySelector(s);
@@ -88,6 +106,9 @@ function englishExercise(){
  reminder.querySelector('button[type=submit]').click();
  check(reminder.querySelector('[aria-invalid="true"]'),'required reminder');
  check(reminder.querySelector('.iy-reel-trigger'),'shared date reel');
+ const dateControl=reminder.querySelector('.iy-date-control'),dateTrigger=dateControl?.querySelector('button.iy-date-trigger');
+ check(dateControl&&dateTrigger&&dateControl.querySelectorAll('button').length===1,'single exam date control');
+ check(dateTrigger.querySelector('.iy-date-text').textContent===iyArchiveDate(reminder.elements.namedItem('date').value),'exam date format');
  reminder.elements.namedItem('label').value='Mock';
  reminder.querySelector('button[type=submit]').click();
  const key=Object.keys(w.reminders)[0],confirm=()=>click('#iye-confirm button[type=submit]');
@@ -285,10 +306,11 @@ async function verify(browser,name,root){
   assert.equal(await page.evaluate(()=>!!pm.run&&!IYE.focusName()),true);
   await page.evaluate(()=>IYE.switchTo(false));
   await page.goto(root+'/review-app.html?lang=tr&page=home&date=2026-12-20',{waitUntil:'domcontentloaded'});
+  assert.equal(await page.evaluate(dayReminderExercise),true);
   assert.equal(await page.evaluate(englishExercise),true);
   await page.evaluate(()=>IYE.switchTo(false));
   console.log('PASS',name,'English placement, course, coach, exams, Pomodoro, notes, Day isolation, eight layouts');
   console.log('PASS',name,'focus days, note editing, archive, restore, deletion, resets, fifth break, backlog, quiz and eight layouts');
  }finally{await page.close()}
 }
-module.exports={verify,exercise,sizes,englishExercise};
+module.exports={verify,exercise,sizes,englishExercise,dayReminderExercise};
