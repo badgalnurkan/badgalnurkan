@@ -181,7 +181,7 @@ test('fifty exam forms per size, target and coach recall with printable answers'
   const w=initial(day),forms=new Set();w.target=target;w.dialogues.a={id:'c1-1',at:1};
   for(let form=1;form<=50;form++){
    const ids=choose(w,'exam',null,n),order=ids.map(()=>[0,1,2,3,4]);
-   assert.equal(new Set(ids).size,n);assert.ok(ids.includes('xc1-1'));
+   assert.equal(new Set(ids).size,n);assert.equal(ids.includes('xc1-1'),form===1);
    const newIds=ids.filter(id=>id.startsWith('xf'));
    assert.ok(newIds.length>0);forms.add(newIds.sort().join(','));
    for(const id of newIds)assert.equal(new Set(practiceQuestion(id).options).size,5);
@@ -219,6 +219,7 @@ test('original YDT, YDS and YÖKDİL papers respect subject, section counts and 
     previous=prompts;
     forms.add([...prompts].sort().join('|'));
     if(n===80)assert.deepEqual(counts,papers.plans[target]);
+    assert.deepEqual(papers.sectionsFor(target,field,ids).flatMap(s=>Array(s.count).fill(s.name)),ids.map(id=>papers.question(id).name));
     const run={code:'SAVED',ids,target,field,form,at:form,answers:{},order:ids.map(()=>[3,2,4,0,1])};
     w.attempts[form]=run;
     if(form===1){
@@ -454,7 +455,8 @@ test('level-aware worksheets cover six CEFR levels, twelve tenses and twelve non
    assert.ok(!prompts.has(q.prompt),'duplicate prompt '+id);prompts.add(q.prompt);
    tasks.add(q.task);
    const direct=levels.practiceQuestion('xw-'+l+'-'+topic+'-'+form+'-'+slot);
-   assert.equal(direct.prompt,q.prompt,id);
+   assert.notEqual(direct.prompt,q.prompt,id);
+   assert.deepEqual(direct.options,q.options,id);
   }
   assert.equal(tasks.size,12,'tasks '+l+' '+topic+' '+form);
  }
@@ -527,4 +529,55 @@ test('grammar workshop expands to eight modules and new g24-g47 items without ch
  }
  for(let i=0;i<24;i++)assert.ok(bank.find(q=>q.id==='g'+i));
  assert.equal(practiceQuestion('g48'),undefined);
+});
+test('the contrast item requires a preposition rather than a reduced clause',()=>{
+ const q=papers.question('xp1-2-6');
+ assert.match(q.prompt,/^___ the differences between their methods,/);
+ assert.deepEqual(q.options,['Despite','Although','Because','Even if','Whereas']);
+});
+test('short papers have distinct stems across sizes and all fifty forms, with stable shuffled keys',()=>{
+ const {practiceQuestion}=require('../english-bank.js');
+ const lookup=id=>papers.question(id)||practiceQuestion(id)||exam.bank.find(q=>q.id===id);
+ const norm=s=>s.toLowerCase().replace(/[\s.,?!’'":;]+/gu,' ').trim();
+ const sheets=new Set();
+ for(let t=0;t<12;t++)for(let f=1;f<=50;f++)for(const id of choose(initial(day),'sheet',t,null,f)){
+  const q=practiceQuestion(id);
+  assert.ok(q.prompt.startsWith(topics[t][0]+' / '));
+  sheets.add(norm(q.prompt));
+ }
+ assert.equal(sheets.size,7200);
+ const unique=new Set();
+ for(const [target,field] of [[''],['YDT'],['YDS'],...Object.keys(papers.fields).map(f=>['YÖKDİL',f])]){
+  const w={...initial(day),target,field};
+  const full=new Set();
+  for(let f=1;f<=50;f++)for(const id of choose(w,'exam',null,80,f))full.add(norm(lookup(id).prompt));
+  for(const size of [6,20])for(let f=1;f<=50;f++){
+   const ids=choose(w,'exam',null,size,f);
+   const order=ids.map((_,i)=>Array.from({length:5},(_,k)=>(i+f+k)%5));
+   const answers={};
+   ids.forEach((id,i)=>{
+    const q=lookup(id),s=norm(q.prompt);
+    assert.equal(new Set(q.options.map(norm)).size,5,id);
+    assert.ok(q.why&&!/undefined|[@$%&]/.test(q.prompt),id);
+    assert.ok(!full.has(s)&&!sheets.has(s)&&!unique.has(s),id+' '+s);
+    unique.add(s);
+    const shown=order[i].map(j=>q.options[j]);
+    answers[i]=order[i][shown.indexOf(q.options[0])];
+    if(q.name==='Cloze'&&(!target||target==='YDT'))assert.equal(q.prompt.split('___').length,2);
+   });
+   const run={target,field,code:'PRACTICE',ids,order,answers};
+   assert.equal(exam.score(run).right,size);
+   assert.ok(exam.pdf(run).startsWith('%PDF'));
+  }
+ }
+ assert.equal(unique.size,7800);
+});
+test('coach transfers are not reinserted into a second paper',()=>{
+ const w=initial(day);
+ w.dialogues.first={id:'c1-1',at:1};w.dialogues.second={id:'c2-2',at:2};
+ const ids=choose(w,'exam',null,6);
+ assert.ok(ids.includes('xc2-2'));
+ w.attempts.a={at:4,ids,answers:{},code:'SAVED'};
+ const mini=choose(w,'exam',null,20);
+ assert.ok(!mini.includes('xc2-2')&&mini.includes('xc1-1'));
 });

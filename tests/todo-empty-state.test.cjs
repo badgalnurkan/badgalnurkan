@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 assert.ok(script, 'inline application script must exist');
 const todo = script.match(/P\.todo=\(\)=>\{[\s\S]*?\n\};\nfunction vibrateTask\(\)/)?.[0]?.replace(/\nfunction vibrateTask\(\)$/, '');

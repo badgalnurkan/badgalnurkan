@@ -193,7 +193,7 @@ Several chapters were missing from the old manuscript, so the scholars could off
 const grammar=rows(`
 By the time the review of @ began last year, the team ___ data for nearly a decade.|had been collecting|will have collected|has been collecting|is collecting|collects|The duration leads up to a past reference point.
 The study of @, ___ findings were published in May, relied on records from three regions.|whose|which|where|that|whom|The findings belong to the study.
-___ working independently, both groups studying @ reached the same conclusion.|Despite|Although|Because|Even if|Whereas|Despite can take a gerund.
+___ the differences between their methods, both groups studying @ reached the same conclusion.|Despite|Although|Because|Even if|Whereas|Despite introduces the noun phrase "the differences between their methods".
 The report on @ distinguishes ___ changes in measurement and changes in the phenomenon itself.|between|among|to|over|against|Distinguish between A and B.
 Had the original records been preserved, the historians studying @ ___ the earlier trend last year.|could have traced|will trace|are tracing|have traced|can trace|Inverted past unreal conditionals take a modal perfect.
 Not until the files on @ were released ___ the scale of the problem.|did the authors realise|the authors realised|have the authors realise|the authors have realised|the authors did realise|A fronted negative time expression triggers inversion.
@@ -435,7 +435,7 @@ function restate(c,k){
  return ['Choose the closest meaning.\n'+pairs[j][0],[0,1,3,4,5].map(n=>pairs[(n+j)%pairs.length][1]),'Match the certainty, cause and time reference in both sentences.'];
 }
 const domainKeys=['YDT','YDS',...Object.keys(fields)];
-const planFor=d=>plans[d]||plans['YÖKDİL'];
+const planFor=d=>d==='general'?plans.YDT:plans[d]||plans['YÖKDİL'];
 const vocabPools={};
 for(const domain of domainKeys){
  // YDT vocabulary covers everyday and school contexts, so the general pool is
@@ -451,12 +451,17 @@ function section(domain,index){
   index-=count;
  }
 }
-function sectionsFor(target,field){
+function sectionsFor(target,field,ids){
  const domain=target==='YÖKDİL'?field:target;
  if(!domain||!(target==='YÖKDİL'?Object.hasOwn(fields,field):Object.hasOwn(plans,domain)))return [];
  const list=[];
  let start=1;
- for(const [name,count] of Object.entries(planFor(domain))){
+ const counts=ids&&ids.length<80?ids.reduce((out,id)=>{
+  const q=question(id);
+  if(q)out[q.name]=(out[q.name]||0)+1;
+  return out;
+ },{}):planFor(domain);
+ for(const [name,count] of Object.entries(counts)){
   list.push({name,count,start,end:start+count-1,label:types[name]||[name,name],field:target==='YÖKDİL'?field:null});
   start+=count;
  }
@@ -468,7 +473,219 @@ function sectionAt(target,field,index){
  if(!(target==='YÖKDİL'?Object.hasOwn(fields,field):Object.hasOwn(plans,domain)))return null;
  return section(domain,index);
 }
+// Short tests have their own question families. Each block of four forms
+// covers all its variants. Thirteen blocks fit into fifteen topic contexts.
+cases.general=rows(`
+shared kitchens|fewer meals went to waste|daha az yemek ziyan oldu|people shared ingredients|the portions were smaller
+commuting|workers arrived earlier|çalışanlar daha erken geldi|a new bus service began|the morning rush started later
+weekend markets|customers bought more fruit|müşteriler daha fazla meyve aldı|prices fell|new stalls opened
+swimming lessons|more children joined the course|kursa daha fazla çocuk katıldı|fees were reduced|the pool opened earlier
+community choirs|more singers attended rehearsals|provalara daha fazla şarkıcı katıldı|the group moved indoors|the rehearsal day changed
+pet care|more owners used the local park|daha fazla hayvan sahibi yerel parkı kullandı|the park added water bowls|a new path opened
+train travel|passengers made fewer complaints|yolcular daha az şikâyette bulundu|trains ran on time|tickets became cheaper
+home baking|families made more bread|aileler daha fazla ekmek yaptı|a shop began selling flour|a local baker offered lessons
+language learning|learners made fewer spelling mistakes|öğrenciler daha az yazım hatası yaptı|the class kept word lists|the texts became shorter
+school lunches|more pupils ate at school|daha fazla öğrenci okulda yemek yedi|the menu changed|a new dining room opened
+evening walks|walkers took longer routes|yürüyüşçüler daha uzun yollar seçti|the paths were better lit|the evenings were warmer
+music streaming|listeners discovered more artists|dinleyiciler daha fazla sanatçı keşfetti|the app added playlists|a festival took place
+flat sharing|tenants paid less for electricity|kiracılar elektriğe daha az para ödedi|the building was insulated|prices fell
+public libraries|children borrowed more comics|çocuklar daha fazla çizgi roman ödünç aldı|the shelves were lower|new titles arrived
+street markets|visitors stayed longer|ziyaretçiler daha uzun süre kaldı|the council added benches|the weather improved
+`);
+const shortItems={
+ Vocabulary:rows(`
+The reviewers of the article on @ asked the author to ___ a vague term by giving its precise definition.|clarify|conceal|misquote|overlook|complicate|A precise definition makes a term clearer.
+The two estimates for @ were almost identical. The difference was barely ___.|noticeable|enormous|deliberate|compulsory|unanimous|Barely noticeable means very hard to detect.
+The editor cut repeated examples from the chapter on @ to make it more ___.|concise|repetitive|lengthy|ambiguous|inaccurate|Removing repetition reduces length.
+The grant for the study of @ is ___ for travel only. It cannot be spent on equipment.|earmarked|mistaken|exchanged|blamed|praised|Earmark money for a purpose means reserve it.
+The original records on @ are missing. Can anyone ___ their disappearance by explaining what happened?|account for|take after|put up with|look forward to|bring about|To account for something is to explain it.
+The archive on @ is open to all, with no fee or registration. Access is ___.|unrestricted|confidential|prohibited|exclusive|compulsory|There are no restrictions on access.
+The new index of articles on @ lets students ___ a title in seconds instead of searching every shelf.|locate|misplace|abandon|overlook|discard|The index helps readers find a title.
+The team working on @ kept a second copy as a ___ against accidental loss.|safeguard|penalty|protest|cause|substitute|A safeguard protects against a risk.
+The report on @ offers no evidence for its main claim. That claim remains ___.|unsupported|proven|verified|confirmed|documented in detail|There is no supporting evidence.
+An entire page was accidentally ___ from the printed guide to @. The text jumps from page 8 to page 10.|omitted|repeated|extended|underlined|inserted|Page 9 is missing.
+The interview about @ was recorded word for word. The written version is a ___ transcript.|verbatim|partial|fictional|condensed|summarised|Verbatim means in the original words.
+The two reports on @ cannot both be correct. Their conclusions are mutually ___.|incompatible|supportive|beneficial|consistent|dependent|Incompatible conclusions cannot both be true.
+`),
+ Grammar:rows(`
+Neither of the two articles on @ ___ a list of references when I read them last night.|contained|has contained|will contain|is containing|has been containing|Last night specifies a finished past time.
+The author ___ book on @ won first prize will visit us tomorrow.|whose|whom|which|who|what|Whose shows that the book belongs to the author.
+If the editor had checked the dates in the chapter on @, she ___ the error before publication last week.|would have noticed|will notice|notices|is noticing|has noticed|The result of an unreal past condition takes a modal perfect.
+Not once during yesterday's discussion of @ ___ the chair interrupt a speaker.|did|has|was|had|is|Fronted not once requires inversion with did before the base verb.
+The report on @ is worth ___ even if you disagree with the author.|reading|to read|read|to reading|have read|Worth takes the -ing form here.
+The more carefully the figures on @ are checked, ___ errors will remain.|the fewer|fewest|fewer than|the least|the fewest|Pair the two comparatives. Errors is countable.
+The article on @ was written in English ___ it could reach readers in many countries.|so that|because of|in order to|despite|in spite of|So that introduces a purpose clause with a subject and verb.
+The editor asked me where I ___ the data on @ the previous year.|had found|am finding|will find|have found|am about to find|An indirect question keeps statement order and the earlier event takes past perfect.
+The report on @, ___ appeared last week, contains six maps.|which|that|whose|what|whom|A non-defining relative clause about a thing takes which here.
+Students must refrain ___ sharing private records from the study of @.|from|to|by|at|with|Refrain from is followed by a gerund.
+No sooner had the lecture on @ started ___ the fire alarm rang.|than|when|while|since|as|No sooner pairs with than.
+By this time next year, the editors ___ all six volumes on @.|will have published|had published|were publishing|have published|published|The deadline is in the future.
+Only one of the chapters on @ ___ available online at present.|is|are|were|have been|being|One is the singular head of the subject.
+The editor had the figures on @ ___ by an independent statistician.|checked|checking|to check|check|checks|Have something done takes a past participle.
+The author apologised for ___ two sources from the bibliography on @.|omitting|omit|to omit|omits|have omitted|For is a preposition and takes a gerund.
+The interview on @ was cancelled ___ a sudden power cut.|because of|because|even though|so that|whereas|Because of introduces a noun phrase giving the cause.
+___ the data on @ were incomplete, the editor still accepted the paper.|Although|Despite|In spite of|During|Because of|Although introduces a finite clause expressing contrast.
+Each of the researchers studying @ ___ required to sign a form before yesterday's meeting.|was|were|are|have been|being|Each is singular and yesterday sets past time.
+The author of the guide to @ suggested ___ a glossary to help new readers.|adding|to add|add|adds|to adding|Suggest takes a gerund when the proposed action immediately follows.
+It was the final chart in the report on @ ___ led the reviewers to change their minds.|that|whom|whose|what|where|The cleft sentence uses it was ... that.
+`),
+ Completion:rows(`
+If the only surviving copy of the report on @ were lost,|we would have no copy left to consult.|every copy would remain safely on the shelf.|two original copies would still exist.|that very copy would still be available.|the only copy would remain intact in its box.|The condition rules out access to a surviving copy.
+The author provided a glossary for the chapter on @ in order to|help readers understand technical terms.|readers could understand each term.|helping readers with the terminology.|the readers understood the terms.|that readers might use it.|In order to takes the base form of a verb.
+The editor of the journal on @ could not decide whether|to publish the paper now or wait for more evidence.|the publication of the paper.|publishing the paper yesterday.|the paper to be published.|about the paper.|Whether to ... or presents a choice.
+By the time the lecture on @ ended yesterday,|the audience had already left the hall.|the visitors will arrive tomorrow.|the lecture has not started yet.|the audience is arriving next week.|the speaker will have begun tomorrow.|The earlier of two past actions takes the past perfect.
+The first survey on @ included no one under eighteen, so|it provides no direct responses from children.|all respondents were schoolchildren under ten.|half the sample was aged twelve.|most answers came from toddlers.|the youngest participant was six.|The age limit excludes responses from children.
+As soon as the new guide to @ is released next week,|the library will put a copy on display.|the library put it on display last year.|the release took place a century ago.|the library had already closed in 1980.|the new guide was released in 1990.|A future time clause uses the present with a future main clause.
+The workshop on @ was so popular that|the organisers had to find a larger room.|to require a bigger venue.|because of its large audience.|despite the number of visitors.|the need for extra seats.|So ... that introduces a result clause.
+The only way to read the locked file on @ is|to enter the correct password.|unless you have the key.|so that the file opens.|because access is restricted.|if opening the document.|The infinitive specifies the method.
+Instead of relying on a summary of the paper on @,|the student read the original article.|the student consulted only that summary.|the student used the summary as the sole source.|the summary was the only text the student read.|the student ignored everything except the summary.|Instead of indicates a different choice.
+The reviewers rejected the paper on @ on the grounds that|it contained several inaccurate quotations.|despite its poor editing.|to correct the figures.|a lack of reliable evidence.|owing to its length.|On the grounds that requires a complete clause.
+The new catalogue of material on @ makes it possible|to find documents by year.|finding records by date.|that locate the books.|of finding a volume.|for search the collection.|Make it possible to takes a base verb.
+The survey of @ was restricted to one town, which means that|no other town was included.|every town in the country took part.|it covered at least ten towns.|it excluded the only town it studied.|it was conducted in every capital city.|Restricted to one town excludes the others.
+The lecturer repeated the definition of @ more slowly so as to|give the class time to take notes.|the students wrote it down.|allowing for more questions.|because the room was noisy.|that everyone could hear.|So as to takes the base form.
+The researchers cannot finish their review of @ without|examining the last two reports.|they examine the records.|to examine the last report.|unless the data arrive.|examine the sources.|Without takes a noun or gerund.
+What interested me most about the exhibition on @ was|how the organisers displayed the evidence.|because of the exhibits on the wall.|to showing the original material.|with the arrangement of the room.|although the exhibits were old.|The how clause describes what was interesting.
+The archivist will lend us the file on @ on condition that|we return it by Friday.|to bring it back tomorrow.|returning the folder next week.|in case of a late return.|despite a strict deadline.|On condition that introduces a full clause.
+`)
+};
+function shortReading([t,o,,a,b],j,pos){
+ if(pos===4){
+  const [text,question,answer,...wrong]=[
+   [`An article on ${t} stated that ${o}. In the first draft, the writer presented this as a direct result of one change: ${a}. After learning that ${b}, she replaced "caused" with "coincided with".`,'Why did the writer revise the wording?','Another factor could also explain the observation.','She wanted to claim a stronger causal link.','She found the dates had been printed incorrectly.','She decided to remove every reference to the change.','The two factors were proved to be unrelated.'],
+   [`A radio programme on ${t} received many messages after reporting that ${o}. The host read only messages that agreed with the claim that ${a}. Other listeners wrote to say that ${b}, but their messages were left out.`,'What is the main weakness of the broadcast?','It presented only one side of the discussion.','It gave equal time to incompatible accounts.','It failed to mention the initial finding.','It included no listener feedback at all.','It relied entirely on recordings made abroad.'],
+   [`A class preparing a poster about ${t} learnt that ${o}. The students put this finding in the centre. They placed two suggestions below it: ${a}, and ${b}. A dotted line links each suggestion to the finding. A note says that neither link has been tested.`,'What do the dotted lines represent?','Possible explanations awaiting evidence.','Changes already shown to be impossible.','Two dates missing from the records.','Measurements that were taken twice.','Causes confirmed by controlled experiments.'],
+   [`Two summaries of a project on ${t} both say that ${o}. One suggests that ${a}. The other suggests that ${b}. When asked to check whether the summaries drew on separate observations, a student traced both back to the very same table.`,'What did the student discover?','Both summaries relied on a single set of figures.','Neither summary used any data.','The authors agreed on the cause.','The original figures were no longer available.','Each summary reported an independent experiment.']
+  ][j];
+  return [text+'\n'+question,[answer,...wrong],answer];
+ }
+ const [passage,term,definition,problem,action]=[
+  [`The exhibition on ${t} initially featured a graph showing that ${o}. Its caption suggested that ${a}. A visitor noted that ${b}. Since the graph alone could not distinguish the two accounts, the curator replaced the caption with a question and invited visitors to propose tests.`,'initially','at first','the graph did not establish which explanation was correct','invite the public to suggest ways to test the explanations'],
+  [`For a podcast on ${t}, Sara interviewed five people who agreed that ${o}. They attributed the change to the fact that ${a}. An editor then discovered that all five worked together. To broaden the range of views, Sara spoke to an independent observer, who pointed out that ${b}.`,'broaden','widen','the first interviewees all worked together','consult someone outside the original group'],
+  [`A new textbook on ${t} states that ${o}. The author assumes that ${a}. A reviewer found an earlier draft mentioning that ${b}. The author had accidentally deleted this observation while shortening the chapter and has promised to restore it in the next edition.`,'restore','put back','an observation was lost during editing','include the omitted point in the next edition'],
+  [`A journalist investigating ${t} was told that ${o}. An official suggested that ${a}. A second source claimed that ${b}. As neither source could provide dates, the journalist decided to consult the original records to establish the sequence of events before writing the article.`,'establish','determine','the sources could not date the events','check the chronology against original documents']
+ ][j];
+ const items=[
+  ['Which finding prompted the discussion?',[cap(o)+'.','There was no difference between the two periods.','A previous measurement error was confirmed.','The initial claim was withdrawn as false.','The change occurred only outside the study period.'],o],
+  ['What limitation or problem is mentioned?',[cap(problem)+'.','The records covered the wrong region.','Two sources gave contradictory figures for the same year.','The study was published without the authors’ consent.','The material was available only in translation.'],problem],
+  ['What step was taken or planned in response?',['To '+action+'.','To publish the first account as an established fact.','To repeat the measurements in a laboratory.','To remove all discussion of causes.','To commission a survey in another country.'],action],
+  ['What does "'+term+'" mean here?',[definition,...(j?['restrict','withdraw','predict','overlook']:['permanently','eventually','recently','repeatedly'])],'The context gives the meaning "'+definition+'".']
+ ];
+ const [stem,options,why]=items[pos];
+ return [passage+'\n'+stem,options,cap(why).replace(/\.?$/,'.')];
+}
+function shortCloze(t,j,pos,single){
+ const [passage,...gaps]=[
+  [`A review of ${t} (1) ___ last Friday by a team of editors. The authors supplied a glossary (2) ___ readers could follow the technical discussion.`,'was published|publishes|is publishing|has published|will publish|Last Friday and by a team require a past passive.','so that|in order to|because of|despite|during|A purpose clause follows so that.'],
+  [`Ever since the project on ${t} began, the researchers (1) ___ a detailed log. This enables them (2) ___ each decision back to the evidence.`,'have kept|keeps|will keep|is keeping|had keeping|Ever since connects a past starting point to now.','to trace|tracing|trace|traced|to tracing|Enable someone to do something.'],
+  [`The paper on ${t}, (1) ___ received an award last year, is now available free of charge. Students can download it without (2) ___ an account.`,'which|that|who|where|whose|A non-defining relative clause refers to the paper.','creating|to create|create|creates|created|Without takes a gerund here.'],
+  [`The first collection of records on ${t} was lost (1) ___ a flood in 1998. If the staff had made copies, they (2) ___ the collection the following year.`,'because of|because|although|unless|so that|Because of takes a noun phrase.','could have restored|will restore|can restore|have restored|are restoring|A hypothetical past outcome takes a modal perfect.']
+ ][j];
+ const parts=gaps[pos].split('|');
+ const text=single?passage.replace('(2) ___',gaps[1].split('|')[0]):passage;
+ return [text+'\nChoose the expression for gap ('+(pos+1)+').',parts.slice(0,5),parts[5]];
+}
+function shortTranslation([,o,z],j,toTr){
+ const pairs=[
+ ['The latest survey indicates that '+o,'Son araştırma şunu gösteriyor: '+z],
+ ['We still do not know why '+o,'Şu durumun nedenini hâlâ bilmiyoruz: '+z],
+ ['Some experts question the claim that '+o,'Bazı uzmanlar şu iddiayı sorguluyor: '+z],
+ ['The chart makes it clear that '+o,'Grafik şu durumu açıkça ortaya koyuyor: '+z],
+ ['The interviews alone cannot prove that '+o,'Görüşmeler tek başına şunu kanıtlayamaz: '+z],
+ ['It came as a surprise to us that '+o,'Şu durum bizi şaşırttı: '+z],
+ ['The two teams agree on one point: '+o,'İki ekip bir noktada hemfikir: '+z],
+ ['It would be wrong to deny that '+o,'Şu durumu inkâr etmek yanlış olur: '+z],
+ ['The question is whether it is true that '+o,'Soru, şu iddianın doğru olup olmadığıdır: '+z],
+ ['Even the critics acknowledged that '+o,'Eleştirmenler bile şunu kabul etti: '+z],
+ ['The committee sought evidence that '+o,'Komite şu iddiayı destekleyecek kanıt aradı: '+z],
+ ['We were the first to discover that '+o,'Şu durumu ilk biz keşfettik: '+z]
+ ];
+ const from=toTr?0:1;
+ return [(toTr?'Translate into Turkish.':'Translate into English.')+'\n'+pairs[j][from]+'.',[0,2,3,5,7].map(n=>pairs[(j+n)%12][1-from]+'.'),'Keep the original claim and who makes it. '+pairs[j][0]+'.'];
+}
+const briefThreads=[
+ ['A librarian received a box of papers on @.','None of the papers had a date.','She compared the handwriting with dated letters.','This comparison helped her put the papers in order.'],
+ ['A talk on @ was scheduled for Friday.','The speaker missed the last train.','The organisers therefore arranged a video call.','The audience watched the talk on a large screen.'],
+ ['The first edition of a guide to @ contained an error.','One graph had its axes reversed.','The editor corrected the labels.','The revised graph appeared in the second edition.'],
+ ['Two students wanted to translate an article about @.','They divided the text into two parts.','Each translated one half.','They then checked each other’s work.'],
+ ['A newspaper printed a story on @.','It reported that %.','A reader asked where the figures came from.','The editor replied with a link to the source.'],
+ ['A teacher handed out a chapter on @.','Some of its vocabulary was unfamiliar.','The class compiled a list of difficult terms.','They wrote a definition beside each term.'],
+ ['A seminar on @ attracted more people than expected.','The room could seat only thirty.','The organisers moved the meeting to a larger hall.','Everyone then had a seat.'],
+ ['A team recorded a discussion of @.','Background noise made parts of the recording unclear.','An engineer removed the noise.','The voices became much easier to hear.'],
+ ['A poster on @ claimed that %.','The claim was printed in tiny letters.','Visitors found it hard to read.','A designer enlarged the text.'],
+ ['An online course on @ opened in September.','It had no fixed meeting times.','Students could choose when to watch each lesson.','This flexibility suited people with irregular working hours.'],
+ ['A review of @ drew on three articles.','Two of them quoted the same source.','The reviewer traced the quotation to a single interview.','It therefore counted as one piece of evidence rather than two.'],
+ ['A documentary on @ was filmed in two languages.','Some viewers understood only one of them.','The director decided to add subtitles.','Viewers could then follow both parts of the film.']
+];
+function shortFlow([t,o],j,f,hole){
+ const lines=briefThreads[j].map(s=>s.replace('@',t).replace('%',o));
+ if(hole){
+  const answer=lines[2];lines[2]='___';
+  return ['Supply the missing link. '+lines.join(' '),[answer,'The event had never been planned.','The document did not exist.','Nobody took any action at all.','The problem was deliberately left unresolved.'],'Connect the problem to the outcome in the last sentence.'];
+ }
+ const i=(f+2*j)%5;
+ lines.splice(i,0,tangents[(f+j)%8]);
+ return ['Find the unrelated statement. '+lines.map((x,k)=>'('+labels[k]+') '+x).join(' '),[labels[i],...labels.filter((_,k)=>i!==k)],'Only the sentence about this separate topic breaks the sequence: '+lines[i]];
+}
+const exchanges=rows(`
+I need the exact page for this quotation. Can you help?|It is on page 34 of the second edition.|The author lives nearby.|I only own the cover.|The print is quite small.|I prefer the first title.
+Can we make the graph easier to read from the back row?|Let us enlarge the labels.|We should shrink the lettering.|The speaker has arrived.|The room is downstairs.|The figures are from May.
+What time do we need to hand in our review?|By noon on Friday.|It is six pages long.|The cover is blue.|I wrote mine in English.|The topic is interesting.
+How can a student who missed the talk hear it?|There is an audio recording on the course page.|The room has twenty seats.|It finished early.|There was no coffee break.|It took an hour.
+You want permission to quote a participant. Ask directly.|May I quote your words in my report?|I already published your name.|Please leave now.|The report has ten pages.|I have lost the file.
+You have just noticed a wrong date. Correct it politely.|Sorry, that should be 2019, not 2018.|The date is correct.|Please ignore every figure.|The paper is very short.|I like the cover.
+A visitor cannot hear you. Offer to help.|Would you like me to use the microphone?|I will speak even more quietly.|Please stop listening.|This is my last slide.|The meeting began at ten.
+You disagree with a claim. Ask politely for evidence.|Could you tell us which data support that claim?|I agree completely.|There is no need for evidence.|Let us change the subject.|The chairs are comfortable.
+`);
+function shortMeaning([,o],j){
+ const pairs=[
+ ['The author is certain that '+o,'The author has no doubt that '+o],
+ ['The author was surprised that '+o,'The author did not expect to find that '+o],
+ ['The author cannot explain why '+o,'The reason for the finding that '+o+' is unclear to the author'],
+ ['The author denies that '+o,'The author rejects the claim that '+o]
+ ];
+ return ['Which sentence restates this claim? '+pairs[j][0]+'.',[pairs[j][1]+'.','The author has yet to hear of this claim.','The author has deliberately concealed the data.','The author refuses to discuss the finding.','The author recommends ending the investigation.'],'Preserve the attitude of the author.'];
+}
+const shortCounts={
+ YDT:[2,2,1,2,3,1,1,1,1,2,2,2],
+ YDS:[2,3,2,2,1,1,4,1,1,1,2],
+ 'YÖKDİL':[2,4,2,3,2,2,1,1,3]
+};
+const surpriseSkills=['Vocabulary','Grammar','Completion','Reading','EnglishToTurkish','Coherence'];
+function shortSlots(domain,n){
+ if(n===6)return surpriseSkills;
+ const counts=shortCounts[domain==='general'?'YDT':domain]||shortCounts['YÖKDİL'];
+ return Object.keys(planFor(domain)).flatMap((skill,i)=>Array(counts[i]).fill(skill));
+}
+function shortQuestion(id,m){
+ const [,d,size,f,k]=m,domain=[...domainKeys,'general'][+d],n=+size,form=+f,index=+k;
+ if(!domain||form>=50||index>=n)return;
+ const slots=shortSlots(domain,n),name=slots[index],start=slots.indexOf(name),pos=index-start;
+ const grouped=name==='Reading'||name==='Cloze';
+ const width=grouped?1:slots.filter(x=>x===name).length;
+ const cycle=Math.floor(form/4);
+ const j=(n===6?4*({Vocabulary:2,Grammar:4,Completion:3,Reading:1,EnglishToTurkish:2,Coherence:2})[name]:0)+4*((cycle+pos)%width)+form%4;
+ const c=cases[domain][(cycle+4*j+start*7)%15];
+ const t=c[0];
+ let v;
+ if(shortItems[name]){
+  const [stem,...parts]=shortItems[name][j];
+  v=[stem.replace('@',t)+(name==='Completion'?' ___':''),parts.slice(0,5),parts[5]];
+ }else if(name==='Reading')v=shortReading(c,j%4,n===6?4:pos);
+ else if(name==='Cloze')v=shortCloze(t,j,pos,slots.lastIndexOf(name)===start);
+ else if(name==='EnglishToTurkish'||name==='TurkishToEnglish')v=shortTranslation(c,j,name==='EnglishToTurkish');
+ else if(name==='Coherence'||name==='Paragraph')v=shortFlow(c,j,form,name==='Paragraph');
+ else if(name==='Restatement')v=shortMeaning(c,j);
+ else{
+  const [line,...options]=exchanges[j+(name==='Situation'?4:0)];
+  v=['At a workshop on '+t+'. '+(name==='Dialogue'?'A: '+line+' B: ___':line),options,line];
+ }
+ const [prompt,options,why]=v;
+ return {id,name,prompt,options,why,domain};
+}
+
 function question(id){
+ const short=/^xr2-([0-5])-(6|20)-(\d+)-(\d+)$/.exec(id);
+ if(short)return shortQuestion(id,short);
  const m=/^xp([0-4])-(\d+)-(\d+)$/.exec(id);
  if(!m)return;
  const domain=domainKeys[+m[1]],form=+m[2],index=+m[3];
@@ -535,20 +752,10 @@ function question(id){
 }
 function select(target,field,form,n){
  const domain=target==='YÖKDİL'?field:target;
- const d=domainKeys.indexOf(domain);
+ const d=domain==='general'&&n!==80?5:domainKeys.indexOf(domain);
  if(d<0||!Number.isInteger(form)||form<1||form>50||![6,20,80].includes(n))throw RangeError('Invalid practice paper');
- let offset=0;
- const slots=[];
- // Keep complete cloze and reading groups on the full paper. Mini papers sample each skill.
- const short=n===6?['Vocabulary','Grammar','Completion','Reading','EnglishToTurkish','Coherence']:null;
- const counts=target==='YDT'?[2,2,1,2,3,1,1,1,1,2,2,2]:target==='YDS'?[2,3,2,2,1,1,4,1,1,1,2]:[2,4,2,3,2,2,1,1,3];
- Object.entries(planFor(domain)).forEach(([name,count],i)=>{
-  const total=n===80?count:short?Number(short.includes(name)):counts[i];
-  const start=n===80?0:name==='Reading'&&!short?((form-1)%5)*total:(form-1)%(count-total+1);
-  for(let j=0;j<total;j++)slots.push('xp'+d+'-'+(form-1)+'-'+(offset+start+j));
-  offset+=count;
- });
- return slots;
+ const prefix=n===80?'xp'+d:'xr2-'+d+'-'+n;
+ return Array.from({length:n},(_,i)=>prefix+'-'+(form-1)+'-'+i);
 }
 const api={plans,fields,types,sectionsFor,sectionAt,question,select};
 if(typeof module!=='undefined')module.exports=api;else global.IYEPapers=api;

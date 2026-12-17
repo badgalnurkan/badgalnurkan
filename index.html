@@ -3413,9 +3413,14 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.4.8';
-const SITE_RELEASE='2026-12-17-v148-english-levels-workshop';
+const SITE_VERSION='1.4.9';
+const SITE_RELEASE='2026-12-17-v149-english-short-papers';
 const SITE_CHANGES=[
+ {date:'2026-12-17',trTitle:'English · Kısa denemeler',enTitle:'English · Short practice tests',items:[
+ ['Genel İngilizce denemelerinde seviyene uygun sorular farklı yerlerde geçer. Geçmiş zaman alıştırmalarındaki süre ifadeleri düzeltildi.','Level-based questions in general English exams use different settings. Duration phrases in past tense exercises have been corrected.'],
+ ['Kısa denemelerin bölüm aralıkları ekranda ve PDF’de soru sayısına göre gösterilir. Seviye tespitinde C1–C2 aşamasına geçmeden önce onay istenir.','Short exam section ranges now match the questions on screen and in PDFs. Placement asks before starting the C1–C2 stage.'],
+ ['Mini ve sürpriz denemeler ayrı soru havuzlarından hazırlanır. Genel İngilizce denemelerinde daha önce sorulan konuşma alıştırmaları tekrar seçilmez.','Mini exams and surprise quizzes use separate question banks. General English exams skip conversation exercises already included in past attempts.']
+ ]},
  {date:'2026-12-17',trTitle:'English · Seviyeye uygun çalışma kâğıtları ve Grammar Workshop',enTitle:'English · Level-aware worksheets and Grammar Workshop',items:[
  ['Çalışma kâğıtları A1–C2 seviyelerine göre hazırlanır; 12 zamanın her biri için 12 farklı görev ve 50 formda farklı bağlam kullanılır. Toplam 43.200 tekil soru metni üretilir; eski çalışma kâğıdı ve deneme kayıtları korunur.','Worksheets now match A1–C2 levels, with twelve different tasks for each of the twelve tenses and varied contexts across 50 forms. They produce 43,200 unique prompts; legacy worksheet and exam records are preserved.'],
  ['Seviye tespiti temel 20 soruyu korur. Temel 20 soruda en az 17 doğru yapan öğrencilere isteğe bağlı C1–C2 ileri aşaması sunulur ve seviye sonucu A1–C2 aralığında belirlenir.','Placement keeps the original twenty questions. Learners who get at least 17 right can take an optional C1–C2 advanced stage, and the result is reported from A1 to C2.'],

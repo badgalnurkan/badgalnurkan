@@ -33,7 +33,7 @@ const timeCues=[
  ['since this morning','for two hours','all morning','since Monday','for most of the day','since nine o’clock','for several weeks','all week'],
  ['At noon tomorrow','This time tomorrow','At eight next Monday','Next week at noon','Tomorrow afternoon','At six tomorrow','Next Friday at noon','At noon next Friday'],
  ['By next Friday','By the end of next month','By tomorrow evening','By then','By next June','Before the next meeting','By your arrival','By the end of the week'],
- ['for three hours','for two hours','all afternoon','for six weeks','for most of the morning','for two years','all morning','for most of the day'],
+ ['for three hours','for two hours','for an hour','for six weeks','for ten minutes','for two years','for several days','for half an hour'],
  ['for a decade by next June','for five hours by noon','for a decade by next May','for months by next spring','for a year by next Friday','for years by next month','for twenty years by 2030','for weeks by next Monday']
 ];
 // One setting per exam form; all are unique and short enough for the Word template.
@@ -212,7 +212,6 @@ function shortAnswerPool(pron,v,sg,mode,f){
 }
 function timeBlankStem(topic,d){
  const {name,f,setting,obj}=d;
- if(topic===6)return `___, ${midSub(name)} ${f.vp} ${obj} ${setting} before nine.`;
  if(topic===10)return `${name} ${f.vp} ${obj} ${setting} ___ before nine.`;
  if(topic===11)return `${name} ${f.vp} ${obj} ${setting} ___.`;
  return `___, ${midSub(name)} ${f.vp} ${obj} ${setting}.`;
@@ -230,6 +229,11 @@ function lvlOf(d){return d.lvl}
 function worksheetItem(id,lvl,topic,form,slot){
  if(lvl<0||lvl>=6||topic<0||topic>=12||form<0||form>=50||slot<0||slot>=12)return;
  const d=helpers(lvl,topic,form,slot);d.form=form;d.slot=slot;d.lvl=lvl;
+ if(id.startsWith('xw-')){
+  const towns=['York','Leeds','Oxford','Bath','Bristol','Cardiff','Dublin','London','Cambridge','Brighton'];
+  const venues=['community centre','summer school','training centre','campus','workshop'];
+  d.setting=`at the ${venues[Math.floor(form/10)]} in ${towns[form%10]}`;
+ }
  const {name,pron,sg,v,f,cue,setting,obj}=d;
  const level=levels[lvl],wrongPron=pron==='they'?'we':pron==='she'?'he':'she';
  const start=form*3+slot*5+topic+lvl;
@@ -286,9 +290,10 @@ function worksheetItem(id,lvl,topic,form,slot){
     options=chooseOptions(dur,pool,start);
     why='The '+topicNames[topic]+' matches the deadline and duration.';
    }else{
-    const correct=timePhrase(topic,cue);
+    const correct=topic===10?cue:timePhrase(topic,cue);
     prompt='Time phrase: '+timeBlankStem(topic,d);
-    options=chooseOptions(correct,timeOptions(topic,d),start);
+    const alternatives=timeOptions(topic,d);
+    options=chooseOptions(correct,topic===10?alternatives.map(lowerFirst):alternatives,start);
     why='The '+topicNames[topic]+' matches "'+correct+'".';
    }
    break;

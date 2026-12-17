@@ -137,6 +137,8 @@ const activities=[
  ['study','French poems','glacier movement'],['play','the drums','the flute'],
  ['train','guide dogs','rescue teams']
 ];
+const miniObjects=['book reviews','clay bowls','music lessons','street scenes','maths classes','model ships','school lunches','parcels abroad','ancient languages','the guitar','basketball players','bags into the hall','summer camps','new clients','travel guides','paper masks','photographs of insects','theatre scenery','writing courses','wooden bridges','vegetable soup','invoices','marine life','table tennis','police dogs'];
+const quickObjects=['film scripts','fruit salads','driving lessons','watercolours','evening classes','tree houses','breakfast for guests','letters to the editor','wild animals','the trumpet','junior athletes','books to class','weekend courses','local artists','news articles','costumes','photos of mountains','murals','singing lessons','sandcastles','fish for guests','posters to schools','ancient history','badminton','young horses'];
 const cues=[
  ['Every Monday,','As a rule,','On most days,','Each spring,','As a habit,','Every winter,','Each weekend,','Most Fridays,','Every Tuesday,','On school days,'],
  ['Right now,','At this moment,','Look!','At present,','Listen!','As we speak,','At the moment,','See for yourself!','Watch closely!','Right this minute,'],
@@ -180,7 +182,7 @@ function worksheetItem(id,match){
  const label=name+' / ';
  let prompt,options,why;
  switch(task){
- case 0:prompt=context;options=optionsFor(topic,v);break;
+ case 0:prompt=label+context;options=optionsFor(topic,v);break;
  case 1:prompt=label+'Make it negative. '+s+' ___ '+obj+'.';options=alternatives(full).map(negative);why='Put not after '+aux+' and keep '+tail+'.';break;
  case 2:prompt=label+'Ask a question. ___ '+s+' '+tail+' '+obj+'?';options=auxSet(aux).map(cap);why='Move '+aux+' before the subject.';break;
  case 3:prompt=label+'Change the subject. They ___ '+obj+' with '+s+'.';options=alternatives(plural).map(x=>x==='do '+v?v:x==='did '+v?past:x);break;
@@ -204,15 +206,21 @@ function practiceQuestion(id){
  if(levels&&(/^(w3|xw)-/.test(id)||/^a\d+$/.test(id)||/^g(2[4-9]|3\d|4[0-7])$/.test(id))){const q=levels.practiceQuestion(id);if(q)return q}
  const item=/^w2-(\d+)-(\d+)-(\d+)$/.exec(id);
  if(item)return worksheetItem(id,item);
- const match=/^(ws|xf)(\d+)-(\d+)-(\d+)$/.exec(id);
+ const match=/^(ws|xf|xfm|xfs)(\d+)-(\d+)-(\d+)$/.exec(id);
  if(!match)return;
- const [,type,t,f,p]=match,topic=+t,form=+f,slot=+p,exam=type==='xf';
+ const [,type,t,f,p]=match,topic=+t,form=+f,slot=+p,exam=type!=='ws';
  if(topic>=12||form>=50||slot>=(exam?2:5))return;
  const cue=(form+slot*3+topic)%10;
  const index=(Math.floor(form/10)*5+slot+cue*7+topic*3)%activities.length;
  const [verb,sheetObject,examObject]=activities[index],subject=students[(index+cue+slot*2)%10];
  const [before,after]=cues[topic][cue].split('|');
- const prompt=[before,subject,'___',exam?examObject:sheetObject,after].filter(Boolean).join(' ')+'.';
+ const stem=[before,subject,'___',exam?examObject:sheetObject,after].filter(Boolean).join(' ')+'.';
+ const prompt=exam?topics[topic][0]+' / '+stem:stem;
+ if(type==='xfm'||type==='xfs'){
+  const object=(type==='xfm'?miniObjects:quickObjects)[index];
+  const text=[before,subject,'___',object,after].filter(Boolean).join(' ')+'.';
+  return {id,topic,name:'Grammar',prompt:topics[topic][0]+' / '+text,options:optionsFor(topic,verb),why:topics[topic][2],tr:topics[topic][3],en:topics[topic][4]};
+ }
  const [name,,why,tr,en]=topics[topic];
  return {id,topic,name:exam?'Grammar':name,prompt,options:optionsFor(topic,verb),why:name+' · '+why,tr,en};
 }

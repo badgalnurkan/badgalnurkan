@@ -1,3 +1,9 @@
+# 17 Aralık 2026 — v1.4.9
+
+GitHub’daki #103 ile ayrı geliştirilen çalışma kâğıtları birleştirildi. 6 ve 20 soruluk denemelerde `xr2`, `xfm` ve `xfs` kayıtları okunur. Genel İngilizce aktarım sorularında seviyeli kullanıcılar için ayrı mekânlar ve kısa sınav türüne göre ayrı görevler seçilir. Kısa sınavların bölüm aralıkları kitapçığın kendi sorularından çıkarılır. C1–C2 aşaması onayla başlar. Windows satır sonlarının görev listesi testini bozması giderildi.
+
+Önizleme derlendi. Microsoft Word, A1 ve C2 Future Perfect Continuous örneklerini salt okunur açtı. Bu kontrol süre ifadelerinin son düzenlemesinden önce yapıldı. Fiziksel iPhone/AirPrint ve bağımsız dil uzmanı incelemesi yapılmadı. Otomatik benzersizlik kontrolleri dilsel doğruluk veya CEFR kalibrasyonu garantisi vermez.
+
 # 17 Aralık 2026 — v1.4.8
 
 English çalışma kâğıtları seviyeye duyarlı hâle getirildi. A1–C2 altı seviye × 12 zaman × 50 form × 12 görev = 43.200 tekil soru metni üretilir; her sorunun 5 benzersiz seçeneği, dolu açıklaması ve Word şablonu sınırları içinde (soru ≤128, seçenek ≤40 karakter) olduğu doğrulandı. Her zaman için 12 farklı görev (tamamlama, olumsuzluk, evet/hayır sorusu, etiket, kısa yanıtlar, bağlam, zaman ifadesi, aktarım, soru sorma, yardımcı fiil sonrası boşluk ve paragraf) kullanılır. `w3/xw` kimlikleri eski `w2/ws/xf` kayıtlarını bozmadan çözülür. Word üretimi tüm 3.600 yeni çalışma kâğıdı formu için ayrıca denetim betiğiyle çalıştırıldı; test paketinde 72 seviye/konu kombinasyonu Word ve PDF cevap anahtarıyla sınanır. Şablonlar tekrar kullanıldığı için 43.200 sayısı bağımsız yazılmış soru sayısı değildir.

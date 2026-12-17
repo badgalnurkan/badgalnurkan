@@ -46,7 +46,7 @@ The two species look alike but differ considerably ___ their feeding habits.~in|
 The new route is a practical alternative ___ the crowded main road.~to|at|by|into|through~An alternative to something.
 `);
 group('t','Grammar',`
-Every spring, a local group ___ the number of birds nesting here.~records|record|is recorded|recording|has been recorded~Every spring describes a regular action by a singular group.~0
+Every spring, a local observer ___ the number of birds nesting here.~records|record|is recorded|recording|has been recorded~Every spring describes a regular action by a singular group.~0
 Listen! Someone ___ the piano in the hall right now.~is playing|plays every day|played|has been played|was playing~Right now indicates an ongoing action.~1
 In 1984, the team ___ its first field survey.~conducted|has conducted|conducts|is conducting|will conduct~The year is a finished past period.~2
 At noon yesterday, I ___ through the market when my phone rang.~was walking|have walked|am walking|will walk|had been walked~A past event interrupted a longer action.~3
@@ -71,10 +71,10 @@ group('l','Cohesion',`
 ___ the journey was long, the children stayed cheerful.~Although|Because of|In spite of|Despite|During~A contrast followed by a full clause.
 The soil was so dry ___ the seeds failed to germinate.~that|as|unless|though|than~Use so + adjective + that for a result.
 The library extended its opening hours ___ students could study after work.~so that|despite|unless|even though|whereas~A purpose clause needs so that.
-___ reliable records, it is impossible to estimate population growth.~Without|Despite having|Thanks to|As long as|Unless~The missing evidence prevents the estimate.
+___ reliable records, it is impossible to estimate population growth. The missing records are essential.~Without|Despite having|Thanks to|As long as|Unless~The missing evidence prevents the estimate.
 The road will stay closed ___ repairs are complete.~until|during|despite|because of|whereas~Until introduces the point when the closure ends.
 The samples varied in size, ___ their chemical composition was identical.~but|because|so|therefore|unless~Different sizes contrast with identical composition.
-The device cannot function ___ it is connected to a power supply.~unless|as soon as|because|even when|although~The supply is a necessary condition.
+The device works whenever it has power, but it cannot function ___ it is connected to a power supply.~unless|as soon as|because|even when|although~The supply is a necessary condition.
 ___ being inexpensive, the material is easy to recycle. Both features appeal to manufacturers.~Besides|Instead of|In contrast to|Rather than|Far from~Besides adds a second benefit.
 Local demand has fallen. ___, two shops have closed as a direct result.~Consequently|Nevertheless|In comparison|Conversely|Likewise~The second sentence gives a consequence.
 Some species migrate in winter, ___ others remain in the same place all year.~whereas|so that|as soon as|in case|provided that~Whereas contrasts different behaviours.
@@ -167,7 +167,7 @@ const dialoguePractice=[
  ],[ // Museum
   'Could we have two adult ___, please?|tickets|ticket|ticketing|a ticket|a tickets|Two requires a plural countable noun.',
   'Are you a university student? Yes, I ___.|am|do|was|does|have|Answer a present form of be with a present form of be.',
-  'Which question asks for permission at a gallery?|May I sketch this painting?|Who painted this?|How old is this painting?|Where is the exit?|How much is a ticket?|May I asks for permission.'
+  'Which question asks for permission at a gallery?|May I sketch this painting?|Who painted this?|How old is this painting?|Where is the exit?|How much is a ticket?|Use “May I” to ask for permission.'
  ],[ // Restaurant
   'We would like a table ___ six, please.|for|since|over to|of to|with at|For introduces the number of guests.',
   'Could I have ___ water with my meal?|some|many|a few|an|several|Some works with uncountable water.',
@@ -200,7 +200,7 @@ function pdf(run,questions=bank,worksheet=null,key=false){
  const fieldRow=Object.hasOwn(papers.fields,run.field)?papers.fields[run.field]:null;
  const field=fieldRow?fieldRow[0]+' / '+fieldRow[1]:'';
  const heading=worksheet?(key?'Answer key':'Worksheet'):run.target||'Main Approach';
- const sections=worksheet?[]:papers.sectionsFor(run.target,run.field);
+ const sections=worksheet?[]:papers.sectionsFor(run.target,run.field,run.ids);
  const sectionStarts=new Map(sections.map(s=>[s.start-1,s]));
  const objects=['','<< /Type /Catalog /Pages 2 0 R >>','','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding << /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [128 /Gbreve /gbreve /Idotaccent /dotlessi /Scedilla /scedilla] >> >>'];
  const pages=[];

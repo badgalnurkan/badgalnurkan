@@ -1,4 +1,4 @@
-# Improvin’ Your Day
+# Improvin’ Your Day & English
 
 TR / EN günlük planlama ve odak uygulaması.
 
