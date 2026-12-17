@@ -35,7 +35,21 @@
 .iye-focus{padding:.8rem 0}.iye-focus h3{margin-top:0}
 #iye-print{display:none}
 @media(max-width:640px){.iye-form-grid{grid-template-columns:1fr}.iye-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.iye-tabs button{padding:.55rem .25rem;font-size:.87rem}.iye .task{flex-wrap:wrap}.iye .task>span{flex-basis:100%;overflow-wrap:anywhere}.iye-bar button{font-size:.8rem}.iye-streak{gap:.35rem}}
-@media print{body:has(#iye-print)>:not(#iye-print){display:none!important}#iye-print{display:block;color:#111;background:#fff;font:14pt/1.5 Georgia;padding:1cm}#iye-print p{break-inside:avoid}}
+@media print{
+ html:has(#iye-print),html:has(#iye-print) :is(body,#app,#app>.shell,#mn){
+  display:block!important;position:static!important;width:auto!important;max-width:none!important;
+  height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;
+  transform:none!important;animation:none!important;transition:none!important;background:white!important;
+  color-scheme:light!important;color:black!important;box-shadow:none!important;filter:none!important;opacity:1!important
+ }
+ body:has(#iye-print)>:not(#app),#app:has(#iye-print)>:not(.shell),
+ #app>.shell:has(#iye-print)>:not(#mn),#mn:has(#iye-print)>:not(#iye-print){display:none!important}
+ #iye-print{display:block;background:white;color:black;font:11pt/1.34 Arial,sans-serif;padding:3mm;overflow-wrap:anywhere}
+ #iye-print .sheet-title{font:14pt Georgia,serif;border-bottom:1pt solid;margin-bottom:4mm;padding-bottom:3mm;page-break-after:avoid;break-after:avoid}
+ #iye-print article{page-break-inside:avoid;break-inside:avoid;padding:2mm 0 3mm;border-bottom:.5pt solid #bbb}
+ #iye-print article div{margin-top:1.5mm}
+ #iye-print article span{display:inline-block;vertical-align:top;max-width:100%;margin-right:4mm}
+}
 .iye-switch{display:block;font-size:.76rem;line-height:1.25;white-space:normal;padding:.3rem 0;color:var(--ink);background:transparent;border:0;box-shadow:none;text-align:start;max-width:100%}
 .iye-switch:hover,.iye-switch:focus-visible{color:var(--ink);text-decoration:underline}
 .iye-bubbles{display:grid;grid-template-columns:1.2rem repeat(6,minmax(0,1fr));gap:.2rem;align-items:center;margin:.33rem 0}

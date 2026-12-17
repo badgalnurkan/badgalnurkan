@@ -1,3 +1,9 @@
+# 17 Aralık 2026 — v1.4.7
+
+English çalışma kâğıdının baskı içeriği artık açık çalışma veya sonuç ekranıyla birlikte oluşturulur. Yazdırma penceresi döndüğünde içerik silinmez. Sorular ile şıklar birlikte tutulur. Birden fazla doğru yanıta açık olan bağlaç sorusunda isim öbeği kullanılır.
+
+Önizleme derlendi ve 500 Node testi geçti. GitHub Actions tarayıcı testinde gecikmeli baskı görünümü, dört genişlik, 12 soru, 60 şık, gizlenen arayüz, iptal ve çalışmaya dönüş denetlenir. Chromium ayrıca A4 PDF üretir. Sonuçlar ilgili Actions çalışmasındadır. Fiziksel iPhone, AirPrint ve kâğıt çıktısı doğrulanmadı.
+
 # 17 Aralık 2026 — v1.4.6
 
 English çalışma kâğıtları tamamlanan geçmişe göre sırayla açılır. 12 konu × 50 sürüm × 12 soru için metin benzersizliği, seçenekler ve Word/PDF üretimi sınanır. Şablonlar tekrar kullanıldığı için bu sayı bağımsız olarak yazılmış soru sayısını ifade etmez. Önceden kaydedilmiş beş soruluk çalışmalar korunur. Cevap anahtarı kayıtlı şık sırasından ayrı PDF olarak üretilir.

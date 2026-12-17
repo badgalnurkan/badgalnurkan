@@ -164,7 +164,7 @@ Several chapters were missing from the old manuscript, so the scholars could off
 const grammar=rows(`
 By the time the review of @ began last year, the team ___ data for nearly a decade.|had been collecting|will have collected|has been collecting|is collecting|collects|The duration leads up to a past reference point.
 The study of @, ___ findings were published in May, relied on records from three regions.|whose|which|where|that|whom|The findings belong to the study.
-___ working independently, both groups studying @ reached the same conclusion.|Despite|Although|Because|Even if|Whereas|Despite can take a gerund.
+___ the differences between their methods, both groups studying @ reached the same conclusion.|Despite|Although|Because|Even if|Whereas|Despite introduces the noun phrase "the differences between their methods".
 The report on @ distinguishes ___ changes in measurement and changes in the phenomenon itself.|between|among|to|over|against|Distinguish between A and B.
 Had the original records been preserved, the historians studying @ ___ the earlier trend last year.|could have traced|will trace|are tracing|have traced|can trace|Inverted past unreal conditionals take a modal perfect.
 Not until the files on @ were released ___ the scale of the problem.|did the authors realise|the authors realised|have the authors realise|the authors have realised|the authors did realise|A fronted negative time expression triggers inversion.

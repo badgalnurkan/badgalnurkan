@@ -240,3 +240,8 @@ test('legacy five-question worksheets and saved answer order survive the change'
  const key=exam.pdf(run,bank,'Archived',true);
  for(let i=0;i<5;i++)assert.ok(key.includes(Buffer.from((i+1)+'.   '+'ABCDE'[i]+')  ').toString('hex')));
 });
+test('the contrast item requires a preposition rather than a reduced clause',()=>{
+ const q=require('../english-papers.js').question('xp1-0-8');
+ assert.match(q.prompt,/^___ the differences between their methods,/);
+ assert.deepEqual(q.options,['Despite','Although','Because','Even if','Whereas']);
+});
