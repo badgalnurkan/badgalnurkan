@@ -3412,9 +3412,15 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.4.6';
-const SITE_RELEASE='2026-12-17-v146-practice';
+const SITE_VERSION='1.4.7';
+const SITE_RELEASE='2026-12-17-v147-english-print-papers';
 const SITE_CHANGES=[
+ {date:'2026-12-17',trTitle:'English · Yazdırma, çalışma kâğıtları ve denemeler',enTitle:'English · Printing, worksheets and practice exams',items:[
+ ['Telefonda yazdırırken koyu uygulama arayüzü yerine beyaz çalışma sayfası yazdırılır; yazdırma penceresi kapanana kadar sayfa korunur.','On phones, printing produces a clean white worksheet instead of the dark app interface; it stays ready until the print dialog closes.'],
+ ['Çalışma kâğıtlarındaki zaman ipuçları, parantezli fiil soruları, soru etiketleri ve tekil/çoğul yardımcı fiil seçenekleri düzeltildi.','Corrected tense cues, bracketed-verb prompts, question tags and singular/plural auxiliary choices in worksheets.'],
+ ['YDT, YDS ve YÖKDİL denemeleri ÖSYM soru tiplerine göre bölümlere ayrıldı; YÖKDİL Fen, Sağlık ve Sosyal Bilimler alanlarına göre düzenlendi.','YDT, YDS and YÖKDİL papers are organised into ÖSYM question types; YÖKDİL follows Science, Health Sciences and Social Sciences fields.'],
+ ['Denemelerde tekrar etmeyen özgün soru metinleri kullanılır; PDF ve cevap anahtarı her bölümün adını ve soru aralığını gösterir.','Papers use unique original question prompts; PDFs and answer keys label every section and its question range.']
+ ]},
  {date:'2026-12-17',trTitle:'English · Çalışma kâğıtları ve denemeler',enTitle:'English · Worksheets and practice exams',items:[
  ['Yeni çalışma kâğıtları 12 sorudan oluşur. Cevap anahtarını ayrı bir PDF olarak indir.','New worksheets contain 12 questions. Download the answer key as a separate PDF.'],
  ['YDT, YDS ve YÖKDİL için sınav türüne göre 80 soruluk deneme veya mini deneme seç. YÖKDİL’de alanını belirle.','Choose a full 80-question paper or a mini test for YDT, YDS or YÖKDİL. Select your subject for YÖKDİL.']

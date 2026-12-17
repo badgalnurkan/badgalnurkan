@@ -3,9 +3,25 @@
 (function(global){
 const fields={science:['Fen Bilimleri','Science'],health:['Sağlık Bilimleri','Health Sciences'],social:['Sosyal Bilimler','Social Sciences']};
 const plans={
- YDT:{Vocabulary:8,Grammar:7,Cloze:5,Completion:8,Reading:15,Dialogue:5,Restatement:5,Situation:5,Paragraph:5,EnglishToTurkish:6,TurkishToEnglish:6,Coherence:5},
+ YDT:{Vocabulary:5,Grammar:10,Cloze:5,Completion:8,Reading:15,Dialogue:5,Restatement:5,Situation:5,Paragraph:5,EnglishToTurkish:6,TurkishToEnglish:6,Coherence:5},
  YDS:{Vocabulary:6,Grammar:10,Cloze:10,Completion:10,EnglishToTurkish:3,TurkishToEnglish:3,Reading:20,Dialogue:5,Restatement:4,Paragraph:4,Coherence:5},
  'YÖKDİL':{Vocabulary:6,Grammar:14,Cloze:10,Completion:11,EnglishToTurkish:6,TurkishToEnglish:6,Paragraph:6,Coherence:6,Reading:15}
+};
+// ÖSYM question-type labels in booklet order. Internal keys stay stable because
+// saved paper IDs and old attempts encode their positions in these plans.
+const types={
+ Vocabulary:['Kelime Bilgisi','Vocabulary'],
+ Grammar:['Dil Bilgisi','Grammar'],
+ Cloze:['Cloze Test','Cloze Test'],
+ Completion:['Cümle Tamamlama','Sentence Completion'],
+ Reading:['Okuma Parçaları','Reading Comprehension'],
+ Dialogue:['Diyalog Tamamlama','Dialogue Completion'],
+ Restatement:['Anlamca En Yakın Cümle','Restatement'],
+ Situation:['Duruma Uygun İfade','Situation'],
+ Paragraph:['Paragraf Tamamlama','Paragraph Completion'],
+ EnglishToTurkish:['İngilizceden Türkçeye Çeviri','English to Turkish Translation'],
+ TurkishToEnglish:['Türkçeden İngilizceye Çeviri','Turkish to English Translation'],
+ Coherence:['Anlam Bütünlüğünü Bozan Cümle','Irrelevant Sentence']
 };
 const rows=s=>s.trim().split('\n').map(line=>line.split('|'));
 // Topic, observation, equivalent Turkish clause, possible explanation, competing explanation.
@@ -115,6 +131,19 @@ As funding for @ gradually ___, the team had to abandon all but one of its plann
 The article on @ is accessible to non-specialists because it ___ technical language wherever possible.|avoids|requires|preserves|introduces|promotes|Avoiding jargon improves accessibility.
 In the debate on @, the panel reached a ___ only after every member agreed to the revised wording.|consensus|stalemate|dispute|division|contradiction|Agreement among members is a consensus.
 The earliest records of @ are extremely ___, so decades of change remain undocumented.|sparse|comprehensive|detailed|abundant|systematic|Large gaps imply scarce records.
+The two research groups worked ___ on the project on @, sharing only their final results.|independently|deliberately|reluctantly|previously|temporarily|Sharing only final results means they worked separately.
+The report on @ was criticised because its conclusion went far beyond what the available evidence could ___.|support|prevent|postpone|replace|conceal|Evidence supports a conclusion.
+Data from the survey on @ were not detailed enough to ___ between the two possible explanations.|distinguish|confuse|combine|promote|repeat|Distinguish between two explanations means tell them apart.
+The committee refused to fund the project on @ until the team agreed to ___ the scope of its research.|narrow|expand|ignore|announce|duplicate|Agreeing to reduce the scope satisfied the committee.
+It would be ___ to draw firm conclusions about @ from such a small sample.|misleading|reasonable|necessary|promising|beneficial|A small sample does not justify firm conclusions.
+The new report on @ puts forward a convincing ___ for the sudden change in the figures.|explanation|replacement|instruction|condition|permission|Explanation for a change accounts for it.
+Because the two datasets on @ were collected differently, any direct comparison should be treated with ___.|caution|enthusiasm|urgency|relief|approval|Different methods call for care in comparison.
+The authors of the review on @ were asked to ___ their claim after readers pointed out an error.|withdraw|publish|expand|celebrate|translate|Withdrawing a claim means taking it back.
+A number of minor errors in the report on @ do not ___ the overall value of its findings.|diminish|emphasise|confirm|strengthen|reveal|Minor errors reduce, but do not destroy, the value.
+The committee postponed its decision on @ until the missing records had been ___.|examined|ignored|invented|deleted|shortened|Records are examined before a decision is made.
+When interviewing participants about @, the researchers considered whether the wording of their questions had ___ the answers they received.|influenced|prohibited|forbidden|prevented|deserved|Question wording can affect answers.
+The latest figures on @ are not yet final; they are still ___ to small changes in the method used.|sensitive|resistant|indifferent|opposed|superior|Sensitive figures change when the method changes.
+The handbook on @ offers clear guidance to beginners and experienced researchers ___.|alike|alone|instead|apart|otherwise|Alike means both groups equally.
 `);
 // Items here test the language of the discipline, not factual or clinical knowledge.
 const specialised={
@@ -180,6 +209,35 @@ The team studying @ has worked at the same site ___ the project began in 2016.|s
 Only after the final report on @ appeared ___ why the two surveys differed.|did we understand|we understood|we did understand|we have understood|we understand|An initial restrictive only-clause calls for inversion.
 The evidence on @ is too limited ___ a firm conclusion about the entire region.|to support|supporting|support|supported|for support|Too plus adjective takes an infinitive here.
 The committee is interested not only in the results of the study on @ ___ in its methods.|but also|as well|instead|rather|or else|Not only pairs with but also.
+The report on @, ___ last month, was based on interviews with local residents.|published|publishing|to publish|publish|having published|The report received the action, so a passive participle is needed.
+The team studying @ would have finished earlier ___ they had not lost part of the dataset.|if|unless|although|despite|because of|A past unreal condition uses if plus the past perfect.
+The archive on @ is said ___ more than a century ago.|to have been established|to establish|established|establishing|to be establishing|The passive perfect infinitive reports an earlier passive event.
+The findings on @ were so unexpected that the researchers decided ___ the experiment again.|to repeat|repeating|repeat|repeated|for repeating|Decide takes a to-infinitive.
+Although the results of the study on @ were promising, the authors warned ___ drawing firm conclusions.|against|from|to|about|for|Warn against something or warn against doing something.
+The research group on @ has been asked to provide ___ information about its methods.|further|farther|more further|most|furthermore|Further means additional; farther refers to physical distance.
+It was not until the final interview of the study on @ that the team discovered ___ the records had been kept in two separate buildings.|that|which|what|whose|whether|The clause reports a fact, so that introduces it.
+The survey on @, ___ participants were selected at random, is often cited as a model study.|whose|which|whom|where|that|Whose shows possession before a noun.
+The committee insisted that the data on @ ___ available to other researchers without delay.|be made|were made|are making|make|made|The mandative subjunctive uses be plus a past participle.
+By the time the report on @ is published next year, the team ___ the same site for over a decade.|will have been studying|studied|has studied|had studied|will study|Measure duration up to a future point with the future perfect continuous.
+Researchers should be careful not to confuse correlation ___ causation when they discuss the findings on @.|with|by|from|for|over|Confuse A with B.
+The more carefully the sample for @ is selected, ___ reliable the results are likely to be.|the more|more|the most|most|as much|Use parallel comparatives with the more ... the more ...
+There is little evidence ___ the changes in @ were caused by the new policy.|that|which|what|whether|whose|Evidence takes a that-clause when it introduces a fact.
+The authors of the study on @ claim that the results ___ by at least three independent teams before publication.|were confirmed|confirmed|have confirming|are confirming|confirm|The results received the action in the past, hence the passive.
+The villagers near the site studied for @ had been using the same well for years ___ the researchers arrived to test the water.|before|since|during|in spite of|unless|Before places the arrival after the earlier ongoing activity.
+The report on @ recommends that local authorities ___ stricter rules on waste disposal.|introduce|introduces|introduced|will introduce|to introduce|Recommend that takes the mandative base form.
+Neither the survey results nor the interviews ___ enough evidence to support the theory about @.|provide|provides|is providing|has provided|was providing|With neither ... nor, the verb agrees with the nearer subject, interviews.
+The assistant offered to help us ___ the data on @ before the deadline.|analyse|analysing|analysed|to analysing|analysis|Help takes an object plus a bare infinitive.
+Only after the final results on @ had been checked ___ the team willing to announce its conclusion.|was|were|did|had|has|A fronted only after expression triggers subject-auxiliary inversion.
+The laboratory where the tests on @ were carried out ___ closed for repairs since Monday.|has been|have been|was being|will be|is being|Since Monday links the lasting state to the present.
+The findings of the latest study on @ are consistent with those ___ in the previous report.|reported|reporting|to report|report|having reported|Those reported is a reduced passive relative clause.
+Had the researchers studying @ consulted local residents earlier, they ___ several important changes in the area.|might have noticed|might notice|would notice|had noticed|notice|An inverted past unreal conditional needs a modal perfect.
+The paper on @ is too technical to be easily understood by readers ___ the field.|outside|without from|beyond of|out of|away|Outside the field means not belonging to that discipline.
+What surprised the committee reviewing the study on @ most was the fact ___ the team had kept its records so carefully.|that|what|which|whose|whether|The fact that introduces an appositive clause.
+The committee has decided to go ahead with the project on @, ___ the concerns raised by local residents.|despite|although|because|unless|whereas|Despite takes a noun phrase, not a finite clause.
+It is believed that the settlement on @ ___ much larger in the past than the surviving ruins suggest.|was|were|has been|is being|being|The past time reference calls for the past simple.
+The researchers asked the participants to describe ___ they had noticed during the experiment on @.|what|that|which|whose|whether|What introduces the object of describe.
+So rapidly ___ the technology behind the project on @ that the rules soon became outdated.|did the technology change|the technology changed|changed the technology|the technology did change|was the technology changing|A fronted so rapidly expression requires auxiliary inversion.
+If the funding for @ ___ next month, the team will have to delay its fieldwork.|is not renewed|will not renew|does not renewed|not renews|will not be renewed|A first conditional uses the present simple in the if-clause.
 `);
 // Each cloze keeps a single numbered passage across the five items in a set.
 function cloze(c,variant,pos){
@@ -192,13 +250,27 @@ function cloze(c,variant,pos){
  [`Before a recent project on ${t} began, only one local survey (1) ___ published. The new project was designed (2) ___ that gap. Its preliminary figures indicate that ${o}. One possible reason is that ${a}. (3) ___ this interpretation, several authors point out that ${b}. They call for data (4) ___ a wider range of sources before any policy changes (5) ___.`,
  'had been|has been|is being|will be|has','to fill|fill|filled|to filling|having filled','Questioning|Questioned|To be questioned|Having been questioned|Questions','from|towards|under|over|against','are made|will make|have making|were making|make'],
  [`A group of analysts (1) ___ the records on ${t} last month found that ${o}. At first they assumed that ${a}. Yet this interpretation depends (2) ___ an assumption that no other conditions changed. A closer look (3) ___ that ${b}. (4) ___ than dismissing the original account, the group proposed a further test. If funding is approved next week, the team (5) ___ a new series of observations next spring.`,
- 'examining|examined|to be examined|examine|were examining','on|at|by|to|off','revealed|has revealing|reveal|was revealed|was revealing to','Rather|Other|More|Less|Better','will begin|began|had begun|would have begun|has begun']
+ 'examining|examined|to be examined|examine|were examining','on|at|by|to|off','revealed|has revealing|reveal|was revealed|was revealing to','Rather|Other|More|Less|Better','will begin|began|had begun|would have begun|has begun'],
+ [`Despite the attention given to ${t}, the evidence remains incomplete. A study published last year (1) ___ that ${o}. The researchers could not (2) ___ why the change had occurred, since ${a}. (3) ___ the results were encouraging, they warned that the study had covered only one area. A follow-up project is needed (4) ___ the same conditions can be tested elsewhere. The team has also recommended that local data (5) ___ openly alongside the final report.`,
+ 'found|has found|finds|will find|was found','explain|explaining|explained|to explain|explains','Although|Because|Unless|So that|Even if','so that|despite|unless|whereas|in spite of','be made available|was made available|are making available|may made available|to be made available'],
+ [`Interest in ${t} has increased since researchers reported that ${o}. One explanation offered for this pattern is that ${a}. (1) ___, not everyone agrees with that interpretation. Critics point out that ${b}, which makes it harder to isolate a single cause. They are also concerned about the way the data (2) ___ at the beginning of the project. For this reason, (3) ___ further evidence emerges, the findings should be treated cautiously. The research team has promised (4) ___ all of its original records so that other scientists can (5) ___ the analysis.`,
+ 'However|Therefore|For instance|Likewise|In addition','were collected|collected|was collected|are collecting|have collecting','until|since|despite|because of|whereas','to publish|publishing|publish|published|having published','check|to check|checking|checked|be check'],
+ [`A team analysing ${t} (1) ___ that ${o}. At first, the researchers assumed that ${a}. (2) ___, when they examined the data more closely, they found that ${b}. This discovery led them to question their original assumption. The team now plans to repeat the study with a larger sample so that the results (3) ___ more reliably. They also admit that they (4) ___ the limitations of the original design more carefully. Finally, they suggest that future reports (5) ___ the raw data as well as their conclusions.`,
+ 'observed|observing|was observed|has observing|to observe','However|Therefore|Moreover|For example|Similarly','can be interpreted|can interpret|can be interpreting|can been interpreted|interpreting','should have considered|should consider|must consider|considered|were considered','include|includes|included|will including|to include'],
+ [`Before any large-scale study of ${t} could begin, the research team had to (1) ___ a pilot project in two small districts. The pilot showed that ${o}. The team concluded that ${a} was a plausible explanation for the observation. (2) ___, they agreed that more evidence was needed before drawing any firm conclusion. They also noted that ${b}. These observations were (3) ___ by independent researchers who had visited the same sites. Only then (4) ___ that a larger sample would be necessary. The final report therefore recommends (5) ___ the study to include at least five regions.`,
+ 'carry out|carried out|carrying out|be carried out|to carry out','However|Therefore|For instance|Likewise|In other words','confirmed|confirming|confirm|to confirm|have confirmed','did the team realise|the team realised|the team did realise|had the team realise|the team has realised','expanding|to expand|expand|expanded|expansion']
  ];
- const [passage,...items]=passages[variant%4],options=items[pos].split('|');
+ const [passage,...items]=passages[variant%8],options=items[pos].split('|');
  return [passage+'\nWhich option fits gap ('+(pos+1)+')?',options,'Read the whole sentence around gap '+(pos+1)+'. The missing expression is "'+options[0]+'".'];
 }
-function reading(c,style,pos){
+function reading(c,style,pos,frame=0){
  const [t,o,,a,b]=c;
+ const frames=[
+  'A short summary of the work was later posted on the institute website.',
+  'The study was also discussed at a meeting of local researchers.',
+  'A subsequent newsletter invited readers to comment on the findings.',
+  'The original documents are now available in the institute archive.'
+ ];
  const introductions=[
   `A headline about ${t} claimed that a single change had transformed the field. The underlying report was less emphatic. The authors documented that ${o} and suggested that ${a}. What the headline omitted was that ${b}. The authors had interviewed only people directly involved in the project. In a follow-up, they plan to consult independent observers as well.`,
   `A doctoral student examining ${t} noticed a gap in the archive. Several months were missing from one set of records. The complete set held by a neighbouring institution showed that ${o}. One explanation offered in the accompanying notes was that ${a}. A letter in a different collection revealed that ${b}. The student now intends to examine the original correspondence before accepting either account.`,
@@ -217,7 +289,13 @@ function reading(c,style,pos){
   ['In the passage, what does "'+terms[style]+'" most nearly mean?',[...definitions.slice(style),...definitions.slice(0,style)]]
  ];
  const [stem,options]=questions[pos];
- return [introductions[style]+'\n'+stem,options,'Distinguish the reported finding from its interpretation. Here, '+focus[style]+'.'];
+ const reasons=[
+  'The passage stresses that '+focus[style]+'.',
+  'The passage notes a complication: '+b+'.',
+  'The proposed next step is to '+action[style]+'.',
+  'In this context, "'+terms[style]+'" means '+definitions[style]+'.'
+ ];
+ return [introductions[style]+' '+frames[frame%frames.length]+'\n'+stem,options,reasons[pos]];
 }
 function translation(c,variant,toTr){
  const [,o,z]=c;
@@ -233,7 +311,15 @@ function translation(c,variant,toTr){
  [`According to local records, ${o}.`,`Yerel kayıtlara göre ${z}.`],
  [`The authors failed to explain why ${o}.`,`Yazarlar şu durumun nedenini açıklayamadı: ${z}.`],
  [`Several independent studies suggest that ${o}.`,`Birbirinden bağımsız birkaç araştırma şuna işaret ediyor: ${z}.`],
- [`It is still uncertain whether the following claim is true: ${o}.`,`Şu iddianın doğru olup olmadığı hâlâ belirsiz: ${z}.`]
+ [`It is still uncertain whether the following claim is true: ${o}.`,`Şu iddianın doğru olup olmadığı hâlâ belirsiz: ${z}.`],
+ [`The results suggest that ${o}.`,`Sonuçlar şuna işaret ediyor: ${z}.`],
+ [`The second analysis produced a different conclusion: ${o}.`,`İkinci analiz farklı bir sonuç ortaya koydu: ${z}.`],
+ [`It is widely believed that ${o}.`,`Yaygın olarak şuna inanılmaktadır: ${z}.`],
+ [`The researchers were surprised by the finding that ${o}.`,`Araştırmacılar şu bulgu karşısında şaşırdı: ${z}.`],
+ [`The data provide no clear evidence that ${o}.`,`Veriler şu konuda net bir kanıt sunmuyor: ${z}.`],
+ [`Further research is needed before we can conclude that ${o}.`,`Şu sonuca varmadan önce daha fazla araştırmaya ihtiyaç var: ${z}.`],
+ [`The authors acknowledge that ${o}.`,`Yazarlar şunu kabul ediyor: ${z}.`],
+ [`Not all the evidence supports the claim that ${o}.`,`Tüm kanıtlar şu iddiayı desteklemiyor: ${z}.`]
  ];
  const key=variant%pair.length;
  return [(toTr?'Choose the closest Turkish translation.':'Choose the closest English translation.')+'\n'+pair[key][toTr?0:1],[0,1,4,6,9].map(i=>pair[(key+i)%pair.length][toTr?1:0]),'Preserve the timing, concession and degree of certainty of the original.'];
@@ -252,6 +338,30 @@ The review of @ was postponed until|both authors had checked the figures.|the un
 It was not the size of the dataset on @ that concerned the panel|but the way the observations had been selected.|as well the number of participants.|instead the methods were reliable.|nor were the records incomplete.|so as the evidence was limited.
 By comparing the two reports on @,|the analyst identified a change in terminology.|a change in terminology was identified by itself.|the date of publication remained unchanged.|the footnotes were printed in small type.|the reports were both fifteen pages long.
 The journal will publish the study of @ provided that|the authors make their data available.|the editor having already accepted it.|in response to requests from readers.|because the report is important.|despite its length.
+The team studying @ had to revise its original hypothesis after|the first results failed to support it.|the first results supported it exactly as expected.|the research received widespread praise.|the members agreed to cancel the project.|the funding was increased without conditions.
+The report on @ was received with considerable interest, partly because|it challenged a widely accepted view.|it repeated the conclusions of every previous study.|its authors refused to discuss their methods.|it contained no evidence at all.|it had been written in a very short time.
+Unless the archive on @ is properly catalogued,|many important documents may remain unnoticed.|all of its contents will be easy to find.|researchers will have no difficulty locating records.|every document will be restored automatically.|the collection will certainly be destroyed.
+The first survey on @ was carried out in 2010, whereas|the second took place a decade later.|the second was completed in 2010 as well.|both surveys took place in the same year.|it was the only survey ever conducted.|the second used exactly the same questions.
+The new rules on @ will take effect next month,|once they have been approved by the council.|as soon as they were rejected last year.|until the council has rejected them.|before they were written.|if nobody had reviewed them.
+Some authors have argued that the evidence for @ is weak,|while others insist that it is conclusive.|so they all agree that it is conclusive.|which is why no one has studied it before.|unless the evidence disappears completely.|because every researcher has rejected it.
+The training programme on @ was designed for new staff,|many of whom had no previous laboratory experience.|all of whom had worked there for twenty years.|which was attended only by senior managers.|that nobody was allowed to attend.|whose members had all retired.
+The first results of the study on @ were not entirely consistent; ___, the team repeated the experiment with a larger sample.|consequently|meanwhile|for example|in contrast|otherwise|Consequently introduces the result of the inconsistency.
+Not only did the new method reduce the cost of studying @,|but it also improved the accuracy of the results.|but it also made the results less reliable.|so it also increased the cost.|and it also prevented any comparison.|yet it also made accuracy worse.
+The committee agreed to publish the report on @ on condition that|all personal data be removed first.|all personal data was published first.|the authors refused to check the figures.|no one could read the report.|the data would be lost immediately.
+The students were asked to summarise the article on @ in their own words,|rather than copy whole sentences from it.|so they copied it word for word.|in order to copy every sentence.|which copying was allowed.|because copying was encouraged.
+Although the samples from @ were stored at the recommended temperature,|some of them deteriorated before they could be analysed.|all of them remained in perfect condition.|the laboratory was closed for the weekend.|the researchers used new equipment.|the temperature was recorded every hour.
+The museum's decision to lend objects from its exhibition on @ abroad was welcomed by the public,|even though some experts feared the objects might be damaged in transit.|because the objects had never been moved before.|so that the objects could stay in storage.|unless the objects were insured.|in case the objects were lost.
+The number of applications for the course on @ rose sharply last year,|mainly because the university began offering evening classes.|so the university decided to cancel the course.|although the course had only just opened.|unless the students were informed.|which the students had not expected.
+The researchers compared the two sets of figures from the study on @ carefully,|only to discover that one of them contained several typing errors.|so they decided not to check them.|which they had already corrected.|because both sets were identical.|in order to ignore the differences.
+The guidebook on @ is written in a simple style,|so that even readers with little background knowledge can follow it.|so that only specialists can understand it.|in case readers have no interest in the subject.|unless readers already know the field.|although nobody can understand it.
+The panel recommended that the museum delay the exhibition on @ until|every label had been checked for accuracy.|every label was printing quickly.|the visitors had left the building.|the objects were being borrowed.|the catalogue will be written again.
+The archive on @ attracts researchers from many countries,|many of whom travel long distances to consult its records.|none of whom are interested in its contents.|which is why it is never visited.|whose records are all lost.|that nobody can read.
+It was only when the results of @ were analysed that the team realised|how seriously the method had affected the outcome.|that the outcome has been affecting the method since.|how the method was affecting the outcome since.|what the method had been affected by the outcome.|which the outcome was affected the method.
+The old records on @ are difficult to read because|the ink has faded in many places.|the paper is completely new.|the handwriting is too clear.|the pages are all blank.|the language is modern English.
+The first estimates suggested that the project on @ would cost far more than expected; ___, the final cost was much lower.|however|therefore|for instance|in addition|otherwise|However signals a contrast with the first estimate.
+Scientists studying @ have called for more detailed records,|without which it will be difficult to test the hypothesis.|with which the hypothesis will be proved immediately.|which will make research impossible.|that will prevent any further study.|whose records have all disappeared.
+The lecture on @ was cancelled at the last minute,|so the organisers apologised to everyone who had already arrived.|because everyone had already arrived.|unless the organisers apologised.|which everyone had already arrived.|in case the organisers apologised.
+A second edition of the book on @ will be published next year,|by which time the authors hope to have added new material.|by which time the authors had added new material.|which time the authors have added new material.|that time the authors add new material.|whose time the authors will add new material.
 `);
 const discourse=rows(`
 A colleague wants to announce a causal link on the basis of a single observation.|Could we check for other explanations before making that claim?|The title is too long for the cover.|There is no reason to check anything else.|We should say the cause is beyond doubt.|Let us remove every reference to the evidence.
@@ -264,8 +374,15 @@ A reviewer asks how to make the work reproducible.|We could provide a detailed a
 A student asks how to distinguish an observation from an interpretation.|Underline what was measured and circle the proposed reason.|Start by memorising the authors' names.|Ignore the evidence and look at the cover.|Both terms always mean the same thing.|Try to finish before lunch.
 A team member needs more time to verify a surprising result.|Shall we delay publication until the checks are complete?|Let us publish the figure without checking.|We can skip the review entirely.|There is no need to examine the data.|We should bring the deadline forward.
 A presenter is unsure how to explain a technical term to beginners.|Why not use a familiar example and define it in plain language?|Use the term without any explanation.|Avoid examples and add more jargon.|Just read out the bibliography.|I suggest speaking much faster.
+A junior colleague wants to submit a draft without checking the references.|Could we verify the references before we submit it?|The draft is already quite long.|Let us remove all the citations.|We can submit it without the bibliography.|The title needs a shorter version.
+A reader asks what the vertical axis of a chart measures.|The vertical axis shows the percentage of respondents.|The chart was designed last month.|All the data came from one school.|The horizontal axis lists the years.|We could remove the axis labels.
+A student is not sure whether a statistic comes from a reliable source.|Let us check the original report before using the figure.|The figure looks convincing enough.|We can invent a source for it.|Statistics are always correct.|The report is too long to read.
+A team member worries that a small sample may limit the study.|We should state the limitation clearly in the report.|Let us hide the sample size.|A smaller sample is always better.|The readers will never notice.|We can remove the methods section.
+A presenter wants to make a complicated result easier to understand.|Why not use a simple diagram and explain each step?|Use more technical terms instead.|Read the equations aloud slowly.|Remove all the numbers from the slide.|I suggest making the audience wait.
+A colleague suggests publishing the same data in two journals without mentioning it.|We must tell both editors about the earlier submission.|That is a good way to save time.|Let us publish before anyone checks.|No journal will ever notice.|We can change the author names.
+A visitor asks why a historical building was closed for repair.|The roof was damaged in last winter's storms.|The building was built many years ago.|It has always been open to visitors.|The tickets are sold online.|The museum shop opens at nine.
 `);
-const dialoguePrompts=['Can we say this proves the cause?','Which years do these bars cover?','Where can I read the original study?','Should those names appear in public?','Can we compare tonnes with kilograms directly?','Why might this result be specific to our region?','How can another team repeat our study?','How do I separate the finding from the explanation?','Can I have another day to check this result?','How do I explain this term to a beginner?'];
+const dialoguePrompts=['Can we say this proves the cause?','Which years do these bars cover?','Where can I read the original study?','Should those names appear in public?','Can we compare tonnes with kilograms directly?','Why might this result be specific to our region?','How can another team repeat our study?','How do I separate the finding from the explanation?','Can I have another day to check this result?','How do I explain this term to a beginner?','Can we submit the draft without checking the references?','What does the vertical axis of this chart measure?','Can we trust this statistic without checking its source?','Does a small sample make our conclusion less reliable?','How can I make this complicated result easier to understand?','Should we submit the same data to another journal without telling them?','Why has the historical building been closed for repair?'];
 const patterns=[
  ['A study of @ began with an unexpected result.','Observers reported that %.', 'One possible explanation is that $.','The team therefore plans to test that explanation separately.','The results of that test will appear in a follow-up report.'],
  ['An archive on @ includes two accounts of the same period.','The first states that %.','The second adds that &.','Neither account gives exact dates for these changes.','It is therefore impossible to say which came first.'],
@@ -277,20 +394,20 @@ const patterns=[
  ['An exhibition on @ featured an interactive display.','It invited visitors to explain why %.','Each visitor could choose between two accounts of the change.','A screen then displayed the proportion choosing each account.','The figures were updated after every vote.']
 ];
 const tangents=['The building was designed by a local architect.','The university team won its first rowing medal last year.','The cafeteria now serves breakfast at weekends.','The publisher recently replaced its office furniture.','The city is also known for its medieval gates.','The railway station has a new clock tower.','The annual concert sold out in a single afternoon.','The region exports large quantities of fruit.'];
-function paragraph(c,k,odd,form){
+function paragraph(c,k,odd,variant=0){
  const [t,o,,a,b]=c;
  const render=x=>x.replace('@',t).replace('%',o).replace('$',a).replace('&',b);
  const lines=patterns[k%8].map(render);
  if(odd){
-  const index=(form*3+k*2+Math.floor(form/5))%5;
+  const index=[0,2,4][variant%3];
   lines.pop();
-  lines.splice(index,0,tangents[(k+form)%8]);
+  lines.splice(index,0,tangents[(k+variant*3)%tangents.length]);
   return ['Which sentence interrupts the flow?\n'+lines.map((s,i)=>'('+labels[i]+') '+s).join(' '),[labels[index],...labels.filter((_,i)=>i!==index)],'The digression about "'+lines[index]+'" is unrelated to '+t+'.'];
  }
- const gap=[2,3,1,2,2,3,2,3][k%8];
+ const gap=[1,2,3][variant%3];
  const correct=lines[gap];lines[gap]='___';
  const wrong=['The authors had never considered this subject.','In fact, no such project had ever existed.','The event was cancelled long before it began.','For this reason the original evidence was destroyed.','The only question concerned the price of admission.','As a result, no one had access to either account.','The participants refused to discuss the subject at all.','The organisers had already decided to abandon the project.'];
- return ['Complete the paragraph.\n'+lines.join(' '),[correct,...[0,1,3,6].map(n=>wrong[(k+n)%8])],'The missing sentence connects "'+lines[gap-1]+'" with "'+lines[gap+1]+'".'];
+ return ['Complete the paragraph.\n'+lines.join(' '),[correct,...[0,1,3,6].map(n=>wrong[(k+n+variant)%8])],'The missing sentence connects "'+lines[gap-1]+'" with "'+lines[gap+1]+'".'];
 }
 function restate(c,k){
  const o=c[1];
@@ -301,60 +418,116 @@ function restate(c,k){
  ['No one except the editor doubted that '+o+'.','The editor alone questioned the claim that '+o+'.'],
  ['The researchers were unable to account for the fact that '+o+'.','The researchers could not explain why '+o+'.'],
  ['Had we checked the figures earlier, we would have noticed that '+o+'.','We failed to notice that '+o+' because we did not check the figures sooner.'],
- ['The records leave no doubt that '+o+'.','The records provide conclusive evidence that '+o+'.']
+ ['The records leave no doubt that '+o+'.','The records provide conclusive evidence that '+o+'.'],
+ ['The team apparently failed to notice that '+o+'.','It seems that the team did not notice that '+o+'.'],
+ ['Although '+o+', the committee rejected the proposal.','The committee rejected the proposal despite the fact that '+o+'.'],
+ ['It is possible that '+o+'.','There is a possibility that '+o+'.'],
+ ['The authors claim that '+o+', but they provide no evidence.','The authors provide no evidence for their claim that '+o+'.'],
+ ['The results were checked before they were published, although '+o+'.','Despite the fact that '+o+', the results were checked before publication.'],
+ ['The researchers expected the change to occur earlier. In fact, '+o+'.','Contrary to the researchers\' expectations, '+o+'.'],
+ ['The report does not explain why '+o+'.','The report offers no explanation for why '+o+'.'],
+ ['It is unlikely that '+o+'.','There is little likelihood that '+o+'.'],
+ ['The researchers were unable to determine whether '+o+'.','The researchers could not establish whether '+o+'.'],
+ ['The new measures are intended to ensure that '+o+'.','The purpose of the new measures is to ensure that '+o+'.'],
+ ['The report\'s conclusion was based on the observation that '+o+'.','The conclusion of the report rested on the observation that '+o+'.']
  ];
- const j=k%7;
- return ['Choose the closest meaning.\n'+pairs[j][0],[0,1,3,4,5].map(n=>pairs[(n+j)%7][1]),'Match the certainty, cause and time reference in both sentences.'];
+ const j=k%pairs.length;
+ return ['Choose the closest meaning.\n'+pairs[j][0],[0,1,3,4,5].map(n=>pairs[(n+j)%pairs.length][1]),'Match the certainty, cause and time reference in both sentences.'];
 }
 const domainKeys=['YDT','YDS',...Object.keys(fields)];
 const planFor=d=>plans[d]||plans['YÖKDİL'];
+const vocabPools={};
+for(const domain of domainKeys){
+ // YDT vocabulary covers everyday and school contexts, so the general pool is
+ // already appropriate. Academic and field papers also use discipline items.
+ vocabPools[domain]=domain==='YDT'?[...vocab]:[
+  ...specialised[domain].map(([prompt,...rest])=>['In work on @, '+prompt[0].toLowerCase()+prompt.slice(1),...rest]),
+  ...vocab
+ ];
+}
 function section(domain,index){
  for(const [type,count] of Object.entries(planFor(domain))){
   if(index<count)return [type,index];
   index-=count;
  }
 }
+function sectionsFor(target,field){
+ const domain=target==='YÖKDİL'?field:target;
+ if(!domain||!(target==='YÖKDİL'?Object.hasOwn(fields,field):Object.hasOwn(plans,domain)))return [];
+ const list=[];
+ let start=1;
+ for(const [name,count] of Object.entries(planFor(domain))){
+  list.push({name,count,start,end:start+count-1,label:types[name]||[name,name],field:target==='YÖKDİL'?field:null});
+  start+=count;
+ }
+ return list;
+}
+function sectionAt(target,field,index){
+ const domain=target==='YÖKDİL'?field:target;
+ if(!Number.isInteger(index)||index<0||index>=80)return null;
+ if(!(target==='YÖKDİL'?Object.hasOwn(fields,field):Object.hasOwn(plans,domain)))return null;
+ return section(domain,index);
+}
 function question(id){
  const m=/^xp([0-4])-(\d+)-(\d+)$/.exec(id);
  if(!m)return;
  const domain=domainKeys[+m[1]],form=+m[2],index=+m[3];
  if(form>=50||index>=80)return;
- const [name,i]=section(domain,index),pool=cases[domain],s=Object.keys(planFor(domain)).indexOf(name);
- const pick=(n,offset=0)=>pool[(form*7+s*4+n+offset)%pool.length];
- const blockSize=domain==='YDS'?4:3;
- const k=i+form*5;
- const c=pick(i);
+ const [name,i]=section(domain,index),pool=cases[domain],d=domainKeys.indexOf(domain);
+ // Each (form, local item index) pair has its own base-50 code. Using the
+ // template as the fast-moving coordinate changes the structure on every form
+ // instead of only swapping the topic word between fifteen near-identical forms.
+ const combo=i*50+form;
  let value;
  switch(name){
-  case 'Grammar':
+  case 'Grammar':{
+   const list=grammar,c=pool[Math.floor(combo/list.length)%15];
+   const [prompt,...rest]=list[combo%list.length];
+   value=[prompt.replace('@',c[0]),rest.slice(0,5),rest[5]];break;
+  }
   case 'Vocabulary':{
-   const list=name==='Grammar'?grammar:vocab;
-   if(name==='Vocabulary'&&i%2===0){
-    const [prompt,...rest]=specialised[domain][(form*(domain==='YDT'?4:3)+i/2)%specialised[domain].length];
-    value=[prompt,rest.slice(0,5),rest[5]];break;
-   }
-   const [prompt,...rest]=list[(form*11+i)%list.length];
+   const list=vocabPools[domain],c=pool[Math.floor(combo/list.length)%15];
+   const [prompt,...rest]=list[combo%list.length];
    value=[prompt.replace('@',c[0]),rest.slice(0,5),rest[5]];break;
   }
   case 'Completion':{
-   const [stem,...options]=completions[(form*3+i)%completions.length];
-   value=[stem.replace('@',c[0])+' ___',options,'Read the two clauses together. The opening construction determines the link.'];break;
+   const list=completions,c=pool[Math.floor(combo/list.length)%15];
+   const [stem,...rest]=list[combo%list.length];
+   const prompt=stem.replace('@',c[0]);
+   value=[/___/.test(prompt)?prompt:prompt+' ___',rest.slice(0,5),rest[5]||'Read the two clauses together. The opening construction determines the link.'];break;
   }
-  case 'Cloze':value=cloze(pick(Math.floor(i/5)),form+Math.floor(i/5)*2,i%5);break;
+  case 'Cloze':{
+   const group=Math.floor(i/5),pos=i%5,k=group*50+form;
+   const row=pool[Math.floor(k/8)%15],variant=(k%8+d)%8;
+   value=cloze(row,variant,pos);break;
+  }
   case 'Reading':{
-   const group=Math.floor(i/blockSize);
-   value=reading(pick(group), (group+form)%5,i%blockSize);break;
+   const blockSize=domain==='YDS'?4:3,group=Math.floor(i/blockSize),pos=i%blockSize;
+   const row=pool[(form+group*3)%15],style=(form+group)%5,frame=Math.floor(form/15);
+   value=reading(row,style,pos,frame);break;
   }
   case 'EnglishToTurkish':case 'TurkishToEnglish':{
-   const offset=name==='EnglishToTurkish'?0:6;
-   value=translation(pool[(form*7+i+offset)%15],k+offset,!offset);break;
+   const toTr=name==='EnglishToTurkish',wrapped=(combo+(toTr?0:150))%300;
+   const pairIndex=wrapped%20,topicIndex=Math.floor(wrapped/20)%15;
+   value=translation(pool[topicIndex],pairIndex,toTr);break;
   }
-  case 'Coherence':case 'Paragraph':value=paragraph(c,k,name==='Coherence',form);break;
-  case 'Restatement':value=restate(c,k);break;
+  case 'Coherence':case 'Paragraph':{
+   const odd=name==='Coherence',q=Math.floor(combo/8);
+   const pattern=(combo+(odd?3:0))%8;
+   const topicIndex=(q%15+(odd?5:0))%15,variant=(Math.floor(q/15)+(odd?1:0))%3;
+   value=paragraph(pool[topicIndex],pattern,odd,variant);break;
+  }
+  case 'Restatement':{
+   const c=pool[Math.floor(combo/18)%15];
+   value=restate(c,combo%18);break;
+  }
   case 'Dialogue':case 'Situation':{
-   const j=(form*3+i+(name==='Situation'?5:0))%10;
+   // Dialogue and situation items in one form must not share the same response
+   // set. Since 50 = -1 (mod 17), a +5 shift gives five other discourse rows.
+   const wrapped=(combo+(name==='Situation'?5:0))%255;
+   const row=pool[Math.floor(wrapped/17)%15],j=wrapped%17;
    const [scenario,...options]=discourse[j];
-   value=[name==='Dialogue'?'At a seminar on '+c[0]+'.\nA: '+dialoguePrompts[j]+'\nB: ___':'During a project on '+c[0]+', you face this situation. '+scenario+' What do you say?',options,scenario];break;
+   value=[name==='Dialogue'?'At a seminar on '+row[0]+'.\nA: '+dialoguePrompts[j]+'\nB: ___':'During a project on '+row[0]+', you face this situation. '+scenario+' What do you say?',options,scenario];break;
   }
  }
  const [prompt,options,why]=value;
@@ -377,6 +550,6 @@ function select(target,field,form,n){
  });
  return slots;
 }
-const api={plans,fields,question,select};
+const api={plans,fields,types,sectionsFor,sectionAt,question,select};
 if(typeof module!=='undefined')module.exports=api;else global.IYEPapers=api;
 })(globalThis);

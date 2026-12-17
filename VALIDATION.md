@@ -1,3 +1,13 @@
+# 17 Aralık 2026 — v1.4.7
+
+English yazdırma akışı, çalışma kâğıtları ve denemeler güncellendi. Telefon yazdırmasında `#iye-print` düğümü Yazdır penceresi kapanana kadar (`afterprint`, Escape veya 10 dakikalık yedek zamanlayıcı) tutulur; baskıda uygulama arayüzü gizlenir ve beyaz çalışma sayfası biçimi zorlanır. Bu yaşam döngüsü ve baskı CSS'i Node testiyle, baskı düzeni kod/CSS incelemesiyle sınanır. Fiziksel mobil cihazda yazdırma önizlemesi bu ortamda doğrulanamadı.
+
+Çalışma kâğıtlarında geçersiz “Just now” ipucu kaldırıldı; parantezli fiil sorusu yalın hâl ister, soru etiketi özneye uygun tekil yardımcı fiil ve adılla kurulur, çoğul özne karşıtlıklarında çoğul yardımcı fiil seçenekleri kullanılır. 12 konu × 50 sürüm × 12 soru ve eski beş soruluk kâğıtlar sınanır.
+
+YDT (80), YDS (80) ve YÖKDİL (80) kitapçıkları ÖSYM soru tipi sırasına ve dağılımına göre bölümlere ayrıldı; YÖKDİL Fen, Sağlık ve Sosyal Bilimler alanlarına özel havuzlarla üretilir. Beş alan × 50 form × 80 soruda 20.000 tekil soru metni, geçerli beş benzersiz seçenek ve anahtar doğrulanır; form içinde Dialogue/Situation yanıt seti tekrarı yoktur. PDF ve cevap anahtarı bölüm adlarını, soru aralıklarını ve YÖKDİL alanını gösterir. Soru şablonları tekrar kullanılabilir; bu sayı bağımsız yazılmış soru sayısı değildir.
+
+Yerel önizleme derlendi. 499 Node testinden 498'i geçti; ilgisiz mevcut `tests/todo-empty-state.test.cjs` testi `todo render function must be found` hatasıyla başarısız. Tarayıcı ve fiziksel cihaz doğrulaması bu ortamda kapsam dışıdır.
+
 # 17 Aralık 2026 — v1.4.6
 
 English çalışma kâğıtları tamamlanan geçmişe göre sırayla açılır. 12 konu × 50 sürüm × 12 soru için metin benzersizliği, seçenekler ve Word/PDF üretimi sınanır. Şablonlar tekrar kullanıldığı için bu sayı bağımsız olarak yazılmış soru sayısını ifade etmez. Önceden kaydedilmiş beş soruluk çalışmalar korunur. Cevap anahtarı kayıtlı şık sırasından ayrı PDF olarak üretilir.
