@@ -28,13 +28,13 @@ function level(run){
  return correct>=17?'B2':score>=12?'B1':score>=7?'A2':'A1';
 }
 function worksheetFields(run){
- const fields=[topics[run.topic][0]+(run.form?' #'+run.form:'')],key=[];
+ const fields=[topics[run.topic][0]];
  run.ids.forEach((id,i)=>{
   const q=source.practiceQuestion(id)||bank.find(q=>q.id===id);
   fields.push(q.prompt,...run.order[i].map(j=>q.options[j]));
-  key.push('ABCDE'[run.order[i].indexOf(0)]+')  '+q.options[0]);
+
  });
- return fields.concat(key);
+ return fields;
 }
 const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/86400000);
 function insights(log,now,goal=7){

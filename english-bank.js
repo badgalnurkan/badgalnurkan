@@ -152,7 +152,54 @@ const cues=[
  ['By noon tomorrow,|for hours','By next June,|for a year','By next week,|for a month','By six tomorrow,|for hours','By next year,|for a decade','By next May,|for years','By tomorrow,|for weeks','By next Friday,|for months','By next term,|for a year','By next July,|for years']
 ];
 const students=['Ada','Noah','Mina','Leo','Ella','Sam','Lina','Arda','Maya','Ali'];
+// New IDs are versioned so five-item worksheets saved before this release still reopen unchanged.
+const sheetSize=12;
+function worksheetItem(id,match){
+ const [topic,form,slot]=match.slice(1).map(Number);
+ if(topic>=topics.length||form>=50||slot>=sheetSize)return;
+ const task=(form*7+slot*11)%16;
+ const index=(form*7+task*3+topic)%25;
+ const [v,obj]=activities[index],s=students[(Math.floor(form/25)*5+task+index)%10];
+ const [name,,rule,tr,en]=topics[topic];
+ const [third,ing,past,part]=verbs[v].split('|');
+ const forms=(base,prog,preterite,pp,sg)=>[sg?'does '+base:'do '+base,(sg?'is ':'are ')+prog,'did '+base,(sg?'was ':'were ')+prog,(sg?'has ':'have ')+pp,'will '+base,'had '+pp,(sg?'has ':'have ')+'been '+prog,'will be '+prog,'will have '+pp,'had been '+prog,'will have been '+prog];
+ const full=forms(v,ing,past,part,true),plural=forms(v,ing,past,part,false);
+ const split=x=>[x.split(' ')[0],x.slice(x.indexOf(' ')+1)];
+ const [aux,tail]=split(full[topic]),verb=optionsFor(topic,v)[0];
+ const cap=x=>x[0].toUpperCase()+x.slice(1);
+ const alternatives=arr=>[topic,...[1,5,8,3].map(k=>(topic+k)%12)].map(i=>arr[i]);
+ const unique=(correct,other)=>[...new Set([correct,...other])].slice(0,5);
+ const auxiliaries=['has','does','had','is','will','was','did','have','do','were','are'];
+ const auxSet=x=>unique(x,auxiliaries.slice(form%5).concat(auxiliaries));
+ const negative=x=>x.replace(' ',' not ');
+ const [a,b]=cues[topic][(form+task)%10].split('|');
+ const context=[a,s,'___',obj,b].filter(Boolean).join(' ')+'.';
+
+ const label=name+' / ';
+ let prompt,options,why;
+ switch(task){
+ case 0:prompt=context;options=optionsFor(topic,v);break;
+ case 1:prompt=label+'Make it negative. '+s+' ___ '+obj+'.';options=alternatives(full).map(negative);why='Put not after '+aux+' and keep '+tail+'.';break;
+ case 2:prompt=label+'Ask a question. ___ '+s+' '+tail+' '+obj+'?';options=auxSet(aux).map(cap);why='Move '+aux+' before the subject.';break;
+ case 3:prompt=label+'Change the subject. They ___ '+obj+' with '+s+'.';options=alternatives(plural).map(x=>x==='do '+v?v:x==='did '+v?past:x);break;
+ case 4:prompt=label+'Correct the verb in brackets. '+s+' ['+full[(topic+3)%12]+'] '+obj+'.';options=optionsFor(topic,v);break;
+ case 5:prompt=label+'Add a question tag. '+s+' '+verb+' '+obj+', ___ they?';options=auxSet(split(plural[topic])[0]).map(x=>x==='will'?"won't":x+"n't");why='Use the negative auxiliary for singular they.';break;
+ case 6:prompt=label+'Reply briefly. '+cap(aux)+' '+s+' '+tail+' '+obj+'? Yes, '+s+' ___.';options=auxSet(aux);why='Repeat the first auxiliary in the short answer.';break;
+ case 7:prompt=label+'Report a negative answer. '+s+' says the twins ___ '+obj+'.';options=alternatives(plural).map(negative);break;
+ case 8:prompt=label+'Ask about '+s+'. Why ___ '+obj+'?';options=alternatives(full).map(x=>{const [u,t]=split(x);return u+' '+s+' '+t});break;
+ case 9:prompt=label+'Start the statement. '+cap(aux)+' '+s+' '+tail+' '+obj+'?';options=optionsFor(topic,v).map(x=>s+' '+x);why='Choose the subject and verb that start the statement.';break;
+ case 10:prompt=label+'Complete the contrast. '+s+' '+verb+' '+obj+', but the others ___.';options=auxSet(split(plural[topic])[0]).map(x=>x+' not');why='Match the auxiliary to the plural subject.';break;
+ case 11:prompt=label+'Choose the verb after the auxiliary. '+s+' '+aux+' not ___ '+obj+'.';options=unique(tail,[third,ing,past,v,'to '+v,'has '+part]);why=aux+' not is followed by '+tail+'.';break;
+ case 12:prompt=label+'Choose the question opening. ___ '+tail+' '+obj+' with '+s+'?';options=auxSet(split(plural[topic])[0]).map(x=>cap(x)+' they');break;
+ case 13:prompt=label+'Remove the negative. '+s+' '+negative(full[topic])+' '+obj+'.';options=optionsFor(topic,v);break;
+ case 14:prompt=label+'Complete the reply. Who '+verb+' '+obj+'? '+s+' ___.';options=auxSet(aux);why='Use the first auxiliary, or do-support for a simple tense.';break;
+ case 15:prompt=label+'The subject is singular. Only one of '+s+"'s friends ___ "+obj+'.';options=optionsFor(topic,v);break;
+ }
+ return {id,topic,name,task,prompt,options,why:why||name+' · '+rule,tr,en};
+}
 function practiceQuestion(id){
+ const item=/^w2-(\d+)-(\d+)-(\d+)$/.exec(id);
+ if(item)return worksheetItem(id,item);
  const match=/^(ws|xf)(\d+)-(\d+)-(\d+)$/.exec(id);
  if(!match)return;
  const [,type,t,f,p]=match,topic=+t,form=+f,slot=+p,exam=type==='xf';
@@ -165,6 +212,6 @@ function practiceQuestion(id){
  const [name,,why,tr,en]=topics[topic];
  return {id,topic,name:exam?'Grammar':name,prompt,options:optionsFor(topic,verb),why:name+' · '+why,tr,en};
 }
-const api={topics,scenes,bank,practiceQuestion};
+const api={topics,scenes,bank,practiceQuestion,sheetSize};
 if(typeof module!=='undefined')module.exports=api;else global.EnglishBank=api;
 })(globalThis);

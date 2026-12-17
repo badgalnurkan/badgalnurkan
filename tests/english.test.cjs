@@ -116,7 +116,13 @@ test('Word 97 worksheets are binary and PDF worksheets share the saved option or
   const doc=Buffer.from(word(fields));
   assert.equal(doc.subarray(0,8).toString('hex'),'d0cf11e0a1b11ae1');
   for(const x of fields)assert.ok(doc.includes(Buffer.from(x,'utf16le')));
-  assert.ok(fields.slice(-5).every(x=>x.startsWith('E) ')));
+  assert.equal(fields.length,1+6*12);
+  assert.equal(doc.includes(Buffer.from('ANSWER KEY','utf16le')),false);
+  const key=exam.pdf(run,bank,topics[topic][0],true);
+  ids.forEach((id,i)=>{
+   const q=require('../english-bank.js').practiceQuestion(id);
+   assert.ok(key.includes(Buffer.from((i+1)+'.   E)  '+q.options[0]).toString('hex')));
+  });
   const pdf=exam.pdf(run,bank,topics[topic][0]);
   assert.ok(pdf.startsWith('%PDF-1.4'));
   assert.ok(pdf.includes(Buffer.from('E) '+require('../english-bank.js').practiceQuestion(ids[0]).options[0]).toString('hex')));
@@ -158,6 +164,8 @@ test('all 600 worksheet editions have distinct prompts and fit Word and PDF temp
     assert.equal(q.topic,topic);assert.equal(new Set(q.options).size,5);
     assert.ok(!seen.has(q.prompt));seen.add(q.prompt);
    }
+   assert.equal(ids.length,12);
+   assert.equal(new Set(ids.map(id=>practiceQuestion(id).task)).size,12);
    const run={ids,form,topic,order,at:form,kind:'sheet'};
    w.attempts[form]=run;
    assert.ok(word(study.worksheetFields(run)).length>0);
@@ -165,11 +173,11 @@ test('all 600 worksheet editions have distinct prompts and fit Word and PDF temp
   }
   assert.equal(nextForm(w,'sheet',topic),1);
  }
- assert.equal(seen.size,3000);
+ assert.equal(seen.size,7200);
 });
 test('fifty exam forms per size, target and coach recall with printable answers',()=>{
  const {practiceQuestion}=require('../english-bank.js');
- for(const target of ['','YDS','YDT','YÖKDİL'])for(const n of [6,20,80]){
+ for(const target of [''])for(const n of [6,20,80]){
   const w=initial(day),forms=new Set();w.target=target;w.dialogues.a={id:'c1-1',at:1};
   for(let form=1;form<=50;form++){
    const ids=choose(w,'exam',null,n),order=ids.map(()=>[0,1,2,3,4]);
@@ -182,4 +190,53 @@ test('fifty exam forms per size, target and coach recall with printable answers'
   }
   assert.equal(forms.size,50);
  }
+});
+
+const papers=require('../english-papers.js');
+test('original YDT, YDS and YÖKDİL papers respect subject, section counts and saved IDs',()=>{
+ for(const [target,field] of [['YDT'],['YDS'],...Object.keys(papers.fields).map(f=>['YÖKDİL',f])]){
+  for(const n of [6,20,80]){
+   const w={...initial(day),target,field},forms=new Set();
+   let previous=new Set(papers.select(target,field,50,n).map(id=>papers.question(id).prompt));
+   for(let form=1;form<=50;form++){
+    const ids=choose(w,'exam',null,n);
+    assert.deepEqual(ids,choose(w,'paper',null,n));
+    const prompts=new Set(),counts={};
+    assert.equal(ids.length,n);
+    for(const id of ids){
+     const q=papers.question(id);
+     assert.equal(q.domain,field||target);
+     assert.equal(new Set(q.options).size,5,id);
+     assert.ok(q.options.every(x=>x&&typeof x==='string')&&q.why);
+     prompts.add(q.prompt);
+     counts[q.name]=(counts[q.name]||0)+1;
+    }
+    assert.equal(prompts.size,n);
+    assert.ok([...prompts].every(prompt=>!previous.has(prompt)),target+' '+n+' '+form);
+    previous=prompts;
+    forms.add([...prompts].sort().join('|'));
+    if(n===80)assert.deepEqual(counts,papers.plans[target]);
+    const run={code:'SAVED',ids,target,field,form,at:form,answers:{},order:ids.map(()=>[3,2,4,0,1])};
+    w.attempts[form]=run;
+    if(form===1){
+     const original=exam.pdf(run);
+     assert.ok(original.startsWith('%PDF'));
+     assert.equal(exam.pdf(JSON.parse(JSON.stringify(run))),original);
+     assert.equal(metrics(w).missed.length,n);
+    }
+   }
+   assert.equal(forms.size,50);
+  }
+ }
+ assert.throws(()=>papers.select('YÖKDİL',null,1,80));
+});
+test('legacy five-question worksheets and saved answer order survive the change',()=>{
+ const word=require('../english-word.js');
+ const ids=Array.from({length:5},(_,i)=>'ws7-19-'+i);
+ const run={topic:7,ids,order:ids.map((_,i)=>[0,1,2,3,4].map(j=>(j+5-i)%5))};
+ const fields=study.worksheetFields(run);
+ assert.equal(fields.length,31);
+ assert.ok(word(fields).length>0);
+ const key=exam.pdf(run,bank,'Archived',true);
+ for(let i=0;i<5;i++)assert.ok(key.includes(Buffer.from((i+1)+'.   '+'ABCDE'[i]+')  ').toString('hex')));
 });

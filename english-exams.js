@@ -195,19 +195,39 @@ dialoguePractice.forEach((rows,i)=>rows.forEach((line,n)=>{
  bank.push({id:'xc'+(i+3)+'-'+n,name:'Dialogue',prompt,options:[answer,b,c,d,e],why});
 }));
 
-function pdf(run,questions=bank,worksheet=null){
+const papers=typeof module!=='undefined'?require('./english-papers.js'):global.IYEPapers;
+function pdf(run,questions=bank,worksheet=null,key=false){
+ const field=Object.hasOwn(papers.fields,run.field)?papers.fields[run.field][1]:'';
+ const heading=worksheet?(key?'Answer key':'Worksheet'):[run.target||'Main Approach',field].filter(Boolean).join(' / ');
  const objects=['','<< /Type /Catalog /Pages 2 0 R >>','','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding << /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [128 /Gbreve /gbreve /Idotaccent /dotlessi /Scedilla /scedilla] >> >>'];
  const pages=[];
  const encode=s=>[...s.replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/[’]/g,"'")].map(c=>{const i='ĞğİıŞş'.indexOf(c);return (i>=0?128+i:c.charCodeAt(0)).toString(16).padStart(2,'0')}).join('');
- const lines=(s,n=79)=>s.split(' ').reduce((a,w)=>{if(a.at(-1).length+w.length>=n)a.push(w);else a[a.length-1]+=(a.at(-1)?' ':'')+w;return a},['']);
+ const lines=(s,n=79)=>s.split('\n').flatMap(line=>line.split(' ').reduce((a,w)=>{if(a.at(-1).length+w.length>=n)a.push(w);else a[a.length-1]+=(a.at(-1)?' ':'')+w;return a},['']));
  let y,body;
  function put(s,size=11,x=46){body+='BT /F '+size+' Tf '+x+' '+y+' Td <'+encode(s)+'> Tj ET\n';y-=16}
- function begin(){body='0.05 0.21 0.26 rg\n';y=792;put("Improvin' your english.   /   "+(run.target||'Main Approach'),17);y-=9;put((worksheet||run.code)+'    -    '+run.ids.length+' questions    /    '+(pages.length+1));y-=15}
+ function begin(){body='0.05 0.21 0.26 rg\n';y=792;put("Improvin' your english.   /   "+heading,17);y-=9;put((worksheet||run.code)+'    -    '+run.ids.length+' questions    /    '+(pages.length+1));y-=15}
  function end(){const id=objects.length;pages.push(id+' 0 R');objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F 3 0 R >> >> /Contents '+(id+1)+' 0 R >>','<< /Length '+body.length+' >>\nstream\n'+body+'endstream')}
  begin();
+ let lastPassage='';
  run.ids.forEach((id,i)=>{
-  const q=questions.find(x=>x.id===id)||(typeof module!=='undefined'?require('./english-bank.js'):global.EnglishBank).practiceQuestion(id),prompt=lines((i+1)+'. '+q.prompt,70),answers=run.order[i].flatMap((j,k)=>lines('ABCDE'[k]+') '+q.options[j],70));
-  if(y-16*(prompt.length+answers.length)<44){end();begin()}
+  const q=questions.find(x=>x?.id===id)||papers.question(id)||(typeof module!=='undefined'?require('./english-bank.js'):global.EnglishBank).practiceQuestion(id);
+  if(key){
+   const letter='ABCDE'[run.order[i].indexOf(0)];
+   const reason=lines(q.why,76);
+   if(y<80+reason.length*16){end();begin()}
+   put((i+1)+'.   '+letter+')  '+q.options[0],12);
+   reason.forEach(line=>put(line,10,63));y-=10;
+   return;
+  }
+  const grouped=q.name==='Reading'||q.name==='Cloze';
+  const split=grouped?q.prompt.lastIndexOf('\n'):-1;
+  const passage=split<0?'':q.prompt.slice(0,split);
+  const prompt=lines((i+1)+'. '+q.prompt.slice(split+1),67);
+  const answers=run.order[i].flatMap((j,k)=>lines('ABCDE'[k]+') '+q.options[j],71));
+  const intro=passage?lines(passage,74):[];
+  if(y-16*(prompt.length+answers.length+(passage!==lastPassage?intro.length:0))<60){end();begin();lastPassage=''}
+  if(passage&&passage!==lastPassage){intro.forEach(line=>put(line));y-=9}
+  lastPassage=passage;
   prompt.forEach(l=>put(l,12));y-=4;answers.forEach(l=>put(l,11,60));y-=16;
  });
  end();objects[2]='<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.join(' ')+'] >>';
