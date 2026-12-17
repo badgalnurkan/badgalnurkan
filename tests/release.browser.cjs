@@ -358,6 +358,38 @@ async function verify(browser,name,root){
    assert.ok(file.suggestedFilename().endsWith(ext));
    assert.equal(await file.failure(),null);
   }
+  // iOS can enter print media after print() has returned. Simulate that order.
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>{window.print=()=>{window.askedToPrint=true}});
+  await page.locator('[data-en="print"]').click();
+  assert.equal(await page.evaluate(()=>window.askedToPrint),true);
+  assert.equal(await page.locator('#iye-print').isVisible(),false);
+  for(const width of [320,390,768,1440]){
+   await page.setViewportSize({width,height:844});
+   await page.emulateMedia({media:'print'});
+   const sheet=page.locator('#iye-print');
+   assert.equal(await sheet.isVisible(),true);
+   assert.equal(await sheet.locator('article').count(),12);
+   assert.equal(await sheet.locator('article span').count(),60);
+   assert.ok((await sheet.innerText()).includes(originalSheet.sheetRef));
+   assert.equal(await page.locator('#mn .iye').isVisible(),false);
+   assert.equal(await page.locator('header.top').isVisible(),false);
+   assert.equal(await page.locator('footer').first().isVisible(),false);
+   assert.equal(await sheet.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
+   assert.equal(await sheet.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+   if(width===390&&browser.browserType().name()==='chromium'){
+    const pdf=await page.pdf({format:'A4',printBackground:true});
+    assert.ok(pdf.length>5000);
+   }
+   await page.emulateMedia({media:'screen'});
+   assert.equal(await sheet.isVisible(),false);
+  }
+  assert.deepEqual(await page.evaluate(()=>A.english.run),originalSheet);
+  await page.locator('[data-en="pause"]').click();
+  assert.equal(await page.locator('#iye-print').count(),0);
+  await page.locator('[data-en="resume"]').click();
+  assert.equal(await page.locator('#iye-print').count(),1);
+  console.log('PASS',name,'delayed worksheet print, options, preview isolation and cancellation');
   await page.evaluate(()=>{pg='pomo';P.pomo();pS()});
   assert.equal(await page.evaluate(()=>!!pm.run&&!IYE.focusName()),true);
   await page.evaluate(()=>IYE.switchTo(false));

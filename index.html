@@ -3412,9 +3412,13 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.4.6';
-const SITE_RELEASE='2026-12-17-v146-practice';
+const SITE_VERSION='1.4.7';
+const SITE_RELEASE='2026-12-17-v147-print';
 const SITE_CHANGES=[
+ {date:'2026-12-17',trTitle:'English · Yazdırma ve denemeler',enTitle:'English · Printing and practice tests',items:[
+ ['Yazdırma görünümünde tüm sorular ve seçenekler beyaz zeminde, menüsüz gösterilir. Cevap anahtarı ayrı kalır.','Print every worksheet question and choice on white paper without menus. The answer key stays separate.'],
+ ['Mini ve sürpriz denemelerde ayrı sorular var. Bazı dilbilgisi sorularının yönergeleri netleştirildi.','Mini tests and surprise quizzes have separate questions. Some grammar prompts now have clearer instructions.']
+ ]},
  {date:'2026-12-17',trTitle:'English · Çalışma kâğıtları ve denemeler',enTitle:'English · Worksheets and practice exams',items:[
  ['Yeni çalışma kâğıtları 12 sorudan oluşur. Cevap anahtarını ayrı bir PDF olarak indir.','New worksheets contain 12 questions. Download the answer key as a separate PDF.'],
  ['YDT, YDS ve YÖKDİL için sınav türüne göre 80 soruluk deneme veya mini deneme seç. YÖKDİL’de alanını belirle.','Choose a full 80-question paper or a mini test for YDT, YDS or YÖKDİL. Select your subject for YÖKDİL.']

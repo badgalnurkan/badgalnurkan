@@ -57,17 +57,26 @@ function choose(w,kind,topic,n,form=nextForm(w,kind,topic,n)){
  }
  if(exam.targets.includes(w.target))return papers.select(w.target,w.field,form,n);
  const {missed}=metrics(w),memory=Object.values(w.dialogues).filter(x=>x.id).sort((a,b)=>b.at-a.at);
+ const seen=new Set(Object.values(w.attempts).flatMap(r=>r.ids||[]));
+ const recall=[...new Set(memory.map(m=>'x'+m.id).filter(id=>byId.has(id)&&!seen.has(id)))];
+ const weak=new Set(missed.map(id=>byId.get(id)?.topic).filter(Number.isInteger));
+ const priority=topics.map((_,i)=>(form-1+i)%12).sort((a,b)=>Number(weak.has(b))-Number(weak.has(a)));
+ if(n===6||n===20){
+  const ids=papers.select('general',null,form,n);
+  if(recall.length)ids[ids.length-1]=recall[0];
+  for(let i=0;i<(n===20?2:1);i++){
+   ids[(n===20?2:1)+i]=(n===20?'xfm':'xfs')+priority[i]+'-'+(form-1)+'-0';
+  }
+  return ids;
+ }
  const recent=Object.values(w.attempts).filter(a=>a.code).sort((a,b)=>b.at-a.at)[0]?.ids||[];
  const ranked=shuffle(exam.bank.filter(q=>!q.id.startsWith('xc')));
- const weak=new Set(missed.map(id=>byId.get(id)?.topic).filter(Number.isInteger));
  const weight=q=>(recent.includes(q.id)?10:0)-(weak.has(q.topic)?4:0);
  ranked.sort((a,b)=>weight(a)-weight(b));
- const recall=[...new Set(memory.map(m=>'x'+m.id).filter(id=>byId.has(id)))].slice(0,n>=20?3:1);
  const varied=['Reading','Vocabulary','Cohesion','Meaning'].map(name=>ranked.find(q=>q.name===name).id);
  const grammarCount=n>=80?24:n>=20?6:1;
- const priority=topics.map((_,i)=>(form-1+i)%12).sort((a,b)=>Number(weak.has(b))-Number(weak.has(a)));
  const transfer=Array.from({length:grammarCount},(_,i)=>'xf'+priority[i%12]+'-'+(form-1)+'-'+Math.floor(i/12));
- return shuffle([...new Set([...recall,...transfer,...varied,...ranked.map(q=>q.id)])].slice(0,n));
+ return shuffle([...new Set([...recall.slice(0,3),...transfer,...varied,...ranked.map(q=>q.id)])].slice(0,n));
 }
 const normalize=t=>String(t).trim().replace(/[‘’]/g,"'").replace(/\s+/g,' ');
 function checkReply(value,turn){
@@ -756,6 +765,13 @@ function home(){
  const resume=w.run&&stage!=='run'?`<div class="card iye-between"><b>${names(w.run.kind)} · ${w.run.index+1}/${w.run.ids.length}</b>${button('resume',lang('Devam et','Resume'),'','')}</div>`:'';
  const render={home:()=>dashboard(w),level:levelCard,topic:()=>lesson(detail),library,coach:()=>coach(w),exam:()=>examCard(w),run:()=>quiz(w),result:()=>result(w,detail)};
  mount(resume+(render[stage]||render.home)());
+ // Keep the sheet in the same DOM lifecycle as the quiz. Mobile print
+ // previews may snapshot the document long after window.print() returns.
+ const run=stage==='result'?w.attempts[detail]:stage==='run'?w.run:null;
+ const root=document.querySelector('#mn');
+ if(run?.order&&['sheet','lesson'].includes(run.kind)&&root?.querySelector('[data-en="print"]')){
+  root.insertAdjacentHTML('beforeend',printSheet(run));
+ }
  clearInterval(deadlineTimer);
  if(w.run?.end){
   const tick=()=>{if(!active()||!data().run?.end){clearInterval(deadlineTimer);return}
@@ -815,9 +831,13 @@ function journalAction(action,key){
  });
 }
 function printSheet(run){
- const target=document.createElement('section');target.id='iye-print';
- target.innerHTML='<h1>Improvin’ your english.</h1><h2>'+topics[run.topic][0]+'</h2>'+run.ids.map((id,i)=>`<p>${i+1}. ${esc(byId.get(id).prompt)}</p><p>${run.order[i].map((x,k)=>String.fromCharCode(65+k)+') '+esc(byId.get(id).options[x])).join(' · ')}</p>`).join('');
- document.body.append(target);try{window.print()}finally{target.remove()}
+ const ref=[topics[run.topic][0],run.sheetRef].filter(Boolean).join(' · ');
+ const questions=run.ids.map((id,i)=>{
+  const q=byId.get(id);
+  const choices=run.order[i].map((x,k)=>`<span>${String.fromCharCode(65+k)}) ${esc(q.options[x])}</span>`).join('');
+  return `<article><strong>${i+1}. ${esc(q.prompt)}</strong><div>${choices}</div></article>`;
+ });
+ return `<section id="iye-print" lang="en"><div class="sheet-title"><b>Improvin’ your english.</b> · ${esc(ref)}</div>${questions.join('')}</section>`;
 }
 function chooseTopic(i){if(!active()||pomoInProgress())return;if(i===''||i==null)delete data().topic;else if(Number.isInteger(i)&&topics[i])data().topic=i;else return;save();pi()}
 function click(event){
@@ -871,7 +891,7 @@ function click(event){
   case 'review':return start('review');
   case 'exam':if(!r)delete w.invite;return start(n===6?'surprise':'exam',null,n);
   case 'sheet':case 'grammar':return start(action,n);
-  case 'print':return printSheet(stage==='result'?w.attempts[detail]:r);
+  case 'print':return window.print();
   case 'key':case 'doc':case 'sheet-pdf':return download(stage==='result'?w.attempts[detail]:r,action);
   case 'focus':if(!pomoInProgress())chooseTopic(n);goTo('app','pomo');return;
   case 'answer':r.answers[r.index]=n;save();home();return;
