@@ -97,7 +97,13 @@ function englishExercise(){
   for(let i=0;i<count;i++){act('answer',0);if(i+1<count)act('jump',i+1)}
   act('submit');
  };
- answerAll();check(w.level==='B2','placement score');
+ const originalConfirm=window.confirm;
+ let offered=false;
+ try{
+  window.confirm=message=>{offered=message.includes('C1')&&message.includes('C2');return false};
+  answerAll();
+ }finally{window.confirm=originalConfirm}
+ check(offered&&w.level==='B2','declined advanced placement');
  act('screen','home');act('daily',-1);check(one('#iye-recall'),'daily unknown');
  const journal=one('#iye-journal textarea');
  journal.value='Draft';journal.dispatchEvent(new Event('input',{bubbles:true}));

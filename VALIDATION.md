@@ -1,5 +1,7 @@
 # 17 Aralık 2026 — v1.4.9
 
+512/512 Node testi geçti. İzole önizlemede Chrome, Edge, Opera, Playwright Firefox ve WebKit ile C2 yerleştirmesi, sekiz modül, çalışma kâğıdı ve 320/390/768/1440 piksel baskı düzeni sınandı. Chromium tabanlı tarayıcılarda A4 PDF üretildi. Chrome PDF üretiminde `afterprint` tetiklendiğinden bu kontrol son genişliğe alındı. Tam tarayıcı paketinde Chrome English adımları geçti; görev düzenleyicisi ölçümünde hata görüldü. WebKit sonucu gerçek Safari doğrulaması değildir.
+
 GitHub’daki #103 ile ayrı geliştirilen çalışma kâğıtları birleştirildi. 6 ve 20 soruluk denemelerde `xr2`, `xfm` ve `xfs` kayıtları okunur. Genel İngilizce aktarım sorularında seviyeli kullanıcılar için ayrı mekânlar ve kısa sınav türüne göre ayrı görevler seçilir. Kısa sınavların bölüm aralıkları kitapçığın kendi sorularından çıkarılır. C1–C2 aşaması onayla başlar. Windows satır sonlarının görev listesi testini bozması giderildi.
 
 Önizleme derlendi. Microsoft Word, A1 ve C2 Future Perfect Continuous örneklerini salt okunur açtı. Bu kontrol süre ifadelerinin son düzenlemesinden önce yapıldı. Fiziksel iPhone/AirPrint ve bağımsız dil uzmanı incelemesi yapılmadı. Otomatik benzersizlik kontrolleri dilsel doğruluk veya CEFR kalibrasyonu garantisi vermez.
