@@ -57,17 +57,26 @@ function choose(w,kind,topic,n,form=nextForm(w,kind,topic,n)){
  }
  if(exam.targets.includes(w.target))return papers.select(w.target,w.field,form,n);
  const {missed}=metrics(w),memory=Object.values(w.dialogues).filter(x=>x.id).sort((a,b)=>b.at-a.at);
+ const seen=new Set(Object.values(w.attempts).flatMap(r=>r.ids||[]));
+ const recall=[...new Set(memory.map(m=>'x'+m.id).filter(id=>byId.has(id)&&!seen.has(id)))];
+ const weak=new Set(missed.map(id=>byId.get(id)?.topic).filter(Number.isInteger));
+ const priority=topics.map((_,i)=>(form-1+i)%12).sort((a,b)=>Number(weak.has(b))-Number(weak.has(a)));
+ if(n===6||n===20){
+  const ids=papers.select('general',null,form,n);
+  if(recall.length)ids[ids.length-1]=recall[0];
+  for(let i=0;i<(n===20?2:1);i++){
+   ids[(n===20?2:1)+i]=(n===20?'xfm':'xfs')+priority[i]+'-'+(form-1)+'-0';
+  }
+  return ids;
+ }
  const recent=Object.values(w.attempts).filter(a=>a.code).sort((a,b)=>b.at-a.at)[0]?.ids||[];
  const ranked=shuffle(exam.bank.filter(q=>!q.id.startsWith('xc')));
- const weak=new Set(missed.map(id=>byId.get(id)?.topic).filter(Number.isInteger));
  const weight=q=>(recent.includes(q.id)?10:0)-(weak.has(q.topic)?4:0);
  ranked.sort((a,b)=>weight(a)-weight(b));
- const recall=[...new Set(memory.map(m=>'x'+m.id).filter(id=>byId.has(id)))].slice(0,n>=20?3:1);
  const varied=['Reading','Vocabulary','Cohesion','Meaning'].map(name=>ranked.find(q=>q.name===name).id);
  const grammarCount=n>=80?24:n>=20?6:1;
- const priority=topics.map((_,i)=>(form-1+i)%12).sort((a,b)=>Number(weak.has(b))-Number(weak.has(a)));
  const transfer=Array.from({length:grammarCount},(_,i)=>'xf'+priority[i%12]+'-'+(form-1)+'-'+Math.floor(i/12));
- return shuffle([...new Set([...recall,...transfer,...varied,...ranked.map(q=>q.id)])].slice(0,n));
+ return shuffle([...new Set([...recall.slice(0,3),...transfer,...varied,...ranked.map(q=>q.id)])].slice(0,n));
 }
 const normalize=t=>String(t).trim().replace(/[‘’]/g,"'").replace(/\s+/g,' ');
 function checkReply(value,turn){

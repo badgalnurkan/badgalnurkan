@@ -2,7 +2,9 @@
 
 English çalışma kâğıdının baskı içeriği artık açık çalışma veya sonuç ekranıyla birlikte oluşturulur. Yazdırma penceresi döndüğünde içerik silinmez. Sorular ile şıklar birlikte tutulur. Birden fazla doğru yanıta açık olan bağlaç sorusunda isim öbeği kullanılır.
 
-Önizleme derlendi ve 500 Node testi geçti. GitHub Actions tarayıcı testinde gecikmeli baskı görünümü, dört genişlik, 12 soru, 60 şık, gizlenen arayüz, iptal ve çalışmaya dönüş denetlenir. Chromium ayrıca A4 PDF üretir. Sonuçlar ilgili Actions çalışmasındadır. Fiziksel iPhone, AirPrint ve kâğıt çıktısı doğrulanmadı.
+Mini ve sürpriz denemelerde eski tam deneme kimlikleri yerine ayrı soru grupları kullanılır. Genel İngilizce, YDT, YDS ve YÖKDİL'in üç alanında 50 form için toplam 7.800 kısa sınav metni kontrol edilir. Noktalama ve büyük harf farkları ayıklandıktan sonra bu metinlerin birbirleriyle, 7.200 çalışma kâğıdı sorusuyla ve karşılık gelen tam sınavlarda üretilen metinlerle birebir eşleşmediği sınanır. Konuşma koçu kayıtlarından gelen ek soruların tekrar seçilmemesi ayrıca sınanır. Konu ve soru kalıpları tekrar edebilir. Tam sınavların kendi aralarında benzersizliği veya her cümlenin bağımsız dil uzmanı denetimi kapsam dışındadır.
+
+Önizleme derlendi ve 502 Node testi geçti. GitHub Actions tarayıcı testinde gecikmeli baskı görünümü, dört genişlik, 12 soru, 60 şık, gizlenen arayüz, iptal ve çalışmaya dönüş denetlenir. Chromium ayrıca A4 PDF üretir. Sonuçlar ilgili Actions çalışmasındadır. Fiziksel iPhone, AirPrint ve kâğıt çıktısı doğrulanmadı.
 
 # 17 Aralık 2026 — v1.4.6
 
