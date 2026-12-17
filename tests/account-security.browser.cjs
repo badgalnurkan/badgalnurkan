@@ -305,10 +305,10 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
     const field=productivity.locator('#task-edit-text');
     await field.fill('Uzun görev metni '.repeat(7));
     // growing-text.js remeasures responsive dialogs on the next layout frame.
-    await productivity.waitForFunction(()=>{
-     const el=document.querySelector('#task-edit-text');
-     return el?.clientHeight>0&&el.clientHeight>=el.scrollHeight-1;
-    },null,{timeout:3000});
+    await field.evaluate(async el=>{
+     await Promise.all(el.closest('.card').getAnimations().map(animation=>animation.finished.catch(()=>{})));
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    });
     assert.ok(await field.evaluate(el=>el.clientHeight>=el.scrollHeight-1),'task editor text is fully visible');
    }
    await productivity.locator('#task-edit-text').fill('Güncellenmiş görev');

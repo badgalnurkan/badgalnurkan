@@ -668,6 +668,8 @@ header.top .top-brand{max-width:none;overflow:visible;text-overflow:clip;white-s
 .modal{z-index:19000;animation:modalVeil .23s ease both}
 .modal[data-kind=day]{z-index:21000;background:rgba(24,19,18,.5);backdrop-filter:blur(7px)}
 .modal .card{width:min(32rem,calc(100vw - 1.3rem))!important;border-radius:clamp(18px,4vw,27px);overscroll-behavior:contain;max-height:min(85dvh,48rem)!important}
+/* Measure the editor at its final width when the viewport changes. */
+#task-edit-modal:not(.is-closing)>.card{transition-property:color,background-color,border-color,box-shadow}
 .modal[data-kind=day] .card{animation:dayDetailIn .36s cubic-bezier(.2,.8,.2,1) both}
 @keyframes dayDetailIn{from{opacity:0;clip-path:circle(7% at 50% 42%);transform:translateY(6px) scale(.98)}to{opacity:1;clip-path:circle(160% at 50% 42%);transform:none}}
 .modal.is-closing{opacity:0;pointer-events:none;transition:opacity .19s ease;animation:none!important}
@@ -3416,7 +3418,8 @@ function welcomeGreetingMarkup(showRemembered=true){
 const SITE_VERSION='1.4.9';
 const SITE_RELEASE='2026-12-17-v149-english-short-papers';
 const SITE_CHANGES=[
- {date:'2026-12-17',trTitle:'English · Kısa denemeler',enTitle:'English · Short practice tests',items:[
+ {date:'2026-12-17',trTitle:'English · Kısa denemeler ve görev düzenleme',enTitle:'English · Short practice tests and task editing',items:[
+ ['Ekran daraldığında görev düzenleyicisinde uzun metinlerin son satırları görünür kalır.','The task editor keeps the last lines of long text visible when the screen narrows.'],
  ['Genel İngilizce denemelerinde seviyene uygun sorular farklı yerlerde geçer. Geçmiş zaman alıştırmalarındaki süre ifadeleri düzeltildi.','Level-based questions in general English exams use different settings. Duration phrases in past tense exercises have been corrected.'],
  ['Kısa denemelerin bölüm aralıkları ekranda ve PDF’de soru sayısına göre gösterilir. Seviye tespitinde C1–C2 aşamasına geçmeden önce onay istenir.','Short exam section ranges now match the questions on screen and in PDFs. Placement asks before starting the C1–C2 stage.'],
  ['Mini ve sürpriz denemeler ayrı soru havuzlarından hazırlanır. Genel İngilizce denemelerinde daha önce sorulan konuşma alıştırmaları tekrar seçilmez.','Mini exams and surprise quizzes use separate question banks. General English exams skip conversation exercises already included in past attempts.']
