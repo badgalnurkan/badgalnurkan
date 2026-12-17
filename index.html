@@ -2490,6 +2490,7 @@ body #app #mn .calendar-panel .progress-calendar,body #mini-cal .mini-cal-grid{
 <script src="/offline-pad.js"></script>
 <script src="/cloud-reconcile.js"></script>
 <script src="/growing-text.js"></script>
+<script src="/english-papers.js"></script>
 <script src="/english-exams.js"></script>
 <script src="/english-bank.js"></script>
 <script src="/english-study.js"></script>
@@ -3411,9 +3412,13 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.4.5';
-const SITE_RELEASE='2026-12-17-v145-auto-login';
+const SITE_VERSION='1.4.6';
+const SITE_RELEASE='2026-12-17-v146-practice';
 const SITE_CHANGES=[
+ {date:'2026-12-17',trTitle:'English · Çalışma kâğıtları ve denemeler',enTitle:'English · Worksheets and practice exams',items:[
+ ['Yeni çalışma kâğıtları 12 sorudan oluşur. Cevap anahtarını ayrı bir PDF olarak indir.','New worksheets contain 12 questions. Download the answer key as a separate PDF.'],
+ ['YDT, YDS ve YÖKDİL için sınav türüne göre 80 soruluk deneme veya mini deneme seç. YÖKDİL’de alanını belirle.','Choose a full 80-question paper or a mini test for YDT, YDS or YÖKDİL. Select your subject for YÖKDİL.']
+ ]},
  {date:'2026-12-17',trTitle:'Giriş · Otomatik güvenlik kontrolü',enTitle:'Sign in · Automatic security check',items:[
  ['Kontrol otomatik başlar ve tamamlanınca giriş formu açılır. Gerekirse Cloudflare ek onay ister.','Verification starts automatically and opens the sign-in form when complete. Cloudflare may request an additional check.'],
  ['Süre dolduğunda veya başarısız bir girişten sonra kontrol kendiliğinden yenilenir.','The check refreshes automatically on expiry or after an unsuccessful sign-in.']
@@ -3421,7 +3426,7 @@ const SITE_CHANGES=[
  {date:'2026-12-17',trTitle:'English · Ders günlükleri ve pratik',enTitle:'English · Lesson journals and practice',items:[
  ['Ders günlüklerini düzenle, arşivle veya geri yükle. Deneme sonuç durumunu hatırlatma arşivinde seç.','Edit, archive or restore lesson journals. Mark exams done or not done in the reminder archive.'],
  ['İlerleme takvimine görünüm seçenekleri ve geleceğe notlar eklendi. Günün sorusu Türkiye saatiyle gece yarısında yenilenir.','Choose calendar views and leave future notes. The daily question changes at midnight in Türkiye.'],
- ['Her zaman için 50 çalışma kâğıdı ve 50 deneme seçeneği var.','Choose from 50 worksheets per tense and 50 practice exam versions.']
+ ['Her zaman için farklı çalışma kâğıtları ve denemeler var.','Practise with a variety of worksheets and exams.']
  ]},
  {date:'2026-12-17',trTitle:'Day ve English · Hatırlatmalar ve arşivler',enTitle:'Day and English · Reminders and archives',items:[
  ['Proje ve deneme tarihleri tek alanda gg.aa.yy biçiminde görünür. Ad ve tarih boşsa iki uyarı birlikte gösterilir.','Project and exam dates use one dd.mm.yy control. Both empty fields are highlighted together.'],

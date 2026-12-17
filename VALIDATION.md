@@ -1,3 +1,11 @@
+# 17 Aralık 2026 — v1.4.6
+
+English çalışma kâğıtları tamamlanan geçmişe göre sırayla açılır. 12 konu × 50 sürüm × 12 soru için metin benzersizliği, seçenekler ve Word/PDF üretimi sınanır. Şablonlar tekrar kullanıldığı için bu sayı bağımsız olarak yazılmış soru sayısını ifade etmez. Önceden kaydedilmiş beş soruluk çalışmalar korunur. Cevap anahtarı kayıtlı şık sırasından ayrı PDF olarak üretilir.
+
+YDT, YDS ve YÖKDİL’in Fen, Sağlık ve Sosyal alanlarında 80, 20 ve 6 soruluk uygulamalar sınanır. İngilizce bölümünde seçili sınav ve alan, devam eden çalışmadan bağımsızdır. Kitapçıklarda özgün alıştırma şablonları kullanılır. Resmî soru veya kalibre edilmiş sınav değillerdir. Bölüm dağılımları için ÖSYM 2026 YDT İngilizce, 2019 YDS/1 İngilizce ve 2021 YÖKDİL/2 Sağlık İngilizce kitapçıkları referans alınmıştır.
+
+Yerel önizleme derlendi. 499 Node testi, PDF örnekleri ve LibreOffice ile açılan Word kâğıtları denetlendi. Tarayıcı sonuçları GitHub Actions kaydındadır. Fiziksel mobil cihaz ve Microsoft Word uygulaması kapsam dışındadır.
+
 # 17 Aralık 2026 — v1.4.5
 
 Girişte otomatik doğrulama ekranı, yeni kontrolün yalnızca geçerli formda başlatılması, tek kullanımlık yanıtlar, süre dolumu, gecikme ve hata durumları sınanır. Yerel önizleme derlendi ve 497 Node testi geçti. Tarayıcı testleri bekleme ekranını denetlemek için geciktirilen bir test sağlayıcısı ve ayrıca Cloudflare’ın herkese açık test anahtarını kullanır. Sonuçlar ilgili GitHub Actions çalışmasındadır. Testler üretimde her ziyaretçiye aynı doğrulama türünün sunulacağını garanti etmez. Gerçek hesapla giriş ve fiziksel mobil cihazlar kapsam dışındadır.

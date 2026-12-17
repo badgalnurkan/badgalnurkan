@@ -204,7 +204,13 @@ function englishExercise(){
  check(before===preserved(),'Day isolation');
  IYE.switchTo(false);check(!IYE.active()&&before===preserved(),'return');
  IYE.switchTo(true);check(A.english===w&&w.tasks[0].t==='Private English task','resume');
- act('screen','exam');check(one('#iye-form-20').options.length===50,'50 exam forms');one('#iye-form-20').value='49';act('exam',20);check(w.run.form===49,'exam form');act('answer',1);
+ act('screen','exam');check(!document.querySelector('#iye-form-20'),'no edition picker');
+ act('target','YÖKDİL');check(!document.querySelector('[data-en="exam"][data-value="80"]'),'select a subject first');
+ act('field','health');act('exam',80);
+ check(w.run.field==='health'&&w.run.ids.length===80&&w.run.ids.every(id=>IYEPapers.question(id).domain==='health'),'health paper');
+ act('pause');act('screen','exam');act('target','YDS');act('resume');
+ check(w.run.target==='YÖKDİL'&&w.run.field==='health','resuming keeps the original field');
+ answerAll();act('screen','exam');act('exam',20);check(w.run.form===1&&w.run.ids.length===20&&w.run.target==='YDS','mini exam');act('answer',1);
  const examEnd=w.run.end;
  IYE.switchTo(false);check(before===preserved(),'Day unchanged while exam is suspended');
  IYE.switchTo(true);check(w.run?.answers[0]===1&&w.run.end===examEnd,'exam continuation');
@@ -340,11 +346,14 @@ async function verify(browser,name,root){
   assert.equal(await page.locator('#iye-archive-page .iye-entry').first().textContent(),'New lesson');
   await page.locator('[data-en="screen"][data-value="library"]').click();
   await page.locator('[data-en="topic"][data-value="0"]').click();
-  assert.equal(await page.locator('#iye-form-sheet option').count(),50);
-  await page.locator('#iye-form-sheet').selectOption('50');
+  assert.equal(await page.locator('#iye-form-sheet').count(),0);
   await page.locator('[data-en="sheet"]').click();
-  assert.equal(await page.evaluate(()=>A.english.run.form),50);
-  for(const [action,ext] of [['doc','.doc'],['sheet-pdf','.pdf']]){
+  const originalSheet=await page.evaluate(()=>A.english.run);
+  assert.equal(originalSheet.ids.length,12);
+  await page.locator('[data-en="pause"]').click();
+  await page.locator('[data-en="resume"]').click();
+  assert.deepEqual(await page.evaluate(()=>A.english.run),originalSheet);
+  for(const [action,ext] of [['doc','.doc'],['sheet-pdf','.pdf'],['key','-answer-key.pdf']]){
    const [file]=await Promise.all([page.waitForEvent('download',{timeout:12000}),page.locator('[data-en="'+action+'"]').click()]);
    assert.ok(file.suggestedFilename().endsWith(ext));
    assert.equal(await file.failure(),null);

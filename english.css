@@ -135,3 +135,8 @@
  #app #mn #iye-reminders .project-task>span{flex-basis:100%}
  #app #mn #iye-reminders .project-task>button{flex:1 1 auto}
 }
+.iye .iye-stem,.iye .iye-review p{white-space:pre-line;overflow-wrap:anywhere}
+.iye-exam-type{border-top:1px solid var(--ln);padding:1rem 0}
+.iye-exam-type h3{margin:0 0 .6rem}
+.iye-fields,.iye-exam-type .row,.iye-paper .row{flex-wrap:wrap}
+.iye-fields button,.iye-exam-type button,.iye-paper .row button{white-space:normal;max-width:100%;min-height:44px}
