@@ -1,10 +1,32 @@
+# 17 Aralık 2026 — v1.4.9
+
+512/512 Node testi geçti. İzole önizlemede Chrome, Edge, Opera, Playwright Firefox ve WebKit ile C2 yerleştirmesi, sekiz modül, çalışma kâğıdı ve 320/390/768/1440 piksel baskı düzeni sınandı. Chromium tabanlı tarayıcılarda A4 PDF üretildi. Chrome PDF üretiminde `afterprint` tetiklendiğinden bu kontrol son genişliğe alındı. WebKit sonucu gerçek Safari doğrulaması değildir.
+
+Chrome’da 390 → 320 piksel geçişinde görev düzenleyicisi genişlik animasyonu sürerken ölçülüyordu (91 piksel görünür, 136 piksel gerekli). Geçişi renk ve gölgeyle sınırlamak görünür/içerik yüksekliğini 137/137 yaptı. Tarayıcı testi animasyonlar sonlandıktan sonra ölçer.
+
+GitHub’daki #103 ile ayrı geliştirilen çalışma kâğıtları birleştirildi. 6 ve 20 soruluk denemelerde `xr2`, `xfm` ve `xfs` kayıtları okunur. Genel İngilizce aktarım sorularında seviyeli kullanıcılar için ayrı mekânlar ve kısa sınav türüne göre ayrı görevler seçilir. Kısa sınavların bölüm aralıkları kitapçığın kendi sorularından çıkarılır. C1–C2 aşaması onayla başlar. Windows satır sonlarının görev listesi testini bozması giderildi.
+
+Önizleme derlendi. Microsoft Word, A1 ve C2 Future Perfect Continuous örneklerini salt okunur açtı. Bu kontrol süre ifadelerinin son düzenlemesinden önce yapıldı. Fiziksel iPhone/AirPrint ve bağımsız dil uzmanı incelemesi yapılmadı. Otomatik benzersizlik kontrolleri dilsel doğruluk veya CEFR kalibrasyonu garantisi vermez.
+
+# 17 Aralık 2026 — v1.4.8
+
+English çalışma kâğıtları seviyeye duyarlı hâle getirildi. A1–C2 altı seviye × 12 zaman × 50 form × 12 görev = 43.200 tekil soru metni üretilir; her sorunun 5 benzersiz seçeneği, dolu açıklaması ve Word şablonu sınırları içinde (soru ≤128, seçenek ≤40 karakter) olduğu doğrulandı. Her zaman için 12 farklı görev (tamamlama, olumsuzluk, evet/hayır sorusu, etiket, kısa yanıtlar, bağlam, zaman ifadesi, aktarım, soru sorma, yardımcı fiil sonrası boşluk ve paragraf) kullanılır. `w3/xw` kimlikleri eski `w2/ws/xf` kayıtlarını bozmadan çözülür. Word üretimi tüm 3.600 yeni çalışma kâğıdı formu için ayrıca denetim betiğiyle çalıştırıldı; test paketinde 72 seviye/konu kombinasyonu Word ve PDF cevap anahtarıyla sınanır. Şablonlar tekrar kullanıldığı için 43.200 sayısı bağımsız yazılmış soru sayısı değildir.
+
+Seviye tespiti temel 20 soruyu korur; 20 soruda en az 17 doğru yapanlara isteğe bağlı `a0..a9` C1–C2 ileri aşaması eklenir. İleri aşamada 8+ doğru C2, 5–7 doğru C1, 5'ten az doğru B2; ileri aşama olmadan temel sonuçlar A1–B2 olarak korunur. Takip soruları (`followUp`) ve mevcut yerleştirme kimlikleri değiştirilmedi. Yeni 24 dilbilgisi sorusu (`g24..g47`) ve 20 ileri soru (`a0..a19`) beş benzersiz seçenek ve tek doğru cevap açısından sınandı. Grammar Workshop 8 modüle ve 48 soruya (g0..g47) çıkarıldı; modüllerde kısa notlar, örnekler ve British Council/Cambridge/Council of Europe/CEFR bağlantıları bulunur.
+
+Deneme kâğıtlarındaki aktarım soruları seviyeye göre `xw` kimliklerini kullanır; eski seviyesiz çağrılar `xf` döndürmeye devam eder. YDT/YDS/YÖKDİL bölüm sırası, YÖKDİL Fen/Sağlık/Sosyal alanları, 50 form × 80 soruda 20.000 tekil metin, bölüm etiketleri ve PDF/anahtar akışı korunur. Çalışma kâğıdı ve deneme şık/tekrar denetimi testlere eklendi.
+
+`node --test tests/english.test.cjs`: 29/29 geçti. `npm test`: 503 testten 502'si geçti; ilgisiz mevcut `tests/todo-empty-state.test.cjs` testi daha önce olduğu gibi `todo render function must be found` hatasıyla başarısız. `python scripts/build-preview.py` başarılı; önizleme `english-levels.js` dosyasını içerir. Tarayıcı, fiziksel cihaz ve Microsoft Word doğrulaması bu sürümde yapılmadı; GitHub PR/Actions ve canlı yayın adımları sonuçları aşağıda ayrıca raporlanır.
+
 # 17 Aralık 2026 — v1.4.7
 
-English çalışma kâğıdının baskı içeriği artık açık çalışma veya sonuç ekranıyla birlikte oluşturulur. Yazdırma penceresi döndüğünde içerik silinmez. Sorular ile şıklar birlikte tutulur. Birden fazla doğru yanıta açık olan bağlaç sorusunda isim öbeği kullanılır.
+English yazdırma akışı, çalışma kâğıtları ve denemeler güncellendi. Telefon yazdırmasında `#iye-print` düğümü Yazdır penceresi kapanana kadar (`afterprint`, Escape veya 10 dakikalık yedek zamanlayıcı) tutulur; baskıda uygulama arayüzü gizlenir ve beyaz çalışma sayfası biçimi zorlanır. Bu yaşam döngüsü ve baskı CSS'i Node testiyle, baskı düzeni kod/CSS incelemesiyle sınanır. Fiziksel mobil cihazda yazdırma önizlemesi bu ortamda doğrulanamadı.
 
-Mini ve sürpriz denemelerde eski tam deneme kimlikleri yerine ayrı soru grupları kullanılır. Genel İngilizce, YDT, YDS ve YÖKDİL'in üç alanında 50 form için toplam 7.800 kısa sınav metni kontrol edilir. Noktalama ve büyük harf farkları ayıklandıktan sonra bu metinlerin birbirleriyle, 7.200 çalışma kâğıdı sorusuyla ve karşılık gelen tam sınavlarda üretilen metinlerle birebir eşleşmediği sınanır. Konuşma koçu kayıtlarından gelen ek soruların tekrar seçilmemesi ayrıca sınanır. Konu ve soru kalıpları tekrar edebilir. Tam sınavların kendi aralarında benzersizliği veya her cümlenin bağımsız dil uzmanı denetimi kapsam dışındadır.
+Çalışma kâğıtlarında geçersiz “Just now” ipucu kaldırıldı; parantezli fiil sorusu yalın hâl ister, soru etiketi özneye uygun tekil yardımcı fiil ve adılla kurulur, çoğul özne karşıtlıklarında çoğul yardımcı fiil seçenekleri kullanılır. 12 konu × 50 sürüm × 12 soru ve eski beş soruluk kâğıtlar sınanır.
 
-Önizleme derlendi ve 502 Node testi geçti. GitHub Actions tarayıcı testinde gecikmeli baskı görünümü, dört genişlik, 12 soru, 60 şık, gizlenen arayüz, iptal ve çalışmaya dönüş denetlenir. Chromium ayrıca A4 PDF üretir. Sonuçlar ilgili Actions çalışmasındadır. Fiziksel iPhone, AirPrint ve kâğıt çıktısı doğrulanmadı.
+YDT (80), YDS (80) ve YÖKDİL (80) kitapçıkları ÖSYM soru tipi sırasına ve dağılımına göre bölümlere ayrıldı; YÖKDİL Fen, Sağlık ve Sosyal Bilimler alanlarına özel havuzlarla üretilir. Beş alan × 50 form × 80 soruda 20.000 tekil soru metni, geçerli beş benzersiz seçenek ve anahtar doğrulanır; form içinde Dialogue/Situation yanıt seti tekrarı yoktur. PDF ve cevap anahtarı bölüm adlarını, soru aralıklarını ve YÖKDİL alanını gösterir. Soru şablonları tekrar kullanılabilir; bu sayı bağımsız yazılmış soru sayısı değildir.
+
+Yerel önizleme derlendi. 499 Node testinden 498'i geçti; ilgisiz mevcut `tests/todo-empty-state.test.cjs` testi `todo render function must be found` hatasıyla başarısız. Tarayıcı ve fiziksel cihaz doğrulaması bu ortamda kapsam dışıdır.
 
 # 17 Aralık 2026 — v1.4.6
 

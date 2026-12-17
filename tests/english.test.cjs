@@ -194,6 +194,7 @@ test('fifty exam forms per size, target and coach recall with printable answers'
 
 const papers=require('../english-papers.js');
 test('original YDT, YDS and YÖKDİL papers respect subject, section counts and saved IDs',()=>{
+ const allPrompts=new Set();
  for(const [target,field] of [['YDT'],['YDS'],...Object.keys(papers.fields).map(f=>['YÖKDİL',f])]){
   for(const n of [6,20,80]){
    const w={...initial(day),target,field},forms=new Set();
@@ -206,16 +207,19 @@ test('original YDT, YDS and YÖKDİL papers respect subject, section counts and 
     for(const id of ids){
      const q=papers.question(id);
      assert.equal(q.domain,field||target);
-     assert.equal(new Set(q.options).size,5,id);
-     assert.ok(q.options.every(x=>x&&typeof x==='string')&&q.why);
+     assert.equal(new Set(q.options.map(x=>x.trim().toLowerCase())).size,5,id);
+     assert.ok(q.options.every(x=>x&&typeof x==='string'&&x===x.trim())&&q.why);
+     assert.doesNotMatch(q.prompt+' '+q.options.join(' ')+' '+q.why,/[@$%&]|\bundefined\b|\bNaN\b/,id);
      prompts.add(q.prompt);
      counts[q.name]=(counts[q.name]||0)+1;
+     if(n===80){assert.ok(!allPrompts.has(q.prompt),'duplicate prompt '+id);allPrompts.add(q.prompt)}
     }
     assert.equal(prompts.size,n);
     assert.ok([...prompts].every(prompt=>!previous.has(prompt)),target+' '+n+' '+form);
     previous=prompts;
     forms.add([...prompts].sort().join('|'));
     if(n===80)assert.deepEqual(counts,papers.plans[target]);
+    assert.deepEqual(papers.sectionsFor(target,field,ids).flatMap(s=>Array(s.count).fill(s.name)),ids.map(id=>papers.question(id).name));
     const run={code:'SAVED',ids,target,field,form,at:form,answers:{},order:ids.map(()=>[3,2,4,0,1])};
     w.attempts[form]=run;
     if(form===1){
@@ -228,7 +232,198 @@ test('original YDT, YDS and YÖKDİL papers respect subject, section counts and 
    assert.equal(forms.size,50);
   }
  }
+ assert.equal(allPrompts.size,20000);
  assert.throws(()=>papers.select('YÖKDİL',null,1,80));
+});
+test('original papers follow ÖSYM section order, labels and YÖKDİL fields',()=>{
+ const expected={
+  YDT:{Vocabulary:5,Grammar:10,Cloze:5,Completion:8,Reading:15,Dialogue:5,Restatement:5,Situation:5,Paragraph:5,EnglishToTurkish:6,TurkishToEnglish:6,Coherence:5},
+  YDS:{Vocabulary:6,Grammar:10,Cloze:10,Completion:10,EnglishToTurkish:3,TurkishToEnglish:3,Reading:20,Dialogue:5,Restatement:4,Paragraph:4,Coherence:5},
+  'YÖKDİL':{Vocabulary:6,Grammar:14,Cloze:10,Completion:11,EnglishToTurkish:6,TurkishToEnglish:6,Paragraph:6,Coherence:6,Reading:15}
+ };
+ assert.deepEqual(papers.plans,expected);
+ for(const plan of Object.values(expected))assert.equal(Object.values(plan).reduce((a,b)=>a+b,0),80);
+ assert.deepEqual(Object.keys(papers.fields),['science','health','social']);
+ for(const [target,field] of [['YDT'],['YDS'],...Object.keys(papers.fields).map(f=>['YÖKDİL',f])]){
+  const sections=papers.sectionsFor(target,field);
+  assert.deepEqual(sections.map(s=>[s.name,s.count]),Object.entries(expected[target]));
+  let next=1;
+  for(const s of sections){
+   assert.equal(s.start,next);assert.equal(s.end,next+s.count-1);next=s.end+1;
+   assert.equal(s.count,s.end-s.start+1);
+   assert.equal(s.label,papers.types[s.name]);
+   assert.ok(Array.isArray(s.label)&&s.label.every(Boolean));
+   assert.equal(s.field,target==='YÖKDİL'?field:null);
+   for(let page=s.start;page<=s.end;page++)assert.deepEqual(papers.sectionAt(target,field,page-1),[s.name,page-s.start]);
+  }
+  assert.equal(next,81);
+ }
+ assert.deepEqual(papers.sectionsFor('YÖKDİL',null),[]);
+ assert.deepEqual(papers.sectionsFor('YÖKDİL','law'),[]);
+ assert.deepEqual(papers.sectionsFor('XYZ',null),[]);
+ assert.equal(papers.sectionAt('YÖKDİL',null,0),null);
+ assert.equal(papers.sectionAt('YÖKDİL','law',0),null);
+ assert.equal(papers.sectionAt('BAD',null,0),null);
+ assert.equal(papers.sectionAt('YDS',null,-1),null);
+ assert.equal(papers.sectionAt('YDS',null,1.5),null);
+ assert.equal(papers.sectionAt('YDS',null,80),null);
+ assert.deepEqual(papers.sectionAt('YDS',null,0),['Vocabulary',0]);
+});
+test('YÖKDİL papers use the selected field across sections and PDFs',()=>{
+ const markers={
+  science:/soil chemistry|water vapour|stellar imaging|telescope/,
+  health:/hospital scheduling|sleep patterns|health statistics|participants described their own sleep/,
+  social:/voting behaviour|council meeting|social geography|housing became less/
+ };
+ const pdfHex=s=>[...s.replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/[’]/g,"'")].map(c=>{const i='ĞğİıŞş'.indexOf(c);return (i>=0?128+i:c.charCodeAt(0)).toString(16).padStart(2,'0')}).join('');
+ for(const field of Object.keys(papers.fields)){
+  const ids=papers.select('YÖKDİL',field,1,80);
+  assert.ok(ids.every(id=>id.startsWith('xp'+['YDT','YDS',...Object.keys(papers.fields)].indexOf(field)+'-')));
+  const first=papers.question(ids[0]);
+  assert.equal(first.name,'Vocabulary');assert.equal(first.domain,field);
+  assert.match(first.prompt,markers[field]);
+  const all=ids.map(id=>papers.question(id).prompt).join('\n');
+  for(const other of Object.keys(markers).filter(f=>f!==field))assert.doesNotMatch(all,markers[other]);
+  const run={ids,target:'YÖKDİL',field,code:'FIELD',order:ids.map(()=>[0,1,2,3,4]),answers:{}};
+  const pdf=exam.pdf(run),key=exam.pdf(run,exam.bank,undefined,true);
+  const label=papers.fields[field][0]+' / '+papers.fields[field][1];
+  assert.ok(pdf.includes(pdfHex(label)));
+  assert.ok(key.includes(pdfHex(label)));
+  assert.match(key,/startxref/);
+ }
+});
+test('dialogue and situation items in one paper never share a response set',()=>{
+ for(const [target,field] of [['YDT'],['YDS'],...Object.keys(papers.fields).map(f=>['YÖKDİL',f])]){
+  for(let form=1;form<=50;form++){
+   const ids=papers.select(target,field,form,80),sets=new Map();
+   for(const id of ids){
+    const q=papers.question(id);
+    if(q.name!=='Dialogue'&&q.name!=='Situation')continue;
+    const key=q.options.map(x=>x.toLowerCase().trim()).sort().join('|');
+    assert.ok(!sets.has(key),target+' form '+form+' '+id+' repeats '+sets.get(key));
+    sets.set(key,id);
+   }
+   const expected=(papers.plans[target].Dialogue||0)+(papers.plans[target].Situation||0);
+   assert.equal(sets.size,expected,target+' form '+form);
+  }
+ }
+});
+test('exam and key PDFs label every ÖSYM section before its questions',()=>{
+ const pdfHex=s=>[...s.replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/[’]/g,"'")].map(c=>{const i='ĞğİıŞş'.indexOf(c);return (i>=0?128+i:c.charCodeAt(0)).toString(16).padStart(2,'0')}).join('');
+ for(const [target,field] of [['YDT'],['YDS'],['YÖKDİL','health']]){
+  const ids=papers.select(target,field,1,80);
+  const run={ids,target,field,code:'SECT',order:ids.map(()=>[3,2,4,0,1]),answers:{}};
+  const pdf=exam.pdf(run),key=exam.pdf(run,exam.bank,undefined,true);
+  assert.ok(!pdf.includes(pdfHex('Fen Bilimleri')));
+  for(const s of papers.sectionsFor(target,field)){
+   const header=pdfHex(s.start+'-'+s.end+'  '+s.label[0]+' / '+s.label[1]);
+   assert.ok(pdf.includes(header),'paper '+target+' '+s.name);
+   assert.ok(key.includes(header),'key '+target+' '+s.name);
+  }
+  const last=papers.sectionsFor(target,field).at(-1);
+  assert.ok(pdf.indexOf(pdfHex(last.start+'-'+last.end+'  '+last.label[0]+' / '+last.label[1]))>pdf.indexOf(pdfHex('1-'+papers.sectionsFor(target,field)[0].end+'  '+papers.sectionsFor(target,field)[0].label[0]+' / '+papers.sectionsFor(target,field)[0].label[1])));
+ }
+});
+test('worksheets use base-form prompts, singular tags and agreeing plural contrasts',()=>{
+ const {practiceQuestion}=require('../english-bank.js');
+ const baseVerbs=new Set(['start','open','take','live','play','write','read','carry','make','go','see','meet','send','lose','break','teach','study','run','work','train','wait','sleep','travel','cook','paint','finish','build','leave']);
+ const singularNeg=new Set(["doesn't","isn't","hasn't","didn't","won't","hadn't","wasn't"]);
+ const pluralOnly=new Set(["don't","aren't","haven't","weren't"]);
+ const pluralNeg=new Set(['do not','are not','have not','did not','will not','had not','were not']);
+ const tasks=new Set(),prompts=new Set();
+ for(let topic=0;topic<12;topic++)for(let form=0;form<50;form++)for(let slot=0;slot<12;slot++){
+  const id='w2-'+topic+'-'+form+'-'+slot,q=practiceQuestion(id);
+  assert.ok(q&&q.options.length===5,id);
+  assert.equal(new Set(q.options.map(x=>x.trim().toLowerCase())).size,5,id);
+  assert.ok(q.options.every(x=>typeof x==='string'&&x.trim()===x&&x&&!/[@$%&]|\bundefined\b|\bNaN\b/.test(x)),id);
+  assert.doesNotMatch(q.prompt,/Just now|[@$%&]|\bundefined\b|\bNaN\b/,id);
+  assert.ok(!prompts.has(q.prompt),id);prompts.add(q.prompt);
+  tasks.add(q.task);
+  if(q.task===3)assert.ok(q.options.every(x=>!/^(do|does|did) /.test(x)),id);
+  if(q.task===4){
+   const m=/Choose the correct form of the verb in brackets\. \S+ \[([a-z]+)\] /.exec(q.prompt);
+   assert.ok(m,id+' '+q.prompt);
+   assert.ok(baseVerbs.has(m[1]),id+' '+m[1]);
+  }
+  if(q.task===5){
+   const m=/, ___ (he|she)\?$/.exec(q.prompt);
+   assert.ok(m,id+' '+q.prompt);
+   assert.ok(q.options.every(o=>o.endsWith("n't")),id);
+   assert.ok(q.options.every(o=>!pluralOnly.has(o)),id);
+   assert.ok(singularNeg.has(q.options[0]),id+' '+q.options[0]);
+   assert.equal(q.why,'Use the negative auxiliary for '+m[1]+'.');
+  }
+  if(q.task===10){
+   assert.ok(pluralNeg.has(q.options[0]),id+' '+q.options[0]);
+   assert.ok(q.options.every(o=>o.endsWith(' not')),id);
+   assert.ok(q.options.every(o=>!['does not','is not','has not','was not'].includes(o)),id);
+  }
+  if(q.task===12){
+   assert.ok(q.options.every(o=>/^(Do|Are|Have|Did|Will|Had|Were) they$/.test(o)),id);
+   assert.equal(q.options[0].split(' ')[0],({0:'Do',1:'Are',2:'Did',3:'Were',4:'Have',5:'Will',6:'Had',7:'Have',8:'Will',9:'Will',10:'Had',11:'Will'})[topic],id);
+  }
+ }
+ assert.equal(prompts.size,7200);assert.equal(tasks.size,16);
+ for(let topic=0;topic<12;topic++)for(let form=0;form<50;form++)for(let slot=0;slot<5;slot++)for(const prefix of ['ws','xf']){
+  const q=practiceQuestion(prefix+topic+'-'+form+'-'+slot);
+  if(prefix==='xf'&&slot>=2){assert.equal(q,undefined);continue}
+  assert.ok(q);assert.doesNotMatch(q.prompt,/Just now/);
+  assert.equal(new Set(q.options.map(x=>x.trim().toLowerCase())).size,5,prefix+topic+'-'+form+'-'+slot);
+ }
+});
+test('phone printing keeps a white worksheet mounted until print closes',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const src=fs.readFileSync(path.join(__dirname,'..','english.js'),'utf8');
+ const css=fs.readFileSync(path.join(__dirname,'..','english.css'),'utf8');
+ const body=src.match(/function printSheet\(run\)\{[\s\S]*?\n\}/)?.[0];
+ assert.ok(body&&body.includes("window.addEventListener('afterprint',cleanup)"));
+ assert.ok(!/finally\{target\.remove\(\)\}/.test(body));
+ const classes=new Set(),children=[],docListeners=new Map(),winListeners=new Map();
+ const document={
+  body:{
+   classList:{add:c=>classes.add(c),remove:c=>classes.delete(c)},
+   append:node=>children.push(node),
+   querySelectorAll:()=>[]
+  },
+  createElement:tag=>({tagName:tag,id:'',attrs:{},innerHTML:'',setAttribute(k,v){this.attrs[k]=v},remove(){const i=children.indexOf(this);if(i>=0)children.splice(i,1)}}),
+  addEventListener:(type,fn)=>docListeners.set(type,fn),
+  removeEventListener:(type,fn)=>{if(docListeners.get(type)===fn)docListeners.delete(type)}
+ };
+ let prints=0,blocked=false,timer=null,delay=0;
+ const window={
+  print:()=>{prints++;if(blocked)throw new Error('print blocked')},
+  addEventListener:(type,fn)=>winListeners.set(type,fn),
+  removeEventListener:(type,fn)=>{if(winListeners.get(type)===fn)winListeners.delete(type)}
+ };
+ const setTimeout=(fn,ms)=>{timer=fn;delay=ms;return 42};
+ const clearTimeout=id=>{if(id===42)timer=null};
+ const byId={get:id=>id==='w2-0-0-0'?{prompt:'Every Monday, Ada ___ short stories.',options:['writes','is writing','wrote','has written','will write']}:null};
+ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ const lang=(a,b)=>b;
+ const printSheet=new Function('document','window','topics','paperName','byId','esc','lang','setTimeout','clearTimeout','let printCleanup=null;\n'+body+'\nreturn printSheet;')(document,window,[['Present Simple']],()=>'',byId,esc,lang,setTimeout,clearTimeout);
+ const run={kind:'sheet',topic:0,ids:['w2-0-0-0'],order:[[1,2,3,4,0]]};
+ printSheet(null);assert.equal(prints,0);
+ printSheet(run);
+ assert.equal(prints,1);assert.ok(classes.has('iye-printing'));assert.equal(children.length,1);
+ const node=children[0];
+ assert.equal(node.id,'iye-print');assert.equal(node.attrs['aria-hidden'],'true');
+ assert.ok(node.innerHTML.includes('Every Monday, Ada ___ short stories.'));
+ assert.ok(node.innerHTML.includes('A) is writing'));
+ assert.ok(node.innerHTML.includes('<h2>Present Simple · 1 questions</h2>'));
+ assert.equal(delay,600000);assert.ok(timer);
+ const first=node;
+ printSheet(run);assert.equal(children.length,1);assert.notEqual(children[0],first);assert.equal(prints,2);
+ assert.ok(winListeners.has('afterprint'));
+ winListeners.get('afterprint')();
+ assert.equal(children.length,0);assert.equal(classes.has('iye-printing'),false);assert.equal(winListeners.size,0);assert.equal(docListeners.size,0);assert.equal(timer,null);
+ printSheet(run);docListeners.get('keydown')({key:'Enter'});assert.equal(children.length,1);
+ docListeners.get('keydown')({key:'Escape'});assert.equal(children.length,0);assert.equal(classes.has('iye-printing'),false);
+ blocked=true;assert.throws(()=>printSheet(run),/print blocked/);assert.equal(children.length,0);assert.equal(classes.has('iye-printing'),false);
+ assert.match(css,/@media print\{/);
+ assert.match(css,/body:has\(#iye-print\)>:not\(#iye-print\),body\.iye-printing>:not\(#iye-print\)\{display:none!important\}/);
+ assert.match(css,/#iye-print\{display:block!important;[\s\S]*?background:#fff!important;[\s\S]*?color:#111!important/);
+ assert.match(css,/#iye-print p\{[^}]*white-space:pre-line/);
+ assert.match(css,/@page\{margin:16mm\}/);
 });
 test('legacy five-question worksheets and saved answer order survive the change',()=>{
  const word=require('../english-word.js');
@@ -240,8 +435,103 @@ test('legacy five-question worksheets and saved answer order survive the change'
  const key=exam.pdf(run,bank,'Archived',true);
  for(let i=0;i<5;i++)assert.ok(key.includes(Buffer.from((i+1)+'.   '+'ABCDE'[i]+')  ').toString('hex')));
 });
+test('level-aware worksheets cover six CEFR levels, twelve tenses and twelve non-repeating tasks',()=>{
+ const levels=require('../english-levels.js'),{practiceQuestion}=require('../english-bank.js'),word=require('../english-word.js');
+ assert.deepEqual(levels.levels,['A1','A2','B1','B2','C1','C2']);
+ const prompts=new Set();
+ for(let l=0;l<6;l++)for(let topic=0;topic<12;topic++)for(let form=0;form<50;form++){
+  const tasks=new Set();
+  for(let slot=0;slot<12;slot++){
+   const id='w3-'+l+'-'+topic+'-'+form+'-'+slot,q=practiceQuestion(id);
+   assert.ok(q&&q.id===id,id);
+   assert.equal(q.level,levels.levels[l]);
+   assert.equal(q.topic,topic);assert.equal(q.task,slot);
+   assert.equal(q.options.length,5);
+   assert.equal(new Set(q.options.map(x=>x.trim().toLowerCase())).size,5,id);
+   assert.ok(q.options.every(x=>typeof x==='string'&&x&&x.trim()===x&&x.length<=40),id);
+   assert.ok(q.prompt.length<=128,id);
+   assert.doesNotMatch(q.prompt+' '+q.options.join(' '),/[@$%&]|\bundefined\b|\bNaN\b|[ \t]{2}/,id);
+   assert.ok(q.why,id);
+   assert.ok(!prompts.has(q.prompt),'duplicate prompt '+id);prompts.add(q.prompt);
+   tasks.add(q.task);
+   const direct=levels.practiceQuestion('xw-'+l+'-'+topic+'-'+form+'-'+slot);
+   assert.notEqual(direct.prompt,q.prompt,id);
+   assert.deepEqual(direct.options,q.options,id);
+  }
+  assert.equal(tasks.size,12,'tasks '+l+' '+topic+' '+form);
+ }
+ assert.equal(prompts.size,43200);
+ for(let l=0;l<6;l++)for(let topic=0;topic<12;topic++){
+  const ids=Array.from({length:12},(_,slot)=>'w3-'+l+'-'+topic+'-0-'+slot);
+  const run={topic,ids,order:ids.map(()=>[3,1,4,0,2])};
+  const fields=study.worksheetFields(run);
+  assert.equal(fields.length,73,'fields '+l+' '+topic);
+  assert.ok(word(fields).length>0,'word '+l+' '+topic);
+  const key=exam.pdf(run,bank,topics[topic][0],true);
+  assert.ok(key.includes(Buffer.from('1.   D)  '+practiceQuestion(ids[0]).options[0]).toString('hex')));
+ }
+});
+test('placement keeps the base twenty, supports optional C1/C2 and preserves old results',()=>{
+ const levels=require('../english-levels.js');
+ const ids=choose(initial(day),'level');
+ assert.equal(ids.length,20);
+ assert.deepEqual(ids,study.placement);
+ assert.deepEqual(study.advanced({kind:'level',ids,answers:Object.fromEntries(ids.map((_,i)=>[i,0]))}),['a0','a1','a2','a3','a4','a5','a6','a7','a8','a9']);
+ const sixteen=Object.fromEntries(ids.map((_,i)=>[i,i<16?0:2]));
+ assert.deepEqual(study.advanced({kind:'level',ids,answers:sixteen}),[]);
+ const seventeen=Object.fromEntries(ids.map((_,i)=>[i,i<17?0:2]));
+ assert.equal(study.advanced({kind:'level',ids,answers:seventeen}).length,10);
+ assert.deepEqual(study.advanced({kind:'level',ids,answers:seventeen,advancedCount:10}),[]);
+ const advancedIds=ids.concat(Array.from({length:10},(_,i)=>'a'+i));
+ const make=(right)=>({kind:'level',ids:advancedIds,baseCount:20,advancedCount:10,answers:Object.fromEntries(advancedIds.map((_,i)=>[i,i<20?0:i<20+right?0:2]))});
+ assert.equal(study.level(make(8)),'C2');
+ assert.equal(study.level(make(5)),'C1');
+ assert.equal(study.level(make(4)),'B2');
+ assert.equal(study.level({kind:'level',ids,answers:Object.fromEntries(ids.map((_,i)=>[i,0]))}),'B2');
+ assert.equal(study.level({kind:'level',ids,baseCount:20,advancedCount:10,answers:{}}),'B2');
+ assert.equal(levels.advancedBank.length,20);
+ for(const q of levels.advancedBank){assert.equal(new Set(q.options).size,5,q.id);assert.ok(q.prompt&&q.why,q.id)}
+});
+test('worksheets and mock exams choose level-aware IDs while legacy calls keep w2 and xf',()=>{
+ const levels=require('../english-levels.js'),{practiceQuestion}=require('../english-bank.js');
+ const plain=initial(day);
+ assert.deepEqual(choose(plain,'sheet',3),Array.from({length:12},(_,i)=>'w2-3-0-'+i));
+ assert.ok(choose(plain,'exam',null,20).some(id=>id.startsWith('xf')));
+ for(let l=0;l<6;l++){
+  const w={...initial(day),level:levels.levels[l]};
+  const sheet=choose(w,'sheet',3);
+  assert.deepEqual(sheet,Array.from({length:12},(_,i)=>'w3-'+l+'-3-0-'+i));
+  assert.ok(sheet.every(id=>practiceQuestion(id).level===levels.levels[l]));
+  const mock=choose(w,'exam',null,20);
+  assert.ok(mock.some(id=>id.startsWith('xw-'+l+'-')));
+  for(const id of mock.filter(id=>id.startsWith('xw-')))assert.equal(practiceQuestion(id).level,levels.levels[l]);
+  const theorem=require('../english-study.js');
+  const run={topic:3,ids:sheet,order:sheet.map(()=>[0,1,2,3,4])};
+  assert.equal(theorem.worksheetFields(run).length,73);
+ }
+});
+test('grammar workshop expands to eight modules and new g24-g47 items without changing g0 to g23',()=>{
+ const levels=require('../english-levels.js'),{practiceQuestion}=require('../english-bank.js');
+ assert.equal(levels.workshop.length,8);
+ for(const module of levels.workshop){
+  assert.equal(module.title.length,2);assert.ok(module.level&&module.summary.length===2);
+  assert.ok(module.points.length>=3&&module.examples.length>=2&&module.sources.length>=2);
+  assert.ok(module.sources.every(s=>/^https:\/\//.test(s[1])));
+ }
+ assert.deepEqual(levels.grammarBank.map(q=>q.id),Array.from({length:24},(_,i)=>'g'+(24+i)));
+ assert.deepEqual(levels.advancedBank.map(q=>q.id),Array.from({length:20},(_,i)=>'a'+i));
+ for(const q of levels.grammarBank){
+  const found=practiceQuestion(q.id);
+  assert.equal(found.prompt,q.prompt);
+  assert.equal(new Set(q.options).size,5,q.id);
+  assert.ok(q.prompt.split('___').length===2&&q.why&&q.name,q.id);
+  assert.ok(q.options.every(o=>o.length<=40),q.id);
+ }
+ for(let i=0;i<24;i++)assert.ok(bank.find(q=>q.id==='g'+i));
+ assert.equal(practiceQuestion('g48'),undefined);
+});
 test('the contrast item requires a preposition rather than a reduced clause',()=>{
- const q=require('../english-papers.js').question('xp1-0-8');
+ const q=papers.question('xp1-2-6');
  assert.match(q.prompt,/^___ the differences between their methods,/);
  assert.deepEqual(q.options,['Despite','Although','Because','Even if','Whereas']);
 });

@@ -97,7 +97,13 @@ function englishExercise(){
   for(let i=0;i<count;i++){act('answer',0);if(i+1<count)act('jump',i+1)}
   act('submit');
  };
- answerAll();check(w.level==='B2','placement score');
+ const originalConfirm=window.confirm;
+ let offered=false;
+ try{
+  window.confirm=message=>{offered=message.includes('C1')&&message.includes('C2');return false};
+  answerAll();
+ }finally{window.confirm=originalConfirm}
+ check(offered&&w.level==='B2','declined advanced placement');
  act('screen','home');act('daily',-1);check(one('#iye-recall'),'daily unknown');
  const journal=one('#iye-journal textarea');
  journal.value='Draft';journal.dispatchEvent(new Event('input',{bubbles:true}));
@@ -364,7 +370,8 @@ async function verify(browser,name,root){
   await page.locator('[data-en="print"]').click();
   assert.equal(await page.evaluate(()=>window.askedToPrint),true);
   assert.equal(await page.locator('#iye-print').isVisible(),false);
-  for(const width of [320,390,768,1440]){
+  // Chromium fires afterprint during page.pdf(), so generate it last.
+  for(const width of [320,768,1440,390]){
    await page.setViewportSize({width,height:844});
    await page.emulateMedia({media:'print'});
    const sheet=page.locator('#iye-print');
@@ -385,10 +392,14 @@ async function verify(browser,name,root){
    assert.equal(await sheet.isVisible(),false);
   }
   assert.deepEqual(await page.evaluate(()=>A.english.run),originalSheet);
+  await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
   await page.locator('[data-en="pause"]').click();
   assert.equal(await page.locator('#iye-print').count(),0);
   await page.locator('[data-en="resume"]').click();
+  await page.locator('[data-en="print"]').click();
   assert.equal(await page.locator('#iye-print').count(),1);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#iye-print').count(),0);
   console.log('PASS',name,'delayed worksheet print, options, preview isolation and cancellation');
   await page.evaluate(()=>{pg='pomo';P.pomo();pS()});
   assert.equal(await page.evaluate(()=>!!pm.run&&!IYE.focusName()),true);

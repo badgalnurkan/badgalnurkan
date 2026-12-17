@@ -141,7 +141,7 @@ const miniObjects=['book reviews','clay bowls','music lessons','street scenes','
 const quickObjects=['film scripts','fruit salads','driving lessons','watercolours','evening classes','tree houses','breakfast for guests','letters to the editor','wild animals','the trumpet','junior athletes','books to class','weekend courses','local artists','news articles','costumes','photos of mountains','murals','singing lessons','sandcastles','fish for guests','posters to schools','ancient history','badminton','young horses'];
 const cues=[
  ['Every Monday,','As a rule,','On most days,','Each spring,','As a habit,','Every winter,','Each weekend,','Most Fridays,','Every Tuesday,','On school days,'],
- ['Right now,','At this moment,','Look!','At present,','Just now,','As we speak,','At the moment,','See for yourself!','Watch closely!','Right this minute,'],
+ ['Right now,','At this moment,','Look!','At present,','Listen!','As we speak,','At the moment,','See for yourself!','Watch closely!','Right this minute,'],
  ['Yesterday,','Last Friday,','Two days ago,','Last summer,','In 2019,','Last Sunday,','A week ago,','In March 2020,','Last winter,','A year ago,'],
  ['At noon yesterday,','When I called yesterday,','At six last Friday,','As I walked in yesterday,','At this time last week,','When the bell rang,','At ten yesterday,','When the lights went out,','When I looked inside,','At nine last Monday,'],
  ['So far this week,','Since May,','To date,','So far this term,','Until now,','Since last July,','Since 2020,','So far this month,','Since Monday,','So far today,'],
@@ -171,8 +171,10 @@ function worksheetItem(id,match){
  const cap=x=>x[0].toUpperCase()+x.slice(1);
  const alternatives=arr=>[topic,...[1,5,8,3].map(k=>(topic+k)%12)].map(i=>arr[i]);
  const unique=(correct,other)=>[...new Set([correct,...other])].slice(0,5);
- const auxiliaries=['has','does','had','is','will','was','did','have','do','were','are'];
- const auxSet=x=>unique(x,auxiliaries.slice(form%5).concat(auxiliaries));
+ const singularAuxiliaries=['does','is','has','did','will','had','was'];
+ const pluralAuxiliaries=['do','are','have','did','will','had','were'];
+ const auxSet=(x,list=singularAuxiliaries)=>unique(x,list.slice(form%5).concat(list));
+ const pronoun=['Ada','Mina','Ella','Lina','Maya'].includes(s)?'she':'he';
  const negative=x=>x.replace(' ',' not ');
  const [a,b]=cues[topic][(form+task)%10].split('|');
  const context=[a,s,'___',obj,b].filter(Boolean).join(' ')+'.';
@@ -184,15 +186,15 @@ function worksheetItem(id,match){
  case 1:prompt=label+'Make it negative. '+s+' ___ '+obj+'.';options=alternatives(full).map(negative);why='Put not after '+aux+' and keep '+tail+'.';break;
  case 2:prompt=label+'Ask a question. ___ '+s+' '+tail+' '+obj+'?';options=auxSet(aux).map(cap);why='Move '+aux+' before the subject.';break;
  case 3:prompt=label+'Change the subject. They ___ '+obj+' with '+s+'.';options=alternatives(plural).map(x=>x==='do '+v?v:x==='did '+v?past:x);break;
- case 4:prompt=label+'Correct the verb in brackets. '+s+' ['+full[(topic+3)%12]+'] '+obj+'.';options=optionsFor(topic,v);break;
- case 5:prompt=label+'Add a question tag. The twins '+(topic===0?v:topic===2?past:plural[topic])+' '+obj+' with '+s+', ___ they?';options=auxSet(split(plural[topic])[0]).map(x=>x==='will'?"won't":x+"n't");why='The subject “the twins” takes the plural pronoun they. Use a negative tag.';break;
+ case 4:prompt=label+'Choose the correct form of the verb in brackets. '+s+' ['+v+'] '+obj+'.';options=optionsFor(topic,v);break;
+ case 5:prompt=label+'Add a question tag. '+s+' '+verb+' '+obj+', ___ '+pronoun+'?';options=auxSet(split(full[topic])[0]).map(x=>x==='will'?"won't":x+"n't");why='Use the negative auxiliary for '+pronoun+'.';break;
  case 6:prompt=label+'Reply briefly. '+cap(aux)+' '+s+' '+tail+' '+obj+'? Yes, '+s+' ___.';options=auxSet(aux);why='Repeat the first auxiliary in the short answer.';break;
  case 7:prompt=label+'Report a negative answer. '+s+' says the twins ___ '+obj+'.';options=alternatives(plural).map(negative);break;
  case 8:prompt=label+'Ask about '+s+'. Why ___ '+obj+'?';options=alternatives(full).map(x=>{const [u,t]=split(x);return u+' '+s+' '+t});break;
- case 9:prompt=label+'Start the statement. '+cap(aux)+' '+s+' '+tail+' '+obj+'?';options=optionsFor(topic,v).map(x=>s+' '+x);why='Choose the subject and verb that start the statement.';break;
- case 10:prompt=label+'Complete the contrast. '+s+' '+verb+' '+obj+', but the others ___.';options=auxSet(split(plural[topic])[0]).map(x=>x+' not');why='Match the auxiliary to the plural subject.';break;
+ case 9:prompt=label+'Complete the statement. '+cap(aux)+' '+s+' '+tail+' '+obj+'? '+s+' ___.';options=optionsFor(topic,v);why='Choose the verb form that completes the statement.';break;
+ case 10:prompt=label+'Complete the contrast. '+s+' '+verb+' '+obj+', but the others ___.';options=auxSet(split(plural[topic])[0],pluralAuxiliaries).map(x=>x+' not');why='Match the auxiliary to the plural subject.';break;
  case 11:prompt=label+'Choose the verb after the auxiliary. '+s+' '+aux+' not ___ '+obj+'.';options=unique(tail,[third,ing,past,v,'to '+v,'has '+part]);why=aux+' not is followed by '+tail+'.';break;
- case 12:prompt=label+'Choose the question opening. ___ '+tail+' '+obj+' with '+s+'?';options=auxSet(split(plural[topic])[0]).map(x=>cap(x)+' they');break;
+ case 12:prompt=label+'Choose the question opening. ___ '+tail+' '+obj+' with '+s+'?';options=auxSet(split(plural[topic])[0],pluralAuxiliaries).map(x=>cap(x)+' they');break;
  case 13:prompt=label+'Remove the negative. '+s+' '+negative(full[topic])+' '+obj+'.';options=optionsFor(topic,v);break;
  case 14:prompt=label+'Complete the reply. Who '+verb+' '+obj+'? '+s+' ___.';options=auxSet(aux);why='Use the first auxiliary, or do-support for a simple tense.';break;
  case 15:prompt=label+'The subject is singular. Only one of '+s+"'s friends ___ "+obj+'.';options=optionsFor(topic,v);break;
@@ -200,6 +202,8 @@ function worksheetItem(id,match){
  return {id,topic,name,task,prompt,options,why:why||name+' · '+rule,tr,en};
 }
 function practiceQuestion(id){
+ const levels=typeof module!=='undefined'?require('./english-levels.js'):global.IYELevels;
+ if(levels&&(/^(w3|xw)-/.test(id)||/^a\d+$/.test(id)||/^g(2[4-9]|3\d|4[0-7])$/.test(id))){const q=levels.practiceQuestion(id);if(q)return q}
  const item=/^w2-(\d+)-(\d+)-(\d+)$/.exec(id);
  if(item)return worksheetItem(id,item);
  const match=/^(ws|xf|xfm|xfs)(\d+)-(\d+)-(\d+)$/.exec(id);

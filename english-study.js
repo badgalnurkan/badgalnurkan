@@ -1,6 +1,7 @@
 'use strict';
 (function(global){
 const source=typeof module!=='undefined'?require('./english-bank.js'):global.EnglishBank;
+const levels=typeof module!=='undefined'?require('./english-levels.js'):global.IYELevels;
 const {topics,scenes,bank}=source;
 // Five items per band. Keep the initial IDs fixed when resuming an older test.
 const placement=['g0','g1','t0-6','t1-6','g4','t2-6','t3-6','t5-6','g8','g18','t4-6','t6-6','g12','t7-6','g14','t8-6','t9-6','t10-6','t11-6','g20'];
@@ -20,9 +21,21 @@ function followUp(run){
  if(run.kind!=='level'||run.baseCount)return [];
  return run.ids.filter((id,i)=>Object.hasOwn(bridge,id)&&run.answers[i]!==0).map(id=>'b'+id);
 }
+function advanced(run){
+ if(run.kind!=='level'||run.advancedCount)return [];
+ const baseCount=run.baseCount||run.ids.length;
+ if(baseCount<20)return [];
+ const baseCorrect=run.ids.slice(0,baseCount).filter((_,i)=>run.answers[i]===0).length;
+ return baseCorrect>=17?['a0','a1','a2','a3','a4','a5','a6','a7','a8','a9']:[];
+}
 function level(run){
  const count=run.baseCount||run.ids.length;
  const correct=run.ids.slice(0,count).filter((_,i)=>run.answers[i]===0).length;
+ if(run.advancedCount){
+  const start=run.ids.length-run.advancedCount;
+  const advancedCorrect=run.ids.slice(start).filter((_,i)=>run.answers[start+i]===0).length;
+  return advancedCorrect>=8?'C2':advancedCorrect>=5?'C1':'B2';
+ }
  const partial=run.ids.slice(count).filter((_,i)=>run.answers[count+i]===0).length;
  const score=correct+partial/2;
  return correct>=17?'B2':score>=12?'B1':score>=7?'A2':'A1';
@@ -30,7 +43,7 @@ function level(run){
 function worksheetFields(run){
  const fields=[topics[run.topic][0]];
  run.ids.forEach((id,i)=>{
-  const q=source.practiceQuestion(id)||bank.find(q=>q.id===id);
+  const q=source.practiceQuestion(id)||(levels&&levels.practiceQuestion?levels.practiceQuestion(id):null)||bank.find(q=>q.id===id);
   fields.push(q.prompt,...run.order[i].map(j=>q.options[j]));
 
  });
@@ -93,6 +106,6 @@ places.forEach(([tr,en,...lines])=>{
  scenes.push([tr,en,turns]);
 });
 function sceneFor(date){return ((days('2026-12-20',date)%scenes.length)+scenes.length)%scenes.length}
-const api={followUpBank,placement,followUp,level,worksheetFields,insights,instant,remaining,unknowns,sceneFor};
+const api={followUpBank,placement,followUp,advanced,level,worksheetFields,insights,instant,remaining,unknowns,sceneFor};
 if(typeof module!=='undefined')module.exports=api;else global.IYEStudy=api;
 })(globalThis);

@@ -3,7 +3,8 @@
 const papers=typeof module!=='undefined'?require('./english-papers.js'):global.IYEPapers;
 const exam=typeof module!=='undefined'?require('./english-exams.js'):global.IYEExams;
 const study=typeof module!=='undefined'?require('./english-study.js'):global.IYEStudy;
-const {topics,bank,scenes}=source,baseQuestions=new Map([...bank,...study.followUpBank,...exam.bank].map(q=>[q.id,q]));
+const levels=typeof module!=='undefined'?require('./english-levels.js'):global.IYELevels;
+const {topics,bank,scenes}=source,baseQuestions=new Map([...bank,...study.followUpBank,...exam.bank,...(levels?[...levels.advancedBank,...levels.grammarBank]:[])].map(q=>[q.id,q]));
 const byId={get:id=>baseQuestions.get(id)||source.practiceQuestion(id)||papers.question(id),has:id=>baseQuestions.has(id)||!!source.practiceQuestion(id)||!!papers.question(id)};
 const shuffle=items=>{const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const gap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/86400000);
@@ -35,8 +36,8 @@ function plan(w,day){
 
  const totals=topics.map(()=>0);
  Object.values(w.completed).forEach(i=>{if(totals[i]!=null)totals[i]++});
- const {stats}=metrics(w),levels=['A1','A2','B1','B2'];
- const priority=i=>totals[i]*100+Math.abs(levels.indexOf(topics[i][1])-levels.indexOf(w.level))*3-4*stats[i].errors/Math.max(1,stats[i].total)+i/20;
+ const {stats}=metrics(w),bands=['A1','A2','B1','B2','C1','C2'];
+ const priority=i=>totals[i]*100+Math.abs(bands.indexOf(topics[i][1])-bands.indexOf(w.level))*3-4*stats[i].errors/Math.max(1,stats[i].total)+i/20;
  return topics.map((_,i)=>i).sort((a,b)=>priority(a)-priority(b))[0];
 }
 
@@ -50,7 +51,8 @@ function nextForm(w,kind,topic,n){
 }
 function choose(w,kind,topic,n,form=nextForm(w,kind,topic,n)){
  if(kind==='level')return study.placement.slice();
- if(kind==='sheet')return Array.from({length:source.sheetSize},(_,slot)=>'w2-'+topic+'-'+(form-1)+'-'+slot);
+ const levelNumber=levels&&Number.isInteger(levels.levelIndex[w.level])?levels.levelIndex[w.level]:null;
+ if(kind==='sheet')return Array.from({length:source.sheetSize},(_,slot)=>(levelNumber!=null?'w3-'+levelNumber+'-'+topic+'-'+(form-1)+'-'+slot:'w2-'+topic+'-'+(form-1)+'-'+slot));
  if(kind==='lesson'){
   const base=bank.filter(q=>q.topic===topic),round=Object.values(w.attempts).filter(a=>a.topic===topic).length;
   return shuffle([base[round%6],...base.slice(6)]).map(q=>q.id);
@@ -65,7 +67,9 @@ function choose(w,kind,topic,n,form=nextForm(w,kind,topic,n)){
   const ids=papers.select('general',null,form,n);
   if(recall.length)ids[ids.length-1]=recall[0];
   for(let i=0;i<(n===20?2:1);i++){
-   ids[(n===20?2:1)+i]=(n===20?'xfm':'xfs')+priority[i]+'-'+(form-1)+'-0';
+   ids[(n===20?2:1)+i]=levelNumber==null
+    ?(n===20?'xfm':'xfs')+priority[i]+'-'+(form-1)+'-0'
+    :`xw-${levelNumber}-${priority[i]}-${form-1}-${n===20?6:11}`;
   }
   return ids;
  }
@@ -75,7 +79,7 @@ function choose(w,kind,topic,n,form=nextForm(w,kind,topic,n)){
  ranked.sort((a,b)=>weight(a)-weight(b));
  const varied=['Reading','Vocabulary','Cohesion','Meaning'].map(name=>ranked.find(q=>q.name===name).id);
  const grammarCount=n>=80?24:n>=20?6:1;
- const transfer=Array.from({length:grammarCount},(_,i)=>'xf'+priority[i%12]+'-'+(form-1)+'-'+Math.floor(i/12));
+ const transfer=Array.from({length:grammarCount},(_,i)=>levelNumber!=null?'xw-'+levelNumber+'-'+priority[i%12]+'-'+(form-1)+'-'+Math.floor(i/12):'xf'+priority[i%12]+'-'+(form-1)+'-'+Math.floor(i/12));
  return shuffle([...new Set([...recall.slice(0,3),...transfer,...varied,...ranked.map(q=>q.id)])].slice(0,n));
 }
 const normalize=t=>String(t).trim().replace(/[‘’]/g,"'").replace(/\s+/g,' ');
@@ -176,7 +180,7 @@ const number=n=>String(n).padStart(2,'0');
 function levelCard(){
  return `<section class="card iye-hero"><small>MAIN APPROACH · 01</small><h1>${lang('Nereden başlayalım?','Where shall we start?')}</h1>
  <p>${lang('20 soruyla kolaydan zora ilerle. Zorlandığın son bölümde en fazla 5 ek soru çıkabilir. Boş bırakabilirsin.','20 untimed questions from easy to hard, then up to 5 easier follow-ups. You can leave blanks.')}</p>
- <p class="mut">${lang('Bu çalışma A1–B2 aralığında bir başlangıç önerisi sunar.','This practice suggests a starting point from A1 to B2.')}</p>
+ <p class="mut">${lang('Bu çalışma A1–C2 aralığında bir başlangıç önerisi sunar. Temel 20 soruda en az 17 doğru yaparsan isteğe bağlı ileri C1–C2 aşaması eklenir.','This practice suggests a starting point from A1 to C2. If you get at least 17 of the first 20 right, an optional advanced C1–C2 stage is added.')}</p>
  ${data().run?'':button('start',lang('Seviyemi belirle','Start placement'),'level','')}</section>`;
 }
 function hero(w){
@@ -381,10 +385,13 @@ function submenus(){
 }
 
 function library(){
+ const modules=levels?levels.workshop:[];
  return `<section class="card"><h2>${lang('Zamanlar ve çalışma kâğıtları','Tenses and worksheets')}</h2><p class="mut">${lang('İstediğin konuyu tekrar edebilirsin. Günlük sıra yalnızca günün dersiyle ilerler.','Practise freely here. Only the daily lesson advances your course.')}</p>
  <div class="iye-grid">${topics.map(([name,level],i)=>button('topic',level+' · '+name,i)).join('')}</div></section>
- <section class="card"><h2>${lang('Dilbilgisi atölyesi','Grammar workshop')}</h2>
- <div class="iye-grid">${['Foundations','Used to · Since / for','Conditionals · Voice','Clauses · Inversion'].map((s,i)=>button('grammar',s,i)).join('')}</div></section>`;
+ <section class="card"><h2>${lang('Dilbilgisi atölyesi','Grammar workshop')}</h2><p class="mut">${lang('Seviyene göre seçilmiş 8 modül ve 48 soru. Modül notları Main Approach ve güncel referanslarla hazırlandı.','Eight modules and 48 items matched to your level. Module notes draw on Main Approach and current references.')}</p>
+ <div class="iye-grid">${modules.map((m,i)=>button('grammar',lang(...m.title),i)).join('')}</div>
+ <details class="iye-archive"><summary>${lang('Modül notları ve kaynaklar','Module notes and sources')}</summary>
+ <div class="iye-grid">${modules.map(m=>`<article class="note-tile"><small>${esc(m.level)} · ${esc(lang(...m.area))}</small><h3>${esc(lang(...m.title))}</h3><p>${esc(lang(...m.summary))}</p><ul>${m.points.map(p=>`<li>${esc(lang(...p))}</li>`).join('')}</ul>${m.examples.map(e=>`<p><b>${esc(e.text)}</b> <small class="mut">${esc(lang(...e.note))}</small></p>`).join('')}<p class="iye-links">${m.sources.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener noreferrer">${esc(s[0])}</a>`).join(' ')}</p></article>`).join('')}</div></details></section>`;
 }
 function lesson(i){
  const topic=topics[i],example=byId.get('t'+i+'-0');
@@ -392,6 +399,8 @@ function lesson(i){
  <p class="mut">${lang('12 soru · Kâğıdı bitirince bir sonraki çalışma açılır.','12 questions · Finish this worksheet to unlock the next one.')}</p><div class="row">${button('sheet',lang('Çalışma kâğıdı','Worksheet'),i,'')}${button('focus',lang('Odaklan','Focus'),i)}</div></section>`;
 }
 function fieldName(field){return Object.hasOwn(papers.fields,field)?lang(...papers.fields[field]):''}
+function typeName(name){const row=papers.types?.[name];return row?lang(...row):name}
+function sectionForRun(r,index){if(!r?.target)return null;return papers.sectionsFor(r.target,r.field,r.ids).find(s=>index+1>=s.start&&index+1<=s.end)||null}
 function paperName(r){return [r.target||'Main Approach',fieldName(r.field)].filter(Boolean).join(' · ')}
 function targetPanel(w=data()){
  const target=w.target||'';
@@ -419,8 +428,13 @@ function targetPanel(w=data()){
 }
 function examCard(w){
  if(w.target==='YÖKDİL'&&!fieldName(w.field))return targetPanel(w);
+ const sections=papers.sectionsFor(w.target,w.field);
+ const breakdown=sections.length?`<div class="iye-sections"><h3>${lang('Tam deneme · ÖSYM soru tipleri','Full exam · ÖSYM question types')}${w.target==='YÖKDİL'?' · '+esc(fieldName(w.field)):''}</h3>
+ <ol class="iye-section-list">${sections.map(s=>`<li><span>${s.start}–${s.end}</span><b>${esc(lang(...s.label))}</b><small>${s.count} ${lang('soru','questions')}</small></li>`).join('')}</ol></div>`:'';
  return targetPanel(w)+`<section class="card iye-hero"><h1>${esc(paperName(w))}</h1>
  <p>${lang('Süreli denemede sayfadan ayrılsan da süre işler. PDF ile çalışırken süre sınırı yok. Cevaplarını aynı kitapçığa gir.','Timed exams continue when you leave. PDF practice is untimed. Enter your answers in the same booklet.')}</p>
+ ${w.target==='YÖKDİL'?`<p class="iye-form">${lang('YÖKDİL’de tüm sorular seçtiğin alana (Fen, Sağlık veya Sosyal Bilimler) özel metinlerle gelir; soru tipleri ÖSYM kitapçık sırasına göredir.','In YÖKDİL every question uses material from your selected field (Science, Health or Social Sciences); question types follow the ÖSYM booklet order.')}</p>`:''}
+ ${breakdown}
  ${[80,20].map(n=>`<div class="iye-exam-type"><h3>${n===80?lang('Tam deneme','Full exam'):lang('Mini deneme','Mini exam')} · ${n} ${lang('soru','questions')}</h3>
  <div class="row">${button('exam',lang('Başlat','Start')+' · '+exam.minutes(w.target,n)+lang(' dk',' min'),n,'')}${button('paper',lang('PDF ile çöz','Practise with PDF')+' ↓',n)}</div></div>`).join('')}
  ${button('exam',lang('Sürpriz mini deneme · 6 soru','Surprise quiz · 6 questions'),6)}</section>`;
@@ -431,9 +445,9 @@ function answerGrid(r){
  ${r.ids.map((id,i)=>`<div class="iye-bubbles"><b>${i+1}</b>${[...r.order[i],null,-1].map((x,k)=>`<button aria-pressed="${x===r.answers[i]}" class="s ${x===r.answers[i]?'':'g'}" data-en="bubble" data-value="${i}-${k}">${'ABCDE×?'[k]}</button>`).join('')}</div>`).join('')}</details>`;
 }
 function assessment(r){
- const s=exam.score(r),errors={},mistakes=[];
- r.ids.forEach((id,i)=>{const q=byId.get(id);if(q&&r.answers[i]!==0){const label=q.topic==null?q.name:topics[q.topic][0];errors[label]=(errors[label]||0)+1;mistakes.push({label,i,q})}});
- const weakest=Object.keys(errors).sort((a,b)=>errors[b]-errors[a])[0],first=mistakes.find(m=>m.label===weakest);
+ const s=exam.score(r),errors={},labels={},mistakes=[];
+ r.ids.forEach((id,i)=>{const q=byId.get(id);if(q&&r.answers[i]!==0){const key=q.topic==null?q.name:topics[q.topic][0],label=q.topic==null?typeName(q.name):key;labels[key]??=label;errors[key]=(errors[key]||0)+1;mistakes.push({key,label,i,q})}});
+ const weakest=Object.keys(errors).sort((a,b)=>errors[b]-errors[a])[0],first=mistakes.find(m=>m.key===weakest);
  const tips={
  Reading:['Paragrafta cevabı kanıtlayan cümleyi işaretle. Her yanlış şık için metinle çelişen bir kelime bul.','Underline the evidence and find one contradiction per distractor.'],
  Cohesion:['Boşluğun iki yanına neden, sonuç veya zıtlık yaz. Sonra bağlacı seç.','Label the two clauses as cause, effect or contrast before choosing a link.'],
@@ -441,7 +455,7 @@ function assessment(r){
  Meaning:['Zamanı, olumsuzluğu ve miktarı işaretle. Bunlardan birini değiştiren seçenekleri ele.','Mark tense, negation and quantity. Eliminate choices that change them.'],
  Dialogue:['İsteği ve cevabı sesli oku. Aynı isteği farklı bir ortamda tekrar kur.','Read both lines aloud and use the same request in a new setting.']
  };
- const advice=first?`${weakest} · ${errors[weakest]} ${lang('eksik. Önce şu soruyu yeniden çöz','to review. Retry question')} #${first.i+1}. ${esc(first.q.why)} ${lang(...(tips[weakest]||['Cümleyi olumlu, olumsuz ve soru biçiminde yeniden yaz.','Rewrite the sentence as a statement, a negative and a question.']))}`:lang('Tüm yanıtlar doğru. Yarın aynı yapıları ipuçlarına bakmadan bir paragrafta kullan.','All correct. Use the same structures in a paragraph tomorrow without prompts.');
+ const advice=first?`${esc(labels[weakest])} · ${errors[weakest]} ${lang('eksik. Önce şu soruyu yeniden çöz','to review. Retry question')} #${first.i+1}. ${esc(first.q.why)} ${lang(...(tips[weakest]||['Cümleyi olumlu, olumsuz ve soru biçiminde yeniden yaz.','Rewrite the sentence as a statement, a negative and a question.']))}`:lang('Tüm yanıtlar doğru. Yarın aynı yapıları ipuçlarına bakmadan bir paragrafta kullan.','All correct. Use the same structures in a paragraph tomorrow without prompts.');
  return `<p>${esc(paperName(r))} · ${s.right} ${lang('doğru','correct')} · ${s.wrong} ${lang('yanlış','wrong')} · ${s.blank} ${lang('boş','blank')} · ${s.net} net ${s.points===null?lang(' · YKS puanı hesaplanmaz',' · No YKS score'):' · '+lang('Deneme puanı','Practice score')+' '+s.points.toFixed(2)+'/100'}</p>
  <div class="iye-form">${advice} ${s.blank?lang('Boşlar için ikinci turda '+s.blank+' soruya dön.','Reserve a second pass for '+s.blank+' blanks.'):''}</div>${button('pdf',r.code+' · PDF ↓')}`;
 }
@@ -668,8 +682,9 @@ function quiz(w){
  <div class="iye-between"><b>${names(r.kind)}${r.code?' · '+esc(paperName(r)):''} · ${i+1}/${r.ids.length}</b>${r.end?'<time id="iye-clock"></time>':''}</div>
  ${r.code?button("pdf","PDF ↓ · "+paperName(r))+answerGrid(r):""}<progress max="${r.ids.length}" value="${Object.keys(r.answers).length}"></progress>
  ${sheet?`<p class="iye-form">${topics[r.topic][0]} · ${topics[r.topic][2]}</p>`:''}
+ ${(()=>{const s=sectionForRun(r,i);return s?`<p class="iye-section-tag"><b>${s.start}–${s.end}</b> ${esc(lang(...s.label))}</p>`:''})()}
  ${r.kind==='lesson'?`<small>${lang('Dersi tamamlamak için en az 4 doğru yap.','Get at least 4 right to finish the lesson.')}</small>`:''}
- ${r.kind==='level'?`<small>${r.index>=(r.baseCount||20)?lang('Orta düzey · Ek soru','Intermediate · Follow-up'):['A1','A2','B1','B2'][Math.floor(i/5)]}</small>`:''}
+ ${r.kind==='level'?`<small>${r.advancedStart!=null&&i>=r.advancedStart?lang('İleri düzey · C1/C2','Advanced · C1/C2'):i>=(r.baseCount||20)?lang('Orta düzey · Ek soru','Intermediate · Follow-up'):['A1','A2','B1','B2'][Math.floor(i/5)]}</small>`:''}
  <p class="iye-stem">${esc(q.prompt)}</p>
  <div class="iye-choices">${r.order[i].map((x,k)=>`<button data-en="answer" data-value="${x}" aria-pressed="${r.answers[i]===x}" class="${r.answers[i]===x?'':'g'}">${String.fromCharCode(65+k)}. ${esc(q.options[x])}</button>`).join('')}<button data-en="answer" data-value="-1" aria-pressed="${r.answers[i]===-1}" class="${r.answers[i]===-1?'':'g'}">${skip()}</button></div>
  <p id="iye-answer-alert" class="report-field-error" role="alert"></p><div class="row">${i?button('jump','←',i-1):''}${i<r.ids.length-1?button('jump',lang('İleri','Next')+' →',i+1,''):''}${button('submit',lang('Bitir','Finish'),'','')}</div>
@@ -687,11 +702,18 @@ function finish(expired=false){
    r.ids.push(...extra);r.order.push(...extra.map(id=>shuffle(byId.get(id).options.map((_,i)=>i))));
    save();go('run');return;
   }
+  const adv=study.advanced(r);
+  if(adv.length&&confirm(lang('C1–C2 için 10 ek soru çözmek ister misin? İptal edersen temel sonuç kaydedilir.','Try 10 more questions for C1–C2? Cancel to save your base result.'))){
+   if(!r.baseCount)r.baseCount=r.ids.length;
+   r.advancedStart=r.ids.length;r.advancedCount=adv.length;r.index=r.ids.length;
+   r.ids.push(...adv);r.order.push(...adv.map(id=>shuffle(byId.get(id).options.map((_,i)=>i))));
+   save();go('run');return;
+  }
  }
  if(!expired&&missing>=0&&!r.code&&r.kind!=='level'){r.index=missing;go('run');const first=document.querySelector('.iye-choices button');showInputErrors([first],document.querySelector('#iye-answer-alert'),lang('Bir yanıt veya “Bilmiyorum” seç.','Select an answer or “I don’t know”.'));return}
  const right=r.ids.filter((_,i)=>r.answers[i]===0).length;
  const id=uid(),now=day();
- w.attempts[id]={kind:r.kind,form:r.form||null,...(r.sheetRef?{sheetRef:r.sheetRef}:{}),topic:r.topic,day:now,at:Date.now(),ids:r.ids,answers:r.answers,right,...(r.baseCount?{baseCount:r.baseCount}:{}),...(['sheet','lesson'].includes(r.kind)?{order:r.order}:{}),...(r.code?{code:r.code,order:r.order,target:r.target,field:r.field||null}:{})};
+ w.attempts[id]={kind:r.kind,form:r.form||null,...(r.sheetRef?{sheetRef:r.sheetRef}:{}),topic:r.topic,day:now,at:Date.now(),ids:r.ids,answers:r.answers,right,...(r.baseCount?{baseCount:r.baseCount}:{}),...(r.advancedCount?{advancedStart:r.advancedStart,advancedCount:r.advancedCount}:{}),...(['sheet','lesson'].includes(r.kind)?{order:r.order}:{}),...(r.code?{code:r.code,order:r.order,target:r.target,field:r.field||null}:{})};
  if(r.kind==='level')w.level=study.level(r);
  if(r.kind==='lesson'&&right>=4){w.completed[now]=r.topic;delete w.lesson}
  if(r.kind==='lesson'&&right>=4&&Math.random()<.3)w.invite=now;
@@ -703,7 +725,7 @@ function result(w,id){
  ${r.kind==='lesson'?`<p>${r.right>=4?lang('Ders tamamlandı. Bir sonraki çalışma yarın.','Lesson complete. Your next lesson opens tomorrow.'):lang('Konuyu geçmek için 5 sorudan en az 4 tanesini doğru yanıtla.','Get at least 4 of 5 right to advance.')}</p>`:''}
  ${r.code?assessment(r):r.order?files(r):''}${w.invite===day()?button('exam',lang('Sürpriz! 6 soru çözmeye hazır mısın?','Surprise! Ready for six questions?'),6,''):''}
  ${button('screen',lang('Bugüne dön','Back to today'),'home')}
- ${r.ids.map((qid,i)=>{const q=byId.get(qid);if(!q)return '';const x=r.answers[i];return `<article class="iye-review"><strong class="${x===0?'iye-ok':'iye-bad'}">${x===0?'✓':'✕'} ${i+1}. ${q.name}</strong><p>${esc(q.prompt)}</p><p>${x===0?'':esc(x===-1?skip():q.options[x]||'—')+' → '}<b>${esc(q.options[0])}</b></p><small class="mut">${esc(q.why)} ${esc((tr()?q.tr:q.en)||'')}</small></article>`}).join('')}</section>`;
+ ${r.ids.map((qid,i)=>{const q=byId.get(qid);if(!q)return '';const x=r.answers[i];return `<article class="iye-review"><strong class="${x===0?'iye-ok':'iye-bad'}">${x===0?'✓':'✕'} ${i+1}. ${esc(q.topic==null?typeName(q.name):q.name)}</strong><p>${esc(q.prompt)}</p><p>${x===0?'':esc(x===-1?skip():q.options[x]||'—')+' → '}<b>${esc(q.options[0])}</b></p><small class="mut">${esc(q.why)} ${esc((tr()?q.tr:q.en)||'')}</small></article>`}).join('')}</section>`;
 }
 
 
@@ -765,13 +787,6 @@ function home(){
  const resume=w.run&&stage!=='run'?`<div class="card iye-between"><b>${names(w.run.kind)} · ${w.run.index+1}/${w.run.ids.length}</b>${button('resume',lang('Devam et','Resume'),'','')}</div>`:'';
  const render={home:()=>dashboard(w),level:levelCard,topic:()=>lesson(detail),library,coach:()=>coach(w),exam:()=>examCard(w),run:()=>quiz(w),result:()=>result(w,detail)};
  mount(resume+(render[stage]||render.home)());
- // Keep the sheet in the same DOM lifecycle as the quiz. Mobile print
- // previews may snapshot the document long after window.print() returns.
- const run=stage==='result'?w.attempts[detail]:stage==='run'?w.run:null;
- const root=document.querySelector('#mn');
- if(run?.order&&['sheet','lesson'].includes(run.kind)&&root?.querySelector('[data-en="print"]')){
-  root.insertAdjacentHTML('beforeend',printSheet(run));
- }
  clearInterval(deadlineTimer);
  if(w.run?.end){
   const tick=()=>{if(!active()||!data().run?.end){clearInterval(deadlineTimer);return}
@@ -830,14 +845,38 @@ function journalAction(action,key){
   if(edit||archived&&!remove)document.querySelector('#iye-archive-page .iy-archive-cover')?.click();
  });
 }
+let printCleanup=null;
 function printSheet(run){
- const ref=[topics[run.topic][0],run.sheetRef].filter(Boolean).join(' · ');
- const questions=run.ids.map((id,i)=>{
-  const q=byId.get(id);
-  const choices=run.order[i].map((x,k)=>`<span>${String.fromCharCode(65+k)}) ${esc(q.options[x])}</span>`).join('');
-  return `<article><strong>${i+1}. ${esc(q.prompt)}</strong><div>${choices}</div></article>`;
- });
- return `<section id="iye-print" lang="en"><div class="sheet-title"><b>Improvin’ your english.</b> · ${esc(ref)}</div>${questions.join('')}</section>`;
+ if(!run||!Array.isArray(run.ids))return;
+ if(printCleanup)printCleanup();
+ const heading=run.kind==='sheet'||run.kind==='lesson'?[topics[run.topic]?.[0],run.sheetRef].filter(Boolean).join(' · '):paperName(run);
+ const target=document.createElement('section');target.id='iye-print';target.setAttribute('aria-hidden','true');
+ target.innerHTML='<h1>Improvin’ your english.</h1><h2>'+esc([heading,lang(run.ids.length+' soru',run.ids.length+' questions')].filter(Boolean).join(' · '))+'</h2>'+run.ids.map((id,i)=>{
+  const q=byId.get(id);if(!q)return '';
+  const order=run.order?.[i]||q.options.map((_,j)=>j);
+  return `<article><p><b>${i+1}.</b> ${esc(q.prompt)}</p><p class="iye-print-options">${order.map((x,k)=>`<span>${String.fromCharCode(65+k)}) ${esc(q.options[x])}</span>`).join('')}</p></article>`;
+ }).join('');
+ document.body.querySelectorAll('#iye-print').forEach(old=>old.remove());
+ document.body.append(target);
+ document.body.classList.add('iye-printing');
+ let fallback=0,cleaned=false;
+ const cleanup=()=>{
+  if(cleaned)return;cleaned=true;
+  window.removeEventListener('afterprint',cleanup);
+  document.removeEventListener('keydown',onKey);
+  clearTimeout(fallback);
+  target.remove();
+  document.body.classList.remove('iye-printing');
+  if(printCleanup===cleanup)printCleanup=null;
+ };
+ const onKey=event=>{if(event.key==='Escape')cleanup()};
+ printCleanup=cleanup;
+ window.addEventListener('afterprint',cleanup);
+ document.addEventListener('keydown',onKey);
+ // Mobile print preview is asynchronous: keep the print node alive until the
+ // dialog closes (afterprint) or the long fallback timer expires.
+ fallback=setTimeout(cleanup,600000);
+ try{window.print()}catch(error){cleanup();throw error}
 }
 function chooseTopic(i){if(!active()||pomoInProgress())return;if(i===''||i==null)delete data().topic;else if(Number.isInteger(i)&&topics[i])data().topic=i;else return;save();pi()}
 function click(event){
@@ -891,7 +930,7 @@ function click(event){
   case 'review':return start('review');
   case 'exam':if(!r)delete w.invite;return start(n===6?'surprise':'exam',null,n);
   case 'sheet':case 'grammar':return start(action,n);
-  case 'print':return window.print();
+  case 'print':return printSheet(stage==='result'?w.attempts[detail]:r);
   case 'key':case 'doc':case 'sheet-pdf':return download(stage==='result'?w.attempts[detail]:r,action);
   case 'focus':if(!pomoInProgress())chooseTopic(n);goTo('app','pomo');return;
   case 'answer':r.answers[r.index]=n;save();home();return;
