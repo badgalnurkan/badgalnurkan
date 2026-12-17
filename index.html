@@ -2492,6 +2492,7 @@ body #app #mn .calendar-panel .progress-calendar,body #mini-cal .mini-cal-grid{
 <script src="/growing-text.js"></script>
 <script src="/english-papers.js"></script>
 <script src="/english-exams.js"></script>
+<script src="/english-levels.js"></script>
 <script src="/english-bank.js"></script>
 <script src="/english-study.js"></script>
 <script src="/english-word.js"></script>
@@ -3412,9 +3413,15 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.4.7';
-const SITE_RELEASE='2026-12-17-v147-english-print-papers';
+const SITE_VERSION='1.4.8';
+const SITE_RELEASE='2026-12-17-v148-english-levels-workshop';
 const SITE_CHANGES=[
+ {date:'2026-12-17',trTitle:'English · Seviyeye uygun çalışma kâğıtları ve Grammar Workshop',enTitle:'English · Level-aware worksheets and Grammar Workshop',items:[
+ ['Çalışma kâğıtları A1–C2 seviyelerine göre hazırlanır; 12 zamanın her biri için 12 farklı görev ve 50 formda farklı bağlam kullanılır. Toplam 43.200 tekil soru metni üretilir; eski çalışma kâğıdı ve deneme kayıtları korunur.','Worksheets now match A1–C2 levels, with twelve different tasks for each of the twelve tenses and varied contexts across 50 forms. They produce 43,200 unique prompts; legacy worksheet and exam records are preserved.'],
+ ['Seviye tespiti temel 20 soruyu korur. Temel 20 soruda en az 17 doğru yapan öğrencilere isteğe bağlı C1–C2 ileri aşaması sunulur ve seviye sonucu A1–C2 aralığında belirlenir.','Placement keeps the original twenty questions. Learners who get at least 17 right can take an optional C1–C2 advanced stage, and the result is reported from A1 to C2.'],
+ ['Grammar Workshop 8 modüle ve 48 soruya genişletildi. Mevcut sorular korunur; kipler, edilgenlik, ettirgenlik, aktarım, yan cümleler, bağlaçlar ve devrik yapılar için yeni sorular eklendi.','Grammar Workshop expands to eight modules and 48 items. Existing questions are preserved, with new items on modals, passive and causative structures, reporting, clauses, connectors and inversion.'],
+ ['Dilbilgisi modüllerine kısa notlar, örnekler ve güncel güvenilir kaynak bağlantıları eklendi. Denemelerdeki aktarım soruları da seviyeye uygun içerikten seçilir; YDT, YDS ve YÖKDİL bölüm yapısı ile YÖKDİL alanları korunur.','Grammar modules include concise notes, examples and current reliable source links. Transfer items in mock exams now match the learner’s level; YDT, YDS and YÖKDİL section structures and YÖKDİL fields are preserved.']
+ ]},
  {date:'2026-12-17',trTitle:'English · Yazdırma, çalışma kâğıtları ve denemeler',enTitle:'English · Printing, worksheets and practice exams',items:[
  ['Telefonda yazdırırken koyu uygulama arayüzü yerine beyaz çalışma sayfası yazdırılır; yazdırma penceresi kapanana kadar sayfa korunur.','On phones, printing produces a clean white worksheet instead of the dark app interface; it stays ready until the print dialog closes.'],
  ['Çalışma kâğıtlarındaki zaman ipuçları, parantezli fiil soruları, soru etiketleri ve tekil/çoğul yardımcı fiil seçenekleri düzeltildi.','Corrected tense cues, bracketed-verb prompts, question tags and singular/plural auxiliary choices in worksheets.'],

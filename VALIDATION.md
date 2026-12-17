@@ -1,3 +1,13 @@
+# 17 Aralık 2026 — v1.4.8
+
+English çalışma kâğıtları seviyeye duyarlı hâle getirildi. A1–C2 altı seviye × 12 zaman × 50 form × 12 görev = 43.200 tekil soru metni üretilir; her sorunun 5 benzersiz seçeneği, dolu açıklaması ve Word şablonu sınırları içinde (soru ≤128, seçenek ≤40 karakter) olduğu doğrulandı. Her zaman için 12 farklı görev (tamamlama, olumsuzluk, evet/hayır sorusu, etiket, kısa yanıtlar, bağlam, zaman ifadesi, aktarım, soru sorma, yardımcı fiil sonrası boşluk ve paragraf) kullanılır. `w3/xw` kimlikleri eski `w2/ws/xf` kayıtlarını bozmadan çözülür. Word üretimi tüm 3.600 yeni çalışma kâğıdı formu için ayrıca denetim betiğiyle çalıştırıldı; test paketinde 72 seviye/konu kombinasyonu Word ve PDF cevap anahtarıyla sınanır. Şablonlar tekrar kullanıldığı için 43.200 sayısı bağımsız yazılmış soru sayısı değildir.
+
+Seviye tespiti temel 20 soruyu korur; 20 soruda en az 17 doğru yapanlara isteğe bağlı `a0..a9` C1–C2 ileri aşaması eklenir. İleri aşamada 8+ doğru C2, 5–7 doğru C1, 5'ten az doğru B2; ileri aşama olmadan temel sonuçlar A1–B2 olarak korunur. Takip soruları (`followUp`) ve mevcut yerleştirme kimlikleri değiştirilmedi. Yeni 24 dilbilgisi sorusu (`g24..g47`) ve 20 ileri soru (`a0..a19`) beş benzersiz seçenek ve tek doğru cevap açısından sınandı. Grammar Workshop 8 modüle ve 48 soruya (g0..g47) çıkarıldı; modüllerde kısa notlar, örnekler ve British Council/Cambridge/Council of Europe/CEFR bağlantıları bulunur.
+
+Deneme kâğıtlarındaki aktarım soruları seviyeye göre `xw` kimliklerini kullanır; eski seviyesiz çağrılar `xf` döndürmeye devam eder. YDT/YDS/YÖKDİL bölüm sırası, YÖKDİL Fen/Sağlık/Sosyal alanları, 50 form × 80 soruda 20.000 tekil metin, bölüm etiketleri ve PDF/anahtar akışı korunur. Çalışma kâğıdı ve deneme şık/tekrar denetimi testlere eklendi.
+
+`node --test tests/english.test.cjs`: 29/29 geçti. `npm test`: 503 testten 502'si geçti; ilgisiz mevcut `tests/todo-empty-state.test.cjs` testi daha önce olduğu gibi `todo render function must be found` hatasıyla başarısız. `python scripts/build-preview.py` başarılı; önizleme `english-levels.js` dosyasını içerir. Tarayıcı, fiziksel cihaz ve Microsoft Word doğrulaması bu sürümde yapılmadı; GitHub PR/Actions ve canlı yayın adımları sonuçları aşağıda ayrıca raporlanır.
+
 # 17 Aralık 2026 — v1.4.7
 
 English yazdırma akışı, çalışma kâğıtları ve denemeler güncellendi. Telefon yazdırmasında `#iye-print` düğümü Yazdır penceresi kapanana kadar (`afterprint`, Escape veya 10 dakikalık yedek zamanlayıcı) tutulur; baskıda uygulama arayüzü gizlenir ve beyaz çalışma sayfası biçimi zorlanır. Bu yaşam döngüsü ve baskı CSS'i Node testiyle, baskı düzeni kod/CSS incelemesiyle sınanır. Fiziksel mobil cihazda yazdırma önizlemesi bu ortamda doğrulanamadı.

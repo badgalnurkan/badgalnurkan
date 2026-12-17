@@ -200,6 +200,8 @@ function worksheetItem(id,match){
  return {id,topic,name,task,prompt,options,why:why||name+' · '+rule,tr,en};
 }
 function practiceQuestion(id){
+ const levels=typeof module!=='undefined'?require('./english-levels.js'):global.IYELevels;
+ if(levels&&(/^(w3|xw)-/.test(id)||/^a\d+$/.test(id)||/^g(2[4-9]|3\d|4[0-7])$/.test(id))){const q=levels.practiceQuestion(id);if(q)return q}
  const item=/^w2-(\d+)-(\d+)-(\d+)$/.exec(id);
  if(item)return worksheetItem(id,item);
  const match=/^(ws|xf)(\d+)-(\d+)-(\d+)$/.exec(id);

@@ -3,7 +3,8 @@
 const papers=typeof module!=='undefined'?require('./english-papers.js'):global.IYEPapers;
 const exam=typeof module!=='undefined'?require('./english-exams.js'):global.IYEExams;
 const study=typeof module!=='undefined'?require('./english-study.js'):global.IYEStudy;
-const {topics,bank,scenes}=source,baseQuestions=new Map([...bank,...study.followUpBank,...exam.bank].map(q=>[q.id,q]));
+const levels=typeof module!=='undefined'?require('./english-levels.js'):global.IYELevels;
+const {topics,bank,scenes}=source,baseQuestions=new Map([...bank,...study.followUpBank,...exam.bank,...(levels?[...levels.advancedBank,...levels.grammarBank]:[])].map(q=>[q.id,q]));
 const byId={get:id=>baseQuestions.get(id)||source.practiceQuestion(id)||papers.question(id),has:id=>baseQuestions.has(id)||!!source.practiceQuestion(id)||!!papers.question(id)};
 const shuffle=items=>{const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const gap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/86400000);
@@ -35,8 +36,8 @@ function plan(w,day){
 
  const totals=topics.map(()=>0);
  Object.values(w.completed).forEach(i=>{if(totals[i]!=null)totals[i]++});
- const {stats}=metrics(w),levels=['A1','A2','B1','B2'];
- const priority=i=>totals[i]*100+Math.abs(levels.indexOf(topics[i][1])-levels.indexOf(w.level))*3-4*stats[i].errors/Math.max(1,stats[i].total)+i/20;
+ const {stats}=metrics(w),bands=['A1','A2','B1','B2','C1','C2'];
+ const priority=i=>totals[i]*100+Math.abs(bands.indexOf(topics[i][1])-bands.indexOf(w.level))*3-4*stats[i].errors/Math.max(1,stats[i].total)+i/20;
  return topics.map((_,i)=>i).sort((a,b)=>priority(a)-priority(b))[0];
 }
 
@@ -50,7 +51,8 @@ function nextForm(w,kind,topic,n){
 }
 function choose(w,kind,topic,n,form=nextForm(w,kind,topic,n)){
  if(kind==='level')return study.placement.slice();
- if(kind==='sheet')return Array.from({length:source.sheetSize},(_,slot)=>'w2-'+topic+'-'+(form-1)+'-'+slot);
+ const levelNumber=levels&&Number.isInteger(levels.levelIndex[w.level])?levels.levelIndex[w.level]:null;
+ if(kind==='sheet')return Array.from({length:source.sheetSize},(_,slot)=>(levelNumber!=null?'w3-'+levelNumber+'-'+topic+'-'+(form-1)+'-'+slot:'w2-'+topic+'-'+(form-1)+'-'+slot));
  if(kind==='lesson'){
   const base=bank.filter(q=>q.topic===topic),round=Object.values(w.attempts).filter(a=>a.topic===topic).length;
   return shuffle([base[round%6],...base.slice(6)]).map(q=>q.id);
@@ -66,7 +68,7 @@ function choose(w,kind,topic,n,form=nextForm(w,kind,topic,n)){
  const varied=['Reading','Vocabulary','Cohesion','Meaning'].map(name=>ranked.find(q=>q.name===name).id);
  const grammarCount=n>=80?24:n>=20?6:1;
  const priority=topics.map((_,i)=>(form-1+i)%12).sort((a,b)=>Number(weak.has(b))-Number(weak.has(a)));
- const transfer=Array.from({length:grammarCount},(_,i)=>'xf'+priority[i%12]+'-'+(form-1)+'-'+Math.floor(i/12));
+ const transfer=Array.from({length:grammarCount},(_,i)=>levelNumber!=null?'xw-'+levelNumber+'-'+priority[i%12]+'-'+(form-1)+'-'+Math.floor(i/12):'xf'+priority[i%12]+'-'+(form-1)+'-'+Math.floor(i/12));
  return shuffle([...new Set([...recall,...transfer,...varied,...ranked.map(q=>q.id)])].slice(0,n));
 }
 const normalize=t=>String(t).trim().replace(/[‘’]/g,"'").replace(/\s+/g,' ');
@@ -167,7 +169,7 @@ const number=n=>String(n).padStart(2,'0');
 function levelCard(){
  return `<section class="card iye-hero"><small>MAIN APPROACH · 01</small><h1>${lang('Nereden başlayalım?','Where shall we start?')}</h1>
  <p>${lang('20 soruyla kolaydan zora ilerle. Zorlandığın son bölümde en fazla 5 ek soru çıkabilir. Boş bırakabilirsin.','20 untimed questions from easy to hard, then up to 5 easier follow-ups. You can leave blanks.')}</p>
- <p class="mut">${lang('Bu çalışma A1–B2 aralığında bir başlangıç önerisi sunar.','This practice suggests a starting point from A1 to B2.')}</p>
+ <p class="mut">${lang('Bu çalışma A1–C2 aralığında bir başlangıç önerisi sunar. Temel 20 soruda en az 17 doğru yaparsan isteğe bağlı ileri C1–C2 aşaması eklenir.','This practice suggests a starting point from A1 to C2. If you get at least 17 of the first 20 right, an optional advanced C1–C2 stage is added.')}</p>
  ${data().run?'':button('start',lang('Seviyemi belirle','Start placement'),'level','')}</section>`;
 }
 function hero(w){
@@ -372,10 +374,13 @@ function submenus(){
 }
 
 function library(){
+ const modules=levels?levels.workshop:[];
  return `<section class="card"><h2>${lang('Zamanlar ve çalışma kâğıtları','Tenses and worksheets')}</h2><p class="mut">${lang('İstediğin konuyu tekrar edebilirsin. Günlük sıra yalnızca günün dersiyle ilerler.','Practise freely here. Only the daily lesson advances your course.')}</p>
  <div class="iye-grid">${topics.map(([name,level],i)=>button('topic',level+' · '+name,i)).join('')}</div></section>
- <section class="card"><h2>${lang('Dilbilgisi atölyesi','Grammar workshop')}</h2>
- <div class="iye-grid">${['Foundations','Used to · Since / for','Conditionals · Voice','Clauses · Inversion'].map((s,i)=>button('grammar',s,i)).join('')}</div></section>`;
+ <section class="card"><h2>${lang('Dilbilgisi atölyesi','Grammar workshop')}</h2><p class="mut">${lang('Seviyene göre seçilmiş 8 modül ve 48 soru. Modül notları Main Approach ve güncel referanslarla hazırlandı.','Eight modules and 48 items matched to your level. Module notes draw on Main Approach and current references.')}</p>
+ <div class="iye-grid">${modules.map((m,i)=>button('grammar',lang(...m.title),i)).join('')}</div>
+ <details class="iye-archive"><summary>${lang('Modül notları ve kaynaklar','Module notes and sources')}</summary>
+ <div class="iye-grid">${modules.map(m=>`<article class="note-tile"><small>${esc(m.level)} · ${esc(lang(...m.area))}</small><h3>${esc(lang(...m.title))}</h3><p>${esc(lang(...m.summary))}</p><ul>${m.points.map(p=>`<li>${esc(lang(...p))}</li>`).join('')}</ul>${m.examples.map(e=>`<p><b>${esc(e.text)}</b> <small class="mut">${esc(lang(...e.note))}</small></p>`).join('')}<p class="iye-links">${m.sources.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener noreferrer">${esc(s[0])}</a>`).join(' ')}</p></article>`).join('')}</div></details></section>`;
 }
 function lesson(i){
  const topic=topics[i],example=byId.get('t'+i+'-0');
@@ -668,7 +673,7 @@ function quiz(w){
  ${sheet?`<p class="iye-form">${topics[r.topic][0]} · ${topics[r.topic][2]}</p>`:''}
  ${(()=>{const s=sectionForRun(r,i);return s?`<p class="iye-section-tag"><b>${s.start}–${s.end}</b> ${esc(lang(...s.label))}</p>`:''})()}
  ${r.kind==='lesson'?`<small>${lang('Dersi tamamlamak için en az 4 doğru yap.','Get at least 4 right to finish the lesson.')}</small>`:''}
- ${r.kind==='level'?`<small>${r.index>=(r.baseCount||20)?lang('Orta düzey · Ek soru','Intermediate · Follow-up'):['A1','A2','B1','B2'][Math.floor(i/5)]}</small>`:''}
+ ${r.kind==='level'?`<small>${r.advancedStart!=null&&i>=r.advancedStart?lang('İleri düzey · C1/C2','Advanced · C1/C2'):i>=(r.baseCount||20)?lang('Orta düzey · Ek soru','Intermediate · Follow-up'):['A1','A2','B1','B2'][Math.floor(i/5)]}</small>`:''}
  <p class="iye-stem">${esc(q.prompt)}</p>
  <div class="iye-choices">${r.order[i].map((x,k)=>`<button data-en="answer" data-value="${x}" aria-pressed="${r.answers[i]===x}" class="${r.answers[i]===x?'':'g'}">${String.fromCharCode(65+k)}. ${esc(q.options[x])}</button>`).join('')}<button data-en="answer" data-value="-1" aria-pressed="${r.answers[i]===-1}" class="${r.answers[i]===-1?'':'g'}">${skip()}</button></div>
  <p id="iye-answer-alert" class="report-field-error" role="alert"></p><div class="row">${i?button('jump','←',i-1):''}${i<r.ids.length-1?button('jump',lang('İleri','Next')+' →',i+1,''):''}${button('submit',lang('Bitir','Finish'),'','')}</div>
@@ -686,11 +691,18 @@ function finish(expired=false){
    r.ids.push(...extra);r.order.push(...extra.map(id=>shuffle(byId.get(id).options.map((_,i)=>i))));
    save();go('run');return;
   }
+  const adv=study.advanced(r);
+  if(adv.length){
+   if(!r.baseCount)r.baseCount=r.ids.length;
+   r.advancedStart=r.ids.length;r.advancedCount=adv.length;r.index=r.ids.length;
+   r.ids.push(...adv);r.order.push(...adv.map(id=>shuffle(byId.get(id).options.map((_,i)=>i))));
+   save();go('run');return;
+  }
  }
  if(!expired&&missing>=0&&!r.code&&r.kind!=='level'){r.index=missing;go('run');const first=document.querySelector('.iye-choices button');showInputErrors([first],document.querySelector('#iye-answer-alert'),lang('Bir yanıt veya “Bilmiyorum” seç.','Select an answer or “I don’t know”.'));return}
  const right=r.ids.filter((_,i)=>r.answers[i]===0).length;
  const id=uid(),now=day();
- w.attempts[id]={kind:r.kind,form:r.form||null,...(r.sheetRef?{sheetRef:r.sheetRef}:{}),topic:r.topic,day:now,at:Date.now(),ids:r.ids,answers:r.answers,right,...(r.baseCount?{baseCount:r.baseCount}:{}),...(['sheet','lesson'].includes(r.kind)?{order:r.order}:{}),...(r.code?{code:r.code,order:r.order,target:r.target,field:r.field||null}:{})};
+ w.attempts[id]={kind:r.kind,form:r.form||null,...(r.sheetRef?{sheetRef:r.sheetRef}:{}),topic:r.topic,day:now,at:Date.now(),ids:r.ids,answers:r.answers,right,...(r.baseCount?{baseCount:r.baseCount}:{}),...(r.advancedCount?{advancedStart:r.advancedStart,advancedCount:r.advancedCount}:{}),...(['sheet','lesson'].includes(r.kind)?{order:r.order}:{}),...(r.code?{code:r.code,order:r.order,target:r.target,field:r.field||null}:{})};
  if(r.kind==='level')w.level=study.level(r);
  if(r.kind==='lesson'&&right>=4){w.completed[now]=r.topic;delete w.lesson}
  if(r.kind==='lesson'&&right>=4&&Math.random()<.3)w.invite=now;

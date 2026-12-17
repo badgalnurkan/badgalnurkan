@@ -434,3 +434,97 @@ test('legacy five-question worksheets and saved answer order survive the change'
  const key=exam.pdf(run,bank,'Archived',true);
  for(let i=0;i<5;i++)assert.ok(key.includes(Buffer.from((i+1)+'.   '+'ABCDE'[i]+')  ').toString('hex')));
 });
+test('level-aware worksheets cover six CEFR levels, twelve tenses and twelve non-repeating tasks',()=>{
+ const levels=require('../english-levels.js'),{practiceQuestion}=require('../english-bank.js'),word=require('../english-word.js');
+ assert.deepEqual(levels.levels,['A1','A2','B1','B2','C1','C2']);
+ const prompts=new Set();
+ for(let l=0;l<6;l++)for(let topic=0;topic<12;topic++)for(let form=0;form<50;form++){
+  const tasks=new Set();
+  for(let slot=0;slot<12;slot++){
+   const id='w3-'+l+'-'+topic+'-'+form+'-'+slot,q=practiceQuestion(id);
+   assert.ok(q&&q.id===id,id);
+   assert.equal(q.level,levels.levels[l]);
+   assert.equal(q.topic,topic);assert.equal(q.task,slot);
+   assert.equal(q.options.length,5);
+   assert.equal(new Set(q.options.map(x=>x.trim().toLowerCase())).size,5,id);
+   assert.ok(q.options.every(x=>typeof x==='string'&&x&&x.trim()===x&&x.length<=40),id);
+   assert.ok(q.prompt.length<=128,id);
+   assert.doesNotMatch(q.prompt+' '+q.options.join(' '),/[@$%&]|\bundefined\b|\bNaN\b|[ \t]{2}/,id);
+   assert.ok(q.why,id);
+   assert.ok(!prompts.has(q.prompt),'duplicate prompt '+id);prompts.add(q.prompt);
+   tasks.add(q.task);
+   const direct=levels.practiceQuestion('xw-'+l+'-'+topic+'-'+form+'-'+slot);
+   assert.equal(direct.prompt,q.prompt,id);
+  }
+  assert.equal(tasks.size,12,'tasks '+l+' '+topic+' '+form);
+ }
+ assert.equal(prompts.size,43200);
+ for(let l=0;l<6;l++)for(let topic=0;topic<12;topic++){
+  const ids=Array.from({length:12},(_,slot)=>'w3-'+l+'-'+topic+'-0-'+slot);
+  const run={topic,ids,order:ids.map(()=>[3,1,4,0,2])};
+  const fields=study.worksheetFields(run);
+  assert.equal(fields.length,73,'fields '+l+' '+topic);
+  assert.ok(word(fields).length>0,'word '+l+' '+topic);
+  const key=exam.pdf(run,bank,topics[topic][0],true);
+  assert.ok(key.includes(Buffer.from('1.   D)  '+practiceQuestion(ids[0]).options[0]).toString('hex')));
+ }
+});
+test('placement keeps the base twenty, supports optional C1/C2 and preserves old results',()=>{
+ const levels=require('../english-levels.js');
+ const ids=choose(initial(day),'level');
+ assert.equal(ids.length,20);
+ assert.deepEqual(ids,study.placement);
+ assert.deepEqual(study.advanced({kind:'level',ids,answers:Object.fromEntries(ids.map((_,i)=>[i,0]))}),['a0','a1','a2','a3','a4','a5','a6','a7','a8','a9']);
+ const sixteen=Object.fromEntries(ids.map((_,i)=>[i,i<16?0:2]));
+ assert.deepEqual(study.advanced({kind:'level',ids,answers:sixteen}),[]);
+ const seventeen=Object.fromEntries(ids.map((_,i)=>[i,i<17?0:2]));
+ assert.equal(study.advanced({kind:'level',ids,answers:seventeen}).length,10);
+ assert.deepEqual(study.advanced({kind:'level',ids,answers:seventeen,advancedCount:10}),[]);
+ const advancedIds=ids.concat(Array.from({length:10},(_,i)=>'a'+i));
+ const make=(right)=>({kind:'level',ids:advancedIds,baseCount:20,advancedCount:10,answers:Object.fromEntries(advancedIds.map((_,i)=>[i,i<20?0:i<20+right?0:2]))});
+ assert.equal(study.level(make(8)),'C2');
+ assert.equal(study.level(make(5)),'C1');
+ assert.equal(study.level(make(4)),'B2');
+ assert.equal(study.level({kind:'level',ids,answers:Object.fromEntries(ids.map((_,i)=>[i,0]))}),'B2');
+ assert.equal(study.level({kind:'level',ids,baseCount:20,advancedCount:10,answers:{}}),'B2');
+ assert.equal(levels.advancedBank.length,20);
+ for(const q of levels.advancedBank){assert.equal(new Set(q.options).size,5,q.id);assert.ok(q.prompt&&q.why,q.id)}
+});
+test('worksheets and mock exams choose level-aware IDs while legacy calls keep w2 and xf',()=>{
+ const levels=require('../english-levels.js'),{practiceQuestion}=require('../english-bank.js');
+ const plain=initial(day);
+ assert.deepEqual(choose(plain,'sheet',3),Array.from({length:12},(_,i)=>'w2-3-0-'+i));
+ assert.ok(choose(plain,'exam',null,20).some(id=>id.startsWith('xf')));
+ for(let l=0;l<6;l++){
+  const w={...initial(day),level:levels.levels[l]};
+  const sheet=choose(w,'sheet',3);
+  assert.deepEqual(sheet,Array.from({length:12},(_,i)=>'w3-'+l+'-3-0-'+i));
+  assert.ok(sheet.every(id=>practiceQuestion(id).level===levels.levels[l]));
+  const mock=choose(w,'exam',null,20);
+  assert.ok(mock.some(id=>id.startsWith('xw-'+l+'-')));
+  for(const id of mock.filter(id=>id.startsWith('xw-')))assert.equal(practiceQuestion(id).level,levels.levels[l]);
+  const theorem=require('../english-study.js');
+  const run={topic:3,ids:sheet,order:sheet.map(()=>[0,1,2,3,4])};
+  assert.equal(theorem.worksheetFields(run).length,73);
+ }
+});
+test('grammar workshop expands to eight modules and new g24-g47 items without changing g0 to g23',()=>{
+ const levels=require('../english-levels.js'),{practiceQuestion}=require('../english-bank.js');
+ assert.equal(levels.workshop.length,8);
+ for(const module of levels.workshop){
+  assert.equal(module.title.length,2);assert.ok(module.level&&module.summary.length===2);
+  assert.ok(module.points.length>=3&&module.examples.length>=2&&module.sources.length>=2);
+  assert.ok(module.sources.every(s=>/^https:\/\//.test(s[1])));
+ }
+ assert.deepEqual(levels.grammarBank.map(q=>q.id),Array.from({length:24},(_,i)=>'g'+(24+i)));
+ assert.deepEqual(levels.advancedBank.map(q=>q.id),Array.from({length:20},(_,i)=>'a'+i));
+ for(const q of levels.grammarBank){
+  const found=practiceQuestion(q.id);
+  assert.equal(found.prompt,q.prompt);
+  assert.equal(new Set(q.options).size,5,q.id);
+  assert.ok(q.prompt.split('___').length===2&&q.why&&q.name,q.id);
+  assert.ok(q.options.every(o=>o.length<=40),q.id);
+ }
+ for(let i=0;i<24;i++)assert.ok(bank.find(q=>q.id==='g'+i));
+ assert.equal(practiceQuestion('g48'),undefined);
+});
