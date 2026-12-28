@@ -39,6 +39,13 @@ html = html.replace(boot, fixture)
 # Date simulation belongs only to this isolated review, never to index.html.
 html = html.replace('const today=()=>D(new Date()),fmt=', "const today=()=>{const value=new URLSearchParams(location.search).get('date');return validProgressDate(value)?value:D(new Date())},fmt=", 1)
 html = html.replace('function istanbulDayKey(at=new Date()){', "function istanbulDayKey(at=new Date()){const chosen=new URLSearchParams(location.search).get('date');if(!arguments.length && validProgressDate(chosen))return chosen;", 1)
+# Default reminder/expiry checks must use the same simulated day as today().
+html = html.replace(
+    'function expireTimedRecords(now=Date.now()){',
+    "const previewNow=()=>{const chosen=new URLSearchParams(location.search).get('date');return validProgressDate(chosen)?Date.parse(chosen+'T12:00:00+03:00'):Date.now()};\nfunction expireTimedRecords(now=previewNow()){",
+    1,
+)
+html = html.replace('function checkAppReminders(now=Date.now()){', 'function checkAppReminders(now=previewNow()){', 1)
 html = html.replace('<head>', '<head>\n<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'">', 1)
 html = html.replace('</style>', '\n/* Phone-like overlay scrollbars in the review frame. */\nhtml{scrollbar-width:none}html::-webkit-scrollbar{display:none}\n</style>', 1)
 (DIST / 'review-app.html').write_text(html, encoding='utf-8')
