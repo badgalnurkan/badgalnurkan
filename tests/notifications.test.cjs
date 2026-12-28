@@ -9,7 +9,7 @@ function fixture(){
  renderPage(){},istanbulDayKey:at=>new Date((at?.getTime()||Date.now())+10800000).toISOString().slice(0,10),
  document:{visibilityState:'visible',hidden:false,getElementById:id=>nodes.get(id)||null,addEventListener(){}},window:{crypto:{randomUUID:()=> 'test-project'}},openModal:(id,html)=>{opened.push({id,html});nodes.set(id,{})},closeModal:id=>nodes.delete(id),motionReveal(){},goTo(){},$:()=>null,TITLE:'App',beep:phase=>context.alarms.push(phase),alarms:[],ft:x=>String(x),persistPomodoroState(){},logFocusSegment(){},pi(){},swRender(){}};
  context.recordPomoBreak=()=>false;
- vm.createContext(context);vm.runInContext(extract('const SITE_RELEASE=','/* End shared notification inbox. */')+extract('function persistPomodoroState(){','const fmtDuration=')+extract('function formatPomoClock(','/* kronometre:')+extract('function pTick(silent=false){','function pS(){')+'\nthis.f={ensureReleaseNotification,addNotification,deleteNotification,openNotifications,notificationList,checkAppReminders,pTick,restorePomodoroState};showTopNotification=item=>announcements.push(item);',context);
+ vm.createContext(context);vm.runInContext(extract('const PROGRESS_CUTOVER=','function stopwatchFormat(ms){')+extract('const SITE_RELEASE=','/* End shared notification inbox. */')+extract('function persistPomodoroState(){','const fmtDuration=')+extract('function formatPomoClock(','/* kronometre:')+extract('function pTick(silent=false){','function pS(){')+'\nthis.f={ensureReleaseNotification,addNotification,deleteNotification,openNotifications,notificationList,checkAppReminders,notificationCopy,checkProgressResetReminder,clearProgressResetWarning,pTick,restorePomodoroState};showTopNotification=item=>announcements.push(item);',context);
  return {context,f:context.f,nodes,announcements,opened,classes};
 }
 test('a release is delivered once and deleting it does not redeliver it',()=>{const {context,f,announcements}=fixture();f.ensureReleaseNotification();f.ensureReleaseNotification();assert.equal(context.A.notifications.length,1);assert.equal(announcements.length,1);f.deleteNotification(context.A.notifications[0].id);f.ensureReleaseNotification();assert.equal(context.A.notifications.length,0)});
@@ -18,6 +18,68 @@ test('arrivals in an open inbox appear immediately and are already read',()=>{co
 test('project dates fire once; future dates and disabled reminders do not',()=>{const {context,f}=fixture();context.A.notificationPrefs={tasks:false};context.A.projects=[{id:'due',n:'Due',d:'2026-11-15'},{id:'future',n:'Future',d:'2026-11-16'},{id:'off',n:'Off',d:'2026-11-14',reminderEnabled:false}];const now=Date.parse('2026-11-15T09:00:00+03:00');f.checkAppReminders(now);f.checkAppReminders(now+60000);const events=context.A.notifications.filter(n=>n.type==='project');assert.equal(events.length,1);assert.equal(events[0].data.name,'Due')});
 test('daily reminders include pending names and only the latest elapsed time slot',()=>{const {context,f}=fixture();context.A.tasks=[{t:'Read',s:''},{t:'Walk',s:'done'},{t:'Skip',s:'miss'}];f.checkAppReminders(Date.parse('2026-11-15T16:00:00+03:00'));f.checkAppReminders(Date.parse('2026-11-15T16:30:00+03:00'));const e=context.A.notifications.filter(n=>n.type==='tasks');assert.equal(e.length,1);assert.equal(e[0].data.count,1);assert.deepEqual(Array.from(e[0].data.items),['Read']);assert.match(e[0].id,/:14$/);f.checkAppReminders(Date.parse('2026-11-15T19:00:00+03:00'));assert.equal(context.A.notifications.filter(n=>n.type==='tasks').length,2)});
 test('hidden tabs defer reminders and preferences can disable them',()=>{const {context,f}=fixture();context.A.tasks=[{t:'Read',s:''}];context.document.visibilityState='hidden';f.checkAppReminders(Date.parse('2026-11-15T16:00:00+03:00'));assert.equal(context.A.notifications,undefined);context.document.visibilityState='visible';context.A.notificationPrefs={tasks:false,projects:false};f.checkAppReminders(Date.parse('2026-11-15T16:00:00+03:00'));assert.equal(context.A.notifications.filter(n=>n.type==='tasks').length,0)});
+test('sixth idle day warns once that the percentage will reset and each gap gets its own warning',()=>{
+ const {context,f}=fixture();
+ context.A={tasks:[],projects:[],presets:[{w:25,b:5}],activeDays:{'2026-11-09':true},progressPolicy:'activity-7d-v1'};
+ const day6=Date.parse('2026-11-15T12:00:00+03:00');
+ f.checkAppReminders(day6);f.checkAppReminders(day6+60000);
+ let events=context.A.notifications.filter(n=>n.type==='progress');
+ assert.equal(events.length,1);assert.equal(events[0].id,'progress:6:2026-11-09');
+ assert.match(f.notificationCopy(events[0]).title,/sıfırlanmak üzere/);
+ assert.match(f.notificationCopy(events[0]).body,/sıfırlanacaktır/);
+ context.DB.lang='en';assert.match(f.notificationCopy(events[0]).body,/reset to 1%/);
+ context.DB.lang='tr';
+ f.deleteNotification(events[0].id);f.checkAppReminders(day6+120000);
+ assert.equal(context.A.notifications.filter(n=>n.type==='progress').length,0);
+ context.A.activeDays['2026-11-20']=true;
+ f.checkAppReminders(Date.parse('2026-11-26T12:00:00+03:00'));
+ events=context.A.notifications.filter(n=>n.type==='progress');
+ assert.equal(events.length,1);assert.equal(events[0].id,'progress:6:2026-11-20');
+});
+test('seventh idle day resets the percentage without a day-six warning',()=>{
+ const {context,f}=fixture();
+ context.A={tasks:[],projects:[],presets:[{w:25,b:5}],activeDays:{'2026-11-09':true},progressPolicy:'activity-7d-v1'};
+ const pct=day=>vm.runInContext(`accountProgressPercent(A,"${day}")`,context);
+ assert.equal(pct('2026-11-15'),7);assert.equal(pct('2026-11-16'),1);
+ f.checkAppReminders(Date.parse('2026-11-16T12:00:00+03:00'));
+ assert.equal(context.A.notifications.filter(n=>n.type==='progress').length,0);
+});
+test('legacy daily accounts also receive the day-six warning',()=>{
+ const {context,f}=fixture();
+ context.A={tasks:[],projects:[],presets:[{w:25,b:5}],activeDays:{'2026-11-09':true},progressState:{version:3,base:4,through:'2026-11-09',startedOn:'2026-11-09'}};
+ f.checkAppReminders(new Date(2026,10,15,12).getTime());
+ const events=context.A.notifications.filter(n=>n.type==='progress');
+ assert.equal(events.length,1);assert.equal(events[0].id,'progress:6:2026-11-09');
+});
+test('legacy warning falls back to the stored start day when active days were cleared',()=>{
+ const {context,f}=fixture();
+ context.A={tasks:[],projects:[],presets:[{w:25,b:5}],activeDays:{},progressReset:false,progressState:{version:3,base:4,through:'2026-11-09',startedOn:'2026-11-09'}};
+ for(const day of [10,11,12,13,14]){
+  f.checkAppReminders(new Date(2026,10,day,12).getTime());
+  assert.equal((context.A.notifications||[]).filter(n=>n.type==='progress').length,0);
+ }
+ f.checkAppReminders(new Date(2026,10,15,12).getTime());
+ assert.equal(context.A.notifications.filter(n=>n.type==='progress').length,1);
+ assert.equal(context.A.notifications[0].id,'progress:6:2026-11-09');
+});
+test('hidden tabs defer the day-six reset warning until visible',()=>{
+ const {context,f}=fixture();
+ context.A={tasks:[],projects:[],presets:[{w:25,b:5}],activeDays:{'2026-11-09':true},progressPolicy:'activity-7d-v1'};
+ const day6=Date.parse('2026-11-15T12:00:00+03:00');
+ context.document.visibilityState='hidden';f.checkAppReminders(day6);
+ assert.equal(context.A.notifications,undefined);
+ context.document.visibilityState='visible';f.checkAppReminders(day6);
+ assert.equal(context.A.notifications.filter(n=>n.type==='progress').length,1);
+});
+test('clearing a pending reset warning keeps its delivery record',()=>{
+ const {context,f}=fixture();
+ context.A={tasks:[],projects:[],presets:[{w:25,b:5}],activeDays:{'2026-11-09':true},progressPolicy:'activity-7d-v1'};
+ f.checkAppReminders(Date.parse('2026-11-15T12:00:00+03:00'));
+ assert.equal(context.A.notifications.filter(n=>n.type==='progress').length,1);
+ f.clearProgressResetWarning(context.A,'2026-11-09');
+ assert.equal(context.A.notifications.filter(n=>n.type==='progress').length,0);
+ assert.ok(context.A.noticeDelivered['progress:6:2026-11-09']);
+});
 test('pending banners appear once on return to the owning account and skip deleted or read notices',()=>{
  const {context,f,announcements}=fixture(),owner=context.A;
  context.document.visibilityState='hidden';
