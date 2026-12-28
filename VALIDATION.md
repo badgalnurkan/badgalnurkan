@@ -1,3 +1,9 @@
+# 28 Aralık 2026 — v1.5.0
+
+521/521 Node testi geçti. Yedi gün etkileşimsizlikte yüzdelik sıfırlama, altıncı gün hatırlatıcısı, aynı boşlukta tekrar gönderim engeli, altıncı gündeki etkileşimin sıfırlamayı ertelemesi, eski günlük hesapların sıfırlanması ve yeni döneme %1’den başlaması, kayıtların korunması ve İngilizce bildirim metni sınandı.
+
+`python scripts/build-preview.py` başarılı oldu. İzole önizlemede Chrome, Edge, Opera, Playwright Firefox ve WebKit ile 320/390/768/1440 piksel genişliklerde ana sayfa ve ilerleme sayfasında yatay taşma olmadığı; altıncı gün uyarısının Türkçe/İngilizce metni, bildirim alanı sınırları, yedinci gündeki %1 sıfırlaması, eski hesap uyarısı ve etkileşim sonrası eski uyarının kaldırılması sınandı. WebKit sonucu gerçek Safari doğrulaması değildir. Fiziksel cihaz doğrulaması bu sürümde yapılmadı.
+
 # 17 Aralık 2026 — v1.4.9
 
 512/512 Node testi geçti. İzole önizlemede Chrome, Edge, Opera, Playwright Firefox ve WebKit ile C2 yerleştirmesi, sekiz modül, çalışma kâğıdı ve 320/390/768/1440 piksel baskı düzeni sınandı. Chromium tabanlı tarayıcılarda A4 PDF üretildi. Chrome PDF üretiminde `afterprint` tetiklendiğinden bu kontrol son genişliğe alındı. WebKit sonucu gerçek Safari doğrulaması değildir.
