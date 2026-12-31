@@ -20,11 +20,17 @@ test('all referenced local JavaScript modules exist and parse',()=>{
  const scripts=[...html.matchAll(/<script[^>]*src="\/([^"]+)"/g)].map(m=>m[1]);assert.ok(scripts.length>=10);
  for(const name of scripts){assert.ok(fs.existsSync(path.join(root,name)),name);assert.doesNotThrow(()=>new Function(read(name)),name)}
 });
-test('v1.5.3 AI bridge, assistant edge function and annual report controls exist',()=>{
- assert.match(html,/const SITE_VERSION='1\.5\.3'/);
- assert.match(html,/const SITE_RELEASE='2026-12-31-v153-beta-ai-assistant'/);
+test('AI assistants (cloud bridge + on-device worker), version and annual controls exist',()=>{
+ assert.match(html,/const SITE_VERSION='1\.5\.4'/);
+ assert.match(html,/const SITE_RELEASE='2026-12-31-v154-local-ai-beta'/);
+ // v1.5.3 cloud bridge remains intact.
  assert.match(source,/globalThis\.iyAIAssistant=callAIAssistant/);
  assert.match(source,/functions\/v1\/ai-assistant/);
+ // v1.5.4 on-device assistant is wired into the entrypoint.
+ assert.match(html,/<script src="\/ai-assistant\/core\.js"><\/script>/);
+ assert.match(html,/<script src="\/ai-assistant\/ui\.js"><\/script>/);
+ assert.match(html,/<link rel="stylesheet" href="\/ai-assistant\/ai-assistant\.css">/);
+ assert.ok(fs.existsSync(path.join(root,'ai-assistant','worker.mjs')),'local AI worker');
  assert.match(source,/function addAnnualOwnQ/);
  assert.match(source,/function addAnnualRandQ/);
  assert.match(source,/function delAnnualQ/);

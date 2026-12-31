@@ -2366,6 +2366,7 @@ body.theme-preview :is(.welcome-copy,.welcome-copy h1,.welcome-lead,.welcome-des
 @media(prefers-reduced-motion:no-preference){.iy-folder summary:hover{transform:translateY(-2px)}.iy-folder[open]>div{animation:iyv-sheet .26s var(--iyv-ease) both}}
 </style>
 <link rel="stylesheet" href="/english.css">
+<link rel="stylesheet" href="/ai-assistant/ai-assistant.css">
 <style id="iy-device-targets">
 /* Width is a fallback. A tablet with a mouse must still work with fingers. */
 :root{--iy-target:24px}
@@ -2501,6 +2502,8 @@ body #app #mn .calendar-panel .progress-calendar,body #mini-cal .mini-cal-grid{
 <script src="/english-study.js"></script>
 <script src="/english-word.js"></script>
 <script src="/english.js"></script>
+<script src="/ai-assistant/core.js"></script>
+<script src="/ai-assistant/ui.js"></script>
 <script>
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 const TITLE="Improvin' your day";
@@ -3444,9 +3447,14 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.5.3';
-const SITE_RELEASE='2026-12-31-v153-beta-ai-assistant';
+const SITE_VERSION='1.5.4';
+const SITE_RELEASE='2026-12-31-v154-local-ai-beta';
 const SITE_CHANGES=[
+ {date:'2026-12-31',trTitle:'v1.5.4 (beta) · Cihazda çalışan AI asistanı',enTitle:'v1.5.4 (beta) · On-device AI assistant',items:[
+ ['Day (Nurkan) ve English (Badgal) için tarayıcıda çalışan iki ayrı sohbet sekmesi eklendi. İki açık model: Gemma 4 E2B ve Qwen3.5 2B; Transformers.js 4.4.0 ve WebGPU ile model bir Web Worker içinde çalışır, sayfa donmaz.','Added two separate in-browser chat tabs for Day (Nurkan) and English (Badgal). Two selectable models — Gemma 4 E2B and Qwen3.5 2B — run in a Web Worker with Transformers.js 4.4.0 and WebGPU, keeping the page responsive.'],
+ ['Model dosyaları yalnızca sen onay verdikten sonra Hugging Face’ten iner; indirme boyutu ve ilerlemesi gösterilir. Aynı anda tek model bellekte tutulur; model değiştirince eskisi boşaltılır. WebGPU yoksa anlaşılır bir uyarı çıkar.','Model files download from Hugging Face only after your explicit consent, with size and progress shown. Only one model stays in memory and switching unloads the previous one. A clear warning appears when WebGPU is unavailable.'],
+ ['Sohbet geçmişi ve tercihler yalnızca bu cihazdaki yeni anahtarlarda tutulur; mevcut görevlere, günlüklere, raporlara, Supabase doğrulamasına ve kullanıcı verilerine dokunulmaz. English sekmesi YDT/YDS/YÖKDİL ve YÖKDİL alan bağlamını kullanır.','Chat history and preferences are stored only in new on-device keys; existing tasks, journals, reports, Supabase verification and user data are untouched. The English tab uses YDT/YDS/YÖKDİL and the YÖKDİL field context.']
+ ]},
  {date:'2026-12-31',trTitle:'v1.5.3 (beta) · Gerçek AI asistanları ve rapor iyileştirmeleri',enTitle:'v1.5.3 (beta) · Real AI assistants and report improvements',items:[
  ['Nurkan (Day) ve Badgal (English) v1.0.0 oldu. Gerçek yapay zekâ model sunucusuna bağlantı altyapısı eklendi; cihazının ekran kartı ve depolama sınıfına göre model boyutu seçilir. Model sunucusu AI_MODEL_SERVER_URL ile bağlandığında gerçek model yanıt verir; bağlantı yoksa hesap kayıtlarına dayalı yerel akıllı yanıtlar kullanılır.','Nurkan (Day) and Badgal (English) are now v1.0.0 with the real AI model-server integration ready. Model size follows the device GPU and storage class. Once a model server is connected via AI_MODEL_SERVER_URL they answer from the live model; without it they use local answers based on your own records.'],
  ['Günlük hak limiti 10’dan 25’e çıkarıldı. Asistanlar sadece oturumdaki hesabın kendi kayıtlarına bakar, veriyi dışarı göndermez, bilmediği konuda uydurmaz.','Daily assistant limit raised from 10 to 25. Assistants use only the current account’s own records, never send data out, and say so when unsure.'],
