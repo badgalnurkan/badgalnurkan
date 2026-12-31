@@ -1755,6 +1755,8 @@ main#mn.an{animation:menuFadeIn var(--menu-in) var(--motion-ease) both}
 .preset-grip{touch-action:none;cursor:grab;flex:none}.preset-grip:active{cursor:grabbing}.preset-select{flex:1;min-width:0;text-align:start;box-shadow:none;white-space:normal}.progress-month-trigger{flex:1;min-width:0;font-family:var(--fs);font-weight:700;box-shadow:none}
 .backlog-active .move-all-today{display:block;margin:.85rem auto 0;max-width:100%;white-space:normal}
 .backlog-active .move-all-today:disabled{opacity:.5;cursor:not-allowed}
+.backlog-actions{flex-wrap:wrap;margin-top:.85rem}.backlog-actions>button{flex:1 1 10rem;max-width:100%;white-space:normal}.backlog-actions .move-all-today{margin:0}
+.backlog-day{border-top:1px solid var(--ln);padding:.35rem 0}.backlog-day summary{cursor:pointer;display:flex;justify-content:space-between;gap:1rem;align-items:center;list-style:none}.backlog-day summary:after{content:'+';color:var(--acc)}.backlog-day[open] summary:after{content:'−'}
 .backlog-archive summary{cursor:pointer;font-weight:700;color:var(--acc);padding:.4rem 0}.backlog-archive-list{margin-top:.7rem}.backlog-archive-list .task>span{overflow-wrap:anywhere;min-width:0}
 .sync-home button{max-width:100%;white-space:normal}
 #signup-code-status:not(:empty),#browser-verify-message:not(:empty){padding:.8rem 1rem;background:var(--card);border:1px solid var(--acc);border-radius:14px;color:var(--ink);font-weight:700;overflow-wrap:anywhere}
@@ -2991,7 +2993,7 @@ function roll(){
       study.hist[date]=[...(study.hist[date]||[]),...pending];
       study.backlog.push(...pending.map(task=>task.t));delete study.plans[date];
     }
-    if(study.backlog.length>10)(study.backlogArchive||=[]).push(...study.backlog.splice(0,study.backlog.length-10));
+    if(study.backlog.length>10)(study.backlogArchive||=[]).push(...study.backlog.splice(0,study.backlog.length-10).map(t=>({t,day:study.day,at:Date.now()})));
     study.tasks=Array.isArray(study.plans&&study.plans[t])?study.plans[t].map(t=>({t,s:'',createdAt:Date.now()})):[];if(study.plans)delete study.plans[t];study.day=t;if(study.completedBatches&&typeof study.completedBatches==='object')study.completedBatches={};save();
   }
 }
@@ -3442,9 +3444,14 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.5.1';
-const SITE_RELEASE='2026-12-31-v151-coach-listen';
+const SITE_VERSION='1.5.2';
+const SITE_RELEASE='2026-12-31-v152-beta-nurkan-badgal';
 const SITE_CHANGES=[
+ {date:'2026-12-31',trTitle:'v1.5.2 (beta) · Nurkan ve Badgal yardımcıları',enTitle:'v1.5.2 (beta) · Nurkan and Badgal assistants',items:[
+ ['Day ana sayfasına Nurkan v0.0.1 (beta), English ana sayfasına Badgal v0.0.1 (beta) eklendi. İkisi de yalnızca kendi hesabının kayıtlarına bakar, verini dışarı göndermez, bilmediğini uydurmaz ve günde 10 soru hakkıyla yenilenir.','Nurkan v0.0.1 (beta) was added to the Day home page and Badgal v0.0.1 (beta) to the English home page. Both use only your own account records, never send your data out, will not invent unknown answers, and refresh with 10 questions per day.'],
+ ['English raporlarına soru silme ve Day raporlarıyla aynı görünüm geldi; birikime hepsini sil, hepsini arşive taşı ve aylık klasörlü birikim arşivi eklendi.','English reports gained question deletion and a Day-style layout; backlog gained delete-all, move-all-to-archive and a monthly-folder backlog archive.'],
+ ['Koşulu ortadan kalkmış bildirimler temizleniyor, ders günlüğü kalıcı silme artık iki kaynaktan da güvenle siliyor, YÖKDİL alanları yalnızca YÖKDİL hedefinde gösteriliyor ve konuşma koçu sesi İngilizce sesi bekleyerek başlatıyor.','Stale notifications are now cleared, permanent lesson-journal deletion removes entries from both stores, YÖKDİL fields appear only for the YÖKDİL target, and the speaking coach waits for an English voice before playing.']
+ ]},
  {date:'2026-12-31',trTitle:'English · Konuşma koçunda Dinle düzeltmesi',enTitle:'English · Speaking coach Listen fix',items:[
  ['Konuşma koçundaki Dinle düğmesi örnek cümleyi artık doğrudan oynatır. Konuşma sürerken yeniden dinlemek önceki sesi güvenli biçimde kesip yenisini başlatır.','The Listen button in the Speaking coach now plays the model phrase reliably. Replaying while audio is active cancels the previous utterance safely before starting the new one.'],
  ['Oynatma sırasında düğmede durum gösterilir. Ses başlatılamazsa veya tarayıcı seslendirmeyi desteklemiyorsa açıklayıcı bir bildirim çıkar; sayfadan ayrılırken ses durdurulur.','The button shows playback status while speaking. If audio cannot start or the browser does not support speech, a clear message appears; playback stops when you leave the page.']
@@ -3713,13 +3720,14 @@ function notificationCopy(item){
  if(item.type==='progress')return {title:tr()?'Yüzdelik sayın sıfırlanmak üzere':'Your percentage is about to reset',body:tr()?'Yarın da etkileşim girmezseniz yüzdelik sayınız %1’e sıfırlanacaktır.':'If you do not interact tomorrow, your percentage will reset to 1%.'};
  return {title:tr()?'Yeniden odaklanma zamanı':'Time to focus again',body:tr()?'Molan bitti; yeni odak oturumun başladı.':'Your break is over; a new focus session has started.'};
 }
+function hasUnreadNotifications(owner){return owner.notifications.some(item=>!item.read)}
 function notificationButton(){
- const owner=ensureNoticeState(),unread=owner.notifications.some(item=>!item.read)||!owner.noticeDelivered['release:'+SITE_RELEASE];
+ const owner=ensureNoticeState(),unread=hasUnreadNotifications(owner);
  return `<button type="button" id="notification-toggle" class="notification-toggle ${unread?'has-unread':''}" onclick="openNotifications()" aria-haspopup="dialog" aria-label="${tr()?'Bildirimler':'Notifications'}${unread?(tr()?', yeni bildirim var':', new notifications'):''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span class="notification-dot" aria-hidden="true"></span></button>`;
 }
 function updateNotificationBadge(){
  const button=document.getElementById('notification-toggle');if(!button)return;
- const unread=ensureNoticeState().notifications.some(item=>!item.read);
+ const unread=hasUnreadNotifications(ensureNoticeState());
  button.classList.toggle('has-unread',unread);button.setAttribute('aria-label',(tr()?'Bildirimler':'Notifications')+(unread?(tr()?', yeni bildirim var':', new notifications'):''));
 }
 function removeTopNotification(banner){
@@ -4131,10 +4139,28 @@ function expireTimedRecords(now=Date.now()){
  }
  if(changed)save();return changed;
 }
+function pruneStaleNotifications(){
+ if(!A||view!=='app'||document.visibilityState!=='visible')return false;
+ const owner=ensureNoticeState(),study=globalThis.IYE?.scope(A)??A,english=!!globalThis.IYE?.active();
+ const pendingToday=english?null:(Array.isArray(A.tasks)?A.tasks.filter(task=>task.s!=='done'&&task.s!=='miss').length:0);
+ const stale=[];
+ for(const item of [...owner.notifications]){
+  if(item.type==='tasks'&&pendingToday===0)stale.push(item.id);
+  else if(item.type==='project'&&item.data?.english){
+   const rid=String(item.id).replace(/^english:/,''),r=study?.reminders?.[rid];
+   if(!r||r.archivedAt||r.status)stale.push(item.id);
+  }else if(item.type==='project'){
+   const parts=String(item.id).split(':'),pid=parts[1]||'',due=Number(parts[2]),project=(A.projects||[]).find(p=>String(p.id||'')===pid);
+   if(!project||project.archivedAt||projectReminderDeleted(project)||(Number.isFinite(due)&&project.reviewDueAt!==due&&projectReminderTime({...project,reminderEnabled:true})!==due))stale.push(item.id);
+  }
+ }
+ for(const id of stale)deleteNotification(id);
+ return stale.length>0;
+}
 function checkAppReminders(now=Date.now()){
- if(globalThis.IYE?.active()){if(expireTimedRecords(now)&&pg==='pc'&&!document.querySelector('#fn-text')?.value)P.pc();return IYE.reminders()}
+ if(globalThis.IYE?.active()){if(expireTimedRecords(now)&&pg==='pc'&&!document.querySelector('#fn-text')?.value)P.pc();ensureReleaseNotification();pruneStaleNotifications();return IYE.reminders()}
  if(!A||view!=='app'||document.visibilityState!=='visible')return;
- const owner=ensureNoticeState();ensureReleaseNotification();
+ const owner=ensureNoticeState();ensureReleaseNotification();pruneStaleNotifications();
  checkProgressResetReminder(now,A);
  const expired=expireTimedRecords(now);if(expired&&['home','pc'].includes(pg))renderPage();
  if(owner.notificationPrefs.tasks!==false){
@@ -5312,6 +5338,56 @@ function dailyFactCard(){
   +(tr()?'Kaynak':'Source')+': '+esc(fact.source)+'</a></section>';
 }
 
+const NURKAN_LIMIT=10;
+function nurkanUsage(){
+ const key=istanbulDayKey();
+ if(!A.aiUsage||typeof A.aiUsage!=='object'||A.aiUsage.day!==key)A.aiUsage={day:key,count:0};
+ if(!Number.isInteger(A.aiUsage.count)||A.aiUsage.count<0)A.aiUsage.count=0;
+ return A.aiUsage;
+}
+function nurkanLeft(){return Math.max(0,NURKAN_LIMIT-nurkanUsage().count)}
+function nurkanSummary(){
+ const tasks=Array.isArray(A.tasks)?A.tasks:[],todayKey=istanbulDayKey();
+ const pending=tasks.filter(x=>taskStatus(x)==='pending'),done=tasks.filter(x=>taskStatus(x)==='done').length;
+ const focusToday=(Array.isArray(A.focusHistory)?A.focusHistory:[]).filter(r=>r?.completed===true&&Number.isFinite(r.at)&&istanbulDayKey(new Date(r.at))===todayKey);
+ const focusMin=Math.floor(focusToday.reduce((n,r)=>n+Number(r.seconds||0),0)/60);
+ const projects=(A.projects||[]).filter(p=>p&&!p.archivedAt&&!projectReminderDeleted(p)).sort((a,b)=>String(a.d||'').localeCompare(String(b.d||'')));
+ return {pending,done,focusMin,focusToday:focusToday.length,nextProject:projects[0]||null,backlog:Array.isArray(A.backlog)?A.backlog:[],tomorrow:tomorrowPlanning()};
+}
+function nurkanSuggestion(s){
+ if(s.pending.length)return (tr()?'Önce şunu tamamla: ':'Finish this first: ')+s.pending[0].t;
+ if(s.backlog.length)return (tr()?'Bugüne eklemek için birikiminden şunu seç: ':'Pick this backlog item for today: ')+s.backlog[0];
+ if(s.tomorrow.unlocked)return tr()?'Bugünkü plan kapandı; yarın için plan yapabilirsin.':'Today is wrapped up; you can plan for tomorrow.';
+ return tr()?'Bugüne küçük, tek bir görev ekleyip başlat.':'Add one small task for today and start it.';
+}
+function nurkanAnswer(query){
+ const s=nurkanSummary(),q=String(query||'').toLocaleLowerCase('tr');
+ if(/odak|focus|pomodoro|seans|mola/.test(q))return tr()?`Bugün ${s.focusMin} dakika odaklandın (${s.focusToday} seans). ${nurkanSuggestion(s)}`:`You focused ${s.focusMin} minutes today (${s.focusToday} session(s)). ${nurkanSuggestion(s)}`;
+ if(/proje|project/.test(q))return s.nextProject?(tr()?'En yakın projen: '+s.nextProject.n+' · '+s.nextProject.d+'.':'Your next project: '+s.nextProject.n+' · '+s.nextProject.d+'.'):(tr()?'Aktif proje hatırlatman yok.':'You have no active project reminder.');
+ if(/birikim|backlog/.test(q))return s.backlog.length?tr()?`Birikiminde ${s.backlog.length} öğe var: ${s.backlog.slice(0,3).join(' · ')}. ${nurkanSuggestion(s)}`:`You have ${s.backlog.length} backlog item(s): ${s.backlog.slice(0,3).join(' · ')}. ${nurkanSuggestion(s)}`:tr()?'Birikimin boş.':'Your backlog is empty.';
+ if(/yarın|yarin|tomorrow|plan/.test(q))return tr()?`Bugün ${s.tomorrow.done}/${s.tomorrow.total} görev tamamlandı. ${s.tomorrow.unlocked?'Yarın planlaması açık.':'Yarın planlaması için bugünkü tüm görevleri tamamla.'}`:`Today ${s.tomorrow.done}/${s.tomorrow.total} tasks completed. ${s.tomorrow.unlocked?'Tomorrow planning is open.':'Finish all of today’s tasks to plan for tomorrow.'}`;
+ if(/günlük|gunluk|journal/.test(q)){const entry=A.journal?.[istanbulDayKey()];return entry?.text?tr()?'Bugünkü günlüğün kayıtlı.':'Today’s journal is saved.':tr()?'Bugün henüz günlük yazmadın.':'You have not written today’s journal yet.'}
+ if(/bugün|bugun|today|ne yap|öner|oner|suggest|görev|gorev|task|kalan|kaç/.test(q))return tr()?`Bugün ${s.done} görev tamamlandı, ${s.pending.length} görev bekliyor${s.pending.length?': '+s.pending.slice(0,3).map(x=>x.t).join(' · '):''}. ${nurkanSuggestion(s)}`:`Today ${s.done} task(s) completed, ${s.pending.length} pending${s.pending.length?': '+s.pending.slice(0,3).map(x=>x.t).join(' · '):''}. ${nurkanSuggestion(s)}`;
+ return tr()?`Kayıtlarına göre özet: ${s.pending.length} bekleyen görev, ${s.backlog.length} birikim, bugün ${s.focusMin} dakika odak. Bilmediğim konuda uydurmam; görevlerim, birikim, odak, proje, yarın planı veya günlük diye sorabilirsin.`:`From your records: ${s.pending.length} pending task(s), ${s.backlog.length} backlog item(s), ${s.focusMin} focus minutes today. I will not invent things I do not know; ask about tasks, backlog, focus, projects, tomorrow’s plan or your journal.`;
+}
+function nurkanCard(){
+ if(!A)return '';
+ const s=nurkanSummary();
+ const summary=tr()?`Bugün ${s.done} tamamlanan, ${s.pending.length} bekleyen görev · ${s.focusMin} dk odak · ${s.backlog.length} birikim`:`Today ${s.done} completed, ${s.pending.length} pending · ${s.focusMin} min focus · ${s.backlog.length} backlog`;
+ return `<section class="card" id="nur-assistant"><div class="row report-heading"><h2>Nurkan <small>v0.0.1 (beta)</small></h2><span class="mut" id="nur-left">${nurkanLeft()}/${NURKAN_LIMIT} · ${tr()?'bugünkü hak':'left today'}</span></div><p class="mut">${tr()?'Yalnızca bu hesabın Day kayıtlarına bakar; verini dışarı göndermez. Bilmediği konuda uydurmaz.':'Uses only this account’s Day records; your data never leaves your device. It will not invent answers.'}</p><p id="nur-summary">${esc(summary)}</p><p><b>${tr()?'Öneri':'Suggestion'}:</b> ${esc(nurkanSuggestion(s))}</p><div class="row"><input id="nur-q" type="text" maxlength="300" aria-label="${tr()?'Nurkan’a soru':'Ask Nurkan'}" placeholder="${tr()?'Örn. bugün ne yapayım?':'E.g. What should I do today?'}" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.click()}"><button type="button" class="g s" onclick="askNurkan()">${tr()?'Nurkan’a sor':'Ask Nurkan'}</button></div><p id="nur-answer" role="status"></p></section>`;
+}
+function askNurkan(){
+ const input=document.getElementById('nur-q'),out=document.getElementById('nur-answer');
+ if(!A||!input||!out)return;
+ const query=String(input.value||'').trim();
+ if(!query){out.textContent=tr()?'Bir soru yaz.':'Write a question.';return}
+ const usage=nurkanUsage();
+ if(usage.count>=NURKAN_LIMIT){out.textContent=tr()?'Bugünkü Nurkan hakkın doldu. Hak Türkiye saatiyle yarın yenilenir.':'Today’s Nurkan limit is reached. It resets tomorrow (Türkiye time).';return}
+ usage.count++;save();
+ out.textContent=nurkanAnswer(query);
+ const left=document.getElementById('nur-left');if(left)left.textContent=nurkanLeft()+'/'+NURKAN_LIMIT+' · '+(tr()?'bugünkü hak':'left today');
+ input.focus({preventScroll:true});
+}
 P.home=()=>{
   if(globalThis.IYE?.route('home'))return;
   expireTimedRecords();
@@ -5331,7 +5407,7 @@ P.home=()=>{
   }).join('');
   M(`${globalThis.IYE?.launch()||''}<div class="card iy-quote" data-day="${istanbulDayKey()}" data-lang="${tr()?'tr':'en'}"><div class="mut">${t('quoteOfTheDay')}</div><h2>“${esc(q)}”</h2></div>
   ${dailyFactCard()}${A.authUid?`<div class="card sync-home"><button type="button" class="g" onclick="IYReconcile.show()">${tr()?'Bekleyen kayıtları incele':'Review pending entries'}</button></div>`:''}<div class="card"><h2>${t('dailyReport')} — ${fmt(today())}</h2><p>${dn}/${it.length} ${t('tasksDone')} · ${t('total')} <b data-progress-number>%${pct()}</b></p><div class="bar"><i style="width:${it.length?dn/it.length*100:0}%"></i></div><p class="mut">${A.progressPolicy==='activity-7d-v1'?(tr()?'İlk gün %1. Her gün bir puan artar. Yedi gün etkileşim olmayınca veya %100’den sonra %1’e döner.':'Start at 1% and gain one point each day. Reset to 1% after seven days without interaction or after 100%.'):t('pctHint')}</p></div>
-  <div class="card iy-journal"><h2>${tr()?'Kısa günlük':'Daily journal'}</h2><p class="mut">${tr()?'Bugünün kısa notu; Raporlar → Geçmiş özet bölümünde saklanır.':'Today\'s note appears in Reports → Past summary.'}</p><textarea id="journal-input" rows="4" maxlength="2000" aria-describedby="journal-input-error" oninput="updateJournalCounter(this);clearInputError(this,'journal-input-error')" placeholder="${tr()?'Bugün neler oldu?':'How was your day?'}"></textarea><p id="journal-input-error" class="report-field-error" role="status" aria-live="polite"></p><div class="row"><button onclick="saveJournal()">${t('save')}</button><span class="mut" id="journal-counter" aria-live="polite">0/2000</span></div></div>
+  ${nurkanCard()}<div class="card iy-journal"><h2>${tr()?'Kısa günlük':'Daily journal'}</h2><p class="mut">${tr()?'Bugünün kısa notu; Raporlar → Geçmiş özet bölümünde saklanır.':'Today\'s note appears in Reports → Past summary.'}</p><textarea id="journal-input" rows="4" maxlength="2000" aria-describedby="journal-input-error" oninput="updateJournalCounter(this);clearInputError(this,'journal-input-error')" placeholder="${tr()?'Bugün neler oldu?':'How was your day?'}"></textarea><p id="journal-input-error" class="report-field-error" role="status" aria-live="polite"></p><div class="row"><button onclick="saveJournal()">${t('save')}</button><span class="mut" id="journal-counter" aria-live="polite">0/2000</span></div></div>
   <div class="card"><div class="row"><h2>${t('projectReminders')}</h2><button type="button" class="g s" id="timed-archive-projects-trigger" data-timed-archive-trigger onclick="showTimedArchive('projects')">${timedArchiveButtonText('projects')}</button></div>${reminderDeadline()}${pr||'<p class="mut">'+t('noProjects')+'</p>'}<form class="project-add" novalidate onsubmit="event.preventDefault();addProj()"><div class="validation-field"><textarea id="pn" rows="1" maxlength="40" oninput="clearInputError(this,'project-add-error')" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();this.form.requestSubmit()}" aria-label="${t('projectName')}" aria-describedby="project-add-error" placeholder="${t('projectName')}" required></textarea><p id="project-add-error" class="project-add-error report-field-error" role="status" aria-live="polite"></p></div><div class="project-date-field"><label for="pd">${tr()?'Proje tarihi':'Project date'}</label><input id="pd" type="date" oninput="clearInputError(this,'project-date-error')" min="${today()}" aria-label="${tr()?'Proje tarihi':'Project date'}" aria-describedby="project-date-error" required><p id="project-date-error" class="report-field-error" role="status" aria-live="polite"></p></div><button type="submit">${t('add')}</button></form><p class="mut reminder-help">${tr()?'Varsayılan hatırlatma: proje günü Türkiye saatiyle 09.00. Her projenin Hatırlatma düğmesinden saati değiştirebilirsin.':'Default reminder: 09:00 Türkiye time on the project date. Use each project’s Reminder button to change it.'}</p></div>`);
   iyGlassDecorate(document.getElementById('mn'));
   if(typeof IYFacts!=='undefined')IYFacts.refresh(istanbulDayKey(),tr());
@@ -5409,7 +5485,7 @@ function fixTodoData(){
   if(!Array.isArray(study.backlog))study.backlog=study.backlog&&typeof study.backlog==='object'?Object.values(study.backlog):[];
   study.backlog=study.backlog.map(txt).filter(Boolean);
   if(!Array.isArray(study.backlogArchive))study.backlogArchive=[];
-  if(study.backlog.length>10){study.backlogArchive.push(...study.backlog.splice(0,study.backlog.length-10));save()}
+  if(study.backlog.length>10){const overflow=study.backlog.splice(0,study.backlog.length-10);study.backlogArchive.push(...overflow.map(t=>({t,day:study.day||today(),at:Date.now()})));save()}
   if(!study.hist||typeof study.hist!=='object')study.hist={};
 }
 P.todo=()=>{
@@ -5422,7 +5498,7 @@ P.todo=()=>{
   const planned=(study.plans?.[next]||[]).map((name,i)=>`<div class="task"><span>${esc(name)}</span><button class="g s d" onclick="removePlan(${i})" ${unlocked?'':'disabled'}>${t('delete')}</button></div>`).join('');
   const bl=study.backlog.map((bt,i)=>`<div class="task"><span>${esc(bt)}</span><button class="g s" onclick="fromBack(${i})">${t('addToToday')}</button><button class="g s d" onclick="(globalThis.IYE?.scope(A)??A).backlog.splice(${i},1);save();P.todo()">${t('delete')}</button></div>`).join('');
 
-  const archivedBacklog=(study.backlogArchive||[]).map((bt,i)=>({bt,i})).reverse().map(({bt,i})=>`<div class="task"><span>${esc(bt)}</span><button class="g s" onclick="fromBack(${i},true)">${t('addToToday')}</button></div>`).join('');
+  const archivedBacklog=backlogArchiveMarkup(study);
   const dayFinished=unlocked;
   const planHint=total<minimum
     ?(tr()?`Yarını planlamak için en az ${minimum} görev ekle ve hepsini tamamla. Eklenen görevler ${total}/${minimum}.`:`Add at least ${minimum} tasks today and complete them all to plan for tomorrow. Tasks added ${total}/${minimum}.`)
@@ -5438,7 +5514,7 @@ P.todo=()=>{
   <div class="card"><h2>${tr()?'Yarın için planlama':'Plan for tomorrow'} · ${fmt(next)}</h2><p class="mut" id="tomorrow-hint">${planHint}</p><div id="tomorrow-plans">${planned||'<p class="mut">'+(tr()?'Henüz plan yok.':'No plans yet.')+'</p>'}</div><div class="tomorrow-plan-add"><textarea rows="1" class="task-compose" id="plan-input" aria-describedby="tomorrow-hint plan-input-error" oninput="clearInputError(this,'plan-input-error')" ${unlocked?'':'disabled'} maxlength="120" placeholder="${tr()?'Yarın ne yapacaksın?':'Tomorrow\'s task'}" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();addTomorrowPlan()}"></textarea><button onclick="addTomorrowPlan()" ${unlocked?'':'disabled'}>${tr()?'Yarına ekle':'Add tomorrow'}</button></div><p id="plan-input-error" class="report-field-error" role="status" aria-live="polite"></p></div>
   <div class="card backlog-active"><h2>${t('backlog')} (${study.backlog.length}/10)</h2>
     ${bl||'<p class="mut">'+t('noRecords')+'</p>'}
-    <button type="button" class="s move-all-today" onclick="moveBacklogToday()" ${bl?'':'disabled'}>${tr()?'Hepsini bugüne taşı':'Move all to today'}</button>
+    <div class="row backlog-actions" style="display:flex"><button type="button" class="s move-all-today" onclick="moveBacklogToday()" ${bl?'':'disabled'}>${tr()?'Hepsini bugüne taşı':'Move all to today'}</button><button type="button" class="g s" onclick="moveBacklogToArchive()" ${bl?'':'disabled'}>${tr()?'Hepsini arşive taşı':'Move all to archive'}</button><button type="button" class="g s d" onclick="confirmDeleteAllBacklog()" ${bl?'':'disabled'}>${tr()?'Hepsini sil':'Delete all'}</button></div>
   </div>
   <section class="card backlog-archive"><details class="${study.backlogArchive?.length?'iy-folder':''}"><summary>${tr()?'Birikim arşivi':'Backlog archive'} · ${(study.backlogArchive||[]).length}</summary><div class="backlog-archive-list">${archivedBacklog||'<p class="mut">'+t('noRecords')+'</p>'}</div>${archivedBacklog?`<button class="g s" onclick="moveBacklogToday(true)">${tr()?'Hepsini bugüne taşı':'Move all to today'}</button>`:''}</details></section>`);
 };
@@ -5613,13 +5689,82 @@ function tomorrowPlanning(){
   const total=tasks.length,done=tasks.filter(task=>task.done).length;
   return {done,total,minimum,unlocked:total>=minimum&&done===total};
 }
+function backlogText(entry){return typeof entry==='string'?entry:String(entry?.t||entry?.text||entry?.title||'')}
+function backlogDay(entry){
+ const d=typeof entry==='object'&&entry?String(entry.day||''):'';
+ if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;
+ const at=typeof entry==='object'&&entry?Number(entry.at):NaN;
+ return Number.isFinite(at)&&at>0?istanbulDayKey(new Date(at)):null;
+}
+function backlogArchiveMarkup(study){
+ const entries=(study.backlogArchive||[]).map((entry,i)=>({i,text:backlogText(entry),day:backlogDay(entry)})).filter(x=>x.text);
+ if(!entries.length)return '';
+ const months=new Map();
+ for(const e of entries){
+  const monthKey=e.day?e.day.slice(0,7):'undated',dayKey=e.day||'undated';
+  if(!months.has(monthKey))months.set(monthKey,new Map());
+  const days=months.get(monthKey);
+  if(!days.has(dayKey))days.set(dayKey,[]);
+  days.get(dayKey).push(e);
+ }
+ const now=istanbulDayKey();
+ const monthTitle=key=>key==='undated'?(tr()?'Eski kayıtlar':'Older records'):key===now.slice(0,7)?(tr()?'Bu ay':'This month'):new Date(key+'-15T12:00:00Z').toLocaleDateString(tr()?'tr-TR':'en-US',{month:'long',year:'numeric'});
+ return [...months].sort(([a],[b])=>a==='undated'?1:b==='undated'?-1:b.localeCompare(a)).map(([key,days])=>{
+  const count=[...days.values()].reduce((n,items)=>n+items.length,0),custom=study.backlogFolderNames?.[key]||'';
+  const dayGroups=[...days].sort(([a],[b])=>b.localeCompare(a)).map(([dayKey,items])=>{
+   const label=dayKey==='undated'?(tr()?'Tarihsiz':'Undated'):fmt(dayKey);
+   const rows=items.slice().reverse().map(({i,text})=>`<div class="task"><span>${esc(text)}</span><button class="g s" onclick="fromBack(${i},true)">${t('addToToday')}</button><button class="g s d" onclick="deleteBacklogArchiveEntry(${i})" aria-label="${esc(t('delete'))} · ${esc(text)}">🗑</button></div>`).join('');
+   return `<details class="report-day backlog-day"><summary><span>${esc(label)}</span><small>${items.length}</small></summary><div class="backlog-archive-list">${rows}</div></details>`;
+  }).join('');
+  return `<details class="iy-folder backlog-folder"><summary><span class="folder-label">${esc(custom||monthTitle(key))}</span> · ${count}</summary><form class="row" onsubmit="event.preventDefault();renameBacklogFolder(this,'${key}')" style="margin:.65rem 0"><input name="folder" maxlength="48" aria-label="${tr()?'Klasör adı':'Folder name'}" placeholder="${esc(monthTitle(key))}" value="${esc(custom)}"><button type="submit" class="g s">${tr()?'Adı değiştir':'Rename'}</button></form>${dayGroups}</details>`;
+ }).join('');
+}
+function renameBacklogFolder(form,key){
+ const study=globalThis.IYE?.scope(A)??A;
+ if(!A||!form?.isConnected||(!['undated'].includes(key)&&!/^\d{4}-\d{2}$/.test(key)))return;
+ const label=String(form.elements.folder?.value||'').trim().slice(0,48);
+ if(!study.backlogFolderNames||typeof study.backlogFolderNames!=='object'||Array.isArray(study.backlogFolderNames))study.backlogFolderNames={};
+ study.backlogFolderNames[key]=label;
+ form.closest('details')?.querySelector('.folder-label')?.replaceChildren(document.createTextNode(label||form.elements.folder.placeholder));
+ if(form.elements.folder)form.elements.folder.value=label;
+ save();
+}
+function deleteBacklogArchiveEntry(i){
+ const study=globalThis.IYE?.scope(A)??A;
+ if(!A||pg!=='todo'||!Array.isArray(study?.backlogArchive)||!study.backlogArchive[i])return;
+ study.backlogArchive.splice(i,1);save();P.todo();
+}
+function moveBacklogToArchive(){
+ const study=globalThis.IYE?.scope(A)??A;
+ if(!A||pg!=='todo'||!Array.isArray(study?.backlog)||!study.backlog.length)return;
+ const dayKey=study.day===today()?study.day:today(),now=Date.now();
+ const items=study.backlog.splice(0,study.backlog.length).map(entry=>({t:backlogText(entry),day:dayKey,at:now})).filter(x=>x.t);
+ if(!Array.isArray(study.backlogArchive))study.backlogArchive=[];
+ study.backlogArchive.push(...items);
+ const saved=recordActivity();P.todo();
+ if(saved===true)toast(tr()?items.length+' birikim öğesi arşive taşındı.':'Moved '+items.length+' backlog item(s) to the archive.',null,true,'saved');
+}
+let backlogDeleteOwner=null;
+function confirmDeleteAllBacklog(){
+ const study=globalThis.IYE?.scope(A)??A;
+ if(!A||pg!=='todo'||!study?.backlog?.length)return;
+ backlogDeleteOwner=A;
+ openModal('backlog-delete-all',`<h2>${tr()?'Emin misin?':'Are you sure?'}</h2><p>${tr()?study.backlog.length+' birikim öğesinin hepsi kalıcı olarak silinecek. Bu işlem geri alınamaz.':'All '+study.backlog.length+' backlog item(s) will be permanently deleted. This cannot be undone.'}</p><div class="row"><button onclick="deleteAllBacklogItems()">${t('yes')}</button><button class="g" onclick="closeModal('backlog-delete-all')">${t('no')}</button></div>`);
+}
+function deleteAllBacklogItems(){
+ const study=globalThis.IYE?.scope(A)??A;
+ if(!A||A!==backlogDeleteOwner||pg!=='todo'||!study?.backlog?.length){closeModal('backlog-delete-all');return}
+ const count=study.backlog.length;study.backlog=[];
+ const saved=recordActivity();closeModal('backlog-delete-all');P.todo();
+ if(saved===true)toast(tr()?count+' birikim öğesi silindi.':'Deleted '+count+' backlog item(s).');
+}
 function moveBacklogToday(archived=false){
   const study=globalThis.IYE?.scope(A)??A;
  const key=archived?'backlogArchive':'backlog';
  if(!A||pg!=='todo'||!Array.isArray(study[key])||!study[key].length)return;
  if(study.day!==today()){roll();P.todo();return}
  const now=Date.now();
- const tasks=study[key].map((t,i)=>({id:rndHex(16),t,s:'',createdAt:now+i}));
+ const tasks=study[key].map((entry,i)=>({id:rndHex(16),t:backlogText(entry),s:'',createdAt:now+i}));
  study.tasks=study.tasks.concat(tasks);
  study[key]=[];
  const saved=recordActivity();
@@ -5629,13 +5774,13 @@ function moveBacklogToday(archived=false){
 function fromBack(i,archived=false){
   const study=globalThis.IYE?.scope(A)??A;
   const list=archived?study?.backlogArchive:study?.backlog;if(!Array.isArray(list)||!Number.isInteger(i)||!list[i])return;
+  const task=backlogText(list[i]);if(!task)return;
   if(allTodayTasksArchived()){
-    const task=list[i];
     // Planning can fail at the 100-task limit; never remove backlog before success.
     if(!pushTomorrowPlan(task))return;
     list.splice(i,1);recordActivity();P.todo();return;
   }
-  study.tasks.push({id:rndHex(16),t:list[i],s:'',createdAt:Date.now()});list.splice(i,1);recordActivity();P.todo();
+  study.tasks.push({id:rndHex(16),t:task,s:'',createdAt:Date.now()});list.splice(i,1);recordActivity();P.todo();
 }
 function delT(i){
   const study=globalThis.IYE?.scope(A)??A;if(study.day!==today()){shell();return}if(!study.tasks[i])return;study.tasks.splice(i,1);archiveFinishedTasks();vibrateTask();recordActivity();P.todo()}

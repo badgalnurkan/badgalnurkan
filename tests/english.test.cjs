@@ -66,6 +66,38 @@ test('Speaking coach listen plays directly, recovers after cancel and explains p
  assert.match(src,/function go\(key,value=0\)\{[\s\S]*?stopSpeech\(\);/);
  assert.match(css,/#iye-coach \[data-en="listen"\]\{inline-size:6\.75rem/);
  assert.match(css,/#iye-coach \[data-en="listen"\]\.is-speaking/);
+ assert.match(body,/voiceschanged/);
+ assert.match(body,/utterance\.lang=String\(voice\.lang/);
+ assert.match(src,/function primeSpeechVoices\(\)/);
+ assert.match(src,/function coach\(w\)\{\s*primeSpeechVoices\(\);/);
+});
+test('YÖKDİL field labels stay on the YÖKDİL target only',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const src=fs.readFileSync(path.join(__dirname,'..','english.js'),'utf8');
+ assert.match(src,/function paperName\(r\)\{return \[r\.target\|\|'Main Approach',r\.target==='YÖKDİL'\?fieldName\(r\.field\):''\]/);
+ assert.match(src,/papers\.sectionsFor\(w\.target,w\.target==='YÖKDİL'\?w\.field:null\)/);
+});
+test('English report questions can be deleted and lesson journals delete permanently',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const src=fs.readFileSync(path.join(__dirname,'..','english.js'),'utf8');
+ assert.match(src,/data-en="review-delete"/);
+ assert.match(src,/case 'review-delete':/);
+ assert.match(src,/data-en="review-entry-delete"/);
+ assert.match(src,/case 'review-entry-delete':/);
+ assert.match(src,/function lessonAlive\(w,key,r\)/);
+ assert.match(src,/w\.deletedLessons/);
+ assert.match(src,/button\('journal-delete',lang\('Kalıcı sil','Delete permanently'\),key,'g s d'\)/);
+ assert.match(src,/function pruneDeletedLessons\(w\)/);
+});
+test('Badgal assistant is local, versioned and daily-limited',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const src=fs.readFileSync(path.join(__dirname,'..','english.js'),'utf8');
+ assert.match(src,/const BADGAL_LIMIT=10;/);
+ assert.ok(src.includes('Badgal <small>v0.0.1 (beta)</small>'));
+ assert.match(src,/function badgalChecks\(w\)/);
+ assert.match(src,/badgalUsage\(w\)/);
+ assert.match(src,/Journal|data-en="badgal-ask"/);
+ assert.match(src,/case 'badgal-ask':/);
 });
 test('English drafts and Day changes merge independently. One account cannot mix quiz questions from two concurrent exams',()=>{
  const base={english:initial(day),tasks:[{t:'Day'}]},a=structuredClone(base),b=structuredClone(base);
