@@ -1,3 +1,9 @@
+# 31 Aralık 2026 — v1.5.5
+
+Modern cam görünümü karşılama, giriş ve ana kart yüzeylerine uygulandı. Masaüstü ve mobil düzenlerde cam katmanları, boşluklar, tipografik hiyerarşi ve okunabilirlik için kod incelemesi yapıldı. Supabase doğrulaması, RLS, kullanıcı verileri, rapor takvimi kuralları ve yerel AI davranışı tasarım dışı tutuldu.
+
+`npm test`: 534/534 Node testi geçti. `python scripts/build-preview.py`: statik uygulama ve izole duyarlı önizleme başarıyla derlendi. Playwright driver ve tarayıcılar bu sürüm için geri yüklenmiş olsa da desteklenen `npm run test:e2e` çalıştırması henüz tamamlanmadı. İzole önizlemede fiziksel cihaz görüntüsü, Chrome/Firefox/WebKit sonuçları ve canlı Supabase gerçek hesap doğrulaması bu ortamın dışında kalabilir.
+
 # 31 Aralık 2026 — v1.5.4 (beta)
 
 534/534 Node testi geçti (7 yeni `tests/local-ai.test.cjs` dahil). `ai-assistant/core.js`, `ui.js` ve `worker.mjs` sözdizimi kontrolleri geçti; `python scripts/build-preview.py` yeni dosyaları `dist/ai-assistant/` altına kopyaladı. Mevcut Chromium `release.browser` paketi dört grup olarak tüm PASS satırlarıyla geçti; yeni betiklerin mevcut kart/akışlara etkisi olmadığı doğrulandı.
