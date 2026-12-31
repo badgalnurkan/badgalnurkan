@@ -18,7 +18,21 @@
  *   {type:'error', requestId?, code, message}
  *   {type:'disposed'}
  */
-import { pipeline, TextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/dist/transformers.web.min.js';
+let pipeline = null;
+let TextStreamer = null;
+let runtimePromise = null;
+
+const CDN_RUNTIME = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/dist/transformers.web.min.js';
+
+async function ensureRuntime() {
+  if (pipeline && TextStreamer) return;
+  if (!runtimePromise) runtimePromise = import(CDN_RUNTIME).then(mod => {
+    pipeline = mod.pipeline;
+    TextStreamer = mod.TextStreamer;
+    if (!pipeline || !TextStreamer) throw new Error('TRANSFORMERS_RUNTIME_EXPORT_MISSING');
+  }).catch(error => { runtimePromise = null; throw error; });
+  await runtimePromise;
+}
 
 let pipe = null;
 let loadedModelId = null;
@@ -79,6 +93,8 @@ async function loadModel(model) {
   // Hard guarantee: never keep two models in memory.
   await disposePipeline();
   resetProgress();
+  post({ type: 'status', stage: 'runtime', modelId: model.id });
+  await ensureRuntime();
   post({ type: 'status', stage: 'download', modelId: model.id });
 
   const next = await pipeline('text-generation', model.hf, {
@@ -160,6 +176,9 @@ self.onmessage = async (event) => {
   const message = event.data || {};
   try {
     switch (message.type) {
+      case 'ping':
+        post({ type: 'pong' });
+        break;
       case 'load':
         await loadModel(message.model);
         break;

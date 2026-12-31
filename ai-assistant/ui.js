@@ -338,11 +338,14 @@
     worker.onmessage = onWorkerMessage;
     worker.onerror = (event) => {
       state.loading = false; state.generating = false;
-      addSystemMessage(t('Model işçisi başlatılamadı. CDN veya CSP engeli olabilir; sayfayı yenileyip tekrar dene.',
-        'The model worker failed to start. A CDN or CSP block may be the cause; reload and try again.'));
+      const detail = event && (event.message || event.filename);
+      addSystemMessage(t(
+        'Model işçisi başlatılamadı. Tarayıcı CSP/worker veya CDN modülünü engelliyor' + (detail ? ': ' + detail : '.') + ' Blob veya Vercel CSP ayarlarını kontrol et ve sayfayı yenile.',
+        'The model worker could not start. The browser may be blocking the worker via CSP or the CDN module' + (detail ? ': ' + detail : '.') + '. Check Blob/Vercel CSP settings and reload.'));
       renderAll();
       if (event) event.preventDefault && event.preventDefault();
     };
+    worker.postMessage({ type: 'ping' });
     return worker;
   }
 
