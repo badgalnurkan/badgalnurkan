@@ -10,7 +10,7 @@ Stub Worker ile Chrome, Playwright Firefox ve WebKit üzerinde; onay öncesi Wor
 
 # 31 Aralık 2026 — v1.5.3 (beta)
 
-527/527 Node testi geçti. Nurkan (Day) ve Badgal (English) asistanları v1.0.0’ya yükseltildi ve gerçek bir model sunucusuyla yanıt veriyor. Kullanıcının ekran kartı (WebGL/GPU) ve depolama kotasına göre model boyutu (küçük/orta/büyük) seçiliyor; `supabase/functions/ai-assistant` Edge Function JWT doğrulaması yapar ve `AI_MODEL_SERVER_URL` ile yapılandırılmış model sunucusuna iletişim kurar. Sunucu yapılandırılmadıysa yerel akıllı yanıta düşer. Günlük hak limiti 10’dan 25’e çıkarıldı. İkisi de yalnızca oturumdaki hesabın kendi kayıtlarını işler, veri dışarı göndermez, bilmediği konuda uydurmaz.
+535/535 Node testi geçti. Nurkan (Day) ve Badgal (English) asistanları v1.0.0’ya yükseltildi ve gerçek bir model sunucusuyla yanıt veriyor. Kullanıcının ekran kartı (WebGL/GPU) ve depolama kotasına göre model boyutu (küçük/orta/büyük) seçiliyor; `supabase/functions/ai-assistant` Edge Function JWT doğrulaması yapar ve `AI_MODEL_SERVER_URL` ile yapılandırılmış model sunucusuna iletişim kurar. Sunucu yapılandırılmadıysa yerel akıllı yanıta düşer. Günlük hak limiti 10’dan 25’e çıkarıldı. İkisi de yalnızca oturumdaki hesabın kendi kayıtlarını işler, veri dışarı göndermez, bilmediği konuda uydurmaz.
 
 Yıllık rapora karakter sayacı (`/400`), soru silme düğmesi, rastgele soru karışımı ve kendi soru yazma (`addAnnualOwnQ`) eklendi. Haftalık/aylık raporlardaki tekrarlamasız üç-bölümlü rastgele soru karışımı korundu. İlerleme takvim noktaları English’le uyumlu ortalama boyuta küçültüldü.
 
