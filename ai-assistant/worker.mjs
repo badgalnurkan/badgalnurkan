@@ -176,6 +176,9 @@ self.onmessage = async (event) => {
   const message = event.data || {};
   try {
     switch (message.type) {
+      case 'ping':
+        post({ type: 'pong' });
+        break;
       case 'load':
         await loadModel(message.model);
         break;

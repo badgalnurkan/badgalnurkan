@@ -20,13 +20,17 @@ test('local AI registry pins exact verified Hugging Face IDs and Transformers ve
   assert.equal(C.getModel('qwen').hf, 'onnx-community/Qwen3.5-2B-ONNX');
 });
 
-test('worker lazy-loads pinned CDN runtime only when model loading starts', () => {
+test('worker lazy-loads pinned CDN runtime only when model loading starts and supports blob CSP ping', () => {
   const fs = require('node:fs'), path = require('node:path');
   const worker = fs.readFileSync(path.join(__dirname, '..', 'ai-assistant', 'worker.mjs'), 'utf8');
   assert.ok(!worker.startsWith("import { pipeline"), 'worker has no top-level CDN runtime import');
   assert.match(worker, /const CDN_RUNTIME = 'https:\/\/cdn\.jsdelivr\.net\/npm\/\@huggingface\/transformers@4\.4\.0\/dist\/transformers\.web\.min\.js'/);
   assert.match(worker, /await ensureRuntime\(\)/);
   assert.match(worker, /runtimePromise = import\(CDN_RUNTIME\)/);
+  assert.match(worker, /case 'ping':/);
+  const vercel = fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8');
+  assert.match(vercel, /worker-src[^;]*blob:/);
+  assert.match(vercel, /child-src[^;]*blob:/);
 });
 
 test('byte and megabyte formatters are stable', () => {
