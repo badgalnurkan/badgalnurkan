@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const C = require('../ai-assistant/core.js');
 
 test('local AI registry pins exact verified Hugging Face IDs and Transformers version', () => {
-  assert.equal(C.VERSION, '1.1.1');
+  assert.equal(C.VERSION, '1.1.2');
   assert.equal(C.TRANSFORMERS_VERSION, '4.4.0');
   assert.match(C.CDN_ENTRY, /@huggingface\/transformers@4\.4\.0\/dist\/transformers\.web\.min\.js$/);
   assert.equal(C.WORKER_URL, '/ai-assistant/worker.mjs');

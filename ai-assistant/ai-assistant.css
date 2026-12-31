@@ -1,6 +1,9 @@
-/* Improvin' — on-device AI assistant (v1.5.4 beta). Scoped with lai- prefix. */
-.lai-entry{margin-top:.85rem;display:flex;flex-wrap:wrap;gap:.5rem}
-.lai-entry-btn{width:100%}
+/* Improvin' — on-device AI assistant (v1.1.2). Scoped with lai- prefix. */
+.lai-fab{position:fixed;z-index:10005;right:max(.9rem,env(safe-area-inset-right,0px));bottom:max(.9rem,env(safe-area-inset-bottom,0px));
+  width:58px;height:58px;min-height:58px;padding:.25rem;border-radius:50%;display:grid;place-items:center;gap:0;
+  background:var(--acc,#800000);color:var(--on-acc,#fff);border:1px solid color-mix(in srgb,var(--acc,#800000) 70%,#fff);
+  box-shadow:0 12px 34px rgba(84,42,12,.28);font-size:1.25rem;line-height:1}.lai-fab span{display:block}.lai-fab small{display:block;font-size:.58rem;font-weight:800;letter-spacing:.08em}
+@media(max-width:560px){.lai-fab{right:.75rem;bottom:.75rem;width:52px;height:52px;min-height:52px}}
 
 .lai-overlay{position:fixed;inset:0;z-index:10020;display:grid;place-items:center;padding:clamp(.5rem,2vw,1.25rem);
   background:rgba(40,20,8,.46);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
@@ -46,12 +49,13 @@
 .lai-warning{margin:.7rem .9rem 0;padding:.75rem .9rem;border-radius:14px;font-size:.82rem;line-height:1.5;
   color:#8a1c2c;background:#fdeef1;border:1px solid #e6a7b2}
 .lai-warning[hidden]{display:none}
+.lai-profile{margin:.7rem .9rem 0;padding:.85rem .95rem;border-radius:16px;border:1px solid var(--ln,#ebd8d4);background:var(--bg,#faf6f2);display:grid;gap:.55rem}.lai-profile[hidden]{display:none}.lai-profile label{display:grid;gap:.25rem;font-size:.76rem}.lai-profile input,.lai-profile textarea,.lai-profile select{margin:0;font-size:.84rem}.lai-profile .lai-row{margin-top:.2rem}
 
 .lai-messages{flex:1;min-height:14rem;overflow-y:auto;overscroll-behavior:contain;padding:1rem .9rem;display:flex;flex-direction:column;gap:.65rem;scrollbar-width:thin}
 .lai-msg{max-width:88%;padding:.65rem .85rem;border-radius:18px;font-size:.88rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;
   border:1px solid var(--ln,#ebd8d4);background:var(--bg,#faf6f2)}
 .lai-msg[data-role="user"]{align-self:flex-end;background:var(--acc,#800000);color:var(--on-acc,#fff);border-color:var(--acc,#800000);border-bottom-right-radius:6px}
-.lai-msg[data-role="assistant"]{align-self:flex-start;border-bottom-left-radius:6px}
+.lai-msg[data-role="assistant"]{align-self:flex-start;border-bottom-left-radius:6px}.lai-thinking{display:block;font-size:.75rem;font-style:italic;color:var(--mut,#835c3b);margin-bottom:.25rem}.lai-thinking:after{content:'…';animation:lai-think-dots 1.2s steps(3) infinite}@keyframes lai-think-dots{0%{content:' '}33%{content:'..'}66%{content:'...'}}
 .lai-msg[data-role="system"]{align-self:center;max-width:96%;font-size:.76rem;color:var(--mut,#835c3b);background:transparent;border-style:dashed;text-align:center}
 .lai-msg .lai-cursor{display:inline-block;width:.5ch;animation:lai-blink 1s steps(1) infinite}
 @keyframes lai-blink{50%{opacity:0}}

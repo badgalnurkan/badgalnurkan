@@ -11,7 +11,7 @@
   else root.IYLocalAICore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
 
-  const VERSION = '1.1.1';
+  const VERSION = '1.1.2';
   const TRANSFORMERS_VERSION = '4.4.0';
   const CDN_ENTRY = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@' +
     TRANSFORMERS_VERSION + '/dist/transformers.web.min.js';
@@ -19,7 +19,8 @@
 
   const STORAGE_KEYS = {
     settings: 'iydu.localAi.settings.v1',
-    chats: 'iydu.localAi.chats.v1'
+    chats: 'iydu.localAi.chats.v1',
+    profile: 'iydu.localAi.profile.v1'
   };
 
   // Order matches the product request (Gemma first, Qwen second). Qwen is the
@@ -89,6 +90,21 @@
 
   function defaultSettings() {
     return { version: 1, modelId: DEFAULT_MODEL_ID, context: true, consent: {} };
+  }
+
+  function defaultProfile() {
+    return { name: '', language: '', goals: '', tone: 'balanced', memory: true };
+  }
+  function normalizeProfile(raw) {
+    const base = defaultProfile();
+    if (!raw || typeof raw !== 'object') return base;
+    return {
+      name: String(raw.name || '').slice(0, 80),
+      language: String(raw.language || '').slice(0, 40),
+      goals: String(raw.goals || '').slice(0, 240),
+      tone: ['short', 'balanced', 'detailed'].includes(raw.tone) ? raw.tone : 'balanced',
+      memory: raw.memory !== false
+    };
   }
 
   function normalizeSettings(raw) {
@@ -161,23 +177,52 @@
 
   // Read-only, JSON-safe snapshot. It only reads the existing account object;
   // it never mutates it and never includes passwords, tokens or email.
-  function contextFromAccount(account, tab) {
+  function contextFromAccount(account, tab, query) {
     if (!account || typeof account !== 'object') return {};
+    const q = String(query || '').toLocaleLowerCase('tr');
+    const explicitDate = q.match(/(20\d{2}-\d{2}-\d{2}|20\d{2}[/.]\d{1,2}[/.]\d{1,2}|\d{1,2}[/.]\d{1,2}[/.]20\d{2})/)?.[1] || '';
+    const periodHint = /geçen hafta|last week|haftasonu|önceki hafta|previous week/i.test(q) ? 'week'
+      : /geçen ay|last month|previous month|önceki ay/i.test(q) ? 'month'
+      : /geçen yıl|last year|previous year|önceki yıl/i.test(q) ? 'year'
+      : /dün|yesterday|geçen gün/i.test(q) ? 'yesterday'
+      : /bugün|today|this day/i.test(q) ? 'today' : 'relevant';
+
+    const normalizedDate = explicitDate
+      ? explicitDate.replace(/^(\d{1,2})[/.](\d{1,2})[/.](20\d{2})$/, '$3-$2-$1').replace(/(20\d{2})[/.](\d{1,2})[/.](\d{1,2})/, '$1-$2-$3')
+      : '';
+
     if (tab === 'english') {
       const e = account.english && typeof account.english === 'object' ? account.english : {};
+      const attempts = Object.values(e.attempts || {}).sort((a,b) => (b.at || 0) - (a.at || 0));
+      const days = Object.keys(e.completed || {}).sort().reverse();
+      const dialogues = Object.values(e.dialogues || {}).sort((a,b) => (b.at || 0) - (a.at || 0));
+      const studyDays = Object.keys(e.studyDays || {}).sort().reverse();
+      let relevantAttempts = attempts;
+      let relevantDialogue = dialogues;
+      let relevantDays = days;
+      if (normalizedDate) {
+        relevantAttempts = attempts.filter(r => r.day === normalizedDate);
+        relevantDialogue = dialogues.filter(r => r.date === normalizedDate);
+        relevantDays = days.filter(d => d === normalizedDate);
+      }
       return {
         section: 'english',
+        periodHint,
+        explicitDate: normalizedDate || null,
         level: e.level || null,
         targetExam: e.target || null,
         yokdilField: e.field || null,
-        completedLessons: Object.keys(e.completed || {}).length,
-        recordedAttempts: Object.keys(e.attempts || {}).length,
-        coachReplies: Object.keys(e.dialogues || {}).length,
-        activeStudyDays: Object.keys(e.studyDays || {}).length
+        completedLessons: relevantDays.length,
+        recordedAttempts: relevantAttempts.length,
+        recentAttempts: relevantAttempts.slice(0, 8).map(r => ({day:r.day, kind:r.kind, right:r.right, total:r.ids?.length, target:r.target, field:r.field||null})),
+        coachReplies: relevantDialogue.length,
+        recentDialogue: relevantDialogue.slice(0, 8).map(r => ({date:r.date, prompt:r.value||'', status:r.status||''})),
+        studyDays: studyDays.slice(0, 20)
       };
     }
+
     const tasks = Array.isArray(account.tasks) ? account.tasks : [];
-    const pending = [];
+    const pending = [], history = Object.entries(account.hist || {}).sort((a,b) => b[0].localeCompare(a[0]));
     let done = 0;
     for (const t of tasks) {
       const status = taskStatusLike(t);
@@ -187,26 +232,65 @@
         if (title) pending.push(title.slice(0, LIMITS.maxContextTaskChars));
       }
     }
+
+    let relevantHistory = history;
+    if (normalizedDate) relevantHistory = history.filter(([d]) => d === normalizedDate);
+    else if (periodHint === 'yesterday') {
+      const today = account.day || '';
+      relevantHistory = history.filter(([d]) => d && d < today).slice(0, 7);
+    } else if (periodHint === 'week') relevantHistory = history.slice(0, 7);
+    else if (periodHint === 'month') relevantHistory = history.slice(0, 31);
+    else if (periodHint === 'year') relevantHistory = history.slice(0, 366);
+    else relevantHistory = history.slice(0, 14);
+
+    const journals = Object.entries(account.journal || {}).sort((a,b) => b[0].localeCompare(a[0])).filter(([d,v]) => {
+      if (normalizedDate) return d === normalizedDate;
+      if (periodHint === 'today') return d === account.day;
+      if (periodHint === 'yesterday') return d < account.day;
+      return true;
+    }).slice(0, 20).map(([d,v]) => ({date:d, text:String(v?.text||'').slice(0, 500)}));
+
     const backlog = Array.isArray(account.backlog) ? account.backlog : [];
-    const projects = Array.isArray(account.projects)
-      ? account.projects.filter(p => p && !p.archivedAt && !p.reminderDeleted).length
-      : 0;
-    const journalToday = !!(account.journal && account.day && account.journal[account.day] &&
-      String(account.journal[account.day].text || '').trim());
+    const backlogArchive = Array.isArray(account.backlogArchive) ? account.backlogArchive : [];
+    const _projects = Array.isArray(account.projects)
+      ? account.projects.filter(p => p && !p.archivedAt && !p.reminderDeleted).map(p => ({name:p.n||p.reminderLabel||'', date:p.d||'', archived:false}))
+      : [];
+    const projectsCount = _projects.length;
+    const focus = Array.isArray(account.focusHistory) ? account.focusHistory.slice().sort((a,b) => (b.at||0)-(a.at||0)).filter(r => {
+      if (normalizedDate) {
+        const key = new Date(r.at).toISOString().slice(0,10);
+        return key === normalizedDate;
+      }
+      return periodHint === 'relevant' ? true : periodHint === 'today' ? true : true;
+    }).slice(0, 20).map(r => ({at:r.at, seconds:r.seconds||0, completed:r.completed===true})) : [];
+
     return {
-      section: 'day',
-      date: account.day || null,
-      tasksTotal: tasks.length,
-      tasksDone: done,
-      pendingTasks: pending,
-      backlogCount: backlog.length,
-      activeProjects: projects,
-      journalWrittenToday: journalToday
+      section: 'day', periodHint, explicitDate: normalizedDate || null,
+      date: account.day || null, tasksTotal: tasks.length, tasksDone: done,
+      pendingTasks: pending, backlogCount: backlog.length,
+      backlogArchiveCount: backlogArchive.length, activeProjects: projectsCount,
+      journalWrittenToday: !!(account.journal && account.day && account.journal[account.day] && String(account.journal[account.day].text||'').trim()),
+      recentHistory: relevantHistory.slice(0, 31).map(([d,items]) => ({date:d, tasks:Array.isArray(items) ? items.slice(0,20).map(taskTitle) : []})),
+      journals,
+      recentFocus: focus
     };
   }
 
-  function buildSystemPrompt(tab, lang, context) {
+  function ensureCompleteResponse(text, lang) {
+    let out = String(text || '').trim();
+    if (!out) return out;
+    if (!/[.!?。！？]$/.test(out)) out += lang === 'tr' ? '.' : '.';
+    return out;
+  }
+
+  function buildSystemPrompt(tab, lang, context, profile) {
     const tr = lang === 'tr';
+    const personal = profile && profile.memory !== false ? {
+      name: profile.name || '', language: profile.language || '', goals: profile.goals || '', tone: profile.tone || 'balanced'
+    } : null;
+    const persona = personal && Object.values(personal).some(Boolean)
+      ? '\n\n' + (tr ? 'Kişiselleştirme (yalnızca cihazdaki kullanıcı tercihlerinden):\n' : 'Personalization (only from this device’s user preferences):\n') + JSON.stringify(personal)
+      : '';
     const ctx = context && Object.keys(context).length
       ? '\n\n' + (tr ? 'Kullanıcının kendi cihazındaki verilerinden türetilen salt-okunur bağlam (bunun dışında veri uydurma):\n'
                     : 'Read-only context derived from this user’s own on-device data (do not invent data beyond it):\n') +
@@ -214,27 +298,16 @@
       : '';
 
     if (tab === 'english') {
-      return (tr
-        ? 'Sen Improvin’ Your English içindeki yerel yapay zekâ koçu Badgal’sın. Kullanıcı YDT, YDS veya YÖKDİL’e hazırlanır; YÖKDİL’de alan Fen, Sağlık veya Sosyal Bilimler olabilir. ' +
-          'Görevin İngilizce dilbilgisi, kelime, okuma anlama, çeviri ve konuşma pratiğinde yardımcı olmaktır. ' +
-          'Türkçe açıklama yap; İngilizce örnek cümleler ver. Yanıtları kısa, yapılandırılmış ve eğitici tut; gerektiğinde mini alıştırma öner. ' +
-          'Yalnızca sağlanan bağlamdaki seviye, hedef sınav, YÖKDİL alanı ve çalışma sayılarını kullan; sınav puanı, soru veya kural uydurma. Emin olmadığın yerde açıkça "bu konuda kesin bilgim yok" de. ' +
-          'YÖKDİL alanı varsa örnekleri o alanın terminolojisine uygun seç. Model çıktılarını uygulamanın gerçek verisiymiş gibi gösterme.'
-        : 'You are Badgal, the on-device English coach inside Improvin’ Your English. The user prepares for YDT, YDS or YÖKDİL; the YÖKDİL field may be Science, Health or Social Sciences. ' +
-          'Help with English grammar, vocabulary, reading comprehension, translation and speaking practice. Explain in English (or simple bilingual notes when helpful), with concrete example sentences. ' +
-          'Keep answers concise, structured and educational; offer a short practice item when useful. Use only the provided context (level, target exam, YÖKDİL field, study counts); never invent scores, exam questions or rules. Say clearly when you are unsure. ' +
-          'When a YÖKDİL field is present, choose terminology from that field. Do not present model output as application data.') + ctx;
+      const englishPrompt = tr
+        ? 'Sen Improvin’ Your English içindeki yerel yapay zekâ koçu Badgal’sın. Kullanıcı YDT, YDS veya YÖKDİL’e hazırlanır; YÖKDİL’de alan Fen, Sağlık veya Sosyal Bilimler olabilir. Görevin İngilizce dilbilgisi, kelime, okuma anlama, çeviri ve konuşma pratiğinde yardımcı olmaktır. Türkçe açıklama yap; İngilizce örnek cümleler ver. Yanıtları kısa, yapılandırılmış ve eğitici tut; gerektiğinde mini alıştırma öner. Yalnızca sağlanan bağlamdaki seviye, hedef sınav, YÖKDİL alanı ve çalışma sayılarını kullan; sınav puanı, soru veya kural uydurma. Emin olmadığın yerde açıkça “bu konuda kesin bilgim yok” de. YÖKDİL alanı varsa örnekleri o alanın terminolojisine uygun seç. Model çıktılarını uygulamanın gerçek verisiymiş gibi gösterme. Sadece kullanıcı sorusuyla ilgili cevap ver, sorudan alakasız konuya geçme. İmla, harf büyük/küçük, nokta, virgül ve soru işaretlerine dikkat et; her cevabı tam bir cümleyle bitir. Yanıtın yarım kalırsa önce kısa bir sonuç cümlesi ekleyerek tamamla.'
+        : 'You are Badgal, the on-device English coach inside Improvin’ Your English. The user prepares for YDT, YDS or YÖKDİL; the YÖKDİL field may be Science, Health or Social Sciences. Help with English grammar, vocabulary, reading comprehension, translation and speaking practice. Explain in English (or simple bilingual notes when helpful), with concrete example sentences. Keep answers concise, structured and educational; offer a short practice item when useful. Use only the provided context (level, target exam, YÖKDİL field, study counts); never invent scores, exam questions or rules. Say clearly when you are unsure. When a YÖKDİL field is present, choose terminology from that field. Do not present model output as application data. Answer only the user’s actual question; do not drift to unrelated topics. Use correct capitalization and punctuation; end every response with a complete sentence. If a sentence would be incomplete, finish it with a short closing sentence.';
+      return englishPrompt + ctx + persona;
     }
 
-    return (tr
-      ? 'Sen Improvin’ Your Day içindeki yerel yapay zekâ asistanı Nurkan’sın. Kullanıcının günlük planlama, görev, birikim (backlog), odak/Pomodoro ve alışkanlıklarında ona yardım edersin. ' +
-        'Yanıtların kısa, sıcak ve uygulanabilir olsun; mümkünse tek net sonraki adım ve en fazla birkaç maddelik liste ver. ' +
-        'Yalnızca sağlanan bağlamdaki görev/odak/backlog/proje özetini kullan; görev, tarih, seri, odak dakikası veya bildirim uydurma. Bağlam yoksa genel planlama tavsiyesi ver ve bunu belirt. ' +
-        'Tıbbi, hukuki veya finansal profesyonel tavsiye verme; bu alanlarda uzmana yönlendir. Kullanıcının verilerini başka yere gönderme; bu konuşma cihazda kalır.'
-      : 'You are Nurkan, the on-device assistant inside Improvin’ Your Day. You help with daily planning, tasks, the backlog, focus/Pomodoro sessions and habits. ' +
-        'Keep replies short, warm and actionable; prefer one clear next step plus a few bullets when needed. ' +
-        'Use only the provided context summary of tasks/focus/backlog/projects; never invent tasks, dates, streaks, focus minutes or notifications. If context is missing, give general planning advice and say so. ' +
-        'Do not provide medical, legal or financial advice; point to a qualified professional for those. The user’s data never leaves the device for this local chat.') + ctx;
+    const dayPrompt = tr
+      ? 'Sen Improvin’ Your Day içindeki yerel yapay zekâ asistanı Nurkan’sın. Kullanıcının günlük planlama, görev, birikim (backlog), odak/Pomodoro ve alışkanlıklarında ona yardım edersin. Yanıtların kısa, sıcak ve uygulanabilir olsun; mümkünse tek net sonraki adım ve en fazla birkaç maddelik liste ver. Yalnızca sağlanan bağlamdaki görev/odak/backlog/proje özetini kullan; görev, tarih, seri, odak dakikası veya bildirim uydurma. Bağlam yoksa genel planlama tavsiyesi ver ve bunu belirt. Tıbbi, hukuki veya finansal profesyonel tavsiye verme; bu alanlarda uzmana yönlendir. Kullanıcının verilerini başka yere gönderme; bu konuşma cihazda kalır. Sadece soruyu cevapla, alakasız konu ekleme; imla, noktalama, harflerin doğru yazımı ve tam cümleleri kontrol et. Cevabı kesinlikle yarım bırakma.'
+      : 'You are Nurkan, the on-device assistant inside Improvin’ Your Day. You help with daily planning, tasks, the backlog, focus/Pomodoro sessions and habits. Keep replies short, warm and actionable; prefer one clear next step plus a few bullets when needed. Use only the provided context summary of tasks/focus/backlog/projects; never invent tasks, dates, streaks, focus minutes or notifications. If context is missing, give general planning advice and say so. Do not provide medical, legal or financial advice; point to a qualified professional for those. The user’s data never leaves the device for this local chat. Answer only the actual question; do not drift to unrelated topics. Check spelling, punctuation and capitalization, and always finish with complete sentences.';
+    return dayPrompt + ctx + persona;
   }
 
   // Runtime WebGPU check. Accepts a navigator-like object so it is testable.
@@ -265,12 +338,15 @@
     defaultSettings,
     normalizeSettings,
     hasConsent,
+    defaultProfile,
+    normalizeProfile,
     emptyChats,
     normalizeChats,
     capHistory,
     messagesForModel,
     contextFromAccount,
     buildSystemPrompt,
+    ensureCompleteResponse,
     webgpuAvailable
   };
 });

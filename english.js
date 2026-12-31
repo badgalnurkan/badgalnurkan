@@ -549,7 +549,7 @@ function badgalAnswer(w,query){
 function badgalCard(w){
  const weak=badgalWeakTopic(w),done=Number.isInteger(w.completed[day()]),topic=topics[plan(w,day())]?.[0]||'—';
  const summary=lang('Seviye ','Level ')+(w.level||'—')+' · '+lang('Hedef ','Target ')+(w.target||'Main Approach')+(w.target==='YÖKDİL'?' · '+fieldName(w.field):'')+' · '+(done?lang('Bugünkü ders tamamlandı','Today’s lesson complete'):lang('Bugünkü konu: '+topic,'Today’s topic: '+topic))+(weak?lang(' · Zayıf konu: ',' · Weakest topic: ')+topics[weak.i][0]:'');
- return `<section class="card" id="badgal"><div class="iye-between"><h2>Badgal <small>v1.1.1</small></h2><span class="mut" id="badgal-left">${badgalLeft(w)}/${BADGAL_LIMIT} · ${lang('bugünkü hak','left today')}</span></div>
+ return `<section class="card" id="badgal"><div class="iye-between"><h2>Badgal <small>v1.1.2</small></h2><span class="mut" id="badgal-left">${badgalLeft(w)}/${BADGAL_LIMIT} · ${lang('bugünkü hak','left today')}</span></div>
  <p class="mut">${lang('Yalnızca bu hesabın İngilizce kayıtlarına bakar; verini dışarı göndermez. Bilmediği konuda uydurmaz, emin değilse bunu söyler.','Uses only this account’s English records; your data never leaves your device. It will not invent answers and says so when unsure.')}</p>
  <p id="badgal-summary">${esc(summary)}</p>
  <details class="iye-archive"><summary>${lang('Kayıt kontrolü','Record check')}</summary><ul>${badgalChecks(w).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>

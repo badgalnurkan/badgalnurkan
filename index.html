@@ -3447,9 +3447,14 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.5.4';
-const SITE_RELEASE='2026-12-31-v154-local-ai-beta';
+const SITE_VERSION='1.5.5';
+const SITE_RELEASE='2026-12-31-v155-local-ai-beta';
 const SITE_CHANGES=[
+ {date:'2026-12-31',trTitle:'v1.5.5 (beta) · AI asistanları v1.1.2',enTitle:'v1.5.5 (beta) · AI assistants v1.1.2',items:[
+ ['Nurkan ve Badgal asistanları v1.1.2 oldu; Min/Medium hız seçenekleri, thinking… görünümü, geliştirilmiş cümle tamamlama ve cihazda kişiselleştirme belleği eklendi.','Nurkan and Badgal assistants are v1.1.2, with Min/Medium speed choices, a thinking… indicator, improved sentence completion and on-device personalization memory.'],
+ ['AI sohbeti ana sayfalardan kaldırılarak sağ alt köşedeki yuvarlak düğmeye taşındı; tüm uygulama sayfalarında kullanılabilir.','The AI chat entry was moved from individual cards to a round button in the bottom-right corner, available across app pages.'],
+ ['Yanıtlar soruyla ilgili tutuldu, imla ve noktalama işaretleri geliştirildi ve yarım cümle bırakma düzeltildi.','Answers now stay relevant to the question, spelling and punctuation are improved, and incomplete sentences are corrected.']
+ ]},
  {date:'2026-12-31',trTitle:'v1.5.4 (beta) · Cihazda çalışan AI asistanı',enTitle:'v1.5.4 (beta) · On-device AI assistant',items:[
  ['Day (Nurkan) ve English (Badgal) için tarayıcıda çalışan iki ayrı sohbet sekmesi eklendi. İki açık model: Gemma 4 E2B ve Qwen3.5 2B; Transformers.js 4.4.0 ve WebGPU ile model bir Web Worker içinde çalışır, sayfa donmaz.','Added two separate in-browser chat tabs for Day (Nurkan) and English (Badgal). Two selectable models — Gemma 4 E2B and Qwen3.5 2B — run in a Web Worker with Transformers.js 4.4.0 and WebGPU, keeping the page responsive.'],
  ['Model dosyaları yalnızca sen onay verdikten sonra Hugging Face’ten iner; indirme boyutu ve ilerlemesi gösterilir. Aynı anda tek model bellekte tutulur; model değiştirince eskisi boşaltılır. WebGPU yoksa anlaşılır bir uyarı çıkar.','Model files download from Hugging Face only after your explicit consent, with size and progress shown. Only one model stays in memory and switching unloads the previous one. A clear warning appears when WebGPU is unavailable.'],
@@ -5437,7 +5442,7 @@ function nurkanCard(){
  if(!A)return '';
  const s=nurkanSummary();
  const summary=tr()?`Bugün ${s.done} tamamlanan, ${s.pending.length} bekleyen görev · ${s.focusMin} dk odak · ${s.backlog.length} birikim`:`Today ${s.done} completed, ${s.pending.length} pending · ${s.focusMin} min focus · ${s.backlog.length} backlog`;
- return `<section class="card" id="nur-assistant"><div class="row report-heading"><h2>Nurkan <small>v1.1.1</small></h2><span class="mut" id="nur-left">${nurkanLeft()}/${NURKAN_LIMIT} · ${tr()?'bugünkü hak':'left today'}</span></div><p class="mut">${tr()?'Yalnızca bu hesabın Day kayıtlarına bakar; verini dışarı göndermez. Bilmediği konuda uydurmaz.':'Uses only this account’s Day records; your data never leaves your device. It will not invent answers.'}</p><p id="nur-summary">${esc(summary)}</p><p><b>${tr()?'Öneri':'Suggestion'}:</b> ${esc(nurkanSuggestion(s))}</p><div class="row"><input id="nur-q" type="text" maxlength="300" aria-label="${tr()?'Nurkan’a soru':'Ask Nurkan'}" placeholder="${tr()?'Örn. bugün ne yapayım?':'E.g. What should I do today?'}" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.click()}"><button type="button" class="g s" onclick="askNurkan()">${tr()?'Nurkan’a sor':'Ask Nurkan'}</button></div><p id="nur-answer" role="status"></p></section>`;
+ return `<section class="card" id="nur-assistant"><div class="row report-heading"><h2>Nurkan <small>v1.1.2</small></h2><span class="mut" id="nur-left">${nurkanLeft()}/${NURKAN_LIMIT} · ${tr()?'bugünkü hak':'left today'}</span></div><p class="mut">${tr()?'Yalnızca bu hesabın Day kayıtlarına bakar; verini dışarı göndermez. Bilmediği konuda uydurmaz.':'Uses only this account’s Day records; your data never leaves your device. It will not invent answers.'}</p><p id="nur-summary">${esc(summary)}</p><p><b>${tr()?'Öneri':'Suggestion'}:</b> ${esc(nurkanSuggestion(s))}</p><div class="row"><input id="nur-q" type="text" maxlength="300" aria-label="${tr()?'Nurkan’a soru':'Ask Nurkan'}" placeholder="${tr()?'Örn. bugün ne yapayım?':'E.g. What should I do today?'}" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.click()}"><button type="button" class="g s" onclick="askNurkan()">${tr()?'Nurkan’a sor':'Ask Nurkan'}</button></div><p id="nur-answer" role="status"></p></section>`;
 }
 async function askNurkan(){
  const input=document.getElementById('nur-q'),out=document.getElementById('nur-answer');

@@ -28,6 +28,7 @@
 
   const SETTINGS_KEY = C.STORAGE_KEYS.settings;
   const CHATS_KEY = C.STORAGE_KEYS.chats;
+  const PROFILE_KEY = C.STORAGE_KEYS.profile;
 
   function readJSON(key, fallback) {
     try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
@@ -41,6 +42,7 @@
   const state = {
     settings: C.normalizeSettings(readJSON(SETTINGS_KEY, null)),
     allChats: readJSON(CHATS_KEY, {}) || {},
+    profiles: readJSON(PROFILE_KEY, {}) || {},
     tab: 'day',
     modelId: C.normalizeSettings(readJSON(SETTINGS_KEY, null)).modelId,
     worker: null,
@@ -55,6 +57,12 @@
     streamTab: null
   };
   state.modelId = state.settings.modelId;
+  state.speed = state.settings.speed || 'medium';
+  state.profile = () => {
+    const key = accountKey();
+    if (!state.profiles[key] || typeof state.profiles[key] !== 'object') state.profiles[key] = C.defaultProfile();
+    return C.normalizeProfile(state.profiles[key]);
+  };
   state.chats = () => {
     const key = accountKey();
     if (!state.allChats[key] || typeof state.allChats[key] !== 'object') state.allChats[key] = C.emptyChats();
@@ -63,6 +71,11 @@
   };
 
   function persistSettings() { writeJSON(SETTINGS_KEY, state.settings); }
+  function persistProfile() {
+    const key = accountKey();
+    state.profiles[key] = C.normalizeProfile(state.profile());
+    writeJSON(PROFILE_KEY, state.profiles);
+  }
   function persistChats() {
     // Write a cleaned copy to storage without replacing the live arrays:
     // in-flight messages keep their streaming/requestId metadata in memory.
@@ -84,37 +97,24 @@
     writeJSON(CHATS_KEY, stored);
   }
 
-  /* ---------------- Entry buttons on existing cards ---------------- */
-
-  const ENTRY = [
-    { tab: 'day', selector: '#nur-assistant' },
-    { tab: 'english', selector: '#badgal' }
-  ];
-
-  function enhanceCards() {
-    for (const { tab, selector } of ENTRY) {
-      const card = $(selector);
-      if (!card || card.querySelector('[data-lai-open="' + tab + '"]')) continue;
-      const wrap = document.createElement('div');
-      wrap.className = 'lai-entry';
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'g s lai-entry-btn';
-      btn.setAttribute('data-lai-open', tab);
-      btn.textContent = t('Cihaz içi sohbet (beta)', 'On-device chat (beta)');
-      wrap.appendChild(btn);
-      card.appendChild(wrap);
-    }
+  /* ---------------- Global floating entry button ---------------- */
+  let floatingButton = null;
+  function ensureFloatingButton() {
+    if (floatingButton && floatingButton.isConnected) return;
+    floatingButton = document.createElement('button');
+    floatingButton.type = 'button';
+    floatingButton.className = 'lai-fab';
+    floatingButton.setAttribute('aria-label', t('Cihaz içi yapay zekâ asistanı', 'On-device AI assistant'));
+    floatingButton.setAttribute('aria-haspopup', 'dialog');
+    floatingButton.innerHTML = '<span aria-hidden="true">✦</span><small>' + t('AI', 'AI') + '</small>';
+    floatingButton.addEventListener('click', () => {
+      const tab = (typeof IYE !== 'undefined' && IYE?.active()) ? 'english' : 'day';
+      openModal(tab);
+    });
+    document.body.appendChild(floatingButton);
   }
-  let enhanceQueued = false;
-  function scheduleEnhance() {
-    if (enhanceQueued) return;
-    enhanceQueued = true;
-    requestAnimationFrame(() => { enhanceQueued = false; enhanceCards(); });
-  }
-  new MutationObserver(scheduleEnhance).observe(document.documentElement, { childList: true, subtree: true });
-  document.addEventListener('DOMContentLoaded', enhanceCards);
-  enhanceCards();
+  document.addEventListener('DOMContentLoaded', ensureFloatingButton);
+  ensureFloatingButton();
 
   /* ---------------- Modal construction ---------------- */
 
@@ -141,6 +141,9 @@
             C.MODELS.map(m => '<option value="' + m.id + '">' + m.label + '</option>').join('') +
           '</select>' +
           '<span class="lai-badge" data-lai-gpu>' + t('WebGPU kontrolü…', 'Checking WebGPU…') + '</span>' +
+          '<label for="lai-speed">' + t('Hız', 'Speed') + '</label>' +
+          '<select id="lai-speed" class="lai-select" aria-label="' + t('Yapay zekâ hızı', 'AI speed') + '"><option value="min">' + t('Min', 'Min') + '</option><option value="medium">' + t('Medium', 'Medium') + '</option></select>' +
+          '<button type="button" class="g s lai-mini" data-lai-action="profile">' + t('Kişiselleştir', 'Personalize') + '</button>' +
           '<span class="lai-spacer"></span>' +
           '<label class="lai-context"><input type="checkbox" data-lai-context checked> ' + t('Hesap özetini ekle', 'Include account summary') + '</label>' +
           '<button type="button" class="g s lai-mini" data-lai-action="unload">' + t('Belleği boşalt', 'Unload') + '</button>' +
@@ -152,6 +155,14 @@
             '<button type="button" class="lai-send" data-lai-action="accept-download">' + t('İndir ve başlat', 'Download & start') + '</button>' +
             '<button type="button" class="g lai-cancel" data-lai-action="cancel-consent">' + t('Vazgeç', 'Cancel') + '</button>' +
           '</div>' +
+        '</div>' +
+        '<div class="lai-profile" data-lai-profile hidden>' +
+          '<label>' + t('Adın', 'Your name') + '<input type="text" data-lai-profile-name maxlength="80" placeholder="' + t('Nasıl hitap edeyim?', 'What should I call you?') + '"></label>' +
+          '<label>' + t('Dil tercihi', 'Language preference') + '<input type="text" data-lai-profile-language maxlength="40" placeholder="Türkçe / English / ..."></label>' +
+          '<label>' + t('Hedeflerin', 'Your goals') + '<textarea rows="2" data-lai-profile-goals maxlength="240" placeholder="' + t('Örn. YDS hazırlığı, odaklanma, daha düzenli hayat', 'E.g. YDS prep, focus, routine') + '"></textarea></label>' +
+          '<label>' + t('Yanıt üslubu', 'Response style') + '<select data-lai-profile-tone><option value="short">' + t('Kısa', 'Short') + '</option><option value="balanced">' + t('Orta', 'Balanced') + '</option><option value="detailed">' + t('Detaylı', 'Detailed') + '</option></select></label>' +
+          '<label class="lai-context"><input type="checkbox" data-lai-profile-memory checked> ' + t('Cihazda kişiselleştirmeyi hatırla', 'Remember personalization on this device') + '</label>' +
+          '<div class="lai-row"><button type="button" class="lai-send" data-lai-action="save-profile">' + t('Kaydet', 'Save') + '</button><button type="button" class="g lai-cancel" data-lai-action="close-profile">' + t('Kapat', 'Close') + '</button></div>' +
         '</div>' +
         '<div class="lai-progress" data-lai-progress hidden>' +
           '<div class="lai-bar"><i data-lai-bar></i></div>' +
@@ -177,10 +188,12 @@
       title: $('[data-lai-title]', overlay),
       tabs: $$('.lai-tab', overlay),
       model: $('#lai-model', overlay),
+      speed: $('#lai-speed', overlay),
       gpu: $('[data-lai-gpu]', overlay),
       context: $('[data-lai-context]', overlay),
       consent: $('[data-lai-consent]', overlay),
       consentText: $('[data-lai-consent-text]', overlay),
+      profile: $('[data-lai-profile]', overlay),
       progress: $('[data-lai-progress]', overlay),
       bar: $('[data-lai-bar]', overlay),
       progressText: $('[data-lai-progress-text]', overlay),
@@ -192,6 +205,7 @@
     };
 
     els.model.value = state.modelId;
+    els.speed.value = state.speed || 'medium';
     els.context.checked = state.settings.context !== false;
 
     overlay.addEventListener('click', onOverlayClick);
@@ -286,7 +300,10 @@
     chat.forEach((m, i) => {
       const node = els.messages.children[i];
       const text = node && $('.lai-bubble-text', node);
-      if (text) text.textContent = m.content || (m.streaming ? '…' : '');
+      if (text) {
+        if (m.streaming && m.thinking) text.innerHTML = '<span class="lai-thinking">thinking…</span>' + '<span class="lai-bubble-answer"></span>';
+        else text.textContent = m.content || (m.streaming ? '…' : '');
+      }
     });
     els.messages.scrollTop = els.messages.scrollHeight;
   }
@@ -433,10 +450,13 @@
   function appendToken(requestId, piece) {
     const msg = findStreaming(requestId);
     if (!msg) return;
-    msg.content += piece;
+    if (!msg.thinking && /<think>|thinking/i.test(piece)) msg.thinking = true;
+    if (/<\/think>/i.test(piece)) msg.thinking = false;
+    msg.content += piece.replace(/<\/?think>/gi, '');
     const node = els.messages && $('[data-mid="' + (msg.id || '') + '"] .lai-bubble-text', els.messages);
     if (node) {
-      node.textContent = msg.content;
+      if (msg.thinking) node.innerHTML = '<span class="lai-thinking">thinking…</span><span class="lai-bubble-answer"></span>';
+      else node.textContent = msg.content;
       els.messages.scrollTop = els.messages.scrollHeight;
     }
   }
@@ -477,7 +497,7 @@
     const userMsg = { id: 'u-' + Date.now(), role: 'user', content: text.slice(0, C.LIMITS.maxMessageChars), at: Date.now() };
     chat.push(userMsg);
 
-    const system = C.buildSystemPrompt(tab, appLang(), C.contextFromAccount(account(), tab), state.settings.context !== false);
+    const system = C.buildSystemPrompt(tab, appLang(), C.contextFromAccount(account(), tab, text), state.profile());
     const history = C.messagesForModel(chat);
     const requestId = ++state.requestId;
     const assistantId = 'a-' + Date.now();
@@ -490,7 +510,7 @@
     renderMessages();
     renderComposerState();
 
-    post({ type: 'generate', requestId, messages: [{ role: 'system', content: system }].concat(history), maxNewTokens: C.LIMITS.maxNewTokens });
+    post({ type: 'generate', requestId, messages: [{ role: 'system', content: system }].concat(history), maxNewTokens: C.LIMITS.maxNewTokens, speed: state.speed || 'medium', languageHint: appLang() });
   }
 
   function onCancelGeneration() {
@@ -526,6 +546,29 @@
     else if (action === 'send') onSend();
     else if (action === 'cancel-gen') onCancelGeneration();
     else if (action === 'clear') clearChat();
+    else if (action === 'profile') {
+      const p = state.profile();
+      els.profile.hidden = false;
+      $('[data-lai-profile-name]', els.profile).value = p.name;
+      $('[data-lai-profile-language]', els.profile).value = p.language;
+      $('[data-lai-profile-goals]', els.profile).value = p.goals;
+      $('[data-lai-profile-tone]', els.profile).value = p.tone;
+      $('[data-lai-profile-memory]', els.profile).checked = p.memory;
+    } else if (action === 'close-profile') els.profile.hidden = true;
+    else if (action === 'save-profile') {
+      const key = accountKey();
+      const next = C.normalizeProfile({
+        name: $('[data-lai-profile-name]', els.profile).value,
+        language: $('[data-lai-profile-language]', els.profile).value,
+        goals: $('[data-lai-profile-goals]', els.profile).value,
+        tone: $('[data-lai-profile-tone]', els.profile).value,
+        memory: $('[data-lai-profile-memory]', els.profile).checked
+      });
+      state.profiles[key] = next;
+      persistProfile();
+      els.profile.hidden = true;
+      addSystemMessage(t('Kişiselleştirme kaydedildi.', 'Personalization saved.'));
+    }
     else if (action === 'unload') unloadModel();
     else if (action === 'accept-download') {
       const model = C.getModel(state.modelId);
@@ -545,6 +588,10 @@
       state.settings.modelId = state.modelId;
       persistSettings();
       renderConsent(); renderComposerState();
+    } else if (event.target === els.speed) {
+      state.speed = els.speed.value;
+      state.settings.speed = state.speed;
+      persistSettings();
     } else if (event.target === els.context) {
       state.settings.context = els.context.checked;
       persistSettings();

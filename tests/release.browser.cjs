@@ -106,7 +106,7 @@ function englishExercise(){
  check(offered&&w.level==='B2','declined advanced placement');
  act('screen','home');act('daily',-1);check(one('#iye-recall'),'daily unknown');
  one('#badgal-q').value='What is my weakest topic?';act('badgal-ask');
- check(one('#badgal-answer')?.textContent.length>0&&w.aiUsage?.count===1&&one('#badgal')?.textContent.includes('v1.1.1'),'badgal local answer');
+ check(one('#badgal-answer')?.textContent.length>0&&w.aiUsage?.count===1&&one('#badgal')?.textContent.includes('v1.1.2'),'badgal local answer');
  const journal=one('#iye-journal textarea');
  journal.value='Draft';journal.dispatchEvent(new Event('input',{bubbles:true}));
  check(journal.maxLength===1000&&one('#iye-journal output').textContent==='5/1000','live counter');
@@ -360,7 +360,7 @@ async function verify(browser,name,root){
   await page.evaluate(async()=>{document.querySelector('#nur-q').value='What should I do today?';await askNurkan()});
   assert.ok((await page.locator('#nur-answer').textContent()).length>0);
   assert.equal(await page.evaluate(()=>A.aiUsage?.count),1);
-  assert.ok((await page.locator('#nur-assistant').textContent()).includes('v1.1.1'));
+  assert.ok((await page.locator('#nur-assistant').textContent()).includes('v1.1.2'));
   await page.locator('.iy-quiz button').first().click({timeout:10000});
   assert.equal(await page.locator('.iy-quiz .iy-right').count(),1);
   await page.evaluate(()=>{A.journal={'2026-12-18':{text:'keep'},'2026-12-17':{text:'remove'}};goTo('app','set')});

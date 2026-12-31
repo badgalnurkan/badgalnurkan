@@ -151,7 +151,7 @@ async function loadModel(model) {
   post({ type: 'ready', modelId: model.id });
 }
 
-async function generate(requestId, messages, maxNewTokens) {
+async function generate(requestId, messages, maxNewTokens, speed, languageHint) {
   if (!pipe) {
     post({ type: 'error', requestId, code: 'MODEL_NOT_LOADED', message: 'Model henüz yüklenmedi.' });
     return;
@@ -176,14 +176,19 @@ async function generate(requestId, messages, maxNewTokens) {
   });
 
   try {
+    const medium = speed !== 'min';
     await pipe(messages, {
-      max_new_tokens: Math.min(1024, Math.max(32, Number(maxNewTokens) || 320)),
+      max_new_tokens: medium
+        ? Math.min(1024, Math.max(64, Number(maxNewTokens) || 320))
+        : Math.min(128, Math.max(32, Number(maxNewTokens) || 128)),
       do_sample: false,
-      temperature: 0.2,
+      temperature: medium ? 0.2 : 0.1,
       enable_thinking: true,
       streamer
     });
-    if (token === generationToken) post({ type: 'done', requestId, text: accumulated });
+    let finalText = accumulated.trim();
+    if (finalText && !/[.!?。！？]$/.test(finalText)) finalText += '.';
+    if (token === generationToken) post({ type: 'done', requestId, text: finalText });
     else post({ type: 'cancelled', requestId, text: accumulated });
   } catch (error) {
     if (cancelled || token !== generationToken || /CANCELLED|abort/i.test(String(error && error.message))) {
@@ -205,7 +210,7 @@ self.onmessage = async (event) => {
         await loadModel(message.model);
         break;
       case 'generate':
-        await generate(message.requestId, message.messages, message.maxNewTokens);
+        await generate(message.requestId, message.messages, message.maxNewTokens, message.speed, message.languageHint);
         break;
       case 'cancel':
         generationToken++;
