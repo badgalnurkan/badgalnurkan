@@ -4,12 +4,12 @@ const assert = require('node:assert/strict');
 const C = require('../ai-assistant/core.js');
 
 test('local AI registry pins exact verified Hugging Face IDs and Transformers version', () => {
-  assert.equal(C.VERSION, '1.5.4-beta');
+  assert.equal(C.VERSION, '1.1.1');
   assert.equal(C.TRANSFORMERS_VERSION, '4.4.0');
   assert.match(C.CDN_ENTRY, /@huggingface\/transformers@4\.4\.0\/dist\/transformers\.web\.min\.js$/);
   assert.equal(C.WORKER_URL, '/ai-assistant/worker.mjs');
   const ids = C.MODELS.map(m => m.hf);
-  assert.deepEqual(ids, ['onnx-community/gemma-4-E2B-it-ONNX', 'onnx-community/Qwen3.5-2B-ONNX']);
+  assert.deepEqual(ids, ['onnx-community/gemma-4-E2B-it-ONNX', 'onnx-community/Qwen3.5-2B-ONNX', 'onnx-community/Qwen3-0.6B-ONNX']);
   for (const model of C.MODELS) {
     assert.equal(model.dtype, 'q4f16');
     assert.equal(model.device, 'webgpu');
@@ -26,7 +26,9 @@ test('worker lazy-loads pinned CDN runtime only when model loading starts and su
   assert.ok(!worker.startsWith("import { pipeline"), 'worker has no top-level CDN runtime import');
   assert.match(worker, /const CDN_RUNTIME = 'https:\/\/cdn\.jsdelivr\.net\/npm\/\@huggingface\/transformers@4\.4\.0\/dist\/transformers\.web\.min\.js'/);
   assert.match(worker, /await ensureRuntime\(\)/);
-  assert.match(worker, /runtimePromise = import\(CDN_RUNTIME\)/);
+  assert.match(worker, /onnxruntime-web\/webgpu/);
+  assert.match(worker, /ORT_WEBGPU/);
+  assert.match(worker, /URL\.createObjectURL\(new Blob/);
   assert.match(worker, /case 'ping':/);
   const vercel = fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8');
   assert.match(vercel, /worker-src[^;]*blob:/);

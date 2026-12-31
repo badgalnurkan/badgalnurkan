@@ -23,14 +23,34 @@ let TextStreamer = null;
 let runtimePromise = null;
 
 const CDN_RUNTIME = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/dist/transformers.web.min.js';
+const ORT_WEBGPU = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.bundle.min.mjs';
+const ORT_ALL = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.all.bundle.min.mjs';
 
 async function ensureRuntime() {
   if (pipeline && TextStreamer) return;
-  if (!runtimePromise) runtimePromise = import(CDN_RUNTIME).then(mod => {
-    pipeline = mod.pipeline;
-    TextStreamer = mod.TextStreamer;
-    if (!pipeline || !TextStreamer) throw new Error('TRANSFORMERS_RUNTIME_EXPORT_MISSING');
-  }).catch(error => { runtimePromise = null; throw error; });
+  if (!runtimePromise) runtimePromise = (async () => {
+    // The upstream ESM bundle contains bare "onnxruntime-web/webgpu" specifiers.
+    // Bare package specifiers are not resolved inside remote Web Workers, so
+    // fetch once, rewrite those specifiers to exact jsDelivr URLs, then import
+    // the rewritten module from a same-worker blob URL.
+    const response = await fetch(CDN_RUNTIME, { cache: 'force-cache', mode: 'cors', credentials: 'omit' });
+    if (!response.ok) throw new Error('TRANSFORMERS_RUNTIME_HTTP_' + response.status);
+    let source = await response.text();
+    source = source
+      .replaceAll('"onnxruntime-web/webgpu"', '"' + ORT_WEBGPU + '"')
+      .replaceAll("'onnxruntime-web/webgpu'", "'" + ORT_WEBGPU + "'")
+      .replaceAll('"onnxruntime-web"', '"' + ORT_ALL + '"')
+      .replaceAll("'onnxruntime-web'", "'" + ORT_ALL + "'");
+    const blobUrl = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+    try {
+      const mod = await import(blobUrl);
+      pipeline = mod.pipeline;
+      TextStreamer = mod.TextStreamer;
+      if (!pipeline || !TextStreamer) throw new Error('TRANSFORMERS_RUNTIME_EXPORT_MISSING');
+    } finally {
+      URL.revokeObjectURL(blobUrl);
+    }
+  })().catch(error => { runtimePromise = null; throw error; });
   await runtimePromise;
 }
 
@@ -159,6 +179,8 @@ async function generate(requestId, messages, maxNewTokens) {
     await pipe(messages, {
       max_new_tokens: Math.min(1024, Math.max(32, Number(maxNewTokens) || 320)),
       do_sample: false,
+      temperature: 0.2,
+      enable_thinking: true,
       streamer
     });
     if (token === generationToken) post({ type: 'done', requestId, text: accumulated });

@@ -11,7 +11,7 @@
   else root.IYLocalAICore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
 
-  const VERSION = '1.5.4-beta';
+  const VERSION = '1.1.1';
   const TRANSFORMERS_VERSION = '4.4.0';
   const CDN_ENTRY = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@' +
     TRANSFORMERS_VERSION + '/dist/transformers.web.min.js';
@@ -44,6 +44,16 @@
       device: 'webgpu',
       approxMB: 1400,
       approxLabel: { tr: '~1.4 GB (q4f16 decoder + embedding)', en: '~1.4 GB (q4f16 decoder + embedding)' }
+    },
+    {
+      id: 'qwen-06',
+      label: 'Qwen3 0.6B',
+      hf: 'onnx-community/Qwen3-0.6B-ONNX',
+      dtype: 'q4f16',
+      device: 'webgpu',
+      approxMB: 930,
+      approxLabel: { tr: '~930 MB (ONNX 4-bit)', en: '~930 MB (ONNX 4-bit)' },
+      thinking: true
     }
   ];
   const DEFAULT_MODEL_ID = 'qwen';
