@@ -469,7 +469,7 @@ function insights(){
  <p class="mut">${lang('Sıklık ilk çalışmandan itibaren son 30 günü kapsar. Bugün bitmeden devamsızlık sayılmaz. İki tam gün ara verirsen seri sıfırlanır.','Attendance covers up to 30 days since your first session. Today is not counted as missed. Two full days away reset a streak.')}</p>
  <p>${value}</p><progress max="${s.goal}" value="${Math.min(s.current,s.goal)}"></progress><label>${lang('Seri hedefin (gün)','Streak goal (days)')}<input type="number" name="goal" required min="1" max="9007199254740991" step="1" value="${s.goal}"></label>`,t('save'),fields=>{w.streakGoal=Number(fields.get('goal'))});
 }
-const BADGAL_LIMIT=10;
+const BADGAL_LIMIT=25;
 const BADGAL_SOURCES={
  'YDT':['ÖSYM · YDT kılavuzu','https://www.osym.gov.tr/2026yuksekogretim-kurumlari-sinavi-yks-kilavuzu'],
  'YDS':['ÖSYM · YDS kılavuzu','https://www.osym.gov.tr/2026-yds2-kilavuz-ve-basvuru-bilgileri'],
@@ -482,6 +482,45 @@ function badgalUsage(w){
  return w.aiUsage;
 }
 function badgalLeft(w){return Math.max(0,BADGAL_LIMIT-badgalUsage(w).count)}
+let badgalHardwarePromise=null;
+function badgalHardware(){
+  if(!badgalHardwarePromise){
+    badgalHardwarePromise=(async()=>{
+      let gpu='none',vramMB=0;
+      try{
+        const gl=document.createElement('canvas').getContext('webgl')||document.createElement('canvas').getContext('experimental-webgl');
+        if(gl){const debug=gl.getExtension('WEBGL_debug_renderer_info');const renderer=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);const r=String(renderer||'').toLowerCase();if(/nvidia|amd|radeon|intel.*arc|apple.*m[123]/.test(r))gpu='dedicated';else if(/intel|apple|mali|adreno|vivante/.test(r))gpu='integrated';}
+      }catch(_){}
+      try{if(navigator.gpu){const adapter=await navigator.gpu.requestAdapter();if(adapter){const info=adapter.adapterInfo||{};gpu=info.deviceType==='discrete-gpu'?'dedicated':'integrated';}}}
+      catch(_){}
+      try{if(navigator.storage&&navigator.storage.estimate){const est=await navigator.storage.estimate();vramMB=Math.floor((est.quota||0)/(1024*1024));}}
+      catch(_){}
+      return {gpu,vramMB};
+    })();
+  }
+  return badgalHardwarePromise;
+}
+async function badgalCallAI(w,query){
+  const session=globalThis.sbSession?.();
+  if(!session?.access_token||session?.user?.id!==(globalThis.A?.authUid||globalThis.A?.u))return {ok:false,code:'UNAUTHORIZED',provider:'none'};
+  const hardware=await badgalHardware();
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+  try{
+    const response=await fetch(globalThis.SUPABASE_URL+'/functions/v1/ai-assistant',{
+      method:'POST',headers:{'apikey':globalThis.SUPABASE_KEY,'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},
+      body:JSON.stringify({assistant:'badgal',question:query,context:{level:w.level,target:w.target,field:w.field,completed:Object.keys(w.completed||{}),attempts:Object.values(w.attempts||{}).length,reminders:Object.values(w.reminders||{}).filter(r=>!r.archivedAt).slice(0,5)},hardware}),signal:controller.signal,cache:'no-store'
+    });
+    let result=null;try{result=await response.json()}catch(_){}
+    if(!response.ok){
+      if(response.status===401&&globalThis.sbRefresh?.())return badgalCallAI(w,query);
+      return {ok:false,code:result?.code||'HTTP_'+response.status,provider:'none',model:result?.model};
+    }
+    return {ok:true,answer:result.answer||'',model:result.model,provider:result.provider||'model_server',tier:result.tier};
+  }catch(e){
+    if(e.name==='AbortError')return {ok:false,code:'TIMEOUT',provider:'none'};
+    return {ok:false,code:'NETWORK',provider:'none'};
+  }finally{clearTimeout(timer)}
+}
 function badgalChecks(w){
  const issues=[],attempts=Object.values(w.attempts||{}).sort((a,b)=>a.at-b.at);
  const seenCorrect=new Set(),flips=new Set();
@@ -537,7 +576,7 @@ function badgalAnswer(w,query){
 function badgalCard(w){
  const weak=badgalWeakTopic(w),done=Number.isInteger(w.completed[day()]),topic=topics[plan(w,day())]?.[0]||'—';
  const summary=lang('Seviye ','Level ')+(w.level||'—')+' · '+lang('Hedef ','Target ')+(w.target||'Main Approach')+(w.target==='YÖKDİL'?' · '+fieldName(w.field):'')+' · '+(done?lang('Bugünkü ders tamamlandı','Today’s lesson complete'):lang('Bugünkü konu: '+topic,'Today’s topic: '+topic))+(weak?lang(' · Zayıf konu: ',' · Weakest topic: ')+topics[weak.i][0]:'');
- return `<section class="card" id="badgal"><div class="iye-between"><h2>Badgal <small>v0.0.1 (beta)</small></h2><span class="mut" id="badgal-left">${badgalLeft(w)}/${BADGAL_LIMIT} · ${lang('bugünkü hak','left today')}</span></div>
+ return `<section class="card" id="badgal"><div class="iye-between"><h2>Badgal <small>v1.0.0</small></h2><span class="mut" id="badgal-left">${badgalLeft(w)}/${BADGAL_LIMIT} · ${lang('bugünkü hak','left today')}</span></div>
  <p class="mut">${lang('Yalnızca bu hesabın İngilizce kayıtlarına bakar; verini dışarı göndermez. Bilmediği konuda uydurmaz, emin değilse bunu söyler.','Uses only this account’s English records; your data never leaves your device. It will not invent answers and says so when unsure.')}</p>
  <p id="badgal-summary">${esc(summary)}</p>
  <details class="iye-archive"><summary>${lang('Kayıt kontrolü','Record check')}</summary><ul>${badgalChecks(w).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
@@ -1152,10 +1191,18 @@ function click(event){
    if(!query){answerEl.textContent=lang('Bir soru yaz.','Write a question.');return}
    const usage=badgalUsage(w);
    if(usage.count>=BADGAL_LIMIT){answerEl.textContent=lang('Bugünkü Badgal hakkın doldu. Hak Türkiye saatiyle yarın yenilenir.','Today’s Badgal limit is reached. It resets tomorrow (Türkiye time).');return}
+   answerEl.textContent=lang('Badgal düşünüyor...','Badgal is thinking...');
    usage.count++;save();
-   answerEl.textContent=badgalAnswer(w,query);
-   if(leftEl)leftEl.textContent=badgalLeft(w)+'/'+BADGAL_LIMIT+' · '+lang('bugünkü hak','left today');
-   input.focus({preventScroll:true});
+   (async()=>{
+    const result=await badgalCallAI(w,query);
+    if(result.ok){answerEl.textContent=result.answer;}
+    else{
+     answerEl.textContent=badgalAnswer(w,query);
+     if(result.code==='MODEL_NOT_CONFIGURED')answerEl.textContent+=' '+(tr()?'(Yerel yanıt; model sunucusu yapılandırılmadı. AI_MODEL_SERVER_URL ayarla.)':'(Local answer; model server not configured. Set AI_MODEL_SERVER_URL.)');
+    }
+    if(leftEl)leftEl.textContent=badgalLeft(w)+'/'+BADGAL_LIMIT+' · '+lang('bugünkü hak','left today');
+    input.focus({preventScroll:true});
+   })();
    return;
   }
   case 'listen':return speakCoach();

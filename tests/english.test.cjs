@@ -92,12 +92,14 @@ test('English report questions can be deleted and lesson journals delete permane
 test('Badgal assistant is local, versioned and daily-limited',()=>{
  const fs=require('node:fs'),path=require('node:path');
  const src=fs.readFileSync(path.join(__dirname,'..','english.js'),'utf8');
- assert.match(src,/const BADGAL_LIMIT=10;/);
- assert.ok(src.includes('Badgal <small>v0.0.1 (beta)</small>'));
+ assert.match(src,/const BADGAL_LIMIT=25;/);
+ assert.ok(src.includes('Badgal <small>v1.0.0</small>'));
  assert.match(src,/function badgalChecks\(w\)/);
  assert.match(src,/badgalUsage\(w\)/);
- assert.match(src,/Journal|data-en="badgal-ask"/);
+ assert.match(src,/data-en="badgal-ask"/);
  assert.match(src,/case 'badgal-ask':/);
+ assert.match(src,/function badgalCallAI\(w,query\)/);
+ assert.match(src,/SUPABASE_URL.*functions\/v1\/ai-assistant/);
 });
 test('English drafts and Day changes merge independently. One account cannot mix quiz questions from two concurrent exams',()=>{
  const base={english:initial(day),tasks:[{t:'Day'}]},a=structuredClone(base),b=structuredClone(base);
