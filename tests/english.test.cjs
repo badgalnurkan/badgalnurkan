@@ -46,6 +46,27 @@ test('coach distinguishes grammar, case, punctuation, model alternatives and unk
  assert.equal(checkReply('I has an appointment.',turn),'grammar');
  assert.equal(checkReply('I have a booking.',turn),'alternative');
 });
+test('Speaking coach listen plays directly, recovers after cancel and explains playback errors',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const src=fs.readFileSync(path.join(__dirname,'..','english.js'),'utf8');
+ const css=fs.readFileSync(path.join(__dirname,'..','english.css'),'utf8');
+ const body=src.match(/function speakCoach\(\)\{[\s\S]*?\n\}/)?.[0];
+ assert.ok(body,'speakCoach source');
+ assert.match(body,/const busy=.*synth\.speaking.*synth\.pending/);
+ assert.match(body,/if\(busy\)\{[\s\S]*?synth\.cancel\(\)[\s\S]*?setTimeout\(start,150\)/);
+ assert.ok(!/synth\.cancel\(\);synth\.speak/.test(body));
+ assert.match(body,/utterance\.lang='en-GB'/);
+ assert.match(body,/utterance\.onerror/);
+ assert.ok(body.includes('Audio playback could not start on this device.'));
+ assert.ok(body.includes('This browser does not support audio playback.'));
+ assert.match(src,/function coach\(w\)\{[\s\S]*?button\('listen',lang\('Dinle','Listen'\)\)/);
+ assert.ok(!src.includes("speechSynthesis?button('listen'"));
+ assert.match(src,/function stopSpeech\(\)\{[\s\S]*?synth\.cancel\(\)/);
+ assert.match(src,/function pause\(\)\{\s*stopSpeech\(\);/);
+ assert.match(src,/function go\(key,value=0\)\{[\s\S]*?stopSpeech\(\);/);
+ assert.match(css,/#iye-coach \[data-en="listen"\]\{inline-size:6\.75rem/);
+ assert.match(css,/#iye-coach \[data-en="listen"\]\.is-speaking/);
+});
 test('English drafts and Day changes merge independently. One account cannot mix quiz questions from two concurrent exams',()=>{
  const base={english:initial(day),tasks:[{t:'Day'}]},a=structuredClone(base),b=structuredClone(base);
  a.english.tasks.push({id:'en',t:'English'});b.tasks.push({id:'day',t:'Day 2'});

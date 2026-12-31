@@ -1,3 +1,9 @@
+# 31 Aralık 2026 — v1.5.1
+
+522/522 Node testi geçti. Konuşma koçundaki Dinle düğmesinin ilk tıklamada `cancel()` çağrısından hemen sonra `speak()` çağırması nedeniyle oluşabilen sesin düşmesi/başlamaması giderildi; ilk oynatma artık doğrudan başlar, konuşma sürerken yeniden tıklamada önce ses iptal edilip 150 ms sonra yeniden başlatılır. İngilizce sesler arasından varsa yerel `en-GB` sesi seçilir, oynatma sırasında düğme `Dinleniyor…`/`Playing…` ve `aria-busy` durumunu gösterir, konuşma bitince veya hata verince sıfırlanır. Ses başlatılamazsa veya 3 saniye içinde başlamazsa açıklayıcı bildirim çıkar; tarayıcı `speechSynthesis` desteklemiyorsa Dinle düğmesi yine görünür kalır ve desteklenmediğini bildirir. Sayfa/ders değişimi, yanıt gönderimi ve duraklatma sırasında oynatma durdurulur.
+
+`python scripts/build-preview.py` başarılı oldu. İzole önizlemede Chrome, Edge, Opera, Playwright Firefox ve WebKit üzerinde 320/390/768/1440 piksel genişliklerde Dinle düğmesinin görünürlüğü, kart içinde kalması, yatay taşma olmaması, ilk tıklamada iptal çağrılmadan oynatma, aktif konuşmada iptal-sonra-yeniden-oynatma, hata bildirimi, sessiz başlatma zaman aşımı ve desteklenmeyen tarayıcı bildirimi sınandı. Chrome tam `release.browser` paketi geçti. Bu ortamda Playwright WebKit'te `speechSynthesis` bulunmadığından gerçek ses çıkışı değil, desteklenmeyen tarayıcı akışı ve sahte ses API'siyle davranış sınandı; WebKit sonucu gerçek Safari doğrulaması değildir. Gerçek hoparlör sesi, ses kalitesi ve fiziksel cihaz doğrulaması yapılmadı.
+
 # 28 Aralık 2026 — v1.5.0
 
 521/521 Node testi geçti. Yedi gün etkileşimsizlikte yüzdelik sıfırlama, altıncı gün hatırlatıcısı, aynı boşlukta tekrar gönderim engeli, altıncı gündeki etkileşimin sıfırlamayı ertelemesi, eski günlük hesapların sıfırlanması ve yeni döneme %1’den başlaması, kayıtların korunması ve İngilizce bildirim metni sınandı.

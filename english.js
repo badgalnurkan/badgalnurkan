@@ -111,12 +111,82 @@ const stamp=at=>{const p=noteStamp(at);return p.date+' · '+p.time};
 const button=(action,text,value='',cls='g s')=>`<button type="button" class="${cls}" data-en="${action}" data-value="${esc(value)}">${esc(text)}</button>`;
 const msg=(a,b)=>toast(lang(a,b));
 const record=()=>{if(!active())return false;data().studyDays[day()]=true;return save()};
+let speechUtterance=null,speechTimer=0,speechWatch=0,speechToken=0;
+function speechApi(){
+ const synth=global.speechSynthesis,Ctor=global.SpeechSynthesisUtterance;
+ return synth&&typeof synth.speak==='function'&&typeof Ctor==='function'?{synth,Ctor}:null;
+}
+function speechVoice(synth){
+ let voices=[];try{voices=Array.from(synth.getVoices?.()||[])}catch{}
+ const english=voices.filter(v=>/^en(?:[-_]|$)/i.test(String(v?.lang||'')));
+ return english.find(v=>/^en[-_]GB$/i.test(v.lang)&&v.localService)||english.find(v=>/^en[-_]GB$/i.test(v.lang))||english.find(v=>v.localService)||english[0]||null;
+}
+function setSpeechButton(playing){
+ const btn=document.querySelector('#iye-coach [data-en="listen"]');if(!btn)return;
+ btn.classList.toggle('is-speaking',!!playing);
+ if(playing){btn.setAttribute('aria-busy','true');btn.textContent=lang('Dinleniyor…','Playing…')}
+ else{btn.removeAttribute('aria-busy');btn.textContent=lang('Dinle','Listen')}
+}
+function stopSpeech(){
+ speechToken++;clearTimeout(speechTimer);speechTimer=0;clearTimeout(speechWatch);speechWatch=0;
+ const current=speechUtterance;speechUtterance=null;setSpeechButton(false);
+ const api=speechApi();if(api&&(current||api.synth.speaking||api.synth.pending)){try{api.synth.cancel()}catch{}}
+}
+function speakCoach(){
+ if(!active())return;
+ const api=speechApi();
+ if(!api){msg('Bu tarayıcı seslendirmeyi desteklemiyor.','This browser does not support audio playback.');return}
+ const {turns,n}=sceneState(data()),text=String(turns[n]?.[0]||'');if(!text)return;
+ const {synth,Ctor}=api,token=++speechToken;
+ const busy=!!(speechTimer||speechUtterance||synth.speaking||synth.pending);
+ clearTimeout(speechTimer);speechTimer=0;clearTimeout(speechWatch);speechWatch=0;speechUtterance=null;
+ const start=()=>{
+  if(token!==speechToken||!active())return;
+  speechTimer=0;
+  const utterance=new Ctor(text);
+  utterance.lang='en-GB';utterance.rate=1;
+  const voice=speechVoice(synth);if(voice)utterance.voice=voice;
+  speechUtterance=utterance;
+  let started=false;
+  const finish=announce=>{
+   if(speechUtterance!==utterance)return;
+   speechUtterance=null;clearTimeout(speechWatch);speechWatch=0;
+   if(token===speechToken)setSpeechButton(false);
+   if(announce)msg('Seslendirme bu cihazda başlatılamadı.','Audio playback could not start on this device.');
+  };
+  utterance.onstart=()=>{
+   if(speechUtterance!==utterance||token!==speechToken)return;
+   started=true;setSpeechButton(true);clearTimeout(speechWatch);
+   speechWatch=setTimeout(()=>{if(speechUtterance===utterance)finish(false)},Math.min(30000,Math.max(5000,text.length*150)));
+  };
+  utterance.onend=()=>finish(false);
+  utterance.onerror=event=>{
+   if(speechUtterance!==utterance)return;
+   const reason=String(event?.error||'');
+   finish(!['interrupted','canceled','cancelled'].includes(reason));
+  };
+  setSpeechButton(true);
+  speechWatch=setTimeout(()=>{
+   if(speechUtterance!==utterance)return;
+   const failed=!started;finish(failed);
+   if(failed){try{synth.cancel()}catch{}}
+  },3000);
+  try{
+   if(synth.paused){try{synth.resume()}catch{}}
+   synth.speak(utterance);
+  }catch{finish(true)}
+ };
+ if(busy){
+  try{synth.cancel()}catch{}
+  speechTimer=setTimeout(start,150);
+ }else start();
+}
 function sessions(value){
  try{if(value===false)sessionStorage.removeItem('iye.open');else if(value)sessionStorage.setItem('iye.open',value);else return sessionStorage.getItem('iye.open')}catch{}
 }
 function request(){entry=true;sessions('requested');continueFromWelcome()}
 function pause(){
- cancelRowReorder();closePomoPip();if(pm.run)pS();closePomoOverlay();
+ stopSpeech();cancelRowReorder();closePomoPip();if(pm.run)pS();closePomoOverlay();
  if(scope(A)?.stopwatch?.running)swStop();
  clearInterval(pm.swI);clearInterval(pm.iv);
 }
@@ -145,7 +215,7 @@ function beforeShell(){
 
  if(pg!=='home')stage='home';
 }
-function clear(){journalLink=null;draft=null;owner=null;stage='home';scene=0;sessions(false);entry=false;clearInterval(deadlineTimer)}
+function clear(){stopSpeech();journalLink=null;draft=null;owner=null;stage='home';scene=0;sessions(false);entry=false;clearInterval(deadlineTimer)}
 // Auth redirects load the welcome shell before the verified session is available.
 function welcome(){
  if(sessions()==='requested'&&new URLSearchParams(location.hash.slice(1)).has('access_token'))return;
@@ -173,7 +243,7 @@ function mount(html){
 }
 function go(key,value=0){
  if(!active())return;
- stage=key;detail=value;
+ stopSpeech();stage=key;detail=value;
  if(pg!=='home')goTo('app','home');else {home();iyReplay(document.querySelector('#mn'),'an');window.scrollTo(0,0)}
 }
 const number=n=>String(n).padStart(2,'0');
@@ -741,7 +811,7 @@ function coach(w){
  return `<section class="card" id="iye-coach"><div class="iye-between"><h2>${lang('Konuşma koçu','Speaking coach')}</h2><b>${scenes[index][tr()?0:1]} · ${n}/${turns.length}</b></div>
  <small>${lang('Her gün bir ortam. Örnek kalıplarla çalış. Kişisel bilgi yazma.','One setting per day. Practise model phrases. Avoid personal details.')}</small>
  ${last?`<div class="iye-chat" role="status"><p class="iye-me">${esc(last.value||skip())}</p><p>${esc(feedback(last.status))} ${last.status==='correct'?'':esc(review[4])}</p><b lang="en">${esc(review[2])}</b></div>`:''}
- ${turn?`<div class="iye-form"><p lang="en">${turn[0]}</p>${tr()?turn[1]:turn[2].split(' ').slice(0,2).join(' ')+' …'} ${global.speechSynthesis?button('listen',lang('Dinle','Listen')):''}</div>
+ ${turn?`<div class="iye-form"><p lang="en">${turn[0]}</p>${tr()?turn[1]:turn[2].split(' ').slice(0,2).join(' ')+' …'} ${button('listen',lang('Dinle','Listen'))}</div>
  <form data-english="reply" data-date="${date}" data-turn="${n}"><textarea name="text" rows="2" required lang="en" maxlength="200" placeholder="${lang('İngilizce yanıtla','Reply in English')}" aria-label="${lang('Yanıtın','Your reply')}"></textarea>
  <div class="row"><button>${lang('Gönder','Send')}</button>${button('unknown-reply',skip())}</div></form>
  <details><summary>${lang('İpucu','Hint')}</summary><p>${turn[4]}</p></details>`:`<p class="iye-ok">${lang('Bugünkü konuşma bitti. Yarın yeni bir ortam seni bekliyor.','Daily dialogue complete. Come back tomorrow for another setting.')}</p>`}
@@ -759,7 +829,7 @@ function reply(form,value){
  const id='c'+index+'-'+n;
  const at=Date.now();
  w.dialogues[uid()]={at,date,scene:index,n,value,status,id};
- record();home();
+ stopSpeech();record();home();
  document.querySelector('[data-english="reply"] textarea')?.focus({preventScroll:true});
 }
 function files(r){
@@ -943,10 +1013,7 @@ function click(event){
    const {id,topic}=dailyQuestion(now);
    w.daily[now]={choice:n,id,topic};record();return home();
   }
-  case 'listen':{
-   const {turns,n}=sceneState(w);if(!turns[n])return;
-   const utterance=new SpeechSynthesisUtterance(turns[n][0]);utterance.lang='en-GB';speechSynthesis.cancel();speechSynthesis.speak(utterance);return;
-  }
+  case 'listen':return speakCoach();
  }
 }
 function submit(event){

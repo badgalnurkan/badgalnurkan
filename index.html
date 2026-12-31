@@ -3442,9 +3442,13 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.5.0';
-const SITE_RELEASE='2026-12-28-v150-progress-reset-reminder';
+const SITE_VERSION='1.5.1';
+const SITE_RELEASE='2026-12-31-v151-coach-listen';
 const SITE_CHANGES=[
+ {date:'2026-12-31',trTitle:'English · Konuşma koçunda Dinle düzeltmesi',enTitle:'English · Speaking coach Listen fix',items:[
+ ['Konuşma koçundaki Dinle düğmesi örnek cümleyi artık doğrudan oynatır. Konuşma sürerken yeniden dinlemek önceki sesi güvenli biçimde kesip yenisini başlatır.','The Listen button in the Speaking coach now plays the model phrase reliably. Replaying while audio is active cancels the previous utterance safely before starting the new one.'],
+ ['Oynatma sırasında düğmede durum gösterilir. Ses başlatılamazsa veya tarayıcı seslendirmeyi desteklemiyorsa açıklayıcı bir bildirim çıkar; sayfadan ayrılırken ses durdurulur.','The button shows playback status while speaking. If audio cannot start or the browser does not support speech, a clear message appears; playback stops when you leave the page.']
+ ]},
  {date:'2026-12-28',trTitle:'Yüzdelik sıfırlama ve 6. gün hatırlatıcısı',enTitle:'Percentage reset and day-six reminder',items:[
  ['Yedi gün üst üste etkileşim olmadığında yüzdelik sayı %1’e sıfırlanır. Sonraki etkileşim yeni dönemi %1’den başlatır; görev, günlük ve odak kayıtları korunur.','After seven consecutive days without interaction, the percentage resets to 1%. The next interaction starts a new cycle at 1%; tasks, journal entries and focus records are preserved.'],
  ['Sıfırlamadan bir gün önce, altıncı günde, yarın da etkileşim olmazsa yüzdelik sayının %1’e sıfırlanacağını bildiren bir hatırlatıcı gelir.','One day before the reset, on the sixth day, a reminder lets you know that the percentage will reset to 1% if there is no interaction tomorrow.']

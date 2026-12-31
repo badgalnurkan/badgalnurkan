@@ -147,6 +147,25 @@ function englishExercise(){
  act('start','lesson');answerAll();
  check(Number.isInteger(w.completed[istanbulDayKey()]),'daily completion');
  act('screen','coach');
+ const listenPrompt=one('#iye-coach .iye-form p[lang="en"]')?.textContent;
+ const synthDescriptor=Object.getOwnPropertyDescriptor(window,'speechSynthesis'),utteranceDescriptor=Object.getOwnPropertyDescriptor(window,'SpeechSynthesisUtterance'),spoken=[];
+ class FakeUtterance{constructor(text){this.text=text;this.lang='';this.rate=1;this.voice=null}}
+ const fakeSpeech={speaking:false,pending:false,paused:false,cancelled:0,getVoices:()=>[{lang:'en-GB',localService:true}],resume(){},cancel(){this.cancelled++},speak(u){spoken.push(u)}};
+ try{
+  Object.defineProperty(window,'speechSynthesis',{value:fakeSpeech,configurable:true});
+  Object.defineProperty(window,'SpeechSynthesisUtterance',{value:FakeUtterance,configurable:true});
+  act('listen');
+  const listen=one('#iye-coach [data-en="listen"]');
+  check(listenPrompt&&spoken.length===1&&spoken[0].text===listenPrompt&&spoken[0].lang==='en-GB'&&spoken[0].voice?.lang==='en-GB','coach audio prompt');
+  check(fakeSpeech.cancelled===0&&listen.getAttribute('aria-busy')==='true'&&listen.classList.contains('is-speaking'),'audio starts without cancel race');
+  spoken[0].onstart();spoken[0].onend();
+  check(listen.getAttribute('aria-busy')===null&&!listen.classList.contains('is-speaking')&&/^(Dinle|Listen)$/.test(listen.textContent),'audio resets after speech');
+  act('listen');spoken[1].onerror({error:'synthesis-failed'});
+  check(spoken.length===2&&listen.getAttribute('aria-busy')===null&&/Audio playback could not start|Seslendirme bu cihazda başlatılamadı/.test(one('.toast')?.textContent||''),'audio error feedback');
+ }finally{
+  if(synthDescriptor)Object.defineProperty(window,'speechSynthesis',synthDescriptor);else delete window.speechSynthesis;
+  if(utteranceDescriptor)Object.defineProperty(window,'SpeechSynthesisUtterance',utteranceDescriptor);else delete window.SpeechSynthesisUtterance;
+ }
  const form=one('form[data-english="reply"]');
  form.querySelector('textarea').value='I has an appointment.';
  form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
