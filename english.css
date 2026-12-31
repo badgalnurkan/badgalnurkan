@@ -17,6 +17,8 @@
 .iye p{line-height:1.55;margin:.75rem 0}
 .iye button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .iye .iye-form{border-inline-start:3px solid var(--acc);margin:1rem 0;padding:.8rem 1rem;background:color-mix(in srgb,var(--acc) 7%,transparent);border-radius:0 14px 14px 0}
+#iye-coach [data-en="listen"]{inline-size:6.75rem;text-align:center}
+#iye-coach [data-en="listen"].is-speaking{opacity:.75}
 .iye-stem{font-family:var(--fs,Georgia);font-size:clamp(1.12rem,2.25vw,1.65rem)}
 .iye-choices,.iye-grid,.iye-form-grid{display:grid;gap:.65rem;margin:.85rem 0}
 .iye-choices button,.iye-choices span,.iye-grid button{text-align:start;justify-content:flex-start;min-height:44px;padding:.75rem 1rem;width:100%}
