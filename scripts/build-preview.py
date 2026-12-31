@@ -4,8 +4,10 @@ import shutil
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
 DIST.mkdir(exist_ok=True)
-for name in ('index.html', 'english-study.js','english-word.js','english-papers.js','english-exams.js','english-levels.js','english-bank.js', 'english.js', 'english.css', 'verification.html', 'privacy.html', 'kvkk.html', 'terms.html', 'cookies.html', 'account-security.js', 'account-security.css', 'recovery-browser.js', 'browser-verification.js', 'turnstile-auth.js', 'quick-session.js', 'growing-text.js', 'offline.html', 'offline-pad.js', 'sw.js', 'cloud-reconcile.js', 'profile-merge.js', 'daily-facts.js', 'account-close.html', 'account-close.js'):
-    shutil.copy2(ROOT / name, DIST / name)
+for name in ('index.html', 'english-study.js','english-word.js','english-papers.js','english-exams.js','english-levels.js','english-bank.js', 'english.js', 'english.css', 'ai-assistant/core.js', 'ai-assistant/ui.js', 'ai-assistant/worker.mjs', 'ai-assistant/ai-assistant.css', 'verification.html', 'privacy.html', 'kvkk.html', 'terms.html', 'cookies.html', 'account-security.js', 'account-security.css', 'recovery-browser.js', 'browser-verification.js', 'turnstile-auth.js', 'quick-session.js', 'growing-text.js', 'offline.html', 'offline-pad.js', 'sw.js', 'cloud-reconcile.js', 'profile-merge.js', 'daily-facts.js', 'account-close.html', 'account-close.js'):
+    destination = DIST / name
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / name, destination)
 
 # This isolated sample has no cloud requests or persistent browser storage.
 # It is never used as the application's real entrypoint.

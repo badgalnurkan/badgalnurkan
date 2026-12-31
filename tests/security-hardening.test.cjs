@@ -31,7 +31,12 @@ test('every response carries anti-framing, MIME and content security headers', (
   assert.equal(header('X-Content-Type-Options'), 'nosniff');
   const csp = header('Content-Security-Policy');
   for (const directive of ["frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'"]) assert.ok(csp.includes(directive), directive);
-  assert.doesNotMatch(csp, /unsafe-eval/);
+  // Bare 'unsafe-eval' (arbitrary JS eval) stays forbidden. The narrower
+  // 'wasm-unsafe-eval' token is required by ONNX Runtime WebAssembly.
+  const scriptSrc = csp.split(';').map(part => part.trim()).find(part => part.startsWith('script-src ')) || '';
+  const scriptTokens = scriptSrc.split(/\s+/);
+  assert.ok(!scriptTokens.includes("'unsafe-eval'"), 'bare unsafe-eval is forbidden');
+  assert.ok(scriptTokens.includes("'wasm-unsafe-eval'"), 'wasm-unsafe-eval is allowed for ONNX Runtime');
   const supabase = html.match(/const SUPABASE_URL='(https:\/\/[a-z0-9]+\.supabase\.co)'/)?.[1];
   assert.ok(supabase, 'SUPABASE_URL must be found');
   const connect = csp.split(';').map(part => part.trim()).find(part => part.startsWith('connect-src '));
