@@ -1465,6 +1465,101 @@ body{font-size:1rem!important}
   #login-portal.entry-portal,#login-portal.entry-portal :is(.portal-disc,.portal-brand,.portal-ring,.portal-greeting){animation:none!important}
 }
 /* Welcome, shared interaction feedback and the notification system. */
+.welcome-refresh{
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(circle at 82% 18%,color-mix(in srgb,var(--acc2) 28%,transparent),transparent 23rem),
+    radial-gradient(circle at 12% 82%,color-mix(in srgb,var(--acc) 7%,transparent),transparent 18rem);
+}
+.welcome-refresh:before{
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-image:linear-gradient(135deg,color-mix(in srgb,var(--ln) 28%,transparent) 1px,transparent 1px);
+  background-size:28px 28px;
+  mask-image:linear-gradient(to bottom,transparent 0,black 12%,black 72%,transparent 100%);
+  opacity:.32;
+}
+.welcome-refresh .welcome-top{
+  border:1px solid color-mix(in srgb,var(--ln) 72%,transparent);
+  border-radius:18px;
+  padding:.75rem 1rem;
+  background:color-mix(in srgb,var(--card) 76%,transparent);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  box-shadow:0 10px 34px color-mix(in srgb,var(--ink) 7%,transparent);
+}
+.welcome-refresh .welcome-hero{
+  gap:clamp(2.5rem,6vw,7rem);
+  padding-block:clamp(2.5rem,7vh,5.5rem);
+}
+.welcome-refresh h1{
+  max-width:11ch;
+  text-wrap:balance;
+  letter-spacing:-.075em;
+  text-shadow:0 1px 0 color-mix(in srgb,var(--card) 70%,transparent);
+}
+.welcome-refresh .welcome-description{
+  max-width:31rem;
+  text-wrap:pretty;
+}
+.welcome-refresh .welcome-cta button{
+  border:1px solid color-mix(in srgb,var(--ln) 65%,transparent);
+  box-shadow:0 12px 28px color-mix(in srgb,var(--acc) 16%,transparent);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+.welcome-refresh .welcome-cta button.g{
+  background:color-mix(in srgb,var(--card) 82%,transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--card) 80%,transparent),0 8px 22px color-mix(in srgb,var(--ink) 7%,transparent);
+}
+.welcome-refresh .day-orbit{
+  border:1px solid color-mix(in srgb,var(--ln) 72%,transparent);
+  background:color-mix(in srgb,var(--card) 64%,transparent);
+  box-shadow:inset 0 1px 1px color-mix(in srgb,var(--card) 78%,transparent),0 30px 80px color-mix(in srgb,var(--ink) 10%,transparent);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+}
+.welcome-refresh .day-disc{
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--on-acc) 28%,transparent),0 24px 65px color-mix(in srgb,var(--acc) 23%,transparent);
+}
+.welcome-refresh .welcome-footer-bar{
+  border:1px solid color-mix(in srgb,var(--ln) 68%,transparent);
+  border-radius:18px;
+  padding:.9rem 1rem;
+  background:color-mix(in srgb,var(--card) 72%,transparent);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+}
+.shell main .card,.login-wrap .box{
+  border-color:color-mix(in srgb,var(--ln) 76%,transparent);
+  background:var(--card);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--card) 80%,transparent),var(--sh);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+.shell header.top{
+  border-bottom-color:color-mix(in srgb,var(--ln) 72%,transparent);
+  background:color-mix(in srgb,var(--card) 88%,transparent);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+}
+.shell aside{
+  border:1px solid color-mix(in srgb,var(--ln) 72%,transparent);
+  background:color-mix(in srgb,var(--card) 88%,transparent);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+@media(max-width:700px){
+  .welcome-refresh:before{background-size:22px 22px;opacity:.22}
+  .welcome-refresh .welcome-top{padding:.65rem .75rem;border-radius:16px}
+  .welcome-refresh .welcome-hero{padding-block:2rem 2.5rem}
+  .welcome-refresh .welcome-footer-bar{border-radius:16px}
+  .shell main .card,.login-wrap .box{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
 .welcome-refresh{max-width:100rem;width:100%;margin:0 auto;padding:clamp(1rem,3.8vw,3rem);gap:2.5rem;background:radial-gradient(ellipse at 80% 35%,color-mix(in srgb,var(--acc2) 25%,transparent),transparent 55%)}
 .welcome-refresh .welcome-top{flex-wrap:nowrap;align-items:center;gap:1rem}.welcome-refresh .brand-badge{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.6rem;letter-spacing:-.04em;font-weight:600;line-height:1}.welcome-refresh .brand-badge span{display:block;margin-top:.6rem;font:500 .65rem/1.4 'Nunito',sans-serif;letter-spacing:.06em;color:var(--mut)}
 .welcome-preferences{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:flex-end}.welcome-preferences .langbar{margin:0!important}
@@ -3447,9 +3542,14 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.5.4';
-const SITE_RELEASE='2026-12-31-v154-local-ai-beta';
+const SITE_VERSION='1.5.5';
+const SITE_RELEASE='2026-12-31-v155-glass-refresh';
 const SITE_CHANGES=[
+ {date:'2026-12-31',trTitle:'v1.5.5 · Modern cam tasarımı',enTitle:'v1.5.5 · Modern glass design',items:[
+ ['Karşılama ekranı, giriş kartları ve ana yüzeyler modern cam katmanları, yumuşak kenarlar ve daha net tipografik hiyerarşiyle yenilendi.','The welcome screen, login cards and primary surfaces now use modern glass layers, softer edges and clearer typographic hierarchy.'],
+ ['Masaüstü, telefon ve tablet görünümünde okunabilirlik ve dokunma hedefleri korunarak daha dengeli boşluklar uygulandı.','Balanced spacing was applied across desktop, phone and tablet layouts while preserving readability and touch targets.'],
+ ['Mevcut hesaplar, veri eşitlemesi, rapor takvimi ve yerel AI davranışı değiştirilmeden tasarım katmanı güncellendi.','The design layer was updated without changing existing accounts, data sync, report calendar rules or on-device AI behavior.']
+ ]},
  {date:'2026-12-31',trTitle:'v1.5.4 (beta) · Cihazda çalışan AI asistanı',enTitle:'v1.5.4 (beta) · On-device AI assistant',items:[
  ['Day (Nurkan) ve English (Badgal) için tarayıcıda çalışan iki ayrı sohbet sekmesi eklendi. İki açık model: Gemma 4 E2B ve Qwen3.5 2B; Transformers.js 4.4.0 ve WebGPU ile model bir Web Worker içinde çalışır, sayfa donmaz.','Added two separate in-browser chat tabs for Day (Nurkan) and English (Badgal). Two selectable models — Gemma 4 E2B and Qwen3.5 2B — run in a Web Worker with Transformers.js 4.4.0 and WebGPU, keeping the page responsive.'],
  ['Model dosyaları yalnızca sen onay verdikten sonra Hugging Face’ten iner; indirme boyutu ve ilerlemesi gösterilir. Aynı anda tek model bellekte tutulur; model değiştirince eskisi boşaltılır. WebGPU yoksa anlaşılır bir uyarı çıkar.','Model files download from Hugging Face only after your explicit consent, with size and progress shown. Only one model stays in memory and switching unloads the previous one. A clear warning appears when WebGPU is unavailable.'],

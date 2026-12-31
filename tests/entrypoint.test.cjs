@@ -21,8 +21,8 @@ test('all referenced local JavaScript modules exist and parse',()=>{
  for(const name of scripts){assert.ok(fs.existsSync(path.join(root,name)),name);assert.doesNotThrow(()=>new Function(read(name)),name)}
 });
 test('AI assistants (cloud bridge + on-device worker), version and annual controls exist',()=>{
- assert.match(html,/const SITE_VERSION='1\.5\.4'/);
- assert.match(html,/const SITE_RELEASE='2026-12-31-v154-local-ai-beta'/);
+ assert.match(html,/const SITE_VERSION='1\.5\.5'/);
+ assert.match(html,/const SITE_RELEASE='2026-12-31-v155-glass-refresh'/);
  // v1.5.3 cloud bridge remains intact.
  assert.match(source,/globalThis\.iyAIAssistant=callAIAssistant/);
  assert.match(source,/functions\/v1\/ai-assistant/);
@@ -39,6 +39,11 @@ test('AI assistants (cloud bridge + on-device worker), version and annual contro
  assert.ok(handlerSrc.includes('createAIHandler'),'ai-assistant handler');
  assert.doesNotThrow(()=>new Function('exports','require','module','__dirname','__filename',handlerSrc.replace(/^export /gm,'')),'handler parses as module body');
  assert.ok(read(path.join('supabase','functions','ai-assistant','index.ts')).includes('createAIHandler'),'ai-assistant entry');
+});
+test('contrast-checked primary cards use an opaque theme surface',()=>{
+ const rule=html.match(/\.shell main \.card,\.login-wrap \.box\s*\{([^}]+)\}/)?.[1];
+ assert.ok(rule,'primary card surface rule exists');
+ assert.match(rule,/background:\s*var\(--card\)/);
 });
 test('Turkish and English dictionaries provide identical nonempty keys',()=>{
  const {STRS}=localized;assert.deepEqual(Object.keys(STRS.en).sort(),Object.keys(STRS.tr).sort());

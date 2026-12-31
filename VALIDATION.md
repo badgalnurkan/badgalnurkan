@@ -1,3 +1,9 @@
+# 31 Aralık 2026 — v1.5.5
+
+Modern cam görünümü karşılama, giriş ve ana kart yüzeylerine uygulandı. Masaüstü ve mobil düzenlerde cam katmanları, boşluklar, tipografik hiyerarşi ve okunabilirlik için kod incelemesi yapıldı. Supabase doğrulaması, RLS, kullanıcı verileri, rapor takvimi kuralları ve yerel AI davranışı tasarım dışı tutuldu.
+
+`npm test`: 535/535 Node testi geçti; yeni giriş noktası sözleşmesi kontrast denetimli kart yüzeylerinin opak tema renginde kalmasını korur. `python scripts/build-preview.py`: statik uygulama ve izole duyarlı önizleme başarıyla derlendi. PR CI'da Chromium, WebKit ve Firefox parola kurtarma testleri; macOS Safari; Chrome/Edge/Opera Turnstile; Windows Chrome/Edge; rapor dönemi testleri ve yerel Supabase Auth/kurtarma-veritabanı entegrasyonu geçti. İlk tarayıcı turundaki renk kontrastı denetimi yarı saydam kart rengini reddetti; kart ve giriş yüzeyleri opak tema kart rengine alınarak düzeltildi ve tüm bu CI işleri sonraki çalıştırmada geçti. PR'da çalışmayan üretim dosyası doğrulaması yalnızca `push` olaylarında çalışır; bu önizleme değişikliğinde beklenen şekilde atlandı. Fiziksel cihaz doğrulaması yapılmadı.
+
 # 31 Aralık 2026 — v1.5.4 (beta)
 
 534/534 Node testi geçti (7 yeni `tests/local-ai.test.cjs` dahil). `ai-assistant/core.js`, `ui.js` ve `worker.mjs` sözdizimi kontrolleri geçti; `python scripts/build-preview.py` yeni dosyaları `dist/ai-assistant/` altına kopyaladı. Mevcut Chromium `release.browser` paketi dört grup olarak tüm PASS satırlarıyla geçti; yeni betiklerin mevcut kart/akışlara etkisi olmadığı doğrulandı.
