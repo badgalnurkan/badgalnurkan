@@ -72,7 +72,7 @@ function dayReminderExercise(){
  check(one('.project-task time[datetime="'+addD(today(),1)+'"]')?.textContent===iyArchiveDate(addD(today(),1)),'saved visible date');
  return true;
 }
-async function englishExercise(){
+function englishExercise(){
  const check=(value,msg)=>{if(!value)throw Error('English '+msg)};
  const one=s=>document.querySelector(s);
  const click=s=>{const el=one(s);check(el,'missing '+s);el.click()};
@@ -105,7 +105,7 @@ async function englishExercise(){
  }finally{window.confirm=originalConfirm}
  check(offered&&w.level==='B2','declined advanced placement');
  act('screen','home');act('daily',-1);check(one('#iye-recall'),'daily unknown');
- one('#badgal-q').value='What is my weakest topic?';act('badgal-ask');await new Promise(r=>setTimeout(r,300));
+ one('#badgal-q').value='What is my weakest topic?';act('badgal-ask');
  check(one('#badgal-answer')?.textContent.length>0&&w.aiUsage?.count===1&&one('#badgal')?.textContent.includes('v1.0.0'),'badgal local answer');
  const journal=one('#iye-journal textarea');
  journal.value='Draft';journal.dispatchEvent(new Event('input',{bubbles:true}));
