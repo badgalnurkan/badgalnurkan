@@ -99,7 +99,7 @@ test('Badgal assistant is local, versioned and daily-limited',()=>{
  assert.match(src,/data-en="badgal-ask"/);
  assert.match(src,/case 'badgal-ask':/);
  assert.match(src,/function badgalCallAI\(w,query\)/);
- assert.match(src,/SUPABASE_URL.*functions\/v1\/ai-assistant/);
+ assert.match(src,/globalThis\.iyAIAssistant/);
 });
 test('English drafts and Day changes merge independently. One account cannot mix quiz questions from two concurrent exams',()=>{
  const base={english:initial(day),tasks:[{t:'Day'}]},a=structuredClone(base),b=structuredClone(base);

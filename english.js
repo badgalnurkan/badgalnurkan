@@ -482,44 +482,17 @@ function badgalUsage(w){
  return w.aiUsage;
 }
 function badgalLeft(w){return Math.max(0,BADGAL_LIMIT-badgalUsage(w).count)}
-let badgalHardwarePromise=null;
-function badgalHardware(){
-  if(!badgalHardwarePromise){
-    badgalHardwarePromise=(async()=>{
-      let gpu='none',vramMB=0;
-      try{
-        const gl=document.createElement('canvas').getContext('webgl')||document.createElement('canvas').getContext('experimental-webgl');
-        if(gl){const debug=gl.getExtension('WEBGL_debug_renderer_info');const renderer=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);const r=String(renderer||'').toLowerCase();if(/nvidia|amd|radeon|intel.*arc|apple.*m[123]/.test(r))gpu='dedicated';else if(/intel|apple|mali|adreno|vivante/.test(r))gpu='integrated';}
-      }catch(_){}
-      try{if(navigator.gpu){const adapter=await navigator.gpu.requestAdapter();if(adapter){const info=adapter.adapterInfo||{};gpu=info.deviceType==='discrete-gpu'?'dedicated':'integrated';}}}
-      catch(_){}
-      try{if(navigator.storage&&navigator.storage.estimate){const est=await navigator.storage.estimate();vramMB=Math.floor((est.quota||0)/(1024*1024));}}
-      catch(_){}
-      return {gpu,vramMB};
-    })();
-  }
-  return badgalHardwarePromise;
-}
+// The authenticated AI bridge is defined in index.html (same classic-script
+// global lexical scope). We call it through an explicit globalThis property so
+// this file never depends on const/let bindings being copied onto globalThis.
 async function badgalCallAI(w,query){
-  const session=globalThis.sbSession?.();
-  if(!session?.access_token||session?.user?.id!==(globalThis.A?.authUid||globalThis.A?.u))return {ok:false,code:'UNAUTHORIZED',provider:'none'};
-  const hardware=await badgalHardware();
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
-  try{
-    const response=await fetch(globalThis.SUPABASE_URL+'/functions/v1/ai-assistant',{
-      method:'POST',headers:{'apikey':globalThis.SUPABASE_KEY,'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},
-      body:JSON.stringify({assistant:'badgal',question:query,context:{level:w.level,target:w.target,field:w.field,completed:Object.keys(w.completed||{}),attempts:Object.values(w.attempts||{}).length,reminders:Object.values(w.reminders||{}).filter(r=>!r.archivedAt).slice(0,5)},hardware}),signal:controller.signal,cache:'no-store'
-    });
-    let result=null;try{result=await response.json()}catch(_){}
-    if(!response.ok){
-      if(response.status===401&&globalThis.sbRefresh?.())return badgalCallAI(w,query);
-      return {ok:false,code:result?.code||'HTTP_'+response.status,provider:'none',model:result?.model};
-    }
-    return {ok:true,answer:result.answer||'',model:result.model,provider:result.provider||'model_server',tier:result.tier};
-  }catch(e){
-    if(e.name==='AbortError')return {ok:false,code:'TIMEOUT',provider:'none'};
-    return {ok:false,code:'NETWORK',provider:'none'};
-  }finally{clearTimeout(timer)}
+  if(typeof globalThis.iyAIAssistant!=='function')return {ok:false,code:'UNAVAILABLE',provider:'none'};
+  return globalThis.iyAIAssistant('badgal',query,{
+    level:w.level||'',target:w.target||'',field:w.field||'',
+    completedLessons:Object.keys(w.completed||{}).length,
+    attempts:Object.values(w.attempts||{}).length,
+    activeReminders:Object.values(w.reminders||{}).filter(r=>!r.archivedAt).slice(0,5).map(r=>r.text)
+  });
 }
 function badgalChecks(w){
  const issues=[],attempts=Object.values(w.attempts||{}).sort((a,b)=>a.at-b.at);

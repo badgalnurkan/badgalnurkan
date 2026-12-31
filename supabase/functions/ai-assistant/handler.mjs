@@ -218,8 +218,9 @@ export async function createAIHandler({ env, fetchImpl = fetch, now = () => Date
     if (!auth.ok) return reply({ code: auth.code }, 401, headers);
 
     const uid = auth.user.id;
+    // A verified, non-anonymous JWT is sufficient for the chat assistant.
+    // Sensitive account actions keep the stricter recent-authentication rule.
     const claims = parseJWTClaims(bearer);
-    if (!recentAuthentication(claims, uid, now())) return reply({ code: 'RECENT_SIGN_IN_REQUIRED' }, 403, headers);
 
     let body;
     try {

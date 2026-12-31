@@ -20,6 +20,20 @@ test('all referenced local JavaScript modules exist and parse',()=>{
  const scripts=[...html.matchAll(/<script[^>]*src="\/([^"]+)"/g)].map(m=>m[1]);assert.ok(scripts.length>=10);
  for(const name of scripts){assert.ok(fs.existsSync(path.join(root,name)),name);assert.doesNotThrow(()=>new Function(read(name)),name)}
 });
+test('v1.5.3 AI bridge, assistant edge function and annual report controls exist',()=>{
+ assert.match(html,/const SITE_VERSION='1\.5\.3'/);
+ assert.match(html,/const SITE_RELEASE='2026-12-31-v153-beta-ai-assistant'/);
+ assert.match(source,/globalThis\.iyAIAssistant=callAIAssistant/);
+ assert.match(source,/functions\/v1\/ai-assistant/);
+ assert.match(source,/function addAnnualOwnQ/);
+ assert.match(source,/function addAnnualRandQ/);
+ assert.match(source,/function delAnnualQ/);
+ assert.match(source,/annual-answer-\$\{i\}-cap/);
+ const handlerSrc=read(path.join('supabase','functions','ai-assistant','handler.mjs'));
+ assert.ok(handlerSrc.includes('createAIHandler'),'ai-assistant handler');
+ assert.doesNotThrow(()=>new Function('exports','require','module','__dirname','__filename',handlerSrc.replace(/^export /gm,'')),'handler parses as module body');
+ assert.ok(read(path.join('supabase','functions','ai-assistant','index.ts')).includes('createAIHandler'),'ai-assistant entry');
+});
 test('Turkish and English dictionaries provide identical nonempty keys',()=>{
  const {STRS}=localized;assert.deepEqual(Object.keys(STRS.en).sort(),Object.keys(STRS.tr).sort());
  assert.ok(Object.keys(STRS.en).length>80);
