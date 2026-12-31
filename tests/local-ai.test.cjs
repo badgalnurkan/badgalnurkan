@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const C = require('../ai-assistant/core.js');
 
 test('local AI registry pins exact verified Hugging Face IDs and Transformers version', () => {
-  assert.equal(C.VERSION, '1.1.2');
+  assert.equal(C.VERSION, '1.1.3');
   assert.equal(C.TRANSFORMERS_VERSION, '4.4.0');
   assert.match(C.CDN_ENTRY, /@huggingface\/transformers@4\.4\.0\/dist\/transformers\.web\.min\.js$/);
   assert.equal(C.WORKER_URL, '/ai-assistant/worker.mjs');
@@ -138,4 +138,49 @@ test('webgpuAvailable detects adapters and handles missing API', async () => {
   assert.equal(await C.webgpuAvailable(fakeNav), true);
   const failing = { gpu: { requestAdapter: async () => { throw new Error('no'); } } };
   assert.equal(await C.webgpuAvailable(failing), false);
+});
+
+test('question language and intent follow the question, including Turkish letters', () => {
+  assert.equal(C.detectQuestionLang('What is the capital of France?', 'tr'), 'en');
+  assert.equal(C.detectQuestionLang('IS THIS CORRECT, PLEASE?', 'tr'), 'en');
+  assert.equal(C.detectQuestionLang('Present perfect nedir?', 'en'), 'tr');
+  assert.equal(C.detectQuestionLang('ok', 'tr'), 'tr');
+  const cases = [
+    ['day', 'Merhaba', 'greeting'], ['day', 'Selam, bugünkü görevlerim ne?', 'records'],
+    ['day', 'Bugün ne yapayım?', 'plan'], ['day', 'Kaç görevim kaldı?', 'stats'],
+    ['day', 'Dün ne yaptım?', 'history'], ['day', 'How can I focus better?', 'focus'],
+    ['day', 'Fransa’nın başkenti neresi?', 'general'], ['day', 'Dünya kaç yaşında?', 'general'],
+    ['day', 'Explain photosynthesis', 'general'],
+    ['english', 'Bu cümleyi çevir: I am late', 'translate'], ['english', 'since ile for farkı nedir?', 'compare'],
+    ['english', 'What does reluctant mean?', 'vocab'], ['english', 'Present perfect nedir?', 'grammar'],
+    ['english', 'YDS için nasıl çalışmalıyım?', 'exam']
+  ];
+  for (const [tab, q, want] of cases) assert.equal(C.classifyIntent(tab, q), want, q);
+});
+
+test('only records the question needs reach the model and the opt-out is honoured', () => {
+  const account = { day: '2026-12-31', tasks: [{ t: 'Rapor yaz' }], backlog: ['Kitap oku'],
+    projects: [{ n: 'Tez', d: '2027-01-10' }], journal: { '2026-12-31': { text: 'özel not' } },
+    english: { level: 'B2', target: 'YDS', attempts: { a: { at: 1, day: '2026-12-30' } } } };
+  assert.deepEqual(C.contextForQuestion(account, 'day', 'Bugün ne yapayım?', false), {});
+  assert.deepEqual(C.contextForQuestion(account, 'day', 'Fransa’nın başkenti neresi?'), {});
+  const plan = C.contextForQuestion(account, 'day', 'Bugün ne yapayım?');
+  assert.deepEqual(plan.pendingTasks, ['Rapor yaz']);
+  assert.deepEqual(plan.backlogItems, ['Kitap oku']);
+  assert.ok(!JSON.stringify(plan).includes('özel not'));
+  assert.deepEqual(C.contextForQuestion(account, 'day', 'Projelerim neler?').projects, [{ name: 'Tez', date: '2027-01-10' }]);
+  assert.equal(C.contextForQuestion(account, 'english', 'since ile for farkı nedir?').recentAttempts, undefined);
+  assert.match(C.buildSystemPrompt('day', 'tr', {}, null, 'What is the capital of France?'), /^You are Nurkan/);
+});
+
+test('reasoning is hidden and a cut-off answer is not disguised as complete', () => {
+  assert.deepEqual(C.splitThinking('<think>a b'), { answer: '', thinking: true });
+  assert.deepEqual(C.splitThinking('<think>a</think>\n\nYanıt'), { answer: 'Yanıt', thinking: false });
+  assert.equal(C.splitThinking('Yanıt</thi').answer, 'Yanıt');
+  assert.equal(C.finalizeAnswer('- bir\n- iki', false), '- bir\n- iki');
+  assert.equal(C.finalizeAnswer('Birinci cümle tamam. İkinci', true), 'Birinci cümle tamam.');
+  assert.equal(C.finalizeAnswer('Yarım kalan', true), 'Yarım kalan…');
+  assert.equal(C.normalizeSettings({ speed: 'min' }).speed, 'min');
+  const worker = require('node:fs').readFileSync(require('node:path').join(__dirname, '../ai-assistant/worker.mjs'), 'utf8');
+  assert.match(worker, /tokenizer_encode_kwargs: \{ enable_thinking: reason \}/);
 });

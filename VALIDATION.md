@@ -1,3 +1,9 @@
+# 31 Aralık 2026 — v1.5.6 · AI v1.1.3
+
+538/538 Node testi geçti. `tests/local-ai.browser.cjs`, sahte (stub) model Worker’ı ile Playwright Chromium ve WebKit üzerinde 320×568, 375×812, 430×932, 844×390, 768×1024, 1440×900, 1920×1080 ve 3840×2160 boyutlarında geçti: sağ kenar tutamacı, tek kaydırma alanı, ↓ düğmesi, yanıt akarken okuyucunun konumunun korunması, dışarı tıklayınca kapanma, düşünme metninin gizlenmesi ve yenileme sonrası modelin yeniden yüklenmesi.
+
+**Yapılamayan / sınırlar:** Firefox turu zaman aşımına uğradı, sonuç yok. Gerçek model ağırlıkları indirilmedi; gerçek yanıt kalitesi ölçülmedi. Dokunmatik parmakla kaydırma fiziksel telefonda denenmedi; WebKit sonucu gerçek Safari doğrulaması değildir.
+
 # 31 Aralık 2026 — v1.5.4 (beta)
 
 534/534 Node testi geçti (7 yeni `tests/local-ai.test.cjs` dahil). `ai-assistant/core.js`, `ui.js` ve `worker.mjs` sözdizimi kontrolleri geçti; `python scripts/build-preview.py` yeni dosyaları `dist/ai-assistant/` altına kopyaladı. Mevcut Chromium `release.browser` paketi dört grup olarak tüm PASS satırlarıyla geçti; yeni betiklerin mevcut kart/akışlara etkisi olmadığı doğrulandı.

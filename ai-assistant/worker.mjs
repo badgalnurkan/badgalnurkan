@@ -1,5 +1,5 @@
 /*
- * Improvin' — on-device AI Web Worker (v1.5.4 beta).
+ * Improvin' — on-device AI Web Worker (v1.1.3).
  * Runs Transformers.js + WebGPU off the main thread. Exactly one pipeline is
  * resident; loading a new model disposes the previous one first.
  *
@@ -151,7 +151,7 @@ async function loadModel(model) {
   post({ type: 'ready', modelId: model.id });
 }
 
-async function generate(requestId, messages, maxNewTokens, speed, languageHint) {
+async function generate(requestId, messages, maxNewTokens, speed, thinking) {
   if (!pipe) {
     post({ type: 'error', requestId, code: 'MODEL_NOT_LOADED', message: 'Model henüz yüklenmedi.' });
     return;
@@ -159,10 +159,12 @@ async function generate(requestId, messages, maxNewTokens, speed, languageHint) 
   const token = ++generationToken;
   let accumulated = '';
   let cancelled = false;
+  let tokenCount = 0;
 
   const streamer = new TextStreamer(pipe.tokenizer, {
     skip_prompt: true,
     skip_special_tokens: true,
+    token_callback_function: (tokens) => { tokenCount += tokens.length; },
     callback_function: (text) => {
       if (token !== generationToken) {
         cancelled = true;
@@ -176,19 +178,19 @@ async function generate(requestId, messages, maxNewTokens, speed, languageHint) 
   });
 
   try {
-    const medium = speed !== 'min';
+    const reason = thinking === true && speed !== 'min';
+    const limit = speed === 'min' ? 200
+      : reason ? 1536 : Math.min(1024, Math.max(64, Number(maxNewTokens) || 640));
     await pipe(messages, {
-      max_new_tokens: medium
-        ? Math.min(1024, Math.max(64, Number(maxNewTokens) || 320))
-        : Math.min(128, Math.max(32, Number(maxNewTokens) || 128)),
+      max_new_tokens: limit,
       do_sample: false,
-      temperature: medium ? 0.2 : 0.1,
-      enable_thinking: true,
+      repetition_penalty: 1.05,
+      // Chat-template options must go here; as a top-level option Transformers.js
+      // forwards them to generate() and the template never sees them.
+      tokenizer_encode_kwargs: { enable_thinking: reason },
       streamer
     });
-    let finalText = accumulated.trim();
-    if (finalText && !/[.!?。！？]$/.test(finalText)) finalText += '.';
-    if (token === generationToken) post({ type: 'done', requestId, text: finalText });
+    if (token === generationToken) post({ type: 'done', requestId, text: accumulated, truncated: tokenCount >= limit });
     else post({ type: 'cancelled', requestId, text: accumulated });
   } catch (error) {
     if (cancelled || token !== generationToken || /CANCELLED|abort/i.test(String(error && error.message))) {
@@ -210,7 +212,7 @@ self.onmessage = async (event) => {
         await loadModel(message.model);
         break;
       case 'generate':
-        await generate(message.requestId, message.messages, message.maxNewTokens, message.speed, message.languageHint);
+        await generate(message.requestId, message.messages, message.maxNewTokens, message.speed, message.thinking);
         break;
       case 'cancel':
         generationToken++;

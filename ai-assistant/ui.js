@@ -113,7 +113,17 @@
     });
     document.body.appendChild(floatingButton);
   }
-  document.addEventListener('DOMContentLoaded', ensureFloatingButton);
+  function ensureEdgeHandle() {
+    if (document.querySelector('.lai-edge')) return;
+    const h = document.createElement('button');
+    h.type = 'button'; h.className = 'lai-edge';
+    h.setAttribute('aria-label', t('Yapay zekâyı aç', 'Open AI assistant'));
+    h.innerHTML = '<span aria-hidden="true">‹</span>';
+    h.addEventListener('click', () => openModal((typeof IYE !== 'undefined' && IYE?.active()) ? 'english' : 'day'));
+    document.body.appendChild(h);
+  }
+  document.addEventListener('DOMContentLoaded', () => { ensureFloatingButton(); ensureEdgeHandle(); });
+  ensureEdgeHandle();
   ensureFloatingButton();
 
   /* ---------------- Modal construction ---------------- */
@@ -129,13 +139,14 @@
       '<section class="lai-modal" role="dialog" aria-modal="true" aria-labelledby="lai-title">' +
         '<header class="lai-head">' +
           '<h2 id="lai-title"><span data-lai-title>Nurkan</span> <small>v' + C.VERSION + ' · WebGPU · Transformers.js ' + C.TRANSFORMERS_VERSION + '</small></h2>' +
+          '<button type="button" class="g lai-close lai-settings" data-lai-action="settings" aria-expanded="false" aria-controls="lai-toolbar" aria-label="' + t('Yapay zekâ ayarları', 'AI settings') + '">⚙</button>' +
           '<button type="button" class="g lai-close" data-lai-action="close" aria-label="' + t('Kapat', 'Close') + '">×</button>' +
         '</header>' +
         '<div class="lai-tabs" role="tablist">' +
           '<button type="button" class="lai-tab" role="tab" data-lai-tab="day" aria-selected="true">Day · Nurkan</button>' +
           '<button type="button" class="lai-tab" role="tab" data-lai-tab="english" aria-selected="false">English · Badgal</button>' +
         '</div>' +
-        '<div class="lai-toolbar">' +
+        '<div class="lai-toolbar" id="lai-toolbar">' +
           '<label for="lai-model">' + t('Model', 'Model') + '</label>' +
           '<select id="lai-model" class="lai-select" aria-label="' + t('Yerel model seç', 'Choose local model') + '">' +
             C.MODELS.map(m => '<option value="' + m.id + '">' + m.label + '</option>').join('') +
@@ -149,6 +160,11 @@
           '<button type="button" class="g s lai-mini" data-lai-action="unload">' + t('Belleği boşalt', 'Unload') + '</button>' +
           '<button type="button" class="g s lai-mini" data-lai-action="clear">' + t('Sohbeti temizle', 'Clear chat') + '</button>' +
         '</div>' +
+        '<div class="lai-progress" data-lai-progress hidden>' +
+          '<div class="lai-bar"><i data-lai-bar></i></div>' +
+          '<small data-lai-progress-text>0%</small>' +
+        '</div>' +
+        '<div class="lai-scroll"><div class="lai-body" data-lai-body tabindex="0" role="region" aria-label="' + t('Sohbet', 'Chat') + '">' +
         '<div class="lai-consent" data-lai-consent hidden>' +
           '<p data-lai-consent-text></p>' +
           '<div class="lai-actions">' +
@@ -164,12 +180,9 @@
           '<label class="lai-context"><input type="checkbox" data-lai-profile-memory checked> ' + t('Cihazda kişiselleştirmeyi hatırla', 'Remember personalization on this device') + '</label>' +
           '<div class="lai-row"><button type="button" class="lai-send" data-lai-action="save-profile">' + t('Kaydet', 'Save') + '</button><button type="button" class="g lai-cancel" data-lai-action="close-profile">' + t('Kapat', 'Close') + '</button></div>' +
         '</div>' +
-        '<div class="lai-progress" data-lai-progress hidden>' +
-          '<div class="lai-bar"><i data-lai-bar></i></div>' +
-          '<small data-lai-progress-text>0%</small>' +
-        '</div>' +
         '<div class="lai-warning" data-lai-warning hidden></div>' +
-        '<div class="lai-messages" data-lai-messages aria-live="polite"></div>' +
+        '<div class="lai-messages" data-lai-messages aria-live="polite"></div></div>' +
+          '<button type="button" class="g lai-down" data-lai-action="scroll-down" hidden aria-label="' + t('Aşağı kaydır', 'Scroll down') + '">↓</button></div>' +
         '<div class="lai-composer">' +
           '<textarea data-lai-input rows="2" maxlength="4000" placeholder="' + t('Cihazdaki modele sorun…', 'Ask the on-device model…') + '"></textarea>' +
           '<div class="lai-row">' +
@@ -199,6 +212,10 @@
       progressText: $('[data-lai-progress-text]', overlay),
       warning: $('[data-lai-warning]', overlay),
       messages: $('[data-lai-messages]', overlay),
+      body: $('[data-lai-body]', overlay),
+      toolbar: $('.lai-toolbar', overlay),
+      settings: $('.lai-settings', overlay),
+      down: $('.lai-down', overlay),
       input: $('[data-lai-input]', overlay),
       send: $('[data-lai-action="send"]', overlay),
       cancelGen: $('[data-lai-action="cancel-gen"]', overlay)
@@ -209,12 +226,41 @@
     els.context.checked = state.settings.context !== false;
 
     overlay.addEventListener('click', onOverlayClick);
+    els.body.addEventListener('scroll', onBodyScroll, { passive: true });
+    window.addEventListener('resize', updateDownButton);
     els.input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); onSend(); }
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && overlay && !overlay.hidden) closeModal();
     });
+  }
+
+  function nearBottom() {
+    const b = els.body;
+    return b.scrollHeight - b.scrollTop - b.clientHeight < 60;
+  }
+  // Any upward scroll by the reader stops following; reaching the end resumes it.
+  let follow = true, lastTop = 0;
+  function trackFollow() {
+    const b = els.body, gap = b.scrollHeight - b.scrollTop - b.clientHeight;
+    if (b.scrollTop < lastTop - 1) follow = false;
+    if (gap < 5) follow = true;
+    lastTop = b.scrollTop;
+    return follow;
+  }
+  function onBodyScroll() { trackFollow(); updateDownButton(); }
+  function updateDownButton() { if (els.body) els.down.hidden = nearBottom(); }
+  function toBottom() { els.body.scrollTop = els.body.scrollHeight; follow = true; lastTop = els.body.scrollTop; updateDownButton(); }
+  function scrollDown() {
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+    els.body.scrollTo({ top: els.body.scrollHeight, behavior: calm ? 'auto' : 'smooth' });
+  }
+  // The download prompt and warnings sit above the messages; show them first.
+  function showStart() {
+    if (!els.consent.hidden || !els.warning.hidden) els.body.scrollTop = 0;
+    else els.body.scrollTop = els.body.scrollHeight;
+    updateDownButton();
   }
 
   function openModal(tab) {
@@ -224,8 +270,11 @@
     document.body.style.overflow = 'hidden';
     syncTabs();
     renderAll();
-    checkWebGPU();
-    setTimeout(() => els.input && els.input.focus({ preventScroll: true }), 30);
+    showStart();
+    Promise.resolve(checkWebGPU()).then(showStart, () => {});
+    // On touch screens focusing would open the keyboard and cover the chat.
+    const touch = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+    setTimeout(() => (touch ? els.body : els.input).focus({ preventScroll: true }), 30);
   }
   function closeModal() {
     if (!overlay) return;
@@ -282,6 +331,7 @@
 
   function renderMessages() {
     if (!els.messages) return;
+    const stick = trackFollow();
     const chat = currentChat();
     if (!chat.length) {
       els.messages.innerHTML =
@@ -300,12 +350,9 @@
     chat.forEach((m, i) => {
       const node = els.messages.children[i];
       const text = node && $('.lai-bubble-text', node);
-      if (text) {
-        if (m.streaming && m.thinking) text.innerHTML = '<span class="lai-thinking">thinking…</span>' + '<span class="lai-bubble-answer"></span>';
-        else text.textContent = m.content || (m.streaming ? '…' : '');
-      }
+      if (text) paintBubble(text, m);
     });
-    els.messages.scrollTop = els.messages.scrollHeight;
+    if (stick) toBottom(); else updateDownButton();
   }
 
   function renderConsent() {
@@ -340,10 +387,11 @@
     const busy = state.generating;
     els.send.hidden = busy;
     els.cancelGen.hidden = !busy;
-    els.send.disabled = state.loading || !state.loadedModelId;
+    const canLoad = C.hasConsent(state.settings, state.modelId);
+    els.send.disabled = state.loading || (state.loadedModelId !== state.modelId && !canLoad);
     els.send.textContent = state.loading
       ? t('Model yükleniyor…', 'Loading model…')
-      : (state.loadedModelId ? t('Gönder', 'Send') : t('Önce modeli yükle', 'Load model first'));
+      : (state.loadedModelId === state.modelId ? t('Gönder', 'Send') : canLoad ? t('Modeli yükle', 'Load model') : t('Önce modeli indir', 'Download the model first'));
   }
 
   /* ---------------- Worker ---------------- */
@@ -410,10 +458,10 @@
         appendToken(msg.requestId, msg.text || '');
         break;
       case 'done':
-        finishStream(msg.requestId, msg.text || '', false);
+        finishStream(msg.requestId, C.finalizeAnswer(msg.text, msg.truncated), false);
         break;
       case 'cancelled':
-        finishStream(msg.requestId, msg.text || '', true);
+        finishStream(msg.requestId, C.finalizeAnswer(msg.text), true);
         break;
       case 'disposed':
         state.loadedModelId = null; state.workerReady = false;
@@ -450,15 +498,23 @@
   function appendToken(requestId, piece) {
     const msg = findStreaming(requestId);
     if (!msg) return;
-    if (!msg.thinking && /<think>|thinking/i.test(piece)) msg.thinking = true;
-    if (/<\/think>/i.test(piece)) msg.thinking = false;
-    msg.content += piece.replace(/<\/?think>/gi, '');
+    msg.raw = (msg.raw || '') + piece;
+    const view = C.splitThinking(msg.raw);
+    msg.thinking = view.thinking;
+    msg.content = view.answer;
     const node = els.messages && $('[data-mid="' + (msg.id || '') + '"] .lai-bubble-text', els.messages);
     if (node) {
-      if (msg.thinking) node.innerHTML = '<span class="lai-thinking">thinking…</span><span class="lai-bubble-answer"></span>';
-      else node.textContent = msg.content;
-      els.messages.scrollTop = els.messages.scrollHeight;
+      const stick = trackFollow();
+      paintBubble(node, msg);
+      // Follow the reply only while the reader is already at the end.
+      if (stick) toBottom(); else updateDownButton();
     }
+  }
+
+  function paintBubble(node, m) {
+    if (m.streaming && !m.content) {
+      if (!$('.lai-thinking', node)) node.innerHTML = '<span class="lai-thinking">' + t('düşünüyor', 'thinking') + '</span>';
+    } else node.textContent = m.content || '';
   }
 
   function finishStream(requestId, finalText, cancelled, errorText) {
@@ -468,7 +524,9 @@
     if (msg) {
       msg.streaming = false;
       if (errorText && !msg.content) msg.content = t('Yanıt üretilemedi: ', 'Could not generate a reply: ') + errorText;
-      else if (finalText && finalText.length >= (msg.content || '').length) msg.content = finalText;
+      else if (finalText) msg.content = finalText;
+      else if (!cancelled && !msg.content) msg.content = t('Yanıt tamamlanamadı. Soruyu kısaltıp ya da hızı “Min” yapıp yeniden dene.', 'The reply could not be completed. Shorten the question or set speed to “Min” and try again.');
+      delete msg.raw; msg.thinking = false;
       if (cancelled && msg.content) msg.content += t('\n[İptal edildi]', '\n[Cancelled]');
       msg.content = String(msg.content || '').slice(0, C.LIMITS.maxMessageChars);
     }
@@ -479,6 +537,7 @@
 
   function onSend() {
     const text = (els.input.value || '').trim();
+    if (!state.generating && !state.loading && state.loadedModelId !== state.modelId && C.hasConsent(state.settings, state.modelId)) { startLoad(); return; }
     if (!text || state.generating) return;
     if (state.loading) return;
     if (!state.loadedModelId) {
@@ -497,8 +556,8 @@
     const userMsg = { id: 'u-' + Date.now(), role: 'user', content: text.slice(0, C.LIMITS.maxMessageChars), at: Date.now() };
     chat.push(userMsg);
 
-    const system = C.buildSystemPrompt(tab, appLang(), C.contextFromAccount(account(), tab, text), state.profile());
-    const history = C.messagesForModel(chat);
+    const system = C.buildSystemPrompt(tab, appLang(), C.contextForQuestion(account(), tab, text, state.settings.context), state.profile(), text);
+    const history = C.messagesForModel(chat).slice(-C.LIMITS.maxModelMessages);
     const requestId = ++state.requestId;
     const assistantId = 'a-' + Date.now();
     chat.push({ id: assistantId, requestId, role: 'assistant', content: '', at: Date.now(), streaming: true });
@@ -508,9 +567,10 @@
     els.input.value = '';
     persistChats();
     renderMessages();
+    toBottom();
     renderComposerState();
 
-    post({ type: 'generate', requestId, messages: [{ role: 'system', content: system }].concat(history), maxNewTokens: C.LIMITS.maxNewTokens, speed: state.speed || 'medium', languageHint: appLang() });
+    post({ type: 'generate', requestId, messages: [{ role: 'system', content: system }].concat(history), maxNewTokens: C.LIMITS.maxNewTokens, speed: state.speed || 'medium', thinking: C.getModel(state.loadedModelId).thinking === true });
   }
 
   function onCancelGeneration() {
@@ -533,10 +593,12 @@
   /* ---------------- Event delegation ---------------- */
 
   function onOverlayClick(event) {
+    // A click beside the panel (right side included) closes it.
+    if (event.target === overlay) { closeModal(); return; }
     const tabBtn = event.target.closest('.lai-tab');
     if (tabBtn) {
       state.tab = tabBtn.dataset.laiTab;
-      syncTabs(); renderMessages(); renderConsent();
+      syncTabs(); renderMessages(); renderConsent(); showStart();
       return;
     }
     const actionEl = event.target.closest('[data-lai-action]');
@@ -544,11 +606,20 @@
     const action = actionEl.dataset.laiAction;
     if (action === 'close') closeModal();
     else if (action === 'send') onSend();
+    else if (action === 'scroll-down') scrollDown();
+    else if (action === 'settings') {
+      const open = els.toolbar.classList.toggle('is-open');
+      els.settings.setAttribute('aria-expanded', String(open));
+      updateDownButton();
+    }
     else if (action === 'cancel-gen') onCancelGeneration();
     else if (action === 'clear') clearChat();
     else if (action === 'profile') {
       const p = state.profile();
       els.profile.hidden = false;
+      els.toolbar.classList.remove('is-open');
+      els.settings.setAttribute('aria-expanded', 'false');
+      els.body.scrollTop = 0;
       $('[data-lai-profile-name]', els.profile).value = p.name;
       $('[data-lai-profile-language]', els.profile).value = p.language;
       $('[data-lai-profile-goals]', els.profile).value = p.goals;

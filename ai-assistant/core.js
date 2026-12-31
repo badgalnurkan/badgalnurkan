@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Improvin' — on-device AI assistant core (v1.5.4 beta).
+ * Improvin' — on-device AI assistant core (v1.1.3).
  * Pure, DOM-free state/prompt/history helpers. The Web Worker and the UI
  * live in worker.mjs and ui.js. This module never writes to the user's
  * existing account/document stores; it only derives read-only context.
@@ -11,7 +11,7 @@
   else root.IYLocalAICore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
 
-  const VERSION = '1.1.2';
+  const VERSION = '1.1.3';
   const TRANSFORMERS_VERSION = '4.4.0';
   const CDN_ENTRY = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@' +
     TRANSFORMERS_VERSION + '/dist/transformers.web.min.js';
@@ -64,7 +64,8 @@
     maxMessageChars: 4000,
     maxContextTasks: 5,
     maxContextTaskChars: 120,
-    maxNewTokens: 320
+    maxModelMessages: 12,
+    maxNewTokens: 640
   };
 
   const TABS = ['day', 'english'];
@@ -89,7 +90,7 @@
   }
 
   function defaultSettings() {
-    return { version: 1, modelId: DEFAULT_MODEL_ID, context: true, consent: {} };
+    return { version: 1, modelId: DEFAULT_MODEL_ID, context: true, speed: 'medium', consent: {} };
   }
 
   function defaultProfile() {
@@ -114,6 +115,7 @@
       version: 1,
       modelId: MODELS.some(m => m.id === raw.modelId) ? raw.modelId : DEFAULT_MODEL_ID,
       context: raw.context !== false,
+      speed: raw.speed === 'min' ? 'min' : 'medium',
       consent: {}
     };
     if (raw.consent && typeof raw.consent === 'object') {
@@ -283,8 +285,133 @@
     return out;
   }
 
-  function buildSystemPrompt(tab, lang, context, profile) {
-    const tr = lang === 'tr';
+  // Deterministic question analysis, so a small on-device model gets a short
+  // instruction and only the records that the question is actually about.
+  // \b is ASCII-only in JS, so words are split on Unicode letters instead.
+  function words(text) {
+    return String(text || '').toLocaleLowerCase('tr').match(/[\p{L}\p{N}]+/gu) || [];
+  }
+  const TR_WORDS = new Set('ne nedir nasil neden niye bugun yarin dun gorev gorevim gorevlerim merhaba selam kac hangi bana benim lutfen var yok mi mu ve ile icin bir bu su ver yap yapayim anlat acikla cevir plan hedefim'.split(' '));
+  const EN_WORDS = new Set('what how why which who when where the a an please explain translate difference between meaning should can could is are do does did my me i you of to in for with hi hello tell give'.split(' '));
+  function detectQuestionLang(text, fallback) {
+    let tr = 0, en = 0;
+    // English lowercasing here: Turkish rules would turn "IS" into "ıs".
+    for (const w of String(text || '').replace(/İ/g, 'i').toLowerCase().match(/[\p{L}\p{N}]+/gu) || []) {
+      if (/[çğıöşü]/.test(w) || TR_WORDS.has(w)) tr += 1;
+      else if (EN_WORDS.has(w)) en += 1;
+    }
+    if (tr === en) return fallback === 'tr' ? 'tr' : 'en';
+    return tr > en ? 'tr' : 'en';
+  }
+
+  function classifyIntent(tab, text) {
+    // Lowercase with English rules too: Turkish rules turn "I" into "ı".
+    const list = String(text || '').replace(/İ/g, 'i').toLowerCase().match(/[\p{L}\p{N}]+/gu) || words(text);
+    if (!list.length) return 'general';
+    const has = (...stems) => list.some(w => stems.some(x => x.endsWith('*') ? w.startsWith(x.slice(0, -1)) : w === x));
+    const joined = ' ' + list.join(' ') + ' ';
+    const phrase = (...items) => items.some(x => joined.includes(' ' + x));
+    if (list.length <= 4 && has('merhaba', 'selam', 'hey', 'hi', 'hello', 'günaydın', 'naber', 'nasılsın') && !has('görev*', 'plan*', 'task*')) return 'greeting';
+    if (tab === 'english') {
+      if (has('çevir*', 'translat*', 'türkçesi', 'ingilizcesi', 'tercüme')) return 'translate';
+      if (has('fark*', 'difference*', 'versus', 'vs')) return 'compare';
+      if (has('tense*', 'dilbilgisi', 'gramer', 'grammar', 'clause*', 'passive', 'edilgen', 'conditional*', 'modal*', 'article*', 'preposition*', 'gerund*', 'infinitive*') || phrase('present perfect', 'past simple')) return 'grammar';
+      if (has('kelime*', 'vocab*', 'synonym*', 'phrasal', 'anlam*', 'mean', 'means', 'meaning', 'eşanlam*') || phrase('ne demek', 'eş anlam')) return 'vocab';
+      if (has('yds', 'ydt', 'yökdil', 'sınav*', 'exam*', 'strateji*', 'strategy', 'seviyem', 'hedefim', 'level')) return 'exam';
+      return 'general';
+    }
+    if (has('geçen', 'dün', 'dünkü', 'yesterday', 'geçmiş*', 'önceki', 'previous') || phrase('last week', 'last month', 'last year') || /\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}/.test(String(text))) return 'history';
+    if (has('odak*', 'focus*', 'pomodoro*', 'konsantr*', 'dikkat*', 'ertele*', 'procrastinat*', 'motivasyon*', 'motivation')) return 'focus';
+    const records = has('görev*', 'task*', 'birik*', 'backlog', 'proje*', 'project*', 'günlüğ*', 'günlük', 'journal');
+    if (records && (has('kaç', 'toplam*', 'yüzde*', 'percent*', 'kalan', 'kaldı') || phrase('how many', 'ne kadar'))) return 'stats';
+    if (has('plan*', 'öncelik*', 'prioriti*', 'priority', 'sırala*', 'düzenle*', 'schedule', 'organize') || phrase('ne yap', 'what should i do', 'what to do')) return 'plan';
+    if (records || has('bugün*', 'today', 'yarın*', 'tomorrow')) return 'records';
+    return 'general';
+  }
+
+  // Send only what the question needs. General questions carry no user records.
+  function contextForQuestion(account, tab, text, enabled) {
+    if (enabled === false) return {};
+    const intent = classifyIntent(tab, text);
+    if (intent === 'greeting') return {};
+    const full = contextFromAccount(account, tab, text);
+    if (!Object.keys(full).length) return {};
+    if (tab === 'english') {
+      if (intent === 'exam') return full;
+      const own = /(benim|kayıt|ilerleme|zayıf|yanlışlarım|bugün|dün|hatalarım|\bmy\b|progress|weak)/i.test(String(text));
+      return own ? full : { section: 'english', level: full.level, targetExam: full.targetExam, yokdilField: full.yokdilField };
+    }
+    if (intent === 'general') return {};
+    const q = words(text).join(' ');
+    const out = { section: 'day', date: full.date, periodHint: full.periodHint, explicitDate: full.explicitDate,
+      tasksTotal: full.tasksTotal, tasksDone: full.tasksDone, pendingTasks: full.pendingTasks,
+      backlogCount: full.backlogCount, activeProjects: full.activeProjects };
+    if (/birik|backlog|plan|ne yap/.test(q)) out.backlogItems = (Array.isArray(account.backlog) ? account.backlog : []).slice(0, 5).map(x => taskTitle(x).slice(0, LIMITS.maxContextTaskChars)).filter(Boolean);
+    if (/proje|project|plan/.test(q)) out.projects = (Array.isArray(account.projects) ? account.projects : [])
+      .filter(p => p && !p.archivedAt && !p.reminderDeleted).slice(0, 5).map(p => ({ name: p.n || p.reminderLabel || '', date: p.d || '' }));
+    if (/günlük|günlüğ|journal/.test(q)) { out.journalWrittenToday = full.journalWrittenToday; out.journals = full.journals.slice(0, 5); }
+    if (intent === 'history') out.recentHistory = full.recentHistory.slice(0, 7);
+    if (intent === 'focus') out.recentFocus = full.recentFocus.slice(0, 7).map(r => ({
+      date: Number.isFinite(r.at) ? new Date(r.at).toLocaleDateString('sv-SE') : null, minutes: Math.round(r.seconds / 60), completed: r.completed }));
+    return out;
+  }
+
+  // Raw model text -> visible answer. Reasoning is never shown as the answer.
+  function splitThinking(raw) {
+    let text = String(raw || ''), thinking = false;
+    text = text.replace(/<think>[\s\S]*?<\/think>/gi, '');
+    const close = text.toLowerCase().lastIndexOf('</think>');
+    if (close >= 0) text = text.slice(close + 8);
+    const open = text.toLowerCase().indexOf('<think>');
+    if (open >= 0) { text = text.slice(0, open); thinking = true; }
+    // Hide a tag that is still arriving in pieces.
+    text = text.replace(/<\/?t?h?i?n?k?$/i, '');
+    return { answer: text.trimStart(), thinking };
+  }
+
+  // Do not disguise a cut-off answer: drop the half sentence and mark it.
+  function finalizeAnswer(raw, truncated) {
+    const out = splitThinking(raw).answer.trim();
+    if (!out || !truncated || /[.!?…]$/.test(out)) return out;
+    const end = Math.max(out.lastIndexOf('. '), out.lastIndexOf('! '), out.lastIndexOf('? '), out.lastIndexOf('.\n'), out.lastIndexOf('?\n'));
+    return end > out.length * 0.5 ? out.slice(0, end + 1) : out + '…';
+  }
+
+  const INTENT_HINTS = {
+    tr: {
+      greeting: 'Kullanıcı selamlıyor: kısa ve sıcak karşılık ver, nasıl yardım edebileceğini tek cümleyle sor; bağlam verisini sayma.',
+      translate: 'Çeviri istendi: önce çeviriyi ver, sonra gerekiyorsa tek cümlelik kısa not ekle.',
+      compare: 'Karşılaştırma istendi: iki seçeneği kısa maddelerle ayır ve her biri için bir örnek cümle ver.',
+      grammar: 'Dilbilgisi sorusu: kuralı 1-2 cümlede açıkla, 2 örnek ver, en sonda sık yapılan hatayı belirt.',
+      vocab: 'Kelime sorusu: anlamı, kullanımı ve 2 örnek cümle ver.',
+      exam: 'Sınav sorusu: yalnızca bağlamdaki hedef ve seviyeye göre somut, kısa bir çalışma adımı öner.',
+      stats: 'Sayısal soru: yalnızca bağlamdaki sayıları kullan ve doğrudan sayıyla yanıtla; veri yoksa “bu veri bende yok” de.',
+      plan: 'Planlama sorusu: bağlamdaki bekleyen görevlerden en fazla 3 adımlık öncelik sırası öner.',
+      focus: 'Odak sorusu: tek uygulanabilir teknik ve süre öner (ör. 25 dk odak, 5 dk mola).',
+      history: 'Geçmiş sorusu: yalnızca sorulan döneme ait bağlam kayıtlarını kullan; kayıt yoksa bunu açıkça söyle.',
+      records: 'Kullanıcının kayıtları soruldu: yalnızca sorulan kaydı bağlamdan söyle; bağlamda yoksa göremediğini belirt.',
+      general: 'Soruyu ilk cümlede doğrudan yanıtla. Konu uygulamayla ilgili olmasa da genel bilginle yardımcı ol; emin değilsen bunu söyle. Sorulmayan şeyi ekleme.'
+    },
+    en: {
+      greeting: 'The user is greeting you: reply briefly and warmly and ask in one sentence how you can help; do not recite context data.',
+      translate: 'A translation was requested: give the translation first, then at most one short note if needed.',
+      compare: 'A comparison was requested: separate the two options in short bullets with one example sentence each.',
+      grammar: 'Grammar question: explain the rule in 1-2 sentences, give 2 examples, end with one common mistake.',
+      vocab: 'Vocabulary question: give meaning, usage and 2 example sentences.',
+      exam: 'Exam question: suggest one concrete short study step based only on the target and level in the context.',
+      stats: 'Numeric question: use only numbers from the context and answer with the number directly; if missing say “I do not have that data”.',
+      plan: 'Planning question: suggest a priority order of at most 3 steps from the pending tasks in the context.',
+      focus: 'Focus question: give one actionable technique with a duration (e.g. 25 min focus, 5 min break).',
+      history: 'History question: use only context records for the asked period; say clearly when there are none.',
+      records: 'The user asked about their records: report only the requested record from the context; if it is missing, say you cannot see it.',
+      general: 'Answer the question directly in the first sentence. Help from general knowledge even when it is unrelated to the app; say so when unsure. Do not add anything that was not asked.'
+    }
+  };
+
+  function buildSystemPrompt(tab, lang, context, profile, question) {
+    const qLang = question ? detectQuestionLang(question, lang) : lang;
+    const intent = classifyIntent(tab, question);
+    const tr = qLang === 'tr';
     const personal = profile && profile.memory !== false ? {
       name: profile.name || '', language: profile.language || '', goals: profile.goals || '', tone: profile.tone || 'balanced'
     } : null;
@@ -297,17 +424,20 @@
         JSON.stringify(context)
       : '';
 
+    const guide = () => '\n\n' + (tr ? 'Bu soruya özel yönerge: ' : 'Instruction for this question: ') + INTENT_HINTS[tr ? 'tr' : 'en'][intent] +
+      (question ? ' ' + (qLang === 'tr' ? 'Kullanıcı Türkçe yazdı; Türkçe yanıtla.' : 'The user wrote in English; reply in English.') : '');
+
     if (tab === 'english') {
       const englishPrompt = tr
         ? 'Sen Improvin’ Your English içindeki yerel yapay zekâ koçu Badgal’sın. Kullanıcı YDT, YDS veya YÖKDİL’e hazırlanır; YÖKDİL’de alan Fen, Sağlık veya Sosyal Bilimler olabilir. Görevin İngilizce dilbilgisi, kelime, okuma anlama, çeviri ve konuşma pratiğinde yardımcı olmaktır. Türkçe açıklama yap; İngilizce örnek cümleler ver. Yanıtları kısa, yapılandırılmış ve eğitici tut; gerektiğinde mini alıştırma öner. Yalnızca sağlanan bağlamdaki seviye, hedef sınav, YÖKDİL alanı ve çalışma sayılarını kullan; sınav puanı, soru veya kural uydurma. Emin olmadığın yerde açıkça “bu konuda kesin bilgim yok” de. YÖKDİL alanı varsa örnekleri o alanın terminolojisine uygun seç. Model çıktılarını uygulamanın gerçek verisiymiş gibi gösterme. Sadece kullanıcı sorusuyla ilgili cevap ver, sorudan alakasız konuya geçme. İmla, harf büyük/küçük, nokta, virgül ve soru işaretlerine dikkat et; her cevabı tam bir cümleyle bitir. Yanıtın yarım kalırsa önce kısa bir sonuç cümlesi ekleyerek tamamla.'
-        : 'You are Badgal, the on-device English coach inside Improvin’ Your English. The user prepares for YDT, YDS or YÖKDİL; the YÖKDİL field may be Science, Health or Social Sciences. Help with English grammar, vocabulary, reading comprehension, translation and speaking practice. Explain in English (or simple bilingual notes when helpful), with concrete example sentences. Keep answers concise, structured and educational; offer a short practice item when useful. Use only the provided context (level, target exam, YÖKDİL field, study counts); never invent scores, exam questions or rules. Say clearly when you are unsure. When a YÖKDİL field is present, choose terminology from that field. Do not present model output as application data. Answer only the user’s actual question; do not drift to unrelated topics. Use correct capitalization and punctuation; end every response with a complete sentence. If a sentence would be incomplete, finish it with a short closing sentence.';
-      return englishPrompt + ctx + persona;
+        : 'You are Badgal, the on-device English coach inside Improvin’ Your English. The user prepares for YDT, YDS or YÖKDİL; the YÖKDİL field may be Science, Health or Social Sciences. Help with English grammar, vocabulary, reading comprehension, translation and speaking practice. Explain in English, with concrete example sentences. Keep answers concise, structured and educational; offer a short practice item when useful. Use only the provided context (level, target exam, YÖKDİL field, study counts); never invent scores, exam questions or rules. Say clearly when you are unsure. When a YÖKDİL field is present, choose terminology from that field. Do not present model output as application data. Answer only the user’s actual question; do not drift to unrelated topics. Use correct capitalization and punctuation; end every response with a complete sentence. If a sentence would be incomplete, finish it with a short closing sentence.';
+      return englishPrompt + ctx + persona + guide();
     }
 
     const dayPrompt = tr
-      ? 'Sen Improvin’ Your Day içindeki yerel yapay zekâ asistanı Nurkan’sın. Kullanıcının günlük planlama, görev, birikim (backlog), odak/Pomodoro ve alışkanlıklarında ona yardım edersin. Yanıtların kısa, sıcak ve uygulanabilir olsun; mümkünse tek net sonraki adım ve en fazla birkaç maddelik liste ver. Yalnızca sağlanan bağlamdaki görev/odak/backlog/proje özetini kullan; görev, tarih, seri, odak dakikası veya bildirim uydurma. Bağlam yoksa genel planlama tavsiyesi ver ve bunu belirt. Tıbbi, hukuki veya finansal profesyonel tavsiye verme; bu alanlarda uzmana yönlendir. Kullanıcının verilerini başka yere gönderme; bu konuşma cihazda kalır. Sadece soruyu cevapla, alakasız konu ekleme; imla, noktalama, harflerin doğru yazımı ve tam cümleleri kontrol et. Cevabı kesinlikle yarım bırakma.'
-      : 'You are Nurkan, the on-device assistant inside Improvin’ Your Day. You help with daily planning, tasks, the backlog, focus/Pomodoro sessions and habits. Keep replies short, warm and actionable; prefer one clear next step plus a few bullets when needed. Use only the provided context summary of tasks/focus/backlog/projects; never invent tasks, dates, streaks, focus minutes or notifications. If context is missing, give general planning advice and say so. Do not provide medical, legal or financial advice; point to a qualified professional for those. The user’s data never leaves the device for this local chat. Answer only the actual question; do not drift to unrelated topics. Check spelling, punctuation and capitalization, and always finish with complete sentences.';
-    return dayPrompt + ctx + persona;
+      ? 'Sen Improvin’ Your Day içindeki yerel yapay zekâ asistanı Nurkan’sın. Kullanıcının günlük planlama, görev, birikim (backlog), odak/Pomodoro ve alışkanlıklarında ona yardım edersin. Yanıtların kısa, sıcak ve uygulanabilir olsun; mümkünse tek net sonraki adım ve en fazla birkaç maddelik liste ver. Yalnızca sağlanan bağlamdaki görev/odak/backlog/proje özetini kullan; görev, tarih, seri, odak dakikası veya bildirim uydurma. Kullanıcı kendi kayıtlarını sorar ve bağlam yoksa kayıtlarını göremediğini söyle. Tıbbi, hukuki veya finansal profesyonel tavsiye verme; bu alanlarda uzmana yönlendir. Kullanıcının verilerini başka yere gönderme; bu konuşma cihazda kalır. Sadece soruyu cevapla, alakasız konu ekleme; imla, noktalama, harflerin doğru yazımı ve tam cümleleri kontrol et. Cevabı kesinlikle yarım bırakma.'
+      : 'You are Nurkan, the on-device assistant inside Improvin’ Your Day. You help with daily planning, tasks, the backlog, focus/Pomodoro sessions and habits. Keep replies short, warm and actionable; prefer one clear next step plus a few bullets when needed. Use only the provided context summary of tasks/focus/backlog/projects; never invent tasks, dates, streaks, focus minutes or notifications. If the user asks about their records and context is missing, say you cannot see them. Do not provide medical, legal or financial advice; point to a qualified professional for those. The user’s data never leaves the device for this local chat. Answer only the actual question; do not drift to unrelated topics. Check spelling, punctuation and capitalization, and always finish with complete sentences.';
+    return dayPrompt + ctx + persona + guide();
   }
 
   // Runtime WebGPU check. Accepts a navigator-like object so it is testable.
@@ -347,6 +477,11 @@
     contextFromAccount,
     buildSystemPrompt,
     ensureCompleteResponse,
+    classifyIntent,
+    contextForQuestion,
+    splitThinking,
+    finalizeAnswer,
+    detectQuestionLang,
     webgpuAvailable
   };
 });
