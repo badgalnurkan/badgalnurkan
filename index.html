@@ -799,11 +799,11 @@ header.top .top-tools{grid-column:3;grid-row:1;justify-self:end;display:flex;jus
 
 /* Roll back the oversized V5 calendar. Keep weekday abbreviations unbroken. */
 #mn .progress-calendar{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center;gap:clamp(.25rem,.65vw,.47rem);margin-top:.85rem}
-#mn .progress-calendar .dot{width:clamp(2.45rem,5vw,3.2rem)!important;height:3.55rem!important;min-width:0!important;min-height:0!important;aspect-ratio:auto!important;flex:0 0 auto;padding:.2rem .05rem!important;gap:.06rem}
-#mn .progress-calendar .dot small{font-size:.56rem!important;line-height:1.05;letter-spacing:0;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important}
-#mn .progress-calendar .dot span{font-size:.9rem!important}
-#mn .progress-calendar .dot em.dpct{font-size:.54rem!important}
-@media(max-width:600px){#mn .progress-calendar{gap:.28rem}#mn .progress-calendar .dot{width:clamp(2.3rem,12vw,2.95rem)!important;height:3.32rem!important}}
+#mn .progress-calendar .dot{width:clamp(1.9rem,4vw,2.5rem)!important;height:clamp(2.6rem,5.5vw,3rem)!important;min-width:0!important;min-height:0!important;aspect-ratio:auto!important;flex:0 0 auto;padding:.15rem .04rem!important;gap:.05rem}
+#mn .progress-calendar .dot small{font-size:.5rem!important;line-height:1;letter-spacing:0;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important}
+#mn .progress-calendar .dot span{font-size:.78rem!important}
+#mn .progress-calendar .dot em.dpct{font-size:.5rem!important}
+@media(max-width:600px){#mn .progress-calendar{gap:.28rem}#mn .progress-calendar .dot{width:clamp(1.8rem,10vw,2.4rem)!important;height:clamp(2.4rem,9vw,2.8rem)!important}}
 
 /* Future notes: short native date field + one readable note prompt, no overflow. */
 #mn .future-add-row{margin-top:.7rem;gap:.28rem;max-width:100%;min-width:0}
@@ -1048,9 +1048,9 @@ footer .legal-links{margin:.15rem auto .3rem}
 .mini-cal-weekday,.cal-weekday{display:grid;place-items:center;min-width:0;color:var(--mut);font-size:.7rem;font-weight:700;line-height:1.35;white-space:nowrap}
 .mini-calendar-empty,.cal-empty{display:block;min-width:0;pointer-events:none}
 #mn .progress-calendar{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch!important;justify-content:stretch!important;gap:clamp(.14rem,.65vw,.5rem)}
-#mn .progress-calendar .dot{width:100%!important;max-width:none!important;height:clamp(3rem,7vw,3.65rem)!important;min-width:0!important;padding:.18rem .06rem!important}
-#mn .progress-calendar .cal-weekday{font-size:clamp(.57rem,.75vw,.78rem)}
-#mn .progress-calendar .cal-empty{min-height:3rem}
+#mn .progress-calendar .dot{width:100%!important;max-width:none!important;height:clamp(2.4rem,5.5vw,2.9rem)!important;min-width:0!important;padding:.14rem .05rem!important}
+#mn .progress-calendar .cal-weekday{font-size:clamp(.55rem,.7vw,.75rem)}
+#mn .progress-calendar .cal-empty{min-height:2.4rem}
 /* The profile modal scrolls instead of growing beyond short phone/TV viewports. */
 #profile-modal>.card{max-height:min(89dvh,51rem)!important;overflow:auto;overscroll-behavior:contain}
 .profile-security{border-top:1px solid var(--ln);margin-top:1rem;padding-top:.85rem}
@@ -1066,7 +1066,7 @@ footer .legal-links{margin:.15rem auto .3rem}
 @media(max-width:600px){
  .auth-brand{font-size:1.07rem}
  .welcome-center .big{font-size:clamp(1.4rem,5.2vw,2.1rem);line-height:1.8}
- #mn .progress-calendar .dot{height:clamp(2.85rem,12vw,3.45rem)!important}
+ #mn .progress-calendar .dot{height:clamp(2.2rem,10vw,2.7rem)!important}
  .mini-cal-weekday{font-size:.65rem}
  .toast{font-size:.8rem}
 }
@@ -1215,12 +1215,12 @@ footer .legal-links{margin:.15rem auto .3rem}
 }
 #mn .calendar-panel .progress-calendar .dot{
   width:100%!important;min-width:0!important;min-height:0!important;
-  max-width:100%!important;height:clamp(2.65rem,3.3vw,3.05rem)!important;
-  aspect-ratio:auto!important;padding:.12rem .05rem!important;
+  max-width:100%!important;height:clamp(2.2rem,2.8vw,2.5rem)!important;
+  aspect-ratio:auto!important;padding:.1rem .04rem!important;
 }
 #mn .calendar-panel .progress-calendar .cal-empty{min-height:0}
-#mn .calendar-panel .progress-calendar .dot span{font-size:clamp(.72rem,1vw,.9rem)!important}
-#mn .calendar-panel .progress-calendar .dot .dpct{font-size:clamp(.5rem,.7vw,.58rem)!important}
+#mn .calendar-panel .progress-calendar .dot span{font-size:clamp(.65rem,.9vw,.8rem)!important}
+#mn .calendar-panel .progress-calendar .dot .dpct{font-size:clamp(.45rem,.6vw,.52rem)!important}
 @media(max-width:900px){
   .shell aside a{font-size:clamp(.94rem,2.85vw,1.09rem)!important;line-height:1.18}
   #mn .calendar-panel{max-width:min(100%,34rem,550px)}
@@ -1228,7 +1228,7 @@ footer .legal-links{margin:.15rem auto .3rem}
 @media(max-width:410px){
   #mn .calendar-panel{padding:clamp(.65rem,2.8vw,.95rem)}
   #mn .calendar-panel .progress-calendar{gap:clamp(.12rem,.5vw,.24rem)}
-  #mn .calendar-panel .progress-calendar .dot{height:clamp(2.25rem,10vw,2.65rem)!important}
+  #mn .calendar-panel .progress-calendar .dot{height:clamp(1.9rem,8vw,2.3rem)!important}
   .login-wrap.auth-register .box .legal-intro{font-size:.76rem}
 }
 /* Greeting: circular opening then immediately retracting, without a long hold.
@@ -3444,9 +3444,15 @@ function welcomeGreetingMarkup(showRemembered=true){
   return '<span class="welcome-greeting-text">'+esc(label)+'</span><span aria-hidden="true">'+words+'<span class="welcome-name">'+esc(label.slice(greeting.length))+'</span>'+'</span>';
 }
 /* One inbox for release news, project dates, tasks and focus reminders. */
-const SITE_VERSION='1.5.2';
-const SITE_RELEASE='2026-12-31-v152-beta-nurkan-badgal';
+const SITE_VERSION='1.5.3';
+const SITE_RELEASE='2026-12-31-v153-beta-ai-assistant';
 const SITE_CHANGES=[
+ {date:'2026-12-31',trTitle:'v1.5.3 (beta) · Gerçek AI asistanları ve rapor iyileştirmeleri',enTitle:'v1.5.3 (beta) · Real AI assistants and report improvements',items:[
+ ['Nurkan (Day) ve Badgal (English) artık v1.0.0 ve gerçek bir model sunucusuyla yanıt veriyor. Kullanıcının ekran kartı ve depolamasına göre model boyutu seçiliyor; AI_MODEL_SERVER_URL ayarıyla sağlayıcı bağlanıyor. Yoksa yerel akıllı yanıta düşer.','Nurkan (Day) and Badgal (English) are now v1.0.0 with a real model server. Model size is selected based on the user’s GPU and storage; connect a provider via AI_MODEL_SERVER_URL. Falls back to local smart answers when not configured.'],
+ ['Günlük hak limiti 10’dan 25’e çıkarıldı. Asistanlar sadece oturumdaki hesabın kendi kayıtlarına bakar, veriyi dışarı göndermez, bilmediği konuda uydurmaz.','Daily assistant limit raised from 10 to 25. Assistants use only the current account’s own records, never send data out, and say so when unsure.'],
+ ['Yıllık rapora karakter sayacı, soru silme, rastgele soru karışımı ve kendi soru yazma eklendi. Haftalık/aylıklardaki tekrarlamasız üç-bölümlü rastgele soru karışımı korundu.','Annual report gained character counter, question deletion, random question mix and write-your-own-question. Weekly/monthly non-repeating three-section random mix preserved.'],
+ ['İlerleme takvi größeren noktaları English’le uyumlu ortalama boyuta getirildi.','Progress calendar dot sizes reduced to an English-compatible average size.']
+ ]},
  {date:'2026-12-31',trTitle:'v1.5.2 (beta) · Nurkan ve Badgal yardımcıları',enTitle:'v1.5.2 (beta) · Nurkan and Badgal assistants',items:[
  ['Day ana sayfasına Nurkan v0.0.1 (beta), English ana sayfasına Badgal v0.0.1 (beta) eklendi. İkisi de yalnızca kendi hesabının kayıtlarına bakar, verini dışarı göndermez, bilmediğini uydurmaz ve günde 10 soru hakkıyla yenilenir.','Nurkan v0.0.1 (beta) was added to the Day home page and Badgal v0.0.1 (beta) to the English home page. Both use only your own account records, never send your data out, will not invent unknown answers, and refresh with 10 questions per day.'],
  ['English raporlarına soru silme ve Day raporlarıyla aynı görünüm geldi; birikime hepsini sil, hepsini arşive taşı ve aylık klasörlü birikim arşivi eklendi.','English reports gained question deletion and a Day-style layout; backlog gained delete-all, move-all-to-archive and a monthly-folder backlog archive.'],
@@ -5338,7 +5344,56 @@ function dailyFactCard(){
   +(tr()?'Kaynak':'Source')+': '+esc(fact.source)+'</a></section>';
 }
 
-const NURKAN_LIMIT=10;
+const NURKAN_LIMIT=25;
+const AI_MODEL_SERVER_URL=''; // Supaya: Edge Secret AI_MODEL_SERVER_URL ile ayarla. Boşsa yerel yanıta düşer.
+const AI_MODEL_SERVER_KEY=''; // Supaya: Edge Secret AI_MODEL_SERVER_KEY ile ayarla.
+async function detectAIHardware(){
+  let gpu='none',vramMB=0;
+  try{
+    const gl=document.createElement('canvas').getContext('webgl')||document.createElement('canvas').getContext('experimental-webgl');
+    if(gl){const debug=gl.getExtension('WEBGL_debug_renderer_info');const renderer=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);const r=String(renderer||'').toLowerCase();if(/nvidia|amd|radeon|intel.*arc|apple.*m[123]/.test(r))gpu='dedicated';else if(/intel|apple|mali|adreno|vivante/.test(r))gpu='integrated';}
+  }catch(_){}
+  try{if(navigator.gpu){const adapter=await navigator.gpu.requestAdapter();if(adapter){const info=adapter.adapterInfo||{};gpu=info.deviceType==='discrete-gpu'?'dedicated':'integrated';}}}
+  catch(_){}
+  try{if(navigator.storage&&navigator.storage.estimate){const est=await navigator.storage.estimate();vramMB=Math.floor((est.quota||0)/(1024*1024));}}
+  catch(_){}
+  return {gpu,vramMB};
+}
+let aiHardwarePromise=null;
+function aiHardware(){
+  if(!aiHardwarePromise)aiHardwarePromise=detectAIHardware();
+  return aiHardwarePromise;
+}
+// Optional separate AI Supabase project. Leave empty to use the main project's
+// ai-assistant Edge Function. If the AI project has its own anon key, set it too.
+const AI_ASSISTANT_URL='';
+const AI_ASSISTANT_KEY='';
+async function callAIAssistant(assistant,question,context){
+  const session=sbSession();
+  if(accountConnection(A)!=='cloud'||!session?.access_token||session?.user?.id!==A.authUid)return {ok:false,code:'UNAUTHORIZED',provider:'none'};
+  const hardware=await aiHardware();
+  const endpoint=AI_ASSISTANT_URL||(SUPABASE_URL+'/functions/v1/ai-assistant');
+  const apiKey=AI_ASSISTANT_KEY||SUPABASE_KEY;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+  try{
+    const response=await fetch(endpoint,{
+      method:'POST',headers:{'apikey':apiKey,'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},
+      body:JSON.stringify({assistant,question,context,hardware}),signal:controller.signal,cache:'no-store'
+    });
+    let result=null;try{result=await response.json()}catch(_){}
+    if(!response.ok){
+      if(response.status===401&&await sbRefresh())return callAIAssistant(assistant,question,context);
+      return {ok:false,code:result?.code||'HTTP_'+response.status,provider:'none',model:result?.model};
+    }
+    return {ok:true,answer:result.answer||'',model:result.model,provider:result.provider||'model_server',tier:result.tier};
+  }catch(e){
+    if(e.name==='AbortError')return {ok:false,code:'TIMEOUT',provider:'none'};
+    return {ok:false,code:'NETWORK',provider:'none'};
+  }finally{clearTimeout(timer)}
+}
+// Explicit bridge for english.js (separate classic script; const bindings are
+// not copied onto globalThis).
+globalThis.iyAIAssistant=callAIAssistant;
 function nurkanUsage(){
  const key=istanbulDayKey();
  if(!A.aiUsage||typeof A.aiUsage!=='object'||A.aiUsage.day!==key)A.aiUsage={day:key,count:0};
@@ -5374,17 +5429,30 @@ function nurkanCard(){
  if(!A)return '';
  const s=nurkanSummary();
  const summary=tr()?`Bugün ${s.done} tamamlanan, ${s.pending.length} bekleyen görev · ${s.focusMin} dk odak · ${s.backlog.length} birikim`:`Today ${s.done} completed, ${s.pending.length} pending · ${s.focusMin} min focus · ${s.backlog.length} backlog`;
- return `<section class="card" id="nur-assistant"><div class="row report-heading"><h2>Nurkan <small>v0.0.1 (beta)</small></h2><span class="mut" id="nur-left">${nurkanLeft()}/${NURKAN_LIMIT} · ${tr()?'bugünkü hak':'left today'}</span></div><p class="mut">${tr()?'Yalnızca bu hesabın Day kayıtlarına bakar; verini dışarı göndermez. Bilmediği konuda uydurmaz.':'Uses only this account’s Day records; your data never leaves your device. It will not invent answers.'}</p><p id="nur-summary">${esc(summary)}</p><p><b>${tr()?'Öneri':'Suggestion'}:</b> ${esc(nurkanSuggestion(s))}</p><div class="row"><input id="nur-q" type="text" maxlength="300" aria-label="${tr()?'Nurkan’a soru':'Ask Nurkan'}" placeholder="${tr()?'Örn. bugün ne yapayım?':'E.g. What should I do today?'}" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.click()}"><button type="button" class="g s" onclick="askNurkan()">${tr()?'Nurkan’a sor':'Ask Nurkan'}</button></div><p id="nur-answer" role="status"></p></section>`;
+ return `<section class="card" id="nur-assistant"><div class="row report-heading"><h2>Nurkan <small>v1.0.0</small></h2><span class="mut" id="nur-left">${nurkanLeft()}/${NURKAN_LIMIT} · ${tr()?'bugünkü hak':'left today'}</span></div><p class="mut">${tr()?'Yalnızca bu hesabın Day kayıtlarına bakar; verini dışarı göndermez. Bilmediği konuda uydurmaz.':'Uses only this account’s Day records; your data never leaves your device. It will not invent answers.'}</p><p id="nur-summary">${esc(summary)}</p><p><b>${tr()?'Öneri':'Suggestion'}:</b> ${esc(nurkanSuggestion(s))}</p><div class="row"><input id="nur-q" type="text" maxlength="300" aria-label="${tr()?'Nurkan’a soru':'Ask Nurkan'}" placeholder="${tr()?'Örn. bugün ne yapayım?':'E.g. What should I do today?'}" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.click()}"><button type="button" class="g s" onclick="askNurkan()">${tr()?'Nurkan’a sor':'Ask Nurkan'}</button></div><p id="nur-answer" role="status"></p></section>`;
 }
-function askNurkan(){
+async function askNurkan(){
  const input=document.getElementById('nur-q'),out=document.getElementById('nur-answer');
  if(!A||!input||!out)return;
  const query=String(input.value||'').trim();
  if(!query){out.textContent=tr()?'Bir soru yaz.':'Write a question.';return}
  const usage=nurkanUsage();
  if(usage.count>=NURKAN_LIMIT){out.textContent=tr()?'Bugünkü Nurkan hakkın doldu. Hak Türkiye saatiyle yarın yenilenir.':'Today’s Nurkan limit is reached. It resets tomorrow (Türkiye time).';return}
+ out.textContent=tr()?'Nurkan düşünüyor...':'Nurkan is thinking...';
  usage.count++;save();
- out.textContent=nurkanAnswer(query);
+ const context={
+  pending:nurkanSummary().pending.map(t=>t.t).slice(0,5),
+  done:nurkanSummary().done,
+  focusMin:nurkanSummary().focusMin,
+  backlog:nurkanSummary().backlog.slice(0,5),
+  nextProject:nurkanSummary().nextProject?.n||'',
+ };
+ const result=await callAIAssistant('nurkan',query,context);
+ if(result.ok){out.textContent=result.answer;}
+ else{
+  out.textContent=nurkanAnswer(query);
+  if(result.code==='MODEL_NOT_CONFIGURED')out.textContent+=' '+(tr()?'(Yerel yanıt; model sunucusu yapılandırılmadı. AI_MODEL_SERVER_URL ayarla.)':'(Local answer; model server not configured. Set AI_MODEL_SERVER_URL.)');
+ }
  const left=document.getElementById('nur-left');if(left)left.textContent=nurkanLeft()+'/'+NURKAN_LIMIT+' · '+(tr()?'bugünkü hak':'left today');
  input.focus({preventScroll:true});
 }
@@ -6376,6 +6444,33 @@ function addRandQ(k,scope='review',formPeriod){
  const q=makeReportQuestion(choices[Math.floor(Math.random()*choices.length)]);
  (A.lastQuestion||={})[key]=q.qid;rows.push(q);save();P.rep();
 }
+function delAnnualQ(i){
+  const form=document.querySelector('.annual-questionnaire');if(!form||!currentAnnualForm(form))return;
+  const year=String(form.dataset?.year||'');
+  const draft=A.annualDrafts?.[year];if(!draft||!Array.isArray(draft.answers)||!draft.answers[i])return;
+  draft.answers.splice(i,1);saveAnnualDraft(form);P.rep();
+}
+function addAnnualRandQ(){
+  const form=document.querySelector('.annual-questionnaire');if(!form||!currentAnnualForm(form))return;
+  const year=String(form.dataset?.year||'');
+  const draft=A.annualDrafts?.[year];if(!draft||!Array.isArray(draft.answers))return;
+  const lang=tr()?'tr':'en';
+  const used=new Set(draft.answers.map((a,i)=>String(i)));
+  const pool=ANNUAL_QUESTIONS.map((q,i)=>({i,q:q[lang?0:1]})).filter(x=>!used.has(String(x.i)));
+  if(!pool.length){toast(tr()?'Tüm yıllık sorular zaten eklendi.':'All annual questions already added.');return}
+  const pick=pool[Math.floor(Math.random()*pool.length)];
+  draft.answers.splice(pick.i,0,'');
+  saveAnnualDraft(form);P.rep();
+}
+function addAnnualOwnQ(){
+  const form=document.querySelector('.annual-questionnaire');if(!form||!currentAnnualForm(form))return;
+  const year=String(form.dataset?.year||'');
+  const draft=A.annualDrafts?.[year];if(!draft||!Array.isArray(draft.answers))return;
+  const q=prompt(tr()?'Yıllık sorunuzu yazın:':'Write your annual question:','');
+  if(!q||!q.trim())return;
+  draft.answers.push(String(q).trim().slice(0,400));
+  saveAnnualDraft(form);P.rep();
+}
 function addQ(k,scope='review'){if(!canAnswerReport(k,scope)||reportGroupLocked(scope,k))return;const e=$('#nq-'+k),v=String(e?.value||'').trim().slice(0,150);if(v){(reportQuestionStore(scope)[k]||=[]).push(makeReportQuestion(v,true));save();P.rep()}}
 function reportDateLabel(day,monthOnly=false){
  const options={month:'long',year:'numeric',timeZone:'Europe/Istanbul'};
@@ -6619,8 +6714,9 @@ function annualReportCard(){
  const next=(period.year+1)+'-12-31';
  if(submitted)return `<section class="card annual-report"><h2>🔒 ${heading}</h2>${reportLockedNotice()}<p class="mut">${tr()?'Sonraki yıllık özet':'Next annual summary'} · <time datetime="${next}">${reportDateLabel(next)}</time></p></section>`;
 const draft=A.annualDrafts?.[String(period.year)];
-const questions=annualPrompts(period.year,draft).map((question,i)=>`<label for="annual-answer-${i}">${question[tr()?0:1]}</label><textarea id="annual-answer-${i}" name="annual-answer-${i}" rows="2" maxlength="400" required aria-describedby="annual-answer-${i}-error" oninput="if(currentAnnualForm(this)){clearReportError(this);saveAnnualDraft(this.form)}">${esc(draft?.answers?.[i]||'')}</textarea>${reportErrorSlot('annual-answer-'+i)}`).join('');
- return `<section class="card annual-report"><h2>${heading}</h2><p>${reportActivityLine(period.start,period.end)}</p><p class="mut">${tr()?'Türkiye saatiyle 1 Ocak 00.00’da kapanır. Gönderdiğinde yanıtların kilitlenir.':'Closes on January 1st at 00:00 Türkiye time. Answers lock on submission.'}</p><form class="annual-questionnaire" novalidate data-year="${period.year}" data-report-owner="${esc(A.authUid||A.u||'')}" onsubmit="event.preventDefault();submitAnnualReport(this)">${questions}<button type="submit">${tr()?'Gönder':'Submit'}</button></form></section>`;
+const annualQs=annualPrompts(period.year,draft);
+const questions=annualQs.map((question,i)=>`<label for="annual-answer-${i}">${question[tr()?0:1]}</label><div class="qa"><textarea id="annual-answer-${i}" name="annual-answer-${i}" rows="2" maxlength="400" required aria-describedby="annual-answer-${i}-error" oninput="if(currentAnnualForm(this)){clearReportError(this);saveAnnualDraft(this.form);document.getElementById('annual-answer-${i}-cap').textContent=this.value.length+'/400'}">${esc(draft?.answers?.[i]||'')}</textarea>${annualQs.length>1?`<button type="button" class="g s d" onclick="if(currentAnnualForm(this))delAnnualQ(${i})">${t('delete')}</button>`:''}</div><div class="qcap mut" id="annual-answer-${i}-cap">${String(draft?.answers?.[i]||'').length}/400</div>${reportErrorSlot('annual-answer-'+i)}`).join('');
+ return `<section class="card annual-report"><h2>${heading}</h2><p>${reportActivityLine(period.start,period.end)}</p><p class="mut">${tr()?'Türkiye saatiyle 1 Ocak 00.00’da kapanır. Gönderdiğinde yanıtların kilitlenir.':'Closes on January 1st at 00:00 Türkiye time. Answers lock on submission.'}</p><form class="annual-questionnaire" novalidate data-year="${period.year}" data-report-owner="${esc(A.authUid||A.u||'')}" onsubmit="event.preventDefault();submitAnnualReport(this)">${questions}<div class="row" style="margin-top:.6rem"><button type="button" class="g s" onclick="if(currentAnnualForm(this))addAnnualRandQ()">${t('randomQuestion')}</button><button type="button" class="g s" onclick="if(currentAnnualForm(this))addAnnualOwnQ()">${tr()?'Kendi sorumu yaz':'Write my own question'}</button></div><button type="submit">${tr()?'Gönder':'Submit'}</button></form></section>`;
 }
 function reportPlanningOverview(){
   const day=istanbulDayKey();

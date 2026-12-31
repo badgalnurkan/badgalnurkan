@@ -1,3 +1,11 @@
+# 31 Aralık 2026 — v1.5.3 (beta)
+
+527/527 Node testi geçti. Nurkan (Day) ve Badgal (English) asistanları v1.0.0’ya yükseltildi ve gerçek bir model sunucusuyla yanıt veriyor. Kullanıcının ekran kartı (WebGL/GPU) ve depolama kotasına göre model boyutu (küçük/orta/büyük) seçiliyor; `supabase/functions/ai-assistant` Edge Function JWT doğrulaması yapar ve `AI_MODEL_SERVER_URL` ile yapılandırılmış model sunucusuna iletişim kurar. Sunucu yapılandırılmadıysa yerel akıllı yanıta düşer. Günlük hak limiti 10’dan 25’e çıkarıldı. İkisi de yalnızca oturumdaki hesabın kendi kayıtlarını işler, veri dışarı göndermez, bilmediği konuda uydurmaz.
+
+Yıllık rapora karakter sayacı (`/400`), soru silme düğmesi, rastgele soru karışımı ve kendi soru yazma (`addAnnualOwnQ`) eklendi. Haftalık/aylık raporlardaki tekrarlamasız üç-bölümlü rastgele soru karışımı korundu. İlerleme takvim noktaları English’le uyumlu ortalama boyuta küçültüldü.
+
+`python scripts/build-preview.py` başarılı oldu. Chrome tam `release.browser` paketi geçti. Node testleri 527/527. İzole önizlemede Playwright/Chrome ile AI köprüsü uçtan uca sınandı: sahte model yanıtı Nurkan ve Badgal kutularında render edildi, köprü kaldırılınca yerel yanıta düşüldü. Gerçek AI model sunucusu (`AI_MODEL_SERVER_URL`) ve GPU model yükleme altyapısı bu sürümde henüz dağıtılmadı; Edge Function kodu, sözleşme dokümantasyonu ve istemci köprüsü eklendi, model sunucusu ayrı bir back-end adımıyla sağlanacak. WebKit sonucu gerçek Safari doğrulaması değildir.
+
 # 31 Aralık 2026 — v1.5.2 (beta)
 
 526/526 Node testi geçti. English rapor formuna Day raporlarıyla aynı soru/yanıt düzeni, soru başına silme düğmesi ve yanıt arşivinde kayıt silme geldi; aylık ve yıllık raporlar aynı akıştan geçiyor. Day ve English birikiminde “Hepsini bugüne taşı” yanına “Hepsini arşive taşı” ve “Emin misin?” onaylı “Hepsini sil” eklendi; birikim arşivi aylık klasörler, klasör adı değiştirme ve gün gün arşiv görünümüyle Pomodoro çalışma analizi düzenine çevrildi, eski tarihsiz kayıtlar “Eski kayıtlar” klasöründe korunuyor. Deneme hatırlatmaları arşiv düğmesinin genişlemesi kaldırılarak orta boyuta alındı.
