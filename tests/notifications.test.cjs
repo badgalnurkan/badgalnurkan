@@ -80,6 +80,14 @@ test('clearing a pending reset warning keeps its delivery record',()=>{
  assert.equal(context.A.notifications.filter(n=>n.type==='progress').length,0);
  assert.ok(context.A.noticeDelivered['progress:6:2026-11-09']);
 });
+test('stale task notifications are pruned when no tasks remain pending',()=>{
+ const {context,f}=fixture();context.A.tasks=[{t:'Read',s:''}];
+ f.checkAppReminders(Date.parse('2026-11-15T16:00:00+03:00'));
+ assert.equal(context.A.notifications.filter(n=>n.type==='tasks').length,1);
+ context.A.tasks=[{t:'Read',s:'done'}];
+ f.checkAppReminders(Date.parse('2026-11-15T16:05:00+03:00'));
+ assert.equal(context.A.notifications.filter(n=>n.type==='tasks').length,0);
+});
 test('pending banners appear once on return to the owning account and skip deleted or read notices',()=>{
  const {context,f,announcements}=fixture(),owner=context.A;
  context.document.visibilityState='hidden';

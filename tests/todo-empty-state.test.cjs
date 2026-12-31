@@ -21,6 +21,7 @@ function renderTodo(tasks, { archived = false, lang = 'tr' } = {}) {
   const context = {
     P: {}, A: { tasks, backlog: [], plans: {} },
     fixTodoData() {},
+    backlogArchiveMarkup: () => '',
     archiveFinishedTasks: () => false,
     save() {},
     today: () => '2026-11-19',

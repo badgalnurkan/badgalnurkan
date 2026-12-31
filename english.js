@@ -111,7 +111,7 @@ const stamp=at=>{const p=noteStamp(at);return p.date+' · '+p.time};
 const button=(action,text,value='',cls='g s')=>`<button type="button" class="${cls}" data-en="${action}" data-value="${esc(value)}">${esc(text)}</button>`;
 const msg=(a,b)=>toast(lang(a,b));
 const record=()=>{if(!active())return false;data().studyDays[day()]=true;return save()};
-let speechUtterance=null,speechTimer=0,speechWatch=0,speechToken=0;
+let speechUtterance=null,speechTimer=0,speechWatch=0,speechToken=0,speechVoiceHandler=null;
 function speechApi(){
  const synth=global.speechSynthesis,Ctor=global.SpeechSynthesisUtterance;
  return synth&&typeof synth.speak==='function'&&typeof Ctor==='function'?{synth,Ctor}:null;
@@ -127,10 +127,16 @@ function setSpeechButton(playing){
  if(playing){btn.setAttribute('aria-busy','true');btn.textContent=lang('Dinleniyor…','Playing…')}
  else{btn.removeAttribute('aria-busy');btn.textContent=lang('Dinle','Listen')}
 }
+function primeSpeechVoices(){
+ const api=speechApi();if(!api)return;
+ try{api.synth.getVoices()}catch{}
+}
 function stopSpeech(){
  speechToken++;clearTimeout(speechTimer);speechTimer=0;clearTimeout(speechWatch);speechWatch=0;
  const current=speechUtterance;speechUtterance=null;setSpeechButton(false);
- const api=speechApi();if(api&&(current||api.synth.speaking||api.synth.pending)){try{api.synth.cancel()}catch{}}
+ const api=speechApi();
+ if(api&&speechVoiceHandler){try{api.synth.removeEventListener?.('voiceschanged',speechVoiceHandler)}catch{} speechVoiceHandler=null}
+ if(api&&(current||api.synth.speaking||api.synth.pending)){try{api.synth.cancel()}catch{}}
 }
 function speakCoach(){
  if(!active())return;
@@ -140,12 +146,14 @@ function speakCoach(){
  const {synth,Ctor}=api,token=++speechToken;
  const busy=!!(speechTimer||speechUtterance||synth.speaking||synth.pending);
  clearTimeout(speechTimer);speechTimer=0;clearTimeout(speechWatch);speechWatch=0;speechUtterance=null;
- const start=()=>{
+ const begin=()=>{
   if(token!==speechToken||!active())return;
   speechTimer=0;
   const utterance=new Ctor(text);
-  utterance.lang='en-GB';utterance.rate=1;
-  const voice=speechVoice(synth);if(voice)utterance.voice=voice;
+  const voice=speechVoice(synth);
+  if(voice){utterance.voice=voice;utterance.lang=String(voice.lang||'en-GB').replace('_','-')}
+  else utterance.lang='en-GB';
+  utterance.rate=1;utterance.pitch=1;
   speechUtterance=utterance;
   let started=false;
   const finish=announce=>{
@@ -175,6 +183,21 @@ function speakCoach(){
    if(synth.paused){try{synth.resume()}catch{}}
    synth.speak(utterance);
   }catch{finish(true)}
+ };
+ const start=()=>{
+  if(token!==speechToken||!active())return;
+  let voices=[];try{voices=Array.from(synth.getVoices?.()||[])}catch{}
+  if(voices.length||typeof synth.addEventListener!=='function'){begin();return}
+  setSpeechButton(true);
+  const proceed=()=>{
+   try{synth.removeEventListener?.('voiceschanged',proceed)}catch{}
+   if(speechVoiceHandler===proceed)speechVoiceHandler=null;
+   clearTimeout(speechTimer);speechTimer=0;
+   if(token===speechToken)begin();
+  };
+  speechVoiceHandler=proceed;
+  synth.addEventListener('voiceschanged',proceed);
+  speechTimer=setTimeout(proceed,1000);
  };
  if(busy){
   try{synth.cancel()}catch{}
@@ -433,7 +456,7 @@ function dashboard(w){
  const list=Object.entries(w.reminders).sort((a,b)=>a[1].date.localeCompare(b[1].date)),past=list.filter(([,r])=>r.archivedAt);
  const {missed}=metrics(w),weak=[...new Set(missed.map(id=>byId.get(id)?.name).filter(Boolean))].slice(0,3);
  const review=weak.length?`<section class="card"><h2>${lang('Sana özel tekrar','Your review')}</h2><p>${weak.join(' · ')}</p>${button('review',lang('Yanlışlarımı çalış','Practise mistakes'))}</section>`:'';
- return (w.level?hero(w):levelCard()+dailyCard(w,day()))+recallBook(w)+review+journal(w)+`<section class="card" id="iye-reminders"><div class="row iye-reminder-heading"><h2>${lang('Deneme hatırlatmaları','Exam reminders')}</h2><button type="button" class="g s iy-glass-control" data-en="reminder-archive" aria-haspopup="dialog">${lang('Arşiv','Archive')} (${past.length})</button></div>
+ return (w.level?hero(w):levelCard()+dailyCard(w,day()))+recallBook(w)+review+journal(w)+badgalCard(w)+`<section class="card" id="iye-reminders"><div class="row iye-reminder-heading"><h2>${lang('Deneme hatırlatmaları','Exam reminders')}</h2><button type="button" class="g s iy-glass-control" data-en="reminder-archive" aria-haspopup="dialog">${lang('Arşiv','Archive')} (${past.length})</button></div>
  ${list.filter(([,r])=>!r.archivedAt).map(reminderRow).join('')}
  <form data-english="reminder" class="project-add iye-form-grid">${reminderFields()}<button type="submit" class="iy-glass-control iy-action">${t('add')}</button></form>
  <p class="mut">${lang('Varsayılan hatırlatma deneme günü Türkiye saatiyle 09.00’da gelir. Saati Düzenle ile değiştirebilirsin.','The default reminder is at 09:00 Türkiye time on the exam date. Choose Edit to change it.')}</p></section>`;
@@ -445,6 +468,82 @@ function insights(){
  showDialog(lang('Seri içgörüleri','Streak insights'),`<div class="iye-grid">${cards.map(([name,v])=>`<article class="note-tile"><small>${name}</small><h2>${v}</h2></article>`).join('')}</div>
  <p class="mut">${lang('Sıklık ilk çalışmandan itibaren son 30 günü kapsar. Bugün bitmeden devamsızlık sayılmaz. İki tam gün ara verirsen seri sıfırlanır.','Attendance covers up to 30 days since your first session. Today is not counted as missed. Two full days away reset a streak.')}</p>
  <p>${value}</p><progress max="${s.goal}" value="${Math.min(s.current,s.goal)}"></progress><label>${lang('Seri hedefin (gün)','Streak goal (days)')}<input type="number" name="goal" required min="1" max="9007199254740991" step="1" value="${s.goal}"></label>`,t('save'),fields=>{w.streakGoal=Number(fields.get('goal'))});
+}
+const BADGAL_LIMIT=10;
+const BADGAL_SOURCES={
+ 'YDT':['ÖSYM · YDT kılavuzu','https://www.osym.gov.tr/2026yuksekogretim-kurumlari-sinavi-yks-kilavuzu'],
+ 'YDS':['ÖSYM · YDS kılavuzu','https://www.osym.gov.tr/2026-yds2-kilavuz-ve-basvuru-bilgileri'],
+ 'YÖKDİL':['ÖSYM · YÖKDİL kılavuzu','https://dokuman.osym.gov.tr/web/2026/7/basvuru-kilavuzu-k4uy69-30101755.pdf']
+};
+function badgalUsage(w){
+ const todayKey=day();
+ if(!w.aiUsage||typeof w.aiUsage!=='object'||w.aiUsage.day!==todayKey)w.aiUsage={day:todayKey,count:0};
+ if(!Number.isInteger(w.aiUsage.count)||w.aiUsage.count<0)w.aiUsage.count=0;
+ return w.aiUsage;
+}
+function badgalLeft(w){return Math.max(0,BADGAL_LIMIT-badgalUsage(w).count)}
+function badgalChecks(w){
+ const issues=[],attempts=Object.values(w.attempts||{}).sort((a,b)=>a.at-b.at);
+ const seenCorrect=new Set(),flips=new Set();
+ for(const r of attempts)(r.ids||[]).forEach((id,i)=>{
+  if(r.answers?.[i]===0)seenCorrect.add(id);
+  else if(seenCorrect.has(id))flips.add(id);
+ });
+ if(flips.size)issues.push(lang(flips.size+' soruya önce doğru, sonra yanlış vermişsin. Kararsız bildiğin bu konuları tekrar et.','You answered '+flips.size+' question(s) correctly earlier and wrongly later. Review these inconsistent topics.'));
+ const missingField=attempts.filter(r=>r.code&&r.target==='YÖKDİL'&&!fieldName(r.field)).length;
+ if(missingField)issues.push(lang(missingField+' YÖKDİL kaydında alan bilgisi eksik.',missingField+' YÖKDİL attempt record(s) are missing field information.'));
+ const leakedField=attempts.filter(r=>r.code&&r.target!=='YÖKDİL'&&r.field).length;
+ if(leakedField)issues.push(lang(leakedField+' kayıtta YÖKDİL dışı hedefe alan bilgisi karışmış görünüyor.',leakedField+' record(s) carry a YÖKDİL field on a non-YÖKDİL target.'));
+ const uncertain=Object.values(w.dialogues||{}).filter(x=>x.status==='alternative').length;
+ if(uncertain)issues.push(lang(uncertain+' konuşma yanıtın kesin değerlendirilemedi; örnek yanıtla karşılaştır.',uncertain+' coach repl(ies) could not be graded reliably; compare the model answer.'));
+ const unknown=attempts.reduce((n,r)=>n+(r.ids||[]).filter(id=>!byId.has(id)).length,0);
+ if(unknown)issues.push(lang(unknown+' kayıtlı soru artık soru bankasında bulunamıyor.',unknown+' recorded question(s) are no longer in the question bank.'));
+ return issues.length?issues:[lang('Kayıtlarında çakışan yanıt, eksik sınav alanı veya belirsiz değerlendirme bulamadım.','I found no conflicting answers, missing exam fields or uncertain grading in your records.')];
+}
+function badgalWeakTopic(w){
+ const {stats}=metrics(w);
+ let best=null;
+ stats.forEach((s,i)=>{if(s.total&&(best===null||s.errors/Math.max(1,s.total)>best.rate))best={i,rate:s.errors/Math.max(1,s.total),errors:s.errors,total:s.total}});
+ return best;
+}
+function badgalAnswer(w,query){
+ const q=String(query||'').toLocaleLowerCase('tr');
+ const target=w.target||'Main Approach';
+ if(/kaynak|source|ösym|osym|kılavuz|kilavuz|guide/.test(q)){
+  const rows=BADGAL_SOURCES[w.target]?[BADGAL_SOURCES[w.target]]:Object.values(BADGAL_SOURCES);
+  return lang('Güvenilir kaynaklar: ','Reliable sources: ')+rows.map(([name,url])=>name+' — '+url).join(' · ');
+ }
+ if(/hedef|target|sınav|sinav|exam|yds|ydt|yök|yokdil|yok/.test(q))return lang('Çalışma hedefin ','Your study target is ')+target+(w.target==='YÖKDİL'?lang(' · Alan: ',' · Field: ')+fieldName(w.field):lang('. YÖKDİL dışı hedeflerde alan gösterilmez.','. No field is shown for non-YÖKDİL targets.'));
+ if(/zayıf|zayif|weak|hata|yanlış|yanlis|mistake/.test(q)){
+  const weak=badgalWeakTopic(w);
+  return weak?lang('En çok hata yaptığın konu: ','Your weakest topic: ')+topics[weak.i][0]+' ('+weak.errors+'/'+weak.total+').':lang('Henüz değerlendirebileceğim deneme kaydın yok. Önce seviyeni belirle.','You have no scored attempts yet. Take the placement test first.');
+ }
+ if(/kontrol|check|sorun|problem|çakış|cakış|conflict|doğru mu|dogru mu|güvenilir|guvenilir/.test(q))return badgalChecks(w).join(' ');
+ if(/hatırlat|hatirlat|reminder|deneme tarihi/.test(q)){
+  const next=Object.values(w.reminders||{}).filter(r=>!r.archivedAt).sort((a,b)=>String(a.date).localeCompare(String(b.date)))[0];
+  return next?lang('En yakın deneme hatırlatman: ','Your next exam reminder: ')+next.text+' · '+next.date+'.':lang('Aktif deneme hatırlatman yok.','You have no active exam reminder.');
+ }
+ if(/konuşma|konusma|coach|speak|dinle/.test(q)){
+  const todayCount=Object.values(w.dialogues||{}).filter(x=>x.date===day()).length;
+  return lang('Bugünkü konuşma koçu ilerlemen: '+todayCount+' yanıt. Dinle, örnek cümleyi İngilizce sesle oynatır.','Today’s speaking coach progress: '+todayCount+' replies. Listen plays the model phrase with an English voice.');
+ }
+ if(/bugün|bugun|today|ders|lesson|worksheet|çalışma|calisma|kağıt|kagit|plan/.test(q)){
+  const done=Number.isInteger(w.completed[day()]),topic=topics[plan(w,day())]?.[0]||'—';
+  return done?lang('Bugünkü dersin tamamlandı: ','Today’s lesson is complete: ')+topic+'.':lang('Bugünkü konun: ','Today’s topic: ')+topic+lang('. Çalışma kâğıdını aşağıdan başlatabilirsin.','. You can start today’s worksheet below.');
+ }
+ const weak=badgalWeakTopic(w);
+ return lang('Kayıtlarına göre özet: seviye '+(w.level||'—')+', hedef '+target+(weak?', zayıf konu '+topics[weak.i][0]:'')+'. Bilmediğim konuda uydurmam; hedef, zayıf konu, kayıt kontrolü, hatırlatma, konuşma koçu veya kaynaklar diye sorabilirsin.','Based on your records: level '+(w.level||'—')+', target '+target+(weak?', weakest topic '+topics[weak.i][0]:'')+'. I will not invent things I do not know; ask about target, weakest topic, record check, reminders, the speaking coach or sources.');
+}
+function badgalCard(w){
+ const weak=badgalWeakTopic(w),done=Number.isInteger(w.completed[day()]),topic=topics[plan(w,day())]?.[0]||'—';
+ const summary=lang('Seviye ','Level ')+(w.level||'—')+' · '+lang('Hedef ','Target ')+(w.target||'Main Approach')+(w.target==='YÖKDİL'?' · '+fieldName(w.field):'')+' · '+(done?lang('Bugünkü ders tamamlandı','Today’s lesson complete'):lang('Bugünkü konu: '+topic,'Today’s topic: '+topic))+(weak?lang(' · Zayıf konu: ',' · Weakest topic: ')+topics[weak.i][0]:'');
+ return `<section class="card" id="badgal"><div class="iye-between"><h2>Badgal <small>v0.0.1 (beta)</small></h2><span class="mut" id="badgal-left">${badgalLeft(w)}/${BADGAL_LIMIT} · ${lang('bugünkü hak','left today')}</span></div>
+ <p class="mut">${lang('Yalnızca bu hesabın İngilizce kayıtlarına bakar; verini dışarı göndermez. Bilmediği konuda uydurmaz, emin değilse bunu söyler.','Uses only this account’s English records; your data never leaves your device. It will not invent answers and says so when unsure.')}</p>
+ <p id="badgal-summary">${esc(summary)}</p>
+ <details class="iye-archive"><summary>${lang('Kayıt kontrolü','Record check')}</summary><ul>${badgalChecks(w).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
+ <div class="row"><input id="badgal-q" type="text" maxlength="300" aria-label="${lang('Badgal’a soru','Ask Badgal')}" placeholder="${lang('Örn. zayıf konum ne?','E.g. What is my weakest topic?')}" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.click()}"><button type="button" class="g s" data-en="badgal-ask">${lang('Badgal’a sor','Ask Badgal')}</button></div>
+ <p id="badgal-answer" role="status"></p>
+ ${w.level?button('sheet',lang('Bugünkü çalışma kâğıdı','Today’s worksheet'),plan(w,day())):''}</section>`;
 }
 function submenus(){
  const label=lang,open=selector=>()=>{if(pg==='rep'&&!document.querySelector(selector))reports();const el=document.querySelector(selector);if(el){el.open=true;el.scrollIntoView({block:'start',behavior:iyReduced()?'instant':'smooth'})}};
@@ -471,7 +570,7 @@ function lesson(i){
 function fieldName(field){return Object.hasOwn(papers.fields,field)?lang(...papers.fields[field]):''}
 function typeName(name){const row=papers.types?.[name];return row?lang(...row):name}
 function sectionForRun(r,index){if(!r?.target)return null;return papers.sectionsFor(r.target,r.field,r.ids).find(s=>index+1>=s.start&&index+1<=s.end)||null}
-function paperName(r){return [r.target||'Main Approach',fieldName(r.field)].filter(Boolean).join(' · ')}
+function paperName(r){return [r.target||'Main Approach',r.target==='YÖKDİL'?fieldName(r.field):''].filter(Boolean).join(' · ')}
 function targetPanel(w=data()){
  const target=w.target||'';
  const description=[
@@ -498,7 +597,7 @@ function targetPanel(w=data()){
 }
 function examCard(w){
  if(w.target==='YÖKDİL'&&!fieldName(w.field))return targetPanel(w);
- const sections=papers.sectionsFor(w.target,w.field);
+ const sections=papers.sectionsFor(w.target,w.target==='YÖKDİL'?w.field:null);
  const breakdown=sections.length?`<div class="iye-sections"><h3>${lang('Tam deneme · ÖSYM soru tipleri','Full exam · ÖSYM question types')}${w.target==='YÖKDİL'?' · '+esc(fieldName(w.field)):''}</h3>
  <ol class="iye-section-list">${sections.map(s=>`<li><span>${s.start}–${s.end}</span><b>${esc(lang(...s.label))}</b><small>${s.count} ${lang('soru','questions')}</small></li>`).join('')}</ol></div>`:'';
  return targetPanel(w)+`<section class="card iye-hero"><h1>${esc(paperName(w))}</h1>
@@ -684,7 +783,7 @@ function reviewForm(w,kind){
  const {p,open,d,pool}=questions(w,kind);
  if(!open)return reports();
  mount(`<section class="card report-summary"><div class="row report-heading"><h2>${reportTitle(kind,p)}</h2>${button('reports',t('back'))}</div>
- <form data-english="review" data-kind="${kind}" data-key="${p.key}">${d.ids.map((id,i)=>`<label>${lang(...prompts[kind][id])}<textarea name="a${i}" required maxlength="1500">${esc(d.answers[i]||'')}</textarea></label>`).join('')}<div class="row">${!d.editing&&d.ids.length<pool.length?button('random',lang('Rastgele soru','Random question'),kind):''}<button>${d.editing?t('save'):lang('Gönder','Submit')}</button></div></form></section>`);
+ <form data-english="review" data-kind="${kind}" data-key="${p.key}">${d.ids.map((id,i)=>`<label for="review-a-${i}">${lang(...prompts[kind][id])}</label><div class="qa"><textarea id="review-a-${i}" name="a${i}" required maxlength="1500" oninput="this.closest('.qa').nextElementSibling.textContent=this.value.length+'/1500'">${esc(d.answers[i]||'')}</textarea>${d.ids.length>1?`<button type="button" class="g s d" data-en="review-delete" data-value="${i}" aria-label="${esc(t('delete'))} · ${i+1}">🗑</button>`:''}</div><div class="qcap mut">${String(d.answers[i]||'').length}/1500</div>`).join('')}<div class="row">${!d.editing&&d.ids.length<pool.length?button('random',lang('Rastgele soru','Random question'),kind):''}<button>${d.editing?t('save'):lang('Gönder','Submit')}</button></div></form></section>`);
  iyReplay(document.querySelector('#mn'),'an');window.scrollTo(0,0);
 }
 function englishAnswersOpen(now){return now.endsWith('-12-31')||now.endsWith('-01-01')}
@@ -700,7 +799,7 @@ function archivedAnswers(w){
  if(!englishAnswersOpen(now))return lang('31 Aralık ve 1 Ocak’ta açılır.','Opens on 31 December and 1 January.');
  const cutoff=Number(now.slice(0,4))-(now.endsWith('01-01')?1:0);
  const visible=Object.values(w.reviews||{}).filter(x=>answerArchiveUnlocked(now,x.key)||Number(x.key.slice(0,4))<cutoff);
- return visible.sort((a,b)=>b.at-a.at).map(x=>`<details><summary>${periodName(x.kind)} · ${stamp(x.at)}</summary>${x.ids.map((id,i)=>`<p>${lang(...prompts[x.kind][id])}</p><b>${esc(x.answers[i])}</b>`).join('')}</details>`).join('')||t('noRecords');
+ return visible.sort((a,b)=>b.at-a.at).map(x=>`<article class="note-tile"><div class="iye-between"><b>${periodName(x.kind)} · ${stamp(x.at)}</b><button type="button" class="g s d" data-en="review-entry-delete" data-value="${esc(x.key)}" aria-label="${esc(t('delete'))} · ${esc(x.key)}">🗑 ${esc(t('delete'))}</button></div>${x.ids.map((id,i)=>`<div><b>${lang(...prompts[x.kind][id])}</b><p>${esc(x.answers[i])}</p></div>`).join('')}</article>`).join('')||t('noRecords');
 }
 function reportArchive(kind,archived=false){
  if(!active()||pg!=='rep')return;
@@ -806,6 +905,7 @@ function sceneState(w){
  return {date,index,turns,n,history,last};
 }
 function coach(w){
+ primeSpeechVoices();
  const {date,index,turns,n,history,last}=sceneState(w),turn=turns[n];
  const review=last?turns[last.n]:null;
  return `<section class="card" id="iye-coach"><div class="iye-between"><h2>${lang('Konuşma koçu','Speaking coach')}</h2><b>${scenes[index][tr()?0:1]} · ${n}/${turns.length}</b></div>
@@ -874,7 +974,7 @@ function reportMetrics(w,start,now,total){
  const days=collection=>Object.keys(collection).filter(d=>d>=start&&d<=now).length;
  const lessons=days(w.completed),minutes=Math.floor(total.focus/60);
  const caption=lang('Doğru yanıt','Correct answers')+' · '+lessons+' '+lang('ders','lessons')+' · '+minutes+' '+lang('dk odak','min focus');
- const rows=[[lang('Çalışılan gün','Study days'),days(w.studyDays)],[lang('Tamamlanan ders','Lessons'),lessons],[lang('Deneme','Exams'),list.filter(r=>r.code).length],[lang('Ders günlüğü','Lesson entries'),Object.keys(w.reflections).filter(k=>k.slice(0,10)>=start&&k.slice(0,10)<=now).length],[lang('Odak seansı','Focus sessions'),total.sessions],[lang('Odak (dk)','Focus (min)'),minutes]];
+ const rows=[[lang('Çalışılan gün','Study days'),days(w.studyDays)],[lang('Tamamlanan ders','Lessons'),lessons],[lang('Deneme','Exams'),list.filter(r=>r.code).length],[lang('Ders günlüğü','Lesson entries'),Object.keys(w.reflections).filter(k=>k.slice(0,10)>=start&&k.slice(0,10)<=now&&lessonAlive(w,k,w.reflections[k])).length],[lang('Odak seansı','Focus sessions'),total.sessions],[lang('Odak (dk)','Focus (min)'),minutes]];
  return {right,count,caption,rows};
 }
 function reports(){
@@ -885,33 +985,50 @@ function reports(){
  const overview=document.querySelector('#iye-overview');
  overview.append(iyGlassPeriodSummary(overview,'english'));
 }
+function lessonTombstoneAt(w,key){const at=Number(w.deletedLessons?.[key]);return Number.isFinite(at)&&at>0?at:0}
+function lessonAlive(w,key,r){const at=lessonTombstoneAt(w,key);return !at||!r||Number(r.at||0)>at}
+function pruneDeletedLessons(w){
+ let changed=false;
+ for(const store of [w.reflections,w.lessonArchive]){
+  if(!store||typeof store!=='object')continue;
+  for(const [key,r] of Object.entries(store))if(!lessonAlive(w,key,r)){delete store[key];changed=true}
+ }
+ return changed;
+}
 function lessonBook(w,archived){
+ if(pruneDeletedLessons(w))save();
  const entries=Object.entries(archived?w.lessonArchive||{}:w.reflections).sort((a,b)=>b[1].at-a[1].at);
  const pages=entries.map(([key,r])=>{
   const d=key.slice(0,10);
-  const controls=archived?button('journal-restore',lang('Geri yükle','Restore'),key)+button('journal-delete',lang('Kalıcı sil','Delete permanently'),key):button('journal-edit',lang('Düzenle','Edit'),key)+button('journal-archive',lang('Arşivle','Archive'),key);
+  const controls=archived?button('journal-restore',lang('Geri yükle','Restore'),key)+button('journal-delete',lang('Kalıcı sil','Delete permanently'),key):button('journal-edit',lang('Düzenle','Edit'),key)+button('journal-archive',lang('Arşivle','Archive'),key)+button('journal-delete',lang('Kalıcı sil','Delete permanently'),key,'g s d');
   return `<h3><time datetime="${esc(d)}">${fmt(d)}</time></h3><small>${esc(noteStamp(r.at).time)}</small><p class="iye-entry">${esc(r.text)}</p><div class="row">${controls}</div>`;
  });
  const toggle=archived?button('journals','← '+archiveTitle('journals')):button('journal-folder',lang('Arşiv','Archive')+' ('+Object.keys(w.lessonArchive||{}).length+')');
  return `<div class="row">${toggle}</div>`+(pages.length?iyArchiveMarkup([],archived?lang('Arşivi aç','Open archive'):lang('Ders günlüğünü aç','Open lesson journal'),pages):`<p class="mut">${t('noRecords')}</p>`);
 }
 function journalAction(action,key){
- const w=data(),archived=action==='journal-restore'||action==='journal-delete';
- const records=archived?w.lessonArchive:w.reflections,r=records?.[key];if(!r)return;
- const edit=action==='journal-edit',remove=action==='journal-delete';
+ const w=data();
+ const inArchive=!!w.lessonArchive?.[key]&&lessonAlive(w,key,w.lessonArchive[key]);
+ const archived=inArchive,records=archived?w.lessonArchive:w.reflections,r=records?.[key];
+ if(!r||!lessonAlive(w,key,r))return;
+ const edit=action==='journal-edit',remove=action==='journal-delete',restore=action==='journal-restore';
+ if(restore&&!archived)return;
+ if(edit&&archived)return;
  const title=edit?lang('Ders günlüğünü düzenle','Edit lesson journal'):remove?lang('Günlük kalıcı olarak silinsin mi?','Permanently delete this entry?'):archived?lang('Günlük geri yüklensin mi?','Restore this entry?'):lang('Günlük arşivlensin mi?','Archive this entry?');
  showDialog(title,edit?`<textarea name="text" rows="5" required maxlength="1000">${esc(r.text)}</textarea>`:`<p class="iye-entry">${esc(r.text)}</p>`,edit?t('save'):t('yes'),fields=>{
   if(records[key]!==r||pg!=='rep')return;
   if(edit){r.text=fields.get('text').trim();r.editedAt=Date.now()}
-  else{
-   if(!remove){
-    const dest=archived?w.reflections:(w.lessonArchive||={});
-    const newKey=dest[key]?key.slice(0,10)+'_'+uid():key;
-    dest[newKey]={...r};if(archived)delete dest[newKey].archivedAt;else dest[newKey].archivedAt=Date.now();
-   }
+  else if(remove){
+   (w.deletedLessons||={})[key]=Math.max(Date.now(),Number(r.at||0));
+   if(w.reflections)delete w.reflections[key];
+   if(w.lessonArchive)delete w.lessonArchive[key];
+  }else{
+   const dest=archived?w.reflections:(w.lessonArchive||={});
+   const newKey=dest[key]?key.slice(0,10)+'_'+uid():key;
+   dest[newKey]={...r};if(archived)delete dest[newKey].archivedAt;else dest[newKey].archivedAt=Date.now();
    delete records[key];
   }
-  reportArchive('journals',remove);
+  reportArchive('journals',remove?archived:false);
   if(edit||archived&&!remove)document.querySelector('#iye-archive-page .iy-archive-cover')?.click();
  });
 }
@@ -976,6 +1093,21 @@ function click(event){
   case 'history':return dateDetails(v);
   case 'flip':cardIndex+=n;document.querySelector('#iye-errors').outerHTML=notebook(w);return;
   case 'review-form':return reviewForm(w,v);
+  case 'review-delete':{
+   const form=document.querySelector('[data-english="review"]'),kind=form?.dataset.kind;
+   if(!form||!prompts[kind])return;
+   const {d}=questions(w,kind);if(!d||d.ids.length<2)return msg('En az bir soru kalmalı.','Keep at least one question.');
+   d.answers=d.ids.map((_,i)=>String(form.elements['a'+i]?.value??d.answers[i]??''));
+   d.ids.splice(n,1);d.answers.splice(n,1);save();return reviewForm(w,kind);
+  }
+  case 'review-entry-delete':{
+   const entry=w.reviews?.[v];if(!entry)return;
+   return showDialog(lang('Bu rapor yanıtı kalıcı silinsin mi?','Permanently delete this report answer?'),`<p>${periodName(entry.kind)} · ${stamp(entry.at)}</p>`,t('yes'),()=>{
+    if(w.reviews?.[v]!==entry||pg!=='rep')return false;
+    delete w.reviews[v];if(w.reviewDrafts)delete w.reviewDrafts[v];
+    reportArchive('answers');
+   });
+  }
   case 'reports':return reports();
   case 'random':{
    const {d,pool}=questions(w,v);if(!d)return;
@@ -1012,6 +1144,19 @@ function click(event){
    if(w.daily[now])return;
    const {id,topic}=dailyQuestion(now);
    w.daily[now]={choice:n,id,topic};record();return home();
+  }
+  case 'badgal-ask':{
+   const input=document.querySelector('#badgal-q'),answerEl=document.querySelector('#badgal-answer'),leftEl=document.querySelector('#badgal-left');
+   if(!input||!answerEl)return;
+   const query=String(input.value||'').trim();
+   if(!query){answerEl.textContent=lang('Bir soru yaz.','Write a question.');return}
+   const usage=badgalUsage(w);
+   if(usage.count>=BADGAL_LIMIT){answerEl.textContent=lang('Bugünkü Badgal hakkın doldu. Hak Türkiye saatiyle yarın yenilenir.','Today’s Badgal limit is reached. It resets tomorrow (Türkiye time).');return}
+   usage.count++;save();
+   answerEl.textContent=badgalAnswer(w,query);
+   if(leftEl)leftEl.textContent=badgalLeft(w)+'/'+BADGAL_LIMIT+' · '+lang('bugünkü hak','left today');
+   input.focus({preventScroll:true});
+   return;
   }
   case 'listen':return speakCoach();
  }
@@ -1065,7 +1210,7 @@ function focusBreakdown(start='0000-01-01',end=day()){
 }
 function dateDetails(key){
  const w=data(),entries=(key===today()?[...(w.completedBatches[key]||[]),...w.tasks]:w.hist[key]||[]);
- openModal('english-day',`<h2>${esc(key.split('-').reverse().join('.'))}</h2><p>${Object.values(w.attempts).filter(r=>r.day===key).map(r=>names(r.kind)+' '+r.right+'/'+r.ids.length).join(' · ')}</p>${Object.entries(w.reflections).filter(([k])=>k.slice(0,10)===key).map(([,r])=>`<p class="iye-entry">${esc(r.text)}</p>`).join('')}${entries.map(x=>`<p>${taskStatus(x)==='done'?'✓ ':taskStatus(x)==='miss'?'✕ ':''}${esc(x.t)}</p>`).join('')}<p class="iye-entry">${esc(w.future?.[key]||'')}</p>${button('calendar-note',w.future?.[key]?t('editNote'):t('addFutureNote'),key)}<button class="g" onclick="closeModal('english-day')">${lang('Kapat','Close')}</button>`);
+ openModal('english-day',`<h2>${esc(key.split('-').reverse().join('.'))}</h2><p>${Object.values(w.attempts).filter(r=>r.day===key).map(r=>names(r.kind)+' '+r.right+'/'+r.ids.length).join(' · ')}</p>${Object.entries(w.reflections).filter(([k,r])=>k.slice(0,10)===key&&lessonAlive(w,k,r)).map(([,r])=>`<p class="iye-entry">${esc(r.text)}</p>`).join('')}${entries.map(x=>`<p>${taskStatus(x)==='done'?'✓ ':taskStatus(x)==='miss'?'✕ ':''}${esc(x.t)}</p>`).join('')}<p class="iye-entry">${esc(w.future?.[key]||'')}</p>${button('calendar-note',w.future?.[key]?t('editNote'):t('addFutureNote'),key)}<button class="g" onclick="closeModal('english-day')">${lang('Kapat','Close')}</button>`);
  document.querySelector('#english-day [data-en="calendar-note"]').onclick=()=>{
   closeModal('english-day');if(active()&&data()===w)openDay(key,false,true);
  };

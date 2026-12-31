@@ -137,14 +137,14 @@ test('manual archive preserves full records, cancel is safe and account switches
  c.confirmArchiveProject(0);assert.equal(c.applyArchiveRequest(true),true);assert.equal(first.projects[0].completedReminder,true);assert.equal(first.projects[0].tasks[0].t,'Subtask');assert.equal(first.projects[0].reminderEnabled,false);
 });
 test('overflow archives oldest entries without loss and does not duplicate on later render',()=>{
- const c={A:{tasks:[],backlog:Array.from({length:13},(_,i)=>'Task '+i),hist:{}},save(){c.saves++},saves:0,taskStatus:()=>''};
+ const c={A:{tasks:[],backlog:Array.from({length:13},(_,i)=>'Task '+i),hist:{}},save(){c.saves++},saves:0,taskStatus:()=>'',today:()=>'2026-11-24',Date};
  vm.createContext(c);vm.runInContext(extract('function fixTodoData(){','P.todo=()=>'),c);
- c.fixTodoData();assert.equal(c.A.backlog.length,10);assert.deepEqual(Array.from(c.A.backlogArchive),['Task 0','Task 1','Task 2']);
+ c.fixTodoData();assert.equal(c.A.backlog.length,10);assert.deepEqual(Array.from(c.A.backlogArchive).map(x=>typeof x==='string'?x:x.t),['Task 0','Task 1','Task 2']);
  c.fixTodoData();assert.equal(c.A.backlogArchive.length,3);assert.equal(c.saves,1);
 });
 test('archived backlog moves to today only in the selected account',()=>{
  const c={A:{tasks:[],backlog:['Current'],backlogArchive:['Archived']},P:{todo(){}},allTodayTasksArchived:()=>false,rndHex:()=> 'test-id',recordActivity(){}};
- vm.createContext(c);vm.runInContext(extract('function fromBack(','function delT('),c);c.fromBack(0,true);
+ vm.createContext(c);vm.runInContext(extract('function backlogText(','function moveBacklogToday(')+extract('function fromBack(','function delT('),c);c.fromBack(0,true);
  assert.equal(c.A.tasks[0].t,'Archived');assert.deepEqual(c.A.backlog,['Current']);assert.equal(c.A.backlogArchive.length,0);
 });
 test('running and paused Pomodoro preserve phase, countdown, interval and focus parts while presets can reorder',()=>{
@@ -174,7 +174,7 @@ test('bulk move keeps duplicate titles, existing tasks, tomorrow and the archive
  const A={day,tasks:[{t:'Keep',s:'done'}],plans:{tomorrow:['Later']},backlog:['A','B','A'],backlogArchive:['Older']};
  let saves=0,ids=0,rolls=0;
  const c={A,pg:'todo',today:()=>day,roll(){rolls++},P:{todo(){}},rndHex:()=>String(++ids),recordActivity(){saves++}};
- vm.createContext(c);vm.runInContext(extract('function moveBacklogToday(','function fromBack('),c);
+ vm.createContext(c);vm.runInContext(extract('function backlogText(','function moveBacklogToday(')+extract('function moveBacklogToday(','function fromBack('),c);
  c.moveBacklogToday();c.moveBacklogToday();
  assert.deepEqual(A.tasks.map(t=>t.t),['Keep','A','B','A']);
  assert.equal(A.tasks[0].s,'done');assert.equal(new Set(A.tasks.slice(1).map(t=>t.id)).size,3);

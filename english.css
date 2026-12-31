@@ -138,7 +138,9 @@
 #app #mn #iye-reminders .project-task>span{flex:1 1 8rem;min-inline-size:0}
 #app #mn #iye-reminders .project-task>button{flex:0 1 auto;width:auto!important;max-inline-size:100%}
 #app #mn #iye-reminders .iye-reminder-heading>h2{margin:0;flex:0 1 auto}
-#app #mn #iye-reminders .iye-reminder-heading>button{flex:1 1 6rem;width:auto!important}
+#app #mn #iye-reminders .iye-reminder-heading>button{flex:0 1 auto;width:auto!important}
+.iye .qa .report-field-error{flex-basis:100%}
+#badgal .row>input{flex:1 1 12rem;min-width:0}
 #app #iye-reminders .project-add{align-items:end}
 #app #iye-reminders .project-add>button[type=submit]{align-self:end;margin-top:0}
 #iye-reminder-archive .note-tile,#iye-archive-page .note-tile{overflow-wrap:anywhere}

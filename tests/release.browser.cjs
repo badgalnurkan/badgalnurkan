@@ -105,6 +105,8 @@ function englishExercise(){
  }finally{window.confirm=originalConfirm}
  check(offered&&w.level==='B2','declined advanced placement');
  act('screen','home');act('daily',-1);check(one('#iye-recall'),'daily unknown');
+ one('#badgal-q').value='What is my weakest topic?';act('badgal-ask');
+ check(one('#badgal-answer')?.textContent.length>0&&w.aiUsage?.count===1&&one('#badgal')?.textContent.includes('v0.0.1'),'badgal local answer');
  const journal=one('#iye-journal textarea');
  journal.value='Draft';journal.dispatchEvent(new Event('input',{bubbles:true}));
  check(journal.maxLength===1000&&one('#iye-journal output').textContent==='5/1000','live counter');
@@ -162,6 +164,13 @@ function englishExercise(){
   check(listen.getAttribute('aria-busy')===null&&!listen.classList.contains('is-speaking')&&/^(Dinle|Listen)$/.test(listen.textContent),'audio resets after speech');
   act('listen');spoken[1].onerror({error:'synthesis-failed'});
   check(spoken.length===2&&listen.getAttribute('aria-busy')===null&&/Audio playback could not start|Seslendirme bu cihazda başlatılamadı/.test(one('.toast')?.textContent||''),'audio error feedback');
+  let voiceHandler=null;
+  Object.assign(fakeSpeech,{getVoices:()=>[],addEventListener:(name,fn)=>{if(name==='voiceschanged')voiceHandler=fn},removeEventListener:()=>{voiceHandler=null}});
+  act('listen');
+  check(spoken.length===2&&listen.getAttribute('aria-busy')==='true','waits for English voices');
+  fakeSpeech.getVoices=()=>[{lang:'en-US',localService:true}];voiceHandler();
+  check(spoken.length===3&&spoken[2].lang==='en-US'&&spoken[2].voice?.lang==='en-US','English voice after voices load');
+  spoken[2].onend();
  }finally{
   if(synthDescriptor)Object.defineProperty(window,'speechSynthesis',synthDescriptor);else delete window.speechSynthesis;
   if(utteranceDescriptor)Object.defineProperty(window,'SpeechSynthesisUtterance',utteranceDescriptor);else delete window.SpeechSynthesisUtterance;
@@ -197,6 +206,8 @@ function englishExercise(){
    act('journal-folder');act('journal-restore');confirm();check(Object.keys(w.reflections).length===2,'journal restored');
    act('journal-archive');confirm();act('journal-folder');act('journal-delete');confirm();
    check(!Object.keys(w.lessonArchive).length&&Object.keys(w.reflections).length===1,'permanent delete only selected');
+   const freshKey=Object.keys(w.reflections)[0];act('journals');act('journal-delete',freshKey);confirm();
+   check(!w.reflections[freshKey]&&w.lessonArchive?.[freshKey]===undefined&&Number(w.deletedLessons?.[freshKey])>0,'active journal permanent delete');
   }
   act('archive-back');check(one('.report-archives'),'back to archives');
  }
@@ -210,7 +221,10 @@ function englishExercise(){
  for(const field of review.querySelectorAll('textarea'))field.value='English only';
  review.querySelector('button:not([type=button])').click();
  act('answers');check(Object.values(w.reviews).length===1&&!one('#iye-archive-page').textContent.includes('English only'),'year-end lock');act('archive-back');
- act('review-form','week');check(one('[data-english="review"] textarea').value==='English only','edit in open period');act('reports');
+ act('review-form','week');check(one('[data-english="review"] textarea').value==='English only','edit in open period');
+ const beforeDelete=one('[data-english="review"]').querySelectorAll('textarea').length;one('[data-en="review-delete"]').click();
+ check(one('[data-english="review"]').querySelectorAll('textarea').length===beforeDelete-1,'delete added report question');
+ act('reports');
  A.reportJoinedAt=joined;
  pg='pc';P.pc();check(one('.progress-calendar')&&one('#fn-text')&&one('#iye-tenses:not([open])'),'study calendar and compact tenses');
  const originalFog=w.fog;toggleCalendarFog();check(w.fog!==originalFog,'fog');toggleCalendarFog();
@@ -233,7 +247,7 @@ function englishExercise(){
  act('target','YÖKDİL');check(!document.querySelector('[data-en="exam"][data-value="80"]'),'select a subject first');
  act('field','health');act('exam',80);
  check(w.run.field==='health'&&w.run.ids.length===80&&w.run.ids.every(id=>IYEPapers.question(id).domain==='health'),'health paper');
- act('pause');act('screen','exam');act('target','YDS');act('resume');
+ act('pause');act('screen','exam');act('target','YDS');check(one('.iye-hero h1')?.textContent==='YDS','no YÖKDİL field beside YDS');act('resume');
  check(w.run.target==='YÖKDİL'&&w.run.field==='health','resuming keeps the original field');
  answerAll();act('screen','exam');act('exam',20);check(w.run.form===1&&w.run.ids.length===20&&w.run.target==='YDS','mini exam');act('answer',1);
  const examEnd=w.run.end;
@@ -286,9 +300,22 @@ async function verify(browser,name,root){
   await move.click();
   assert.deepEqual(await page.evaluate(()=>[A.backlog,A.backlogArchive,A.tasks.slice(-3).map(t=>t.t)]),[[],['a','b','a'],['Read','Walk','Read']]);
   assert.ok(await move.isDisabled());
-  await page.locator('.backlog-archive summary').click();
+  await page.locator('.backlog-archive summary').first().click();
   await page.locator('.backlog-archive').getByText('Move all to today',{exact:true}).click();
   assert.deepEqual(await page.evaluate(()=>[A.backlogArchive.length,...A.tasks.slice(-3).map(x=>x.t)]),[0,'a','b','a']);
+  await page.evaluate(()=>{A.backlog=['Old one','Old two'];P.todo()});
+  await page.locator('.backlog-active').getByRole('button',{name:'Delete all',exact:true}).click();
+  await page.locator('#backlog-delete-all').getByRole('button',{name:'Yes',exact:true}).click();
+  assert.deepEqual(await page.evaluate(()=>A.backlog),[]);
+  await page.evaluate(()=>{A.backlog=['Archived one','Archived two'];P.todo()});
+  await page.locator('.backlog-active').getByRole('button',{name:'Move all to archive',exact:true}).click();
+  assert.deepEqual(await page.evaluate(()=>A.backlogArchive.map(x=>typeof x==='string'?x:x.t)),['Archived one','Archived two']);
+  await page.locator('.backlog-archive summary').first().click();
+  await page.locator('.backlog-folder>summary').click();
+  const folderForm=page.locator('.backlog-folder form');
+  await folderForm.locator('input[name=folder]').fill('My month');
+  await folderForm.locator('button[type=submit]').click();
+  assert.equal(await page.evaluate(()=>A.backlogFolderNames[istanbulDayKey().slice(0,7)]),'My month');
   await page.evaluate(()=>{A.tasks=[];A.completedBatches={};A.plans={};P.todo()});
   const checkLock=async locked=>{
    assert.equal(await page.locator('#plan-input').isDisabled(),locked);
@@ -330,6 +357,10 @@ async function verify(browser,name,root){
   assert.equal(await page.locator('#tomorrow-plans .task span').textContent(),'Tomorrow');
   console.log('PASS',name,'minimum five, all tasks, crossed tasks, backlog relock, saved plans and eight layouts');
   await visit('home');
+  await page.evaluate(()=>{document.querySelector('#nur-q').value='What should I do today?';askNurkan()});
+  assert.ok((await page.locator('#nur-answer').textContent()).length>0);
+  assert.equal(await page.evaluate(()=>A.aiUsage?.count),1);
+  assert.ok((await page.locator('#nur-assistant').textContent()).includes('v0.0.1'));
   await page.locator('.iy-quiz button').first().click({timeout:10000});
   assert.equal(await page.locator('.iy-quiz .iy-right').count(),1);
   await page.evaluate(()=>{A.journal={'2026-12-18':{text:'keep'},'2026-12-17':{text:'remove'}};goTo('app','set')});
