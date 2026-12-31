@@ -40,6 +40,11 @@ test('AI assistants (cloud bridge + on-device worker), version and annual contro
  assert.doesNotThrow(()=>new Function('exports','require','module','__dirname','__filename',handlerSrc.replace(/^export /gm,'')),'handler parses as module body');
  assert.ok(read(path.join('supabase','functions','ai-assistant','index.ts')).includes('createAIHandler'),'ai-assistant entry');
 });
+test('contrast-checked primary cards use an opaque theme surface',()=>{
+ const rule=html.match(/\.shell main \.card,\.login-wrap \.box\s*\{([^}]+)\}/)?.[1];
+ assert.ok(rule,'primary card surface rule exists');
+ assert.match(rule,/background:\s*var\(--card\)/);
+});
 test('Turkish and English dictionaries provide identical nonempty keys',()=>{
  const {STRS}=localized;assert.deepEqual(Object.keys(STRS.en).sort(),Object.keys(STRS.tr).sort());
  assert.ok(Object.keys(STRS.en).length>80);
