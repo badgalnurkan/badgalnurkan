@@ -20,6 +20,15 @@ test('local AI registry pins exact verified Hugging Face IDs and Transformers ve
   assert.equal(C.getModel('qwen').hf, 'onnx-community/Qwen3.5-2B-ONNX');
 });
 
+test('worker lazy-loads pinned CDN runtime only when model loading starts', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const worker = fs.readFileSync(path.join(__dirname, '..', 'ai-assistant', 'worker.mjs'), 'utf8');
+  assert.ok(!worker.startsWith("import { pipeline"), 'worker has no top-level CDN runtime import');
+  assert.match(worker, /const CDN_RUNTIME = 'https:\/\/cdn\.jsdelivr\.net\/npm\/\@huggingface\/transformers@4\.4\.0\/dist\/transformers\.web\.min\.js'/);
+  assert.match(worker, /await ensureRuntime\(\)/);
+  assert.match(worker, /runtimePromise = import\(CDN_RUNTIME\)/);
+});
+
 test('byte and megabyte formatters are stable', () => {
   assert.equal(C.formatMB(1400), '1.4 GB');
   assert.equal(C.formatMB(512), '512 MB');
