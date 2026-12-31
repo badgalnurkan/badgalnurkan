@@ -2,7 +2,7 @@
 
 Modern cam görünümü karşılama, giriş ve ana kart yüzeylerine uygulandı. Masaüstü ve mobil düzenlerde cam katmanları, boşluklar, tipografik hiyerarşi ve okunabilirlik için kod incelemesi yapıldı. Supabase doğrulaması, RLS, kullanıcı verileri, rapor takvimi kuralları ve yerel AI davranışı tasarım dışı tutuldu.
 
-`npm test`: 534/534 Node testi geçti. `python scripts/build-preview.py`: statik uygulama ve izole duyarlı önizleme başarıyla derlendi. Playwright driver ve tarayıcılar bu sürüm için geri yüklenmiş olsa da desteklenen `npm run test:e2e` çalıştırması henüz tamamlanmadı. İzole önizlemede fiziksel cihaz görüntüsü, Chrome/Firefox/WebKit sonuçları ve canlı Supabase gerçek hesap doğrulaması bu ortamın dışında kalabilir.
+`npm test`: 534/534 Node testi geçti. `python scripts/build-preview.py`: statik uygulama ve izole duyarlı önizleme başarıyla derlendi. İlk PR tarayıcı çalıştırmalarında Chromium, Firefox ve WebKit temel akışları geçti; renk kontrastı denetimi yeni yarı saydam kart rengini opak olmayan renk olarak reddetti. Ana kartlar ve giriş kutuları tema kart rengine alınarak düzeltildi; bu düzeltmenin PR tarayıcı yeniden çalıştırma sonucu bekleniyor. Canlı Supabase gerçek hesap doğrulaması ayrı PR Auth/kurtarma işiyle geçti. İzole önizlemede fiziksel cihaz doğrulaması yapılmadı.
 
 # 31 Aralık 2026 — v1.5.4 (beta)
 
